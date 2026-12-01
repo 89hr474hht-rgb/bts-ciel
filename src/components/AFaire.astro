@@ -34,9 +34,9 @@ const libelles = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel', in
   {
     groupes.map((g) => (
       <div class="todo-day" data-jour={g.jour}>
-        <h4 data-libelle={libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}>
+        <h3 data-libelle={libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}>
           {libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}
-        </h4>
+        </h3>
         <ul class="todo">
           {g.items.map((i) => (
             <li style={i.matiere ? styleMatiere(i.matiere) : undefined}>
@@ -72,7 +72,7 @@ const libelles = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel', in
       const jour = g.dataset.jour!;
       if (jour < auj) { g.hidden = true; return; }
       n += g.querySelectorAll('li').length;
-      const h = g.querySelector('h4')!;
+      const h = g.querySelector('h3')!;
       if (jour === auj) { h.textContent = "Aujourd'hui"; g.classList.add('soon'); }
       else if (jour === demain) { h.textContent = 'Demain'; g.classList.add('soon'); }
     });

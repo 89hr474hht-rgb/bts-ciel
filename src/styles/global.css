@@ -9,7 +9,7 @@
   --tile-2: var(--sand-2);
   --fg: var(--sand-12);
   --muted: var(--sand-11);
-  --faint: var(--sand-10);
+  --faint: #6f6d66;           /* contraste ≥ 4,5:1 (WCAG AA) */
   --line: var(--sand-a4);
   --line-2: var(--sand-a6);
   --hover: var(--sand-a3);
@@ -41,6 +41,7 @@
 }
 
 :root.dark {
+  --faint: #9d9b93;
   --bg: var(--sand-1);
   --tile: var(--sand-2);
   --tile-2: var(--sand-3);
@@ -246,8 +247,8 @@ a.row:hover { background: var(--hover); }
    À faire
    ========================================================================== */
 .todo-day + .todo-day { margin-top: 18px; }
-.todo-day h4 { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-.todo-day.soon h4 { color: var(--now-fg); }
+.todo-day h3 { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.todo-day.soon h3 { color: var(--now-fg); }
 .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .todo li { padding: 11px 12px; border-radius: 12px; background: var(--tile-2); display: grid; gap: 4px; }
 .todo .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -642,7 +643,7 @@ dl.facts dd { margin: 0; text-align: right; font-weight: 500; }
 .cours-head .doc-head { margin-bottom: 0; }
 .explorer { border-radius: var(--r); overflow: hidden; background: #181816; color: #d8d6cf; box-shadow: 0 0 0 1px var(--line-2); font-size: 13px; }
 .explorer-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: #1f1f1c; border-bottom: 1px solid #2c2c28; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #a9a7a0; }
-.explorer-n { margin-left: auto; text-transform: none; letter-spacing: 0; color: #77756e; }
+.explorer-n { margin-left: auto; text-transform: none; letter-spacing: 0; color: #a3a199; }
 .explorer-tree { padding: 6px 0 10px; max-height: 460px; overflow-y: auto; }
 .explorer summary, .ex-file { display: flex; align-items: center; gap: 7px; padding: 4px 14px 4px calc(14px + var(--niv) * 16px); cursor: pointer; white-space: nowrap; }
 .explorer summary { list-style: none; color: #e9e8e3; }
@@ -652,12 +653,12 @@ dl.facts dd { margin: 0; text-align: right; font-weight: 500; }
 details[open] > summary .chev { transform: rotate(90deg); }
 .ex-file { color: #d8d6cf; padding-left: calc(28px + var(--niv) * 16px); }
 .ex-name { overflow: hidden; text-overflow: ellipsis; }
-.ex-size { margin-left: auto; padding-left: 12px; font-family: var(--mono); font-size: 11px; color: #6f6d66; }
+.ex-size { margin-left: auto; padding-left: 12px; font-family: var(--mono); font-size: 11px; color: #a09e96; }
 .ico { flex: none; width: 22px; height: 16px; border-radius: 4px; display: grid; place-items: center; font-family: var(--mono); font-size: 8.5px; font-weight: 700; text-transform: uppercase; background: #2c2c28; color: #b5b3ad; }
 .ico.dir { width: 16px; height: 12px; border-radius: 2px 3px 3px 3px; background: #c9a227; position: relative; }
-.ico.f-html { background: #e34c26; color: #fff; } .ico.f-css { background: #2965f1; color: #fff; } .ico.f-js { background: #f0db4f; color: #222; }
-.ico.f-php { background: #777bb3; color: #fff; } .ico.f-pdf { background: #d93f3f; color: #fff; } .ico.f-img { background: #3d8a62; color: #fff; }
-.ico.f-zip { background: #a9822c; color: #fff; } .ico.f-txt { background: #4a4944; color: #e9e8e3; }
+.ico.f-html { background: #c23e1d; color: #fff; } .ico.f-css { background: #2965f1; color: #fff; } .ico.f-js { background: #f0db4f; color: #222; }
+.ico.f-php { background: #5b5fa0; color: #fff; } .ico.f-pdf { background: #b53131; color: #fff; } .ico.f-img { background: #2d6f4d; color: #fff; }
+.ico.f-zip { background: #826219; color: #fff; } .ico.f-txt { background: #4a4944; color: #e9e8e3; }
 
 /* --- Quiz : mode concentration sur mobile, bouton toujours visible --- */
 @media (max-width: 760px) {
