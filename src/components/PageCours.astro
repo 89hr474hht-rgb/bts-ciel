@@ -186,6 +186,7 @@ const lienEntrainement = url(`cours/${entree.id}/entrainement/`);
 </Base>
 
 <script>
+  import { transition } from '../lib/anim';
   const CLE = 'bts-ciel:vue-cours';
 
   function init() {
@@ -197,22 +198,20 @@ const lienEntrainement = url(`cours/${entree.id}/entrainement/`);
 
     function choisir(mode: string, memoriser = true) {
       if (!vues.some((v) => v.dataset.vue === mode)) mode = vues[0]?.dataset.vue ?? 'resume';
-      vues.forEach((v) => {
-        const ok = v.dataset.vue === mode;
-        v.hidden = !ok;
-        if (ok) { v.classList.remove('vue-in'); void v.offsetWidth; v.classList.add('vue-in'); }
-      });
+      vues.forEach((v) => (v.hidden = v.dataset.vue !== mode));
       boutons.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
       if (memoriser) localStorage.setItem(CLE, mode);
     }
     boutons.forEach((b) =>
       b.addEventListener('click', () => {
         if (b.getAttribute('aria-selected') === 'true') return;
-        choisir(b.dataset.mode!);
         // Si on lisait plus bas, on revient au début du contenu (sinon on atterrit au milieu)
         const haut = cours.getBoundingClientRect().top;
         const marge = zone.getBoundingClientRect().bottom + 12;
-        if (haut < marge) window.scrollTo({ top: window.scrollY + haut - marge, behavior: 'smooth' });
+        transition(() => {
+          choisir(b.dataset.mode!);
+          if (haut < marge) window.scrollTo(0, window.scrollY + haut - marge);
+        }, 'ecran', cours);
       }),
     );
 

@@ -135,6 +135,7 @@ const vues = lundis.map((lundi) => {
 </section>
 
 <script>
+  import { transition } from '../lib/anim';
   const TZ = 'Europe/Paris';
   const isoJour = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
   const lundiDe = (iso: string) => {
@@ -186,7 +187,9 @@ const vues = lundis.map((lundi) => {
     suiv.addEventListener('click', () => montrer(index + 1, 1));
     root.querySelector('[data-auj]')!.addEventListener('click', () => montrer(semaineDuJour()));
     semaines.forEach((s) =>
-      s.querySelectorAll<HTMLButtonElement>('.daypick button').forEach((b) => b.addEventListener('click', () => choisirJour(s, b.dataset.jour!))),
+      s.querySelectorAll<HTMLButtonElement>('.daypick button').forEach((b) =>
+        b.addEventListener('click', () => transition(() => choisirJour(s, b.dataset.jour!), 'jour', s.querySelector('.cal'))),
+      ),
     );
 
     montrer(semaineDuJour());

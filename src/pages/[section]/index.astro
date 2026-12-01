@@ -146,6 +146,8 @@ const total = liste.length;
 </Base>
 
 <script>
+  import { transition } from '../../lib/anim';
+
   function init() {
     const zone = document.querySelector<HTMLElement>('[data-filtres]');
     if (!zone) return;
@@ -166,16 +168,19 @@ const total = liste.length;
       groupes.forEach((x) => (x.hidden = !x.querySelector('.card:not([hidden])')));
       document.querySelector<HTMLElement>('[data-aucun]')!.hidden = n > 0;
     }
-    function choisir(cle: string) {
-      g = cle;
-      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.g === cle)));
-      filtrer();
+    function choisir(cle: string, anime = true) {
+      const maj = () => {
+        g = cle;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.g === cle)));
+        filtrer();
+      };
+      anime ? transition(maj, 'filtre') : maj();
     }
     input.addEventListener('input', filtrer);
     chips.forEach((b) => b.addEventListener('click', () => choisir(b.dataset.g!)));
     // Lien direct vers un prof : /cours/#leroy
     const ancre = decodeURIComponent(location.hash.slice(1));
-    if (ancre && chips.some((c) => c.dataset.g === ancre)) choisir(ancre);
+    if (ancre && chips.some((c) => c.dataset.g === ancre)) choisir(ancre, false);
   }
   document.addEventListener('astro:page-load', init);
 

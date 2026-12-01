@@ -37,6 +37,10 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
 
 <Base titre={`S'entraîner — ${d.titre}`} description={`Quiz et test blanc : ${d.titre}`}>
   <div style={styleCouleur(couleur)} data-entrainement>
+    <script is:inline>
+      // Lancement direct d'un quiz : on masque le menu avant le premier affichage
+      if (/[?&]mode=(quiz|test)\b/.test(location.search)) document.currentScript.parentElement.classList.add('demarrage');
+    </script>
     <script type="application/json" data-quiz set:html={donnees} />
 
     <nav class="crumbs" aria-label="Fil d'Ariane">
@@ -175,6 +179,8 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
 </Base>
 
 <script>
+  import { transition } from '../../../lib/anim';
+
   type Q = {
     id: string; type: 'qcm' | 'saisie'; theme: string; question: string; code?: string; explication: string;
     choix?: string[]; reponse?: number | number[];
@@ -222,15 +228,24 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
     const parId = (id: string) => [...D.quiz, ...D.test].find((q) => q.id === id)!;
     const bonnes = (q: Q) => (Array.isArray(q.reponse) ? q.reponse : [q.reponse!]);
 
+    // Animations : désactivées pendant l'ouverture de la page (pas de flash), actives ensuite
+    let anime = false;
+    const changer = (maj: () => void, type: 'ecran' | 'suivant') =>
+      anime ? transition(maj, type, type === 'ecran' ? racine : null) : (maj(), Promise.resolve());
+
     function ecran(nom: string) {
       racine.querySelectorAll<HTMLElement>('[data-ecran]').forEach((e) => (e.hidden = e.dataset.ecran !== nom));
+      racine.classList.remove('demarrage');
       // Pendant les questions : mode concentration (barre d'onglets mobile masquée)
       document.documentElement.classList.toggle('quiz-actif', nom === 'question');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0); // instantané : se fait pendant le fondu, invisible
     }
 
     // ---------------- Menu ----------------
     function menu() {
+      changer(() => { remplirMenu(); ecran('menu'); }, 'ecran');
+    }
+    function remplirMenu() {
       for (const m of ['quiz', 'test'] as const) {
         const carte = $(`[data-mode-carte="${m}"]`);
         const p = lire(m);
@@ -252,7 +267,6 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
           return `<li><div class="row"><div><div class="row-title">${NOMS[x.mode as 'quiz' | 'test']}</div><div class="row-meta"><span class="muted" style="font-size:12.5px">${date}</span></div></div><span class="row-side"><b class="niv ${pct >= 80 ? 'ok' : pct >= 50 ? 'moyen' : 'ko'}">${x.score}/${x.total} · ${pct} %</b></span></div></li>`;
         })
         .join('');
-      ecran('menu');
     }
 
     function demarrer(m: 'quiz' | 'test', neuf: boolean) {
@@ -271,8 +285,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         ecrire(m, partie);
       }
       t0 = Date.now();
-      afficherQuestion();
-      ecran('question');
+      changer(() => { afficherQuestion(); ecran('question'); }, 'ecran');
     }
 
     function sauver() {
@@ -300,10 +313,6 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       $('[data-valider]').hidden = false;
       $<HTMLButtonElement>('[data-valider]').disabled = true;
       $('[data-suivante]').hidden = true;
-      const carte = $('[data-qcard]');
-      carte.classList.remove('q-in');
-      void carte.offsetWidth;
-      carte.classList.add('q-in');
 
       const zoneChoix = $('[data-q-choix]');
       const zoneSaisie = $('[data-q-saisie]');
@@ -399,7 +408,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       partie.repondu = false;
       sauver();
       if (partie.index >= partie.ordre.length) return terminer();
-      afficherQuestion();
+      changer(() => afficherQuestion(), 'suivant');
     }
 
     // ---------------- Résultats ----------------
@@ -473,8 +482,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         li.querySelector('.er-ex')!.textContent = q.explication;
         ol.appendChild(li);
       }
-      ecran('resultats');
-      celebrer(pct);
+      changer(() => ecran('resultats'), 'ecran').then(() => celebrer(pct));
     }
 
     // ---------------- Confettis / petite pluie ----------------
@@ -569,8 +577,12 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
 
     // Lien direct depuis la page du cours : ?mode=quiz ou ?mode=test
     const m = new URLSearchParams(location.search).get('mode');
-    menu();
+    remplirMenu();
     if (m === 'quiz' || m === 'test') demarrer(m, false);
+    else ecran('menu');
+    anime = true;
+    // Les tuiles n'ont l'effet d'apparition qu'à l'ouverture (les écrans suivants ont leur propre transition)
+    requestAnimationFrame(() => setTimeout(() => racine.classList.add('vu'), 700));
   }
   document.addEventListener('astro:page-load', init);
 </script>

@@ -25,6 +25,10 @@ const titreComplet = titre ? `${titre} · ${SITE.nom}` : SITE.nom;
 const chemin = Astro.url.pathname;
 const actif = (cle?: string) => (cle ? chemin.startsWith(url(cle + '/')) : chemin === url());
 const icones = { cours: BookOpen, tp: FlaskConical, cr: FileText, notes: NotebookPen };
+// Navigation entre pages : l'ancienne page s'efface vite, la nouvelle monte doucement
+const sortie = { name: 'vtSortie', duration: '140ms', easing: 'cubic-bezier(.4,0,1,1)', fillMode: 'both' };
+const entree = { name: 'vtEntree', duration: '320ms', easing: 'cubic-bezier(.2,.7,.2,1)', fillMode: 'both' };
+const animPage = { forwards: { old: sortie, new: entree }, backwards: { old: sortie, new: entree } };
 const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null;
 ---
 
@@ -82,7 +86,7 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'sho
       </div>
     </header>
 
-    <main class="wrap" transition:animate="fade">
+    <main class="wrap" transition:animate={animPage}>
       <slot />
     </main>
 
@@ -113,11 +117,14 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'sho
 </html>
 
 <script>
+  import { transition } from '../lib/anim';
   document.addEventListener('astro:page-load', () => {
     document.querySelector('.theme-toggle')?.addEventListener('click', () => {
       const sombre = !document.documentElement.classList.contains('dark');
-      document.documentElement.classList.toggle('dark', sombre);
-      localStorage.setItem('theme', sombre ? 'dark' : 'light');
+      transition(() => {
+        document.documentElement.classList.toggle('dark', sombre);
+        localStorage.setItem('theme', sombre ? 'dark' : 'light');
+      }, 'theme');
     });
   });
 </script>
