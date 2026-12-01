@@ -1,1 +1,40 @@
-{ "majLe": null, "devoirs": [] }
+{
+  "majLe": "2026-12-01T18:43:38.025Z",
+  "devoirs": [
+    {
+      "id": "147#T0PmizTUDENy6txRxbknmSWIYpvjMwU6N60_wNZcyPE",
+      "matiere": "MATHEMATIQUES",
+      "pour": "2026-11-29T23:00:00.000Z",
+      "description": "Exercices donné en classe",
+      "couleur": "#F2ED82"
+    },
+    {
+      "id": "147#tNoEPFR8KjPdczgjvQYcTXCHKj8V3VLC1HxxWXnwx7w",
+      "matiere": "MATHEMATIQUES",
+      "pour": "2026-12-06T23:00:00.000Z",
+      "description": "DEVOIR MAISON : Les questions 3; 5 et 6 de l'exercice 3 puis les questions 4;5 et 6 de l'exercice 2",
+      "couleur": "#F2ED82"
+    },
+    {
+      "id": "147#Di249Kxj1_vhDpWvOs16EJfKz5qLTAbkNrb9J0iFuDc",
+      "matiere": "PHYSIQUE-CHIMIE",
+      "pour": "2026-12-07T23:00:00.000Z",
+      "description": "Rédaction Finir le diagramme de Bode",
+      "couleur": "#7CB927"
+    },
+    {
+      "id": "147#cmD6ROlo8CY3e1etuyg82xpi7ZdNBk4SYAYe8mT_bws",
+      "matiere": "ENS.SPEC. EN ANGLAIS",
+      "pour": "2026-12-14T23:00:00.000Z",
+      "description": "Power Point en binôme (au maximum) sur une technologie de paratage en fichier déployable rapidement en salle de cours par exemple.\n\n- Décrire la technologie (points clefs)\n\n- Ce que la personne qui dépose doit faire (quel logiciel, etc).\n\n- Ce qu&#039;un utiilsateur doit faire (etc).\n\n- Aborder le point de vue de la sécurité (gestion des accès -> qui y a accès et des droits -> qu&#039;est ce que la personne peut faire).\n\n- Un exemple d&#039;outils (nom, configuration, comment on gère les points demandés).\n\n-- Avantages et inconvénients de cette solution.\n\nEn anglais, bien sûr !",
+      "couleur": "#FFED00"
+    },
+    {
+      "id": "147#2xnPfOpRqegsbrlaY3YpIQJXqMfteb5Q8R5r_7cyRVo",
+      "matiere": "PHYSIQUE-CHIMIE",
+      "pour": "2026-12-14T23:00:00.000Z",
+      "description": "Révision Evaluation programme évaluation précédente + Bode",
+      "couleur": "#7CB927"
+    }
+  ]
+}
