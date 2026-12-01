@@ -3,7 +3,7 @@
 // Progression sauvegardée dans le navigateur (localStorage) : on peut quitter et reprendre.
 import { getCollection, getEntry } from 'astro:content';
 import {
-  ChevronRight, Zap, Target, Play, RotateCcw, X, Check, ArrowRight, BookOpenText, TrendingUp, History,
+  ChevronRight, Zap, Target, Play, RotateCcw, X, Check, ArrowRight, BookOpenText, TrendingUp, History, CloudDrizzle, Sprout,
 } from '@lucide/astro';
 import Base from '../../../layouts/Base.astro';
 import ProfIcone from '../../../components/ProfIcone.astro';
@@ -138,6 +138,11 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
           <div class="res-big"><span data-res-pct></span><small>%</small></div>
           <p class="mono muted" data-res-detail></p>
           <p class="res-verdict" data-res-verdict></p>
+          <div class="meteo" data-meteo hidden aria-hidden="true">
+            <span class="nuage"><CloudDrizzle size={30} stroke-width={1.6} /></span>
+            <span class="pluie"></span>
+            <span class="pousse"><Sprout size={26} stroke-width={1.8} /><em>Ça va pousser.</em></span>
+          </div>
           <div class="mode-actions">
             <button type="button" class="btn btn-ink" data-refaire><RotateCcw size={15} stroke-width={2} />Refaire</button>
             <button type="button" class="btn btn-ghost" data-menu>Menu</button>
@@ -219,6 +224,8 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
 
     function ecran(nom: string) {
       racine.querySelectorAll<HTMLElement>('[data-ecran]').forEach((e) => (e.hidden = e.dataset.ecran !== nom));
+      // Pendant les questions : mode concentration (barre d'onglets mobile masquée)
+      document.documentElement.classList.toggle('quiz-actif', nom === 'question');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -383,7 +390,8 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       fb.appendChild(ex);
       $('[data-valider]').hidden = true;
       $('[data-suivante]').hidden = false;
-      $('[data-suivante]').focus();
+      $('[data-suivante]').focus({ preventScroll: true });
+      requestAnimationFrame(() => fb.scrollIntoView({ behavior: 'smooth', block: 'center' }));
     }
 
     function suivante() {
@@ -415,13 +423,14 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
 
       $('[data-res-mode]').textContent = NOMS[mode];
       $('[data-res-pct]').textContent = String(pct);
+      $('[data-res-pct]').parentElement!.classList.toggle('bas', pct < 50);
       const min = Math.max(1, Math.round(partie.ecoule / 60000));
       $('[data-res-detail]').textContent = `${score} / ${total} bonnes réponses · ${min} min`;
       $('[data-res-verdict]').textContent =
         pct >= 90 ? 'Excellent, ce chapitre est maîtrisé.'
-        : pct >= 70 ? 'Bien. Encore quelques points à consolider.'
-        : pct >= 50 ? 'C\'est en route, mais il faut retravailler certaines parties.'
-        : 'Reprends le cours avant de recommencer.';
+        : pct >= 70 ? 'Bien joué. Encore quelques points à consolider.'
+        : pct >= 50 ? 'C\'est en route : retravaille les parties en orange et en rouge.'
+        : 'Pas grave : chaque erreur te montre quoi revoir. Reprends les points en rouge, puis retente.';
 
       const liste = Object.entries(themes).map(([k, v]) => ({ k, ...v, taux: v.ok / v.n, titre: D.themes[k]?.titre ?? k, ancre: D.themes[k]?.ancre }));
       liste.sort((a, b) => a.taux - b.taux);
@@ -465,6 +474,61 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         ol.appendChild(li);
       }
       ecran('resultats');
+      celebrer(pct);
+    }
+
+    // ---------------- Confettis / petite pluie ----------------
+    function celebrer(pct: number) {
+      const meteo = $('[data-meteo]');
+      meteo.hidden = true;
+      meteo.querySelectorAll('.goutte').forEach((g) => g.remove());
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (pct >= 70) return confettis(pct >= 90 ? 220 : 140);
+      if (pct < 50) {
+        // Pluie douce, puis une pousse : « ça va pousser »
+        meteo.hidden = false;
+        meteo.classList.remove('jouer');
+        for (let i = 0; i < 18; i++) {
+          const g = document.createElement('i');
+          g.className = 'goutte';
+          g.style.left = `${8 + Math.random() * 84}%`;
+          g.style.animationDelay = `${Math.random() * 1.4}s`;
+          meteo.querySelector('.pluie')!.appendChild(g);
+        }
+        void meteo.offsetWidth;
+        meteo.classList.add('jouer');
+      }
+    }
+    function confettis(n: number) {
+      const c = document.createElement('canvas');
+      c.className = 'confettis';
+      document.body.appendChild(c);
+      const ctx = c.getContext('2d')!;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      const W = (c.width = innerWidth * dpr), H = (c.height = innerHeight * dpr);
+      const couleurs = ['#30a46c', '#0090ff', '#ffc53d', '#e54d2e', '#8e4ec6', '#12a594', '#d6409f'];
+      const p = Array.from({ length: n }, () => ({
+        x: W / 2 + (Math.random() - 0.5) * W * 0.3, y: H * 0.35,
+        vx: (Math.random() - 0.5) * 26 * dpr, vy: (-Math.random() * 22 - 8) * dpr,
+        r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.35,
+        w: (6 + Math.random() * 6) * dpr, h: (3 + Math.random() * 4) * dpr,
+        c: couleurs[(Math.random() * couleurs.length) | 0],
+      }));
+      const t0 = performance.now();
+      (function frame(t: number) {
+        const age = t - t0;
+        ctx.clearRect(0, 0, W, H);
+        ctx.globalAlpha = Math.max(0, 1 - Math.max(0, age - 2200) / 900);
+        for (const q of p) {
+          q.vy += 0.55 * dpr; q.vx *= 0.985; q.vy *= 0.985;
+          q.x += q.vx; q.y += q.vy; q.r += q.vr;
+          ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.r);
+          ctx.fillStyle = q.c; ctx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h * Math.abs(Math.cos(q.r * 2)));
+          ctx.restore();
+        }
+        if (age < 3100) requestAnimationFrame(frame);
+        else c.remove();
+      })(t0);
     }
 
     // ---------------- Événements ----------------
@@ -498,7 +562,10 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       if (n >= 1 && n <= boutons.length) boutons[n - 1].click();
     };
     document.addEventListener('keydown', clavier);
-    document.addEventListener('astro:before-swap', () => document.removeEventListener('keydown', clavier), { once: true });
+    document.addEventListener('astro:before-swap', () => {
+      document.removeEventListener('keydown', clavier);
+      document.documentElement.classList.remove('quiz-actif');
+    }, { once: true });
 
     // Lien direct depuis la page du cours : ?mode=quiz ou ?mode=test
     const m = new URLSearchParams(location.search).get('mode');

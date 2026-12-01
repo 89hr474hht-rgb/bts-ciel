@@ -90,7 +90,7 @@ const lienEntrainement = url(`cours/${entree.id}/entrainement/`);
             <button role="tab" type="button" data-mode="resume" aria-selected="true"><AlignLeft size={15} stroke-width={2} />Résumé</button>
             <button role="tab" type="button" data-mode="complet" aria-selected="false"><BookOpenText size={15} stroke-width={2} />Cours complet</button>
           </div>
-          {quiz && <a class="btn btn-ink btn-sm" href={lienEntrainement}><Target size={15} stroke-width={2} />S'entraîner</a>}
+          {quiz && <a class="btn btn-ink btn-sm" href={lienEntrainement} aria-label="S'entraîner"><Target size={15} stroke-width={2} /><span class="lbl">S'entraîner</span></a>}
         </div>
 
         <article class="tile prose reveal" style="--i:3" data-cours>
@@ -205,7 +205,16 @@ const lienEntrainement = url(`cours/${entree.id}/entrainement/`);
       boutons.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
       if (memoriser) localStorage.setItem(CLE, mode);
     }
-    boutons.forEach((b) => b.addEventListener('click', () => choisir(b.dataset.mode!)));
+    boutons.forEach((b) =>
+      b.addEventListener('click', () => {
+        if (b.getAttribute('aria-selected') === 'true') return;
+        choisir(b.dataset.mode!);
+        // Si on lisait plus bas, on revient au début du contenu (sinon on atterrit au milieu)
+        const haut = cours.getBoundingClientRect().top;
+        const marge = zone.getBoundingClientRect().bottom + 12;
+        if (haut < marge) window.scrollTo({ top: window.scrollY + haut - marge, behavior: 'smooth' });
+      }),
+    );
 
     // Lien vers une partie du cours (sommaire, conseils du quiz) → afficher le cours complet
     function suivreAncre() {
