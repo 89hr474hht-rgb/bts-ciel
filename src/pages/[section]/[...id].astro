@@ -1,68 +1,125 @@
 ---
 import { render } from 'astro:content';
+import { ChevronRight, ChevronLeft, Download, Paperclip, Info } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
 import { SECTIONS, SECTION_KEYS, type SectionKey } from '../../site.config';
-import { entrees, couleurMatiere, fichierUrl, fmt, url } from '../../lib/utils';
+import {
+  entrees, lienEntree, matiere, styleMatiere, fichierUrl, tailleFichier, extension, fmt, url,
+} from '../../lib/utils';
 
 export async function getStaticPaths() {
   const chemins = [];
   for (const section of SECTION_KEYS) {
-    for (const entree of await entrees(section)) {
-      chemins.push({ params: { section, id: entree.id }, props: { entree } });
-    }
+    const liste = await entrees(section);
+    if (section === 'tp') liste.sort((a, b) => (a.data.numero ?? 999) - (b.data.numero ?? 999));
+    liste.forEach((entree, i) => {
+      chemins.push({
+        params: { section, id: entree.id },
+        props: { entree, prec: liste[i - 1] ?? null, suiv: liste[i + 1] ?? null },
+      });
+    });
   }
   return chemins;
 }
 
 const section = Astro.params.section as SectionKey;
-const { entree } = Astro.props as { entree: any };
+const { entree, prec, suiv } = Astro.props as { entree: any; prec: any; suiv: any };
 const d = entree.data;
+const m = matiere(d.matiere);
 const { Content } = await render(entree);
-const ext = (chemin: string) => chemin.split('.').pop()?.slice(0, 4) ?? '';
+const aDuTexte = Boolean(entree.body?.trim());
+const titreCourt = (e: any) => e.data.titre;
 ---
 
 <Base titre={d.titre} description={d.resume}>
-  <nav class="fil">
-    <a href={url(section + '/')}>← {SECTIONS[section].titre}</a>
+  <nav class="crumbs" aria-label="Fil d'Ariane">
+    <a href={url()}>Accueil</a>
+    <ChevronRight size={14} />
+    <a href={url(section + '/')}>{SECTIONS[section].titre}</a>
+    <ChevronRight size={14} />
+    <span>{d.numero != null ? `TP ${d.numero}` : d.titre}</span>
   </nav>
-  <div class="page-head">
-    <span class="matiere">
-      <span class="dot" style={`background:${couleurMatiere(d.matiere)}`} />
-      {d.matiere}
-    </span>
-    <h1>{d.titre}</h1>
-    {d.resume && <p>{d.resume}</p>}
-  </div>
 
-  <div class="doc-page">
-    <article class="card prose">
-      <Content />
-    </article>
-    <aside class="stack">
+  <header class="doc-head reveal" style={styleMatiere(d.matiere)}>
+    <span class="subj">{m.nom}</span>
+    <h1>{d.titre}</h1>
+    {d.resume && <p class="lead">{d.resume}</p>}
+    <div class="doc-meta">
+      <span class="tag mono">{fmt(d.date, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+      {d.version && <span class="tag">{d.version === 'original' ? 'Sujet original' : d.version}</span>}
+      {d.tags.map((t: string) => <span class="tag">#{t}</span>)}
+    </div>
+  </header>
+
+  <div class="doc-grid">
+    <div>
+      {
+        aDuTexte ? (
+          <article class="tile prose reveal" style="--i:1">
+            <Content />
+          </article>
+        ) : (
+          <div class="tile empty reveal" style="--i:1">Tout est dans les fichiers joints.</div>
+        )
+      }
+      {
+        (prec || suiv) && (
+          <nav class="pager" aria-label="Navigation entre documents">
+            {prec && (
+              <a class="tile" href={lienEntree(section, prec.id)}>
+                <span class="l"><ChevronLeft size={14} />Précédent</span>
+                <span class="t">{titreCourt(prec)}</span>
+              </a>
+            )}
+            {suiv && (
+              <a class="tile next" href={lienEntree(section, suiv.id)}>
+                <span class="l">Suivant<ChevronRight size={14} /></span>
+                <span class="t">{titreCourt(suiv)}</span>
+              </a>
+            )}
+          </nav>
+        )
+      }
+    </div>
+
+    <aside class="doc-aside">
       {
         d.fichiers.length > 0 && (
-          <section class="card">
-            <div class="card-head"><h2>Fichiers</h2></div>
-            <ul class="fichiers">
-              {d.fichiers.map((f: any) => (
-                <li>
-                  <a href={fichierUrl(f.chemin)} download>
-                    <span class="ext">{ext(f.chemin)}</span>
-                    {f.nom}
-                  </a>
-                </li>
-              ))}
+          <section class="tile reveal" style="--i:2">
+            <div class="tile-head" style="margin-bottom:12px">
+              <h2 class="tile-title"><Paperclip size={16} stroke-width={1.9} />Fichiers</h2>
+              <span class="tag mono">{d.fichiers.length}</span>
+            </div>
+            <ul class="files">
+              {d.fichiers.map((f: any) => {
+                const ext = extension(f.chemin);
+                const taille = tailleFichier(f.chemin);
+                return (
+                  <li>
+                    <a class="file" href={fichierUrl(f.chemin)} download data-astro-reload>
+                      <span class:list={['ft', ext]}>{ext.slice(0, 4)}</span>
+                      <span>
+                        <span class="fn">{f.nom}</span>
+                        {taille && <span class="fs" style="display:block">{taille}</span>}
+                      </span>
+                      <Download class="go" size={17} stroke-width={2} />
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )
       }
-      <section class="card">
-        <dl class="infos">
-          <dt>Date</dt>
-          <dd>{fmt(d.date, { day: 'numeric', month: 'long', year: 'numeric' })}</dd>
-          {d.numero != null && (<><dt>TP</dt><dd>n° {d.numero}</dd></>)}
-          {d.version && (<><dt>Version</dt><dd>{d.version}</dd></>)}
-          {d.tags.length > 0 && (<><dt>Mots-clés</dt><dd>{d.tags.join(', ')}</dd></>)}
+      <section class="tile reveal" style="--i:3">
+        <div class="tile-head" style="margin-bottom:12px">
+          <h2 class="tile-title"><Info size={16} stroke-width={1.9} />Infos</h2>
+        </div>
+        <dl class="facts">
+          <dt>Matière</dt><dd>{m.nom}</dd>
+          <dt>Rubrique</dt><dd>{SECTIONS[section].titre}</dd>
+          {d.numero != null && (<><dt>Numéro</dt><dd>TP {d.numero}</dd></>)}
+          <dt>Date</dt><dd>{fmt(d.date, { day: 'numeric', month: 'short', year: 'numeric' })}</dd>
         </dl>
       </section>
     </aside>

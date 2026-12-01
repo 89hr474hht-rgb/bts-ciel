@@ -1,68 +1,89 @@
 ---
+import { BookOpen, FlaskConical, FileText, NotebookPen, ArrowDown, Clock } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
+import Maintenant from '../components/Maintenant.astro';
 import Edt from '../components/Edt.astro';
 import AFaire from '../components/AFaire.astro';
-import { SITE, SECTIONS, SECTION_KEYS } from '../site.config';
-import { entrees, lienEntree, couleurMatiere, fmt, url } from '../lib/utils';
+import { SECTIONS, SECTION_KEYS } from '../site.config';
+import { entrees, lienEntree, matiere, styleMatiere, fmt, url } from '../lib/utils';
+import devoirs from '../data/devoirs.json';
 
-const tout = (
-  await Promise.all(SECTION_KEYS.map(async (s) => (await entrees(s)).map((e) => ({ s, e }))))
-).flat();
-const recents = tout.sort((a, b) => b.e.data.date - a.e.data.date).slice(0, 8);
-const compte = Object.fromEntries(
-  await Promise.all(SECTION_KEYS.map(async (s) => [s, (await entrees(s)).length])),
-);
+const parSection = Object.fromEntries(await Promise.all(SECTION_KEYS.map(async (s) => [s, await entrees(s)])));
+const tout = SECTION_KEYS.flatMap((s) => parSection[s].map((e: any) => ({ s, e })));
+const recents = [...tout].sort((a, b) => b.e.data.date - a.e.data.date).slice(0, 5);
+const icones = { cours: BookOpen, tp: FlaskConical, cr: FileText, notes: NotebookPen };
+const pl = (n: number) => (n > 1 ? 's' : '');
+const sousTitres = {
+  cours: (n: number) => (n ? `${n} cours` : 'Bientôt'),
+  tp: (n: number) => (n ? 'Sujets + fichiers' : 'Bientôt'),
+  cr: (n: number) => (n ? `${n} compte${pl(n)} rendu${pl(n)}` : 'Bientôt'),
+  notes: (n: number) => (n ? `${n} note${pl(n)}` : 'Hors Pronote'),
+};
 ---
 
 <Base>
-  <div class="page-head">
-    <h1>{SITE.nom}</h1>
-    <p>{SITE.sousTitre}</p>
-  </div>
+  <div class="bento">
+    <Maintenant aFaire={devoirs.devoirs.length} nbTp={parSection.tp.length} nbDocs={tout.length} />
+    <AFaire />
+    <Edt />
 
-  <div class="grid-accueil">
-    <div class="stack">
-      <Edt />
-      <section class="card">
-        <div class="card-head"><h2>Derniers ajouts</h2></div>
-        {
-          recents.length === 0 ? (
-            <p class="empty">Aucun document pour l'instant.</p>
-          ) : (
-            <ul class="recent">
-              {recents.map(({ s, e }) => (
-                <li>
-                  <a href={lienEntree(s, e.id)}>
-                    <span class="dot" style={`background:${couleurMatiere(e.data.matiere)}`} />
-                    <span class="titre">{e.data.titre}</span>
-                    <span class="pill">{SECTIONS[s].titre}</span>
-                    <span class="muted small">{fmt(e.data.date, { day: 'numeric', month: 'short' })}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      </section>
-    </div>
+    {
+      SECTION_KEYS.map((s, i) => {
+        const I = icones[s];
+        const n = parSection[s].length;
+        return (
+          <a class="tile sect span-3 reveal" style={`--i:${3 + i}`} href={url(s + '/')}>
+            <span class="sect-ico"><I size={19} stroke-width={1.8} /></span>
+            <div class="sect-bottom">
+              <div>
+                <h3>{SECTIONS[s].titre}</h3>
+                <p class="sub">{sousTitres[s](n)}</p>
+              </div>
+              <span class="count">{String(n).padStart(2, '0')}</span>
+            </div>
+          </a>
+        );
+      })
+    }
 
-    <div class="stack">
-      <AFaire />
-      <section class="card">
-        <div class="card-head"><h2>Rubriques</h2></div>
-        <ul class="recent">
-          {
-            SECTION_KEYS.map((s) => (
+    <section class="tile span-8 reveal" style="--i:7">
+      <div class="tile-head">
+        <h2 class="tile-title"><Clock size={17} stroke-width={1.9} />Derniers ajouts</h2>
+      </div>
+      {
+        recents.length === 0 ? (
+          <div class="empty">Aucun document pour l'instant.</div>
+        ) : (
+          <ul class="rows">
+            {recents.map(({ s, e }) => (
               <li>
-                <a href={url(s + '/')}>
-                  <span class="titre">{SECTIONS[s].titre}</span>
-                  <span class="muted small">{compte[s]}</span>
+                <a class="row" href={lienEntree(s, e.id)}>
+                  <div style="min-width:0">
+                    <div class="row-title">{e.data.titre}</div>
+                    <div class="row-meta" style={styleMatiere(e.data.matiere)}>
+                      <span class="subj">{matiere(e.data.matiere).nom}</span>
+                      <span class="tag">{SECTIONS[s].court}</span>
+                    </div>
+                  </div>
+                  <span class="row-side">{fmt(e.data.date, { day: '2-digit', month: 'short' })}</span>
                 </a>
               </li>
-            ))
-          }
-        </ul>
-      </section>
-    </div>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    <a class="tile dl-tile span-4 reveal" style="--i:8" href={url('fichiers/tp/TP1-a-TP6.zip')} download="TP1-a-TP6.zip" data-astro-reload>
+      <span class="eyebrow">Archive .zip</span>
+      <div>
+        <h3>Tous les TP,<br />d'un coup.</h3>
+        <p style="margin-top:8px">Sujets et fichiers des TP 1 à 6, rangés par dossier.</p>
+      </div>
+      <div class="dl-ico">
+        <span><ArrowDown size={20} stroke-width={2} /></span>
+        TP1-a-TP6.zip
+      </div>
+    </a>
   </div>
 </Base>

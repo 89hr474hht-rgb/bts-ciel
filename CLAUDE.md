@@ -30,7 +30,11 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - Fichiers : `chemin` est relatif à `public/fichiers/` (ex. `tp/tp4-vlan-original.pdf`).
 - TP mis à jour : garder l'original dans `fichiers:` et ajouter la nouvelle version ;
   mettre `version:` (ex. `"v2 — corrigée"`). Ne pas supprimer l'original.
-- Garder les mêmes noms de matières partout (la couleur dépend du nom).
+- Matières : la liste (nom affiché, couleur Radix, alias Pronote) est dans `MATIERES` de
+  `src/site.config.ts`. Utiliser un de ces noms dans `matiere:` ; ajouter un alias si besoin.
+- Design : Geist / Geist Mono (Fontsource), couleurs Radix (`sand` + une couleur par matière),
+  icônes Lucide (`@lucide/astro`). Pas de dégradés, pas d'emoji, tuiles `.tile`. Les scripts
+  des pages s'exécutent sur `astro:page-load` (transitions de page activées).
 - `src/data/edt.json` et `src/data/devoirs.json` sont **générés** par la synchro Pronote : ne pas les éditer.
 
 ## Ajout manuel (manuel.yaml)

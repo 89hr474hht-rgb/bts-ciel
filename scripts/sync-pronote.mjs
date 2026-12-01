@@ -15,6 +15,10 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as pronote from '@blockshub/pawnote-lts';
 
+// pawnote interprète les horaires Pronote dans le fuseau de la machine : on force Paris
+// (sinon un serveur en UTC, comme GitHub Actions, décale tout d'une heure).
+process.env.TZ = 'Europe/Paris';
+
 const RACINE = new URL('..', import.meta.url);
 const FICHIER_SESSION = new URL('.pronote/session.json', RACINE);
 const FICHIER_EDT = new URL('src/data/edt.json', RACINE);

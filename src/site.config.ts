@@ -7,25 +7,59 @@ export const SITE = {
 export const SECTIONS = {
   cours: {
     titre: 'Cours',
+    court: 'Cours',
     dossier: 'cours',
-    description: 'Les cours, matière par matière.',
+    icone: 'cours',
+    description: 'Les cours, rangés par matière.',
+    vide: 'Les cours arrivent bientôt.',
   },
   tp: {
-    titre: 'TP',
+    titre: 'Travaux pratiques',
+    court: 'TP',
     dossier: 'tp',
-    description: 'Les sujets de TP originaux et leurs versions mises à jour.',
+    icone: 'tp',
+    description: 'Les sujets de TP et leurs fichiers, prêts à télécharger.',
+    vide: 'Aucun TP pour le moment.',
   },
   cr: {
     titre: 'Comptes rendus',
+    court: 'CR',
     dossier: 'comptes-rendus',
+    icone: 'cr',
     description: 'Les comptes rendus de TP.',
+    vide: 'Aucun compte rendu pour le moment.',
   },
   notes: {
     titre: 'Notes des profs',
+    court: 'Notes',
     dossier: 'notes-profs',
+    icone: 'notes',
     description: "Ce que les profs ont dit en cours et qui n'est pas sur Pronote.",
+    vide: 'Aucune note pour le moment.',
   },
 } as const;
 
 export type SectionKey = keyof typeof SECTIONS;
 export const SECTION_KEYS = Object.keys(SECTIONS) as SectionKey[];
+
+/**
+ * Matières : nom affiché + couleur (palette Radix).
+ * `alias` = les noms tels qu'ils arrivent de Pronote ou des fichiers .md
+ * (comparés sans accents, ni casse, ni ponctuation).
+ */
+export const MATIERES = [
+  { cle: 'info', nom: 'Informatique & réseaux', court: 'Info & réseaux', couleur: 'grass',
+    alias: ['INFORMATIQUE&RESEAUX', 'Informatique', 'Réseaux', 'Informatique et réseaux'] },
+  { cle: 'maths', nom: 'Mathématiques', court: 'Maths', couleur: 'blue',
+    alias: ['MATHEMATIQUES', 'Maths'] },
+  { cle: 'physique', nom: 'Physique-chimie', court: 'Physique', couleur: 'cyan',
+    alias: ['PHYSIQUE-CHIMIE', 'Physique'] },
+  { cle: 'anglais', nom: 'Anglais', court: 'Anglais', couleur: 'tomato',
+    alias: ['ANGLAIS LV1', 'Anglais'] },
+  { cle: 'anglais-spe', nom: 'Enseignement en anglais', court: 'Ens. anglais', couleur: 'pink',
+    alias: ['ENS.SPEC. EN ANGLAIS'] },
+  { cle: 'cge', nom: 'Culture générale', court: 'Culture G.', couleur: 'violet',
+    alias: ['CULTURE GENE.ET EXPR', 'Culture générale et expression'] },
+  { cle: 'ap', nom: 'Accompagnement perso.', court: 'AP', couleur: 'amber',
+    alias: ['ACCOMPAGNEMT. PERSO.', 'Accompagnement personnalisé'] },
+] as const;

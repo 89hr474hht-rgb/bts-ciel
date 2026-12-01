@@ -1,7 +1,20 @@
 ---
+// Polices (auto-hébergées, pas de Google Fonts)
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+// Couleurs Radix (clair + sombre)
+import '@radix-ui/colors/sand.css';
+import '@radix-ui/colors/sand-dark.css';
+import '@radix-ui/colors/sand-alpha.css';
+import '@radix-ui/colors/sand-dark-alpha.css';
+import '../styles/colors.css';
 import '../styles/global.css';
+
+import { ClientRouter } from 'astro:transitions';
+import { House, BookOpen, FlaskConical, FileText, NotebookPen, Download, Sun, Moon } from '@lucide/astro';
 import { SITE, SECTIONS, SECTION_KEYS } from '../site.config';
-import { url } from '../lib/utils';
+import { url, fmt } from '../lib/utils';
+import edt from '../data/edt.json';
 
 interface Props {
   titre?: string;
@@ -10,52 +23,105 @@ interface Props {
 const { titre, description = SITE.sousTitre } = Astro.props;
 const titreComplet = titre ? `${titre} · ${SITE.nom}` : SITE.nom;
 const chemin = Astro.url.pathname;
-const actif = (cle: string) => chemin.startsWith(url(cle + '/')) || chemin === url(cle);
+const actif = (cle?: string) => (cle ? chemin.startsWith(url(cle + '/')) : chemin === url());
+const icones = { cours: BookOpen, tp: FlaskConical, cr: FileText, notes: NotebookPen };
+const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null;
 ---
 
 <!doctype html>
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <!-- Site de classe : invisible pour les moteurs de recherche -->
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
     <meta name="googlebot" content="noindex, nofollow" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="color-scheme" content="light dark" />
     <title>{titreComplet}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#f9f9f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
+    <script is:inline>
+      // Thème avant l'affichage (évite le flash) — choix mémorisé, sinon celui du système
+      (function () {
+        const appliquer = () => {
+          const t = localStorage.getItem('theme');
+          const sombre = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.classList.toggle('dark', sombre);
+        };
+        appliquer();
+        document.addEventListener('astro:after-swap', appliquer);
+      })();
+    </script>
+    <ClientRouter fallback="swap" />
   </head>
   <body>
     <header class="topbar">
       <div class="wrap topbar-inner">
-        <a class="brand" href={url()}>
-          <img src={url('favicon.svg')} alt="" width="28" height="28" />
-          <span>{SITE.nom}</span>
+        <a class="brand" href={url()} aria-label="Accueil BTS CIEL">
+          <span class="brand-mark" aria-hidden="true">CL</span>
+          <span>BTS <span class="brand-sub">CIEL</span></span>
         </a>
-        <nav aria-label="Sections">
-          <a href={url()} aria-current={chemin === url() ? 'page' : undefined}>Accueil</a>
+        <nav class="nav" aria-label="Rubriques">
+          <a href={url()} aria-current={actif() ? 'page' : undefined}>Accueil</a>
           {
             SECTION_KEYS.map((cle) => (
               <a href={url(cle + '/')} aria-current={actif(cle) ? 'page' : undefined}>
-                {SECTIONS[cle].titre}
+                {SECTIONS[cle].court === 'TP' ? 'TP' : SECTIONS[cle].titre}
               </a>
             ))
           }
         </nav>
-        <a class="btn-dl" href={url('fichiers/tp/TP1-a-TP6.zip')} download="TP1-a-TP6.zip">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
-          Télécharger les TP
-        </a>
+        <div class="top-actions">
+          <a class="btn btn-ink btn-sm" href={url('fichiers/tp/TP1-a-TP6.zip')} download="TP1-a-TP6.zip" data-astro-reload>
+            <Download size={15} stroke-width={2.2} />
+            Télécharger les TP
+          </a>
+          <button class="icon-btn theme-toggle" type="button" aria-label="Changer de thème" title="Thème clair / sombre">
+            <Sun class="sun" size={18} stroke-width={1.8} />
+            <Moon class="moon" size={18} stroke-width={1.8} />
+          </button>
+        </div>
       </div>
     </header>
-    <main class="wrap">
+
+    <main class="wrap" transition:animate="fade">
       <slot />
     </main>
-    <footer class="wrap footer">
-      <span>{SITE.nom} — site de classe, non référencé.</span>
-      <span>Emploi du temps et devoirs synchronisés depuis Pronote ; à vérifier en cas de doute.</span>
+
+    <footer class="footer">
+      <div class="wrap">
+        <span>{SITE.nom} · site de classe, non référencé</span>
+        <span>{majLe ? `Pronote synchronisé le ${majLe}` : 'Pronote pas encore synchronisé'}</span>
+      </div>
     </footer>
+
+    <nav class="tabbar" aria-label="Navigation">
+      <a href={url()} aria-current={actif() ? 'page' : undefined}>
+        <House size={21} stroke-width={1.8} />Accueil
+      </a>
+      {
+        SECTION_KEYS.map((cle) => {
+          const I = icones[cle];
+          return (
+            <a href={url(cle + '/')} aria-current={actif(cle) ? 'page' : undefined}>
+              <I size={21} stroke-width={1.8} />
+              {SECTIONS[cle].court}
+            </a>
+          );
+        })
+      }
+    </nav>
   </body>
 </html>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    document.querySelector('.theme-toggle')?.addEventListener('click', () => {
+      const sombre = !document.documentElement.classList.contains('dark');
+      document.documentElement.classList.toggle('dark', sombre);
+      localStorage.setItem('theme', sombre ? 'dark' : 'light');
+    });
+  });
+</script>

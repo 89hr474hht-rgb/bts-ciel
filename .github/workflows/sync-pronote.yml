@@ -32,6 +32,9 @@ jobs:
         run: npm run sync:pronote
         env:
           PRONOTE_SESSION: ${{ secrets.PRONOTE_SESSION }}
+          # pawnote lit les horaires Pronote dans le fuseau de la machine :
+          # sans ça, le serveur GitHub (UTC) décale tout d'une heure.
+          TZ: Europe/Paris
 
       # Pronote donne un nouveau jeton à chaque connexion : on le sauvegarde
       # dans le secret pour la prochaine synchro (nécessite SECRETS_PAT).

@@ -1,89 +1,84 @@
 ---
 import { getCollection } from 'astro:content';
+import { ListTodo, PartyPopper } from '@lucide/astro';
 import devoirsPronote from '../data/devoirs.json';
-import { isoJour, libelleJour, couleurMatiere } from '../lib/utils';
+import { isoJour, libelleJour, matiere, styleMatiere } from '../lib/utils';
 
 type Item = {
   jour: string; type: 'devoir' | 'controle' | 'info' | 'rappel';
-  matiere?: string; couleur?: string; texte: string; details?: string; source: 'Pronote' | 'Classe';
+  matiere?: string; texte: string; details?: string; source: 'Pronote' | 'Classe';
 };
 
 const items: Item[] = [];
 for (const d of devoirsPronote.devoirs as any[]) {
-  items.push({
-    jour: isoJour(new Date(d.pour)), type: 'devoir', matiere: d.matiere, couleur: d.couleur,
-    texte: d.description, source: 'Pronote',
-  });
+  items.push({ jour: isoJour(new Date(d.pour)), type: 'devoir', matiere: d.matiere, texte: d.description, source: 'Pronote' });
 }
 for (const m of await getCollection('manuel')) {
-  items.push({
-    jour: isoJour(m.data.date), type: m.data.type, matiere: m.data.matiere,
-    texte: m.data.titre, details: m.data.details, source: 'Classe',
-  });
+  items.push({ jour: isoJour(m.data.date), type: m.data.type, matiere: m.data.matiere, texte: m.data.titre, details: m.data.details, source: 'Classe' });
 }
 
-const ordreType = { controle: 0, devoir: 1, rappel: 2, info: 3 };
+const ordre = { controle: 0, devoir: 1, rappel: 2, info: 3 };
 const jours = [...new Set(items.map((i) => i.jour))].sort();
 const groupes = jours.map((jour) => ({
   jour,
-  items: items
-    .filter((i) => i.jour === jour)
-    .sort((a, b) => ordreType[a.type] - ordreType[b.type] || (a.matiere ?? '').localeCompare(b.matiere ?? '')),
+  items: items.filter((i) => i.jour === jour).sort((a, b) => ordre[a.type] - ordre[b.type]),
 }));
 const libelles = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel', info: 'Info' };
 ---
 
-<section class="card" id="a-faire">
-  <div class="card-head">
-    <h2>À faire & infos</h2>
-    <span class="muted small" id="a-faire-compte"></span>
+<section class="tile span-4 row-2 reveal" style="--i:1" data-afaire>
+  <div class="tile-head">
+    <h2 class="tile-title"><ListTodo size={17} stroke-width={1.9} />À faire</h2>
+    <span class="tag mono" data-compte></span>
   </div>
-  <div id="a-faire-liste">
-    {
-      groupes.map((g) => (
-        <div class="todo-jour" data-jour={g.jour}>
-          <h3 data-libelle={libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}>
-            {libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}
-          </h3>
-          <ul class="todo">
-            {g.items.map((i) => (
-              <li style={i.matiere ? `--c:${couleurMatiere(i.matiere, i.couleur)}` : undefined}>
-                <div class="ligne">
-                  {i.matiere ? (
-                    <span class="matiere">
-                      <span class="dot" style={`background:${couleurMatiere(i.matiere, i.couleur)}`} />
-                      {i.matiere}
-                    </span>
-                  ) : (
-                    <span class="matiere">{i.source === 'Classe' ? 'Classe' : ''}</span>
-                  )}
-                  <span class={`pill ${i.type}`}>{libelles[i.type]}</span>
-                </div>
-                <p>{i.texte}</p>
-                {i.details && <p class="details">{i.details}</p>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))
-    }
+  {
+    groupes.map((g) => (
+      <div class="todo-day" data-jour={g.jour}>
+        <h4 data-libelle={libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}>
+          {libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}
+        </h4>
+        <ul class="todo">
+          {g.items.map((i) => (
+            <li style={i.matiere ? styleMatiere(i.matiere) : undefined}>
+              <div class="top">
+                <span class="subj">{i.matiere ? matiere(i.matiere).nom : 'Vie de classe'}</span>
+                {i.type !== 'devoir' && (
+                  <span class:list={['tag', { danger: i.type === 'controle', now: i.type === 'rappel' }]}>{libelles[i.type]}</span>
+                )}
+              </div>
+              <p class:list={[{ clamp: i.source === 'Pronote' }]}>{i.texte}</p>
+              {i.details && <p class="details">{i.details}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+  <div class="empty" data-vide hidden={groupes.length > 0}>
+    <PartyPopper size={28} stroke-width={1.5} />
+    Rien à faire pour l'instant.
   </div>
-  <p class="empty" id="a-faire-vide" hidden={groupes.length > 0}>Rien à faire pour l'instant 🎉</p>
 </section>
 
 <script>
-  const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', ...o });
-  const auj = fmt({}).format(new Date());
-  const demain = fmt({}).format(new Date(Date.now() + 864e5));
-  let restants = 0;
-  document.querySelectorAll<HTMLElement>('.todo-jour').forEach((g) => {
-    const jour = g.dataset.jour!;
-    if (jour < auj) { g.hidden = true; return; }
-    restants += g.querySelectorAll('li').length;
-    const h = g.querySelector('h3')!;
-    if (jour === auj) { h.textContent = "Aujourd'hui"; g.classList.add('urgent'); }
-    else if (jour === demain) { h.textContent = 'Demain — ' + h.dataset.libelle; g.classList.add('urgent'); }
-  });
-  document.getElementById('a-faire-vide')!.hidden = restants > 0;
-  document.getElementById('a-faire-compte')!.textContent = restants ? `${restants} élément${restants > 1 ? 's' : ''}` : '';
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-afaire]');
+    if (!root) return;
+    const f = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d);
+    const auj = f(new Date());
+    const demain = f(new Date(Date.now() + 864e5));
+    let n = 0;
+    root.querySelectorAll<HTMLElement>('.todo-day').forEach((g) => {
+      const jour = g.dataset.jour!;
+      if (jour < auj) { g.hidden = true; return; }
+      n += g.querySelectorAll('li').length;
+      const h = g.querySelector('h4')!;
+      if (jour === auj) { h.textContent = "Aujourd'hui"; g.classList.add('soon'); }
+      else if (jour === demain) { h.textContent = 'Demain'; g.classList.add('soon'); }
+    });
+    root.querySelector<HTMLElement>('[data-vide]')!.hidden = n > 0;
+    root.querySelector('[data-compte]')!.textContent = String(n);
+    document.querySelectorAll('[data-stat-afaire]').forEach((e) => (e.textContent = String(n)));
+  }
+  document.addEventListener('astro:page-load', init);
 </script>

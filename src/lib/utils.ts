@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
-import { SITE, SECTIONS, type SectionKey } from '../site.config';
+import { statSync } from 'node:fs';
+import { SITE, SECTIONS, MATIERES, type SectionKey } from '../site.config';
 
 const TZ = SITE.fuseau;
 
@@ -16,6 +17,23 @@ export function fichierUrl(chemin: string): string {
   return url('fichiers/' + chemin.replace(/^\/?(fichiers\/)?/, ''));
 }
 
+/** Taille lisible d'un fichier de public/fichiers ("1,2 Mo"), ou null. */
+export function tailleFichier(chemin: string): string | null {
+  if (/^https?:\/\//.test(chemin)) return null;
+  try {
+    const o = statSync(`public/fichiers/${chemin.replace(/^\/?(fichiers\/)?/, '')}`).size;
+    if (o < 1024) return `${o} o`;
+    if (o < 1024 ** 2) return `${Math.round(o / 1024)} Ko`;
+    return `${(o / 1024 ** 2).toFixed(1).replace('.', ',')} Mo`;
+  } catch {
+    return null; // les .zip sont générés au build : la taille sera connue après
+  }
+}
+
+export function extension(chemin: string) {
+  return (chemin.split('.').pop() ?? '').toLowerCase();
+}
+
 export function fmt(d: Date, opts: Intl.DateTimeFormatOptions): string {
   return new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, ...opts }).format(d);
 }
@@ -27,9 +45,7 @@ export function isoJour(d: Date): string {
 
 /** Minutes depuis minuit, heure de Paris. */
 export function minutesParis(d: Date): number {
-  const [h, m] = fmt(d, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-    .split(':')
-    .map(Number);
+  const [h, m] = fmt(d, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).split(':').map(Number);
   return h * 60 + m;
 }
 
@@ -37,7 +53,6 @@ export function heure(d: Date): string {
   return fmt(d, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).replace(':', 'h');
 }
 
-/** Lundi de la semaine d'un jour ISO, en ISO. */
 export function lundiDe(iso: string): string {
   const d = new Date(iso + 'T12:00:00Z');
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
@@ -54,14 +69,33 @@ export function libelleJour(iso: string, opts: Intl.DateTimeFormatOptions = { we
   return fmt(new Date(iso + 'T12:00:00Z'), opts);
 }
 
-/** Couleur stable pour une matière (sauf si Pronote en fournit une). */
-export function couleurMatiere(nom = '', couleur?: string): string {
-  if (couleur) return couleur;
-  let h = 0;
-  for (const c of nom.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return `hsl(${h} 62% 48%)`;
+// --- Matières ------------------------------------------------------------------
+const normaliser = (s = '') =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+
+const INDEX = new Map<string, (typeof MATIERES)[number]>();
+for (const m of MATIERES) {
+  INDEX.set(normaliser(m.nom), m);
+  for (const a of m.alias) INDEX.set(normaliser(a), m);
 }
 
+export type Matiere = { cle: string; nom: string; court: string; couleur: string };
+
+/** Nom propre + couleur d'une matière, quel que soit le nom d'origine (Pronote, .md…). */
+export function matiere(nom = ''): Matiere {
+  const m = INDEX.get(normaliser(nom));
+  if (m) return { cle: m.cle, nom: m.nom, court: m.court, couleur: m.couleur };
+  const propre = nom.charAt(0).toUpperCase() + nom.slice(1).toLowerCase();
+  return { cle: normaliser(nom) || 'autre', nom: propre || 'Autre', court: propre || 'Autre', couleur: 'sand' };
+}
+
+/** Variables CSS pour colorer un élément selon sa matière. */
+export function styleMatiere(nom = ''): string {
+  const c = matiere(nom).couleur;
+  return `--m3:var(--${c}-a3);--m4:var(--${c}-a4);--m6:var(--${c}-a6);--m9:var(--${c}-9);--m11:var(--${c}-11)`;
+}
+
+// --- Contenus ------------------------------------------------------------------
 export async function entrees(section: SectionKey) {
   const liste = await getCollection(section as any, (e: any) => !e.data.brouillon);
   return (liste as any[]).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
