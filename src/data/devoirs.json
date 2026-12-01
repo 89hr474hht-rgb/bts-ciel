@@ -1,37 +1,48 @@
 {
-  "majLe": "2026-12-01T19:35:30.186Z",
+  "majLe": "2026-12-01T21:35:53.921Z",
   "devoirs": [
     {
-      "id": "147#VUW-R-gle0EcqbKHxQiDTuYMc6HL4FyGfBh7ekPQEgQ",
+      "id": "147#9-jOk30uprXl0DwFuihcWMZ4A7SNcOZ4NKoZnz32uaM",
       "matiere": "MATHEMATIQUES",
+      "profs": "M. EL HANDOUZ M.",
       "pour": "2026-11-29T23:00:00.000Z",
       "description": "Exercices donné en classe",
       "couleur": "#F2ED82"
     },
     {
-      "id": "147#xODcg8MZzABQ0XwMat-9SKmLIYa7aYxj19t_J-XdJTY",
+      "id": "147#1CiA6W1OGCZ-SWacKEjH56_CE11P56um2P1HNaG2XUI",
       "matiere": "MATHEMATIQUES",
+      "profs": "M. EL HANDOUZ M.",
       "pour": "2026-12-06T23:00:00.000Z",
       "description": "DEVOIR MAISON : Les questions 3; 5 et 6 de l'exercice 3 puis les questions 4;5 et 6 de l'exercice 2",
+      "fichiers": [
+        {
+          "nom": "EXO DIVERS NOMBRE COMPLEXES.pdf",
+          "chemin": "pronote/be8f25f835/EXO_DIVERS_NOMBRE_COMPLEXES.pdf"
+        }
+      ],
       "couleur": "#F2ED82"
     },
     {
-      "id": "147#p9GqP25UuVSRiYFwaGlcikH4mqO8viv-Xdt9iW_2OQ8",
+      "id": "147#NEuSeJXP3zDTBSwAlBBOQhdtDagiEY9RYKQmmzXiuUY",
       "matiere": "PHYSIQUE-CHIMIE",
+      "profs": "M. SALAMAT A.",
       "pour": "2026-12-07T23:00:00.000Z",
       "description": "Rédaction Finir le diagramme de Bode",
       "couleur": "#7CB927"
     },
     {
-      "id": "147#XxuZQf7kp9LQ3jJQEgdI68rzOvLLiPkDY4UISSk9n20",
+      "id": "147#zacC10H8znsdoF5FjimWpazZri4Lmzu4kScyCROpxYE",
       "matiere": "ENS.SPEC. EN ANGLAIS",
+      "profs": "LEROY J., KYTE R.",
       "pour": "2026-12-14T23:00:00.000Z",
       "description": "Power Point en binôme (au maximum) sur une technologie de paratage en fichier déployable rapidement en salle de cours par exemple.\n\n- Décrire la technologie (points clefs)\n\n- Ce que la personne qui dépose doit faire (quel logiciel, etc).\n\n- Ce qu&#039;un utiilsateur doit faire (etc).\n\n- Aborder le point de vue de la sécurité (gestion des accès -> qui y a accès et des droits -> qu&#039;est ce que la personne peut faire).\n\n- Un exemple d&#039;outils (nom, configuration, comment on gère les points demandés).\n\n-- Avantages et inconvénients de cette solution.\n\nEn anglais, bien sûr !",
       "couleur": "#FFED00"
     },
     {
-      "id": "147#BmAX-rP68rcUWizpCuBlKULNc3u4LoQyXdCsZ7hSj3o",
+      "id": "147#t_oxUeAmxhbcPp6HO9CgQyiw6xbaVQ_PlWWqkdtn97E",
       "matiere": "PHYSIQUE-CHIMIE",
+      "profs": "M. SALAMAT A.",
       "pour": "2026-12-14T23:00:00.000Z",
       "description": "Révision Evaluation programme évaluation précédente + Bode",
       "couleur": "#7CB927"
