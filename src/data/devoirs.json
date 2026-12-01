@@ -18,10 +18,11 @@
       "fichiers": [
         {
           "nom": "EXO DIVERS NOMBRE COMPLEXES.pdf",
-          "chemin": "pronote/be8f25f835/EXO_DIVERS_NOMBRE_COMPLEXES.pdf"
+          "pronote": true
         }
       ],
-      "couleur": "#F2ED82"
+      "couleur": "#F2ED82",
+      "pronote": "https://0770922j.index-education.net/pronote/eleve.html"
     },
     {
       "id": "147#NEuSeJXP3zDTBSwAlBBOQhdtDagiEY9RYKQmmzXiuUY",

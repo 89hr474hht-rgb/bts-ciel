@@ -130,7 +130,8 @@ export function nomsProfs(valeur?: string): string | undefined {
   if (parCle) return parCle.nom;
   return valeur
     .split(',')
-    .map((n) => n.trim())
+    // Pronote ajoute parfois la civilité : « M. SALAMAT A. », « Mme DUPONT C. »
+    .map((n) => n.trim().replace(/^(M\.|Mme|Mlle|Mr)\s+/i, ''))
     .filter(Boolean)
     .map((n) => {
       const p = prof(n);

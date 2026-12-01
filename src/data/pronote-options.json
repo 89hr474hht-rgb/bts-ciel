@@ -3,5 +3,7 @@
   "semainesAvant": 1,
   "semaines": 4,
   "joursDevoirsAvant": 3,
-  "joursDevoirsApres": 28
+  "joursDevoirsApres": 28,
+  "telechargerFichiers": false,
+  "_telechargerFichiers": "false = les fichiers joints Pronote sont seulement signalés (souvent des documents sous droits d'auteur, ex. extraits de manuels) ; true = copiés sur le site public"
 }

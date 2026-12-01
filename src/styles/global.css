@@ -844,3 +844,4 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .todo li.ouvert .todo-plus svg { transform: rotate(180deg); }
 /* Le trombone reste visible même replié : l'élève sait qu'il y a un document */
 .todo li.a-pj:not(.ouvert) .todo-plus [data-lib]::after { content: ' · documents'; }
+.pj-pronote { margin-left: auto; flex: none; font-style: normal; font-family: var(--mono); font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--tile-2); color: var(--muted); }

@@ -37,14 +37,6 @@
 
 # --- Semaine du 7 décembre ----------------------------------------------------
 
-- id: 2026-12-07-dm-maths
-  type: devoir
-  date: 2026-12-07
-  matiere: Mathématiques
-  prof: el-handouz
-  titre: Rendre le devoir maison de maths
-  details: "D'après Pronote : questions 3, 5 et 6 de l'exercice 3, puis questions 4, 5 et 6 de l'exercice 2. À confirmer en classe."
-  apreciser: true
 
 - id: 2026-12-07-controle-maths-complexes
   type: controle

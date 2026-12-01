@@ -7,12 +7,12 @@ import { isoJour, libelleJour, matiere, styleMatiere, nomsProfs, profDuDevoir, f
 type Item = {
   jour: string; type: 'devoir' | 'controle' | 'info' | 'rappel';
   matiere?: string; prof?: string; texte: string; details?: string; source: 'Pronote' | 'Classe'; apreciser?: boolean;
-  liens?: { nom: string; url: string }[]; fichiers?: { nom: string; chemin: string }[];
+  liens?: { nom: string; url: string }[]; fichiers?: { nom: string; chemin?: string; pronote?: boolean }[]; pronote?: string;
 };
 
 const items: Item[] = [];
 for (const d of devoirsPronote.devoirs as any[]) {
-  items.push({ jour: isoJour(new Date(d.pour)), type: 'devoir', matiere: d.matiere, prof: profDuDevoir(d), texte: d.description, source: 'Pronote', liens: d.liens, fichiers: d.fichiers });
+  items.push({ jour: isoJour(new Date(d.pour)), type: 'devoir', matiere: d.matiere, prof: profDuDevoir(d), texte: d.description, source: 'Pronote', liens: d.liens, fichiers: d.fichiers, pronote: d.pronote });
 }
 for (const m of await getCollection('manuel')) {
   items.push({ jour: isoJour(m.data.date), type: m.data.type, matiere: m.data.matiere, prof: nomsProfs(m.data.prof), texte: m.data.titre, details: m.data.details, source: 'Classe', apreciser: m.data.apreciser, liens: m.data.liens });
@@ -59,9 +59,17 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
               {i.details && <p class="details">{i.details}</p>}
               {nbPj(i) > 0 && (
                 <ul class="todo-pj">
-                  {i.fichiers?.map((f) => (
-                    <li><a href={fichierUrl(f.chemin)} target="_blank" rel="noopener" data-astro-reload><FileDown size={14} stroke-width={2} /><span>{f.nom}</span></a></li>
-                  ))}
+                  {i.fichiers?.map((f) =>
+                    f.chemin ? (
+                      <li><a href={fichierUrl(f.chemin)} target="_blank" rel="noopener" data-astro-reload><FileDown size={14} stroke-width={2} /><span>{f.nom}</span></a></li>
+                    ) : (
+                      <li>
+                        <a href={i.pronote ?? '#'} target="_blank" rel="noopener noreferrer" title="Fichier joint par le prof, à ouvrir dans Pronote ou Papillon">
+                          <FileDown size={14} stroke-width={2} /><span>{f.nom}</span><em class="pj-pronote">Sur Pronote</em>
+                        </a>
+                      </li>
+                    ),
+                  )}
                   {i.liens?.map((l) => (
                     <li><a href={l.url} target="_blank" rel="noopener noreferrer"><Link2 size={14} stroke-width={2} /><span>{l.nom}</span></a></li>
                   ))}

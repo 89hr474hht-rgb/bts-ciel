@@ -190,6 +190,8 @@ function liensDuTexte(html = '') {
 }
 
 async function telechargerPj(pj) {
+  // Par défaut on ne recopie pas les fichiers sur le site public : on les signale seulement
+  if (!options.telechargerFichiers) return { nom: pj.name, pronote: true };
   const nomPropre = (pj.name || 'fichier').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.\-]+/g, '_').slice(0, 80);
   const dossier = createHash('sha1').update(`${pj.id}|${pj.name}`).digest('hex').slice(0, 10);
   const rel = `pronote/${dossier}/${nomPropre}`;
@@ -241,6 +243,7 @@ try {
       description: texteDepuisHtml(a.description),
       liens: pjs.get(a.id).liens.length ? pjs.get(a.id).liens : undefined,
       fichiers: pjs.get(a.id).fichiers.length ? pjs.get(a.id).fichiers : undefined,
+      pronote: s.url?.replace('/mobile.', '/'),
       couleur: a.backgroundColor || undefined,
     }))
     .filter((d) => d.description)
