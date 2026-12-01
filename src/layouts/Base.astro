@@ -1,0 +1,57 @@
+---
+import '../styles/global.css';
+import { SITE, SECTIONS, SECTION_KEYS } from '../site.config';
+import { url } from '../lib/utils';
+
+interface Props {
+  titre?: string;
+  description?: string;
+}
+const { titre, description = SITE.sousTitre } = Astro.props;
+const titreComplet = titre ? `${titre} · ${SITE.nom}` : SITE.nom;
+const chemin = Astro.url.pathname;
+const actif = (cle: string) => chemin.startsWith(url(cle + '/')) || chemin === url(cle);
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Site de classe : invisible pour les moteurs de recherche -->
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+    <meta name="googlebot" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{titreComplet}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <a class="brand" href={url()}>
+          <img src={url('favicon.svg')} alt="" width="28" height="28" />
+          <span>{SITE.nom}</span>
+        </a>
+        <nav aria-label="Sections">
+          <a href={url()} aria-current={chemin === url() ? 'page' : undefined}>Accueil</a>
+          {
+            SECTION_KEYS.map((cle) => (
+              <a href={url(cle + '/')} aria-current={actif(cle) ? 'page' : undefined}>
+                {SECTIONS[cle].titre}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="wrap footer">
+      <span>{SITE.nom} — site de classe, non référencé.</span>
+      <span>Emploi du temps et devoirs synchronisés depuis Pronote ; à vérifier en cas de doute.</span>
+    </footer>
+  </body>
+</html>

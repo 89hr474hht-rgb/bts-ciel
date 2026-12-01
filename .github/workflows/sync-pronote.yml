@@ -1,0 +1,61 @@
+name: Synchro Pronote
+
+on:
+  schedule:
+    # Heures en UTC : ~6h, 12h et 17h (heure de Paris), du lundi au samedi
+    - cron: '0 5,11,16 * * 1-6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sync-pronote
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Récupérer EDT et devoirs
+        run: npm run sync:pronote
+        env:
+          PRONOTE_SESSION: ${{ secrets.PRONOTE_SESSION }}
+
+      # Pronote donne un nouveau jeton à chaque connexion : on le sauvegarde
+      # dans le secret pour la prochaine synchro (nécessite SECRETS_PAT).
+      - name: Sauvegarder le nouveau jeton
+        if: always() && hashFiles('.pronote/session.json') != ''
+        run: gh secret set PRONOTE_SESSION < .pronote/session.json
+        env:
+          GH_TOKEN: ${{ secrets.SECRETS_PAT }}
+
+      - name: Committer les changements
+        id: commit
+        run: |
+          git add src/data/edt.json src/data/devoirs.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "synchro-pronote[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Synchro Pronote : EDT et devoirs"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    uses: ./.github/workflows/deploy.yml

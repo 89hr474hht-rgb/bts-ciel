@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SECTIONS, SECTION_KEYS, type SectionKey } from '../../site.config';
+import { entrees, lienEntree, couleurMatiere, fmt } from '../../lib/utils';
+
+export function getStaticPaths() {
+  return SECTION_KEYS.map((section) => ({ params: { section } }));
+}
+
+const section = Astro.params.section as SectionKey;
+const infos = SECTIONS[section];
+const liste = await entrees(section);
+const matieres = [...new Set(liste.map((e) => e.data.matiere))].sort((a, b) => a.localeCompare(b, 'fr'));
+---
+
+<Base titre={infos.titre} description={infos.description}>
+  <div class="page-head">
+    <h1>{infos.titre}</h1>
+    <p>{infos.description}</p>
+  </div>
+
+  {
+    liste.length === 0 ? (
+      <p class="empty">Rien ici pour l'instant.</p>
+    ) : (
+      <>
+        <div class="filtres">
+          <input type="search" id="recherche" placeholder="Rechercher un titre, un mot-clé…" aria-label="Rechercher" />
+          {matieres.length > 1 && (
+            <div class="chips" role="group" aria-label="Filtrer par matière">
+              <button aria-pressed="true" data-matiere="">Toutes</button>
+              {matieres.map((m) => (
+                <button aria-pressed="false" data-matiere={m}>
+                  <span class="dot" style={`background:${couleurMatiere(m)}`} />
+                  {m}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div class="docs">
+          {liste.map((e) => (
+            <a
+              class="card doc"
+              href={lienEntree(section, e.id)}
+              data-matiere={e.data.matiere}
+              data-texte={[e.data.titre, e.data.matiere, e.data.resume, ...e.data.tags].join(' ').toLowerCase()}
+            >
+              <span class="matiere">
+                <span class="dot" style={`background:${couleurMatiere(e.data.matiere)}`} />
+                {e.data.matiere}
+                {e.data.numero != null && <span class="pill">TP {e.data.numero}</span>}
+                {e.data.version && <span class="pill info">{e.data.version}</span>}
+              </span>
+              <h3>{e.data.titre}</h3>
+              {e.data.resume && <p>{e.data.resume}</p>}
+              <div class="bas">
+                <span>{fmt(e.data.date, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                {e.data.fichiers.length > 0 && (
+                  <span>
+                    {e.data.fichiers.length} fichier{e.data.fichiers.length > 1 ? 's' : ''}
+                  </span>
+                )}
+              </div>
+            </a>
+          ))}
+        </div>
+        <p class="empty" id="aucun" hidden>Aucun résultat.</p>
+      </>
+    )
+  }
+</Base>
+
+<script>
+  const input = document.getElementById('recherche') as HTMLInputElement | null;
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chips button')];
+  const docs = [...document.querySelectorAll<HTMLElement>('.doc')];
+  let matiere = '';
+  function filtrer() {
+    const q = (input?.value ?? '').trim().toLowerCase();
+    let n = 0;
+    docs.forEach((d) => {
+      const ok = (!matiere || d.dataset.matiere === matiere) && (!q || d.dataset.texte!.includes(q));
+      d.hidden = !ok;
+      if (ok) n++;
+    });
+    const aucun = document.getElementById('aucun');
+    if (aucun) aucun.hidden = n > 0;
+  }
+  input?.addEventListener('input', filtrer);
+  chips.forEach((b) =>
+    b.addEventListener('click', () => {
+      matiere = b.dataset.matiere!;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+      filtrer();
+    }),
+  );
+</script>

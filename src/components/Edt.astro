@@ -1,0 +1,140 @@
+---
+import edt from '../data/edt.json';
+import {
+  isoJour, lundiDe, ajouterJours, libelleJour, minutesParis, heure, couleurMatiere, fmt,
+} from '../lib/utils';
+
+type Cours = {
+  debut: string; fin: string; matiere: string; salle?: string; groupe?: string;
+  profs?: string; annule?: boolean; statut?: string; controle?: boolean; couleur?: string;
+};
+
+const cours = (edt.cours as Cours[]).map((c) => ({ ...c, d: new Date(c.debut), f: new Date(c.fin) }));
+
+// Regroupe par semaine (lundi) puis par jour
+const semaines = new Map<string, typeof cours>();
+for (const c of cours) {
+  const lundi = lundiDe(isoJour(c.d));
+  if (!semaines.has(lundi)) semaines.set(lundi, []);
+  semaines.get(lundi)!.push(c);
+}
+const lundis = [...semaines.keys()].sort();
+
+// Plage horaire affichée
+let hMin = 8 * 60, hMax = 18 * 60;
+for (const c of cours) {
+  hMin = Math.min(hMin, Math.floor(minutesParis(c.d) / 60) * 60);
+  hMax = Math.max(hMax, Math.ceil(minutesParis(c.f) / 60) * 60);
+}
+const span = hMax - hMin;
+const heures = Array.from({ length: span / 60 + 1 }, (_, i) => hMin + i * 60);
+const pct = (min: number) => ((min - hMin) / span) * 100;
+
+const vues = lundis.map((lundi) => {
+  const liste = semaines.get(lundi)!;
+  const samedi = liste.some((c) => isoJour(c.d) === ajouterJours(lundi, 5));
+  const jours = Array.from({ length: samedi ? 6 : 5 }, (_, i) => {
+    const iso = ajouterJours(lundi, i);
+    return {
+      iso,
+      titre: libelleJour(iso),
+      cours: liste.filter((c) => isoJour(c.d) === iso).sort((a, b) => a.d.valueOf() - b.d.valueOf()),
+    };
+  });
+  return { lundi, jours, label: `Semaine du ${libelleJour(lundi, { day: 'numeric', month: 'long' })}` };
+});
+const majLe = edt.majLe ? fmt(new Date(edt.majLe), { dateStyle: 'medium', timeStyle: 'short' }) : null;
+---
+
+<section class="card" id="edt">
+  <div class="card-head">
+    <h2>Emploi du temps</h2>
+    {
+      vues.length > 1 && (
+        <div class="tabs" role="tablist" aria-label="Semaine">
+          {vues.map((v, i) => (
+            <button role="tab" data-semaine={v.lundi} aria-selected={i === 0 ? 'true' : 'false'}>
+              {v.label.replace('Semaine du ', 'Sem. du ')}
+            </button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+
+  {
+    vues.length === 0 ? (
+      <p class="empty">
+        L'emploi du temps n'est pas encore synchronisé avec Pronote.
+        <br />
+        <span class="small">Voir « Synchro Pronote » dans le README du projet.</span>
+      </p>
+    ) : (
+      vues.map((v, i) => (
+        <div
+          class="edt"
+          data-semaine={v.lundi}
+          hidden={i !== 0}
+          style={`--jours:${v.jours.length};--slots:${span / 30}`}
+        >
+          <div class="edt-heures" aria-hidden="true">
+            {heures.map((h) => (
+              <span style={`top:${pct(h)}%`}>{`${h / 60}h`}</span>
+            ))}
+          </div>
+          {v.jours.map((j) => (
+            <div class="edt-jour" data-jour={j.iso}>
+              <div class="edt-jour-titre">{j.titre}</div>
+              <div class="edt-col">
+                {j.cours.map((c) => {
+                  const top = pct(minutesParis(c.d));
+                  const h = pct(minutesParis(c.f)) - top;
+                  return (
+                    <div
+                      class:list={['cours', { annule: c.annule }]}
+                      style={`--c:${couleurMatiere(c.matiere, c.couleur)};top:${top}%;height:${h}%`}
+                      title={[c.matiere, `${heure(c.d)} – ${heure(c.f)}`, c.salle, c.groupe, c.profs, c.statut].filter(Boolean).join('\n')}
+                    >
+                      <strong>{c.matiere}</strong>
+                      <span class="meta">
+                        {heure(c.d)}–{heure(c.f)}
+                        {c.salle && ` · ${c.salle}`}
+                      </span>
+                      {(c.groupe || c.profs) && <span class="meta">{[c.groupe, c.profs].filter(Boolean).join(' · ')}</span>}
+                      {c.statut && <span class="meta">{c.statut}</span>}
+                      {c.controle && <span class="tag">Contrôle</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      ))
+    )
+  }
+  {majLe && <p class="muted small" style="margin:12px 0 0">Pronote — mis à jour le {majLe}</p>}
+</section>
+
+<script>
+  const aujourdhui = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+  const lundi = (() => {
+    const d = new Date(aujourdhui + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return d.toISOString().slice(0, 10);
+  })();
+  const vues = [...document.querySelectorAll<HTMLElement>('.edt[data-semaine]')];
+  const onglets = [...document.querySelectorAll<HTMLButtonElement>('#edt [role=tab]')];
+
+  function montrer(semaine: string) {
+    vues.forEach((v) => (v.hidden = v.dataset.semaine !== semaine));
+    onglets.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.semaine === semaine)));
+  }
+  onglets.forEach((b) => b.addEventListener('click', () => montrer(b.dataset.semaine!)));
+
+  // Masque les semaines passées et ouvre la semaine en cours
+  const futures = vues.filter((v) => v.dataset.semaine! >= lundi);
+  onglets.forEach((b) => { if (b.dataset.semaine! < lundi && futures.length) b.hidden = true; });
+  if (futures.length) montrer(futures[0].dataset.semaine!);
+  document.querySelector(`.edt-jour[data-jour="${aujourdhui}"]`)?.classList.add('today');
+</script>

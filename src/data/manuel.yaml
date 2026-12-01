@@ -1,0 +1,18 @@
+# Ajouts manuels affichés sur l'accueil (en plus de Pronote).
+# Modifié uniquement via Claude. Chaque entrée a un id unique.
+#
+# type : devoir | controle | info | rappel
+# date : la date limite / du contrôle / de l'info (AAAA-MM-JJ)
+#
+# - id: 2026-12-04-controle-vlan
+#   type: controle
+#   date: 2026-12-04
+#   matiere: Réseaux
+#   titre: Contrôle sur les VLAN
+#   details: Revoir le TP4 et le cours sur le 802.1Q.
+
+- id: 2026-12-01-lancement
+  type: info
+  date: 2026-12-01
+  titre: Le site de la classe est en ligne
+  details: Emploi du temps et devoirs synchronisés depuis Pronote, plus les infos données en cours.

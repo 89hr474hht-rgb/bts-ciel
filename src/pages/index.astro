@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Edt from '../components/Edt.astro';
+import AFaire from '../components/AFaire.astro';
+import { SITE, SECTIONS, SECTION_KEYS } from '../site.config';
+import { entrees, lienEntree, couleurMatiere, fmt, url } from '../lib/utils';
+
+const tout = (
+  await Promise.all(SECTION_KEYS.map(async (s) => (await entrees(s)).map((e) => ({ s, e }))))
+).flat();
+const recents = tout.sort((a, b) => b.e.data.date - a.e.data.date).slice(0, 8);
+const compte = Object.fromEntries(
+  await Promise.all(SECTION_KEYS.map(async (s) => [s, (await entrees(s)).length])),
+);
+---
+
+<Base>
+  <div class="page-head">
+    <h1>{SITE.nom}</h1>
+    <p>{SITE.sousTitre}</p>
+  </div>
+
+  <div class="grid-accueil">
+    <div class="stack">
+      <Edt />
+      <section class="card">
+        <div class="card-head"><h2>Derniers ajouts</h2></div>
+        {
+          recents.length === 0 ? (
+            <p class="empty">Aucun document pour l'instant.</p>
+          ) : (
+            <ul class="recent">
+              {recents.map(({ s, e }) => (
+                <li>
+                  <a href={lienEntree(s, e.id)}>
+                    <span class="dot" style={`background:${couleurMatiere(e.data.matiere)}`} />
+                    <span class="titre">{e.data.titre}</span>
+                    <span class="pill">{SECTIONS[s].titre}</span>
+                    <span class="muted small">{fmt(e.data.date, { day: 'numeric', month: 'short' })}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </section>
+    </div>
+
+    <div class="stack">
+      <AFaire />
+      <section class="card">
+        <div class="card-head"><h2>Rubriques</h2></div>
+        <ul class="recent">
+          {
+            SECTION_KEYS.map((s) => (
+              <li>
+                <a href={url(s + '/')}>
+                  <span class="titre">{SECTIONS[s].titre}</span>
+                  <span class="muted small">{compte[s]}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+</Base>
