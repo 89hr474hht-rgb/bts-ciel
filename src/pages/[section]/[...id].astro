@@ -3,6 +3,8 @@ import { render } from 'astro:content';
 import { ChevronRight, ChevronLeft, Download, Paperclip, Info } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
 import ProfIcone from '../../components/ProfIcone.astro';
+import PageCours from '../../components/PageCours.astro';
+import Explorateur from '../../components/Explorateur.astro';
 import { SECTIONS, SECTION_KEYS, type SectionKey } from '../../site.config';
 import {
   entrees, lienEntree, matiere, styleMatiere, styleCouleur, prof, fichierUrl, tailleFichier, extension, fmt, url,
@@ -13,10 +15,15 @@ export async function getStaticPaths() {
   for (const section of SECTION_KEYS) {
     const liste = await entrees(section);
     if (section === 'tp') liste.sort((a, b) => (a.data.numero ?? 999) - (b.data.numero ?? 999));
+    if (section === 'cours') {
+      // Cours : chapitres précédent / suivant chez le même prof
+      liste.sort((a, b) => (a.data.prof ?? '').localeCompare(b.data.prof ?? '') || a.data.chapitre - b.data.chapitre);
+    }
     liste.forEach((entree, i) => {
+      const meme = (x: any) => x && (section !== 'cours' || x.data.prof === entree.data.prof);
       chemins.push({
         params: { section, id: entree.id },
-        props: { entree, prec: liste[i - 1] ?? null, suiv: liste[i + 1] ?? null },
+        props: { entree, prec: meme(liste[i - 1]) ? liste[i - 1] : null, suiv: meme(liste[i + 1]) ? liste[i + 1] : null },
       });
     });
   }
@@ -25,14 +32,20 @@ export async function getStaticPaths() {
 
 const section = Astro.params.section as SectionKey;
 const { entree, prec, suiv } = Astro.props as { entree: any; prec: any; suiv: any };
+const estCours = section === 'cours';
 const d = entree.data;
 const m = matiere(d.matiere);
 const p = prof(d.prof);
-const { Content } = await render(entree);
+const { Content } = estCours ? { Content: null } : await render(entree);
 const aDuTexte = Boolean(entree.body?.trim());
 const titreCourt = (e: any) => e.data.titre;
+// Dossier du TP (ex. « tp/TP6 ») d'après ses fichiers, pour l'explorateur
+const dossierTp = section === 'tp'
+  ? d.fichiers.map((f: any) => f.chemin.match(/^(tp\/TP\d+)\//)?.[1]).find(Boolean)
+  : undefined;
 ---
 
+{estCours ? <PageCours entree={entree} prec={prec} suiv={suiv} /> : (
 <Base titre={d.titre} description={d.resume}>
   <nav class="crumbs" aria-label="Fil d'Ariane">
     <a href={url()}>Accueil</a>
@@ -42,6 +55,7 @@ const titreCourt = (e: any) => e.data.titre;
     <span>{d.numero != null ? `TP ${d.numero}` : d.titre}</span>
   </nav>
 
+  <div class:list={[{ 'cours-head': d.numero != null }]} style={styleCouleur(p?.couleur ?? m.couleur)}>
   <header class="doc-head reveal" style={styleMatiere(d.matiere)}>
     {
       p ? (
@@ -61,18 +75,21 @@ const titreCourt = (e: any) => e.data.titre;
       {d.tags.map((t: string) => <span class="tag">#{t}</span>)}
     </div>
   </header>
+  {d.numero != null && <span class="chap-num" aria-label={`TP ${d.numero}`}><small>TP</small>{String(d.numero).padStart(2, '0')}</span>}
+  </div>
 
   <div class="doc-grid">
     <div>
       {
         aDuTexte ? (
           <article class="tile prose reveal" style="--i:1">
-            <Content />
+            {Content && <Content />}
           </article>
         ) : (
           <div class="tile empty reveal" style="--i:1">Tout est dans les fichiers joints.</div>
         )
       }
+      {dossierTp && <Explorateur dossier={dossierTp} titre={`TP${d.numero}`} />}
       {
         (prec || suiv) && (
           <nav class="pager" aria-label="Navigation entre documents">
@@ -137,3 +154,4 @@ const titreCourt = (e: any) => e.data.titre;
     </aside>
   </div>
 </Base>
+)}

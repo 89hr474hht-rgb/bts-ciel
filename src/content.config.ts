@@ -6,6 +6,8 @@ const fichier = z.object({
   nom: z.string(),
   /** Chemin dans public/fichiers/, ex. "tp/tp4-vlan.pdf" */
   chemin: z.string(),
+  /** Pour les cours : « complet » = le cours PDF, « resume » = la fiche résumé PDF */
+  role: z.enum(['complet', 'resume']).optional(),
 });
 
 const commun = z.object({
@@ -24,12 +26,55 @@ const commun = z.object({
 // Les fichiers qui commencent par "_" (ex. _modele.md) sont ignorés.
 const dossier = (nom: string, schema = commun) =>
   defineCollection({
-    loader: glob({ pattern: '**/[^_]*.md', base: `./src/content/${nom}` }),
+    loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: `./src/content/${nom}` }),
     schema,
   });
 
+// --- Quiz -----------------------------------------------------------------------
+const base = {
+  id: z.string(),
+  /** Clé d'un thème (voir `themes`), sert aux statistiques */
+  theme: z.string(),
+  question: z.string(),
+  /** Code affiché avec la question (optionnel) */
+  code: z.string().optional(),
+  explication: z.string(),
+};
+const question = z.discriminatedUnion('type', [
+  z.object({
+    ...base,
+    type: z.literal('qcm'),
+    choix: z.array(z.string()).min(2),
+    /** Index (0 = premier choix) — un tableau si plusieurs bonnes réponses */
+    reponse: z.union([z.number(), z.array(z.number())]),
+  }),
+  z.object({
+    ...base,
+    type: z.literal('saisie'),
+    /** Réponses acceptées (comparées sans tenir compte des espaces, de la casse ni des guillemets) */
+    reponses: z.array(z.string()).min(1),
+    /** Expressions régulières acceptées en plus (optionnel) */
+    motifs: z.array(z.string()).default([]),
+    /** La réponse type montrée après correction */
+    solution: z.string(),
+    placeholder: z.string().optional(),
+    /** true = respecter la casse */
+    casse: z.boolean().default(false),
+  }),
+]);
+
 export const collections = {
-  cours: dossier('cours'),
+  cours: dossier(
+    'cours',
+    commun.extend({
+      /** Numéro du chapitre chez ce prof (1, 2, 3…) */
+      chapitre: z.number(),
+      /** « Ce que tu vas voir » : 3 à 6 points */
+      objectifs: z.array(z.string()).default([]),
+      /** Durée de lecture estimée, ex. « 15 min » */
+      duree: z.string().optional(),
+    }),
+  ),
   tp: dossier(
     'tp',
     commun.extend({
@@ -40,6 +85,16 @@ export const collections = {
   ),
   cr: dossier('comptes-rendus'),
   notes: dossier('notes-profs'),
+  quiz: defineCollection({
+    loader: glob({ pattern: '**/[^_]*.{yaml,yml}', base: './src/content/quiz' }),
+    schema: z.object({
+      /** id du cours (nom du fichier sans extension) */
+      cours: z.string(),
+      themes: z.record(z.string(), z.object({ titre: z.string(), ancre: z.string().optional() })),
+      quiz: z.array(question).default([]),
+      test: z.array(question).default([]),
+    }),
+  }),
   manuel: defineCollection({
     loader: file('src/data/manuel.yaml'),
     schema: z.object({

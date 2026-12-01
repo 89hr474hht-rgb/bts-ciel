@@ -1,0 +1,182 @@
+---
+titre: Les bases du HTML
+matiere: Informatique
+prof: de-cecco
+chapitre: 1
+date: 2026-09-23
+duree: 15 min
+resume: Cours d'exemple — comment une page web est construite, les balises, les attributs et les chemins de fichiers.
+objectifs:
+  - Faire la différence entre le fond (HTML) et la forme (CSS)
+  - Lire et écrire des balises, ouvrantes, fermantes et orphelines
+  - Utiliser les attributs pour les liens et les images
+  - Se repérer dans les chemins absolus et relatifs
+  - Écrire la structure minimale d'une page
+tags: [html, web, côté client]
+fichiers:
+  - nom: Cours complet (PDF)
+    chemin: cours/de-cecco/01-bases-html-complet.pdf
+    role: complet
+  - nom: Fiche résumé (PDF)
+    chemin: cours/de-cecco/01-bases-html-resume.pdf
+    role: resume
+  - nom: TP1 — sujet associé (PDF)
+    chemin: tp/TP1/TP1-sujet-HTML.pdf
+---
+
+<Complet>
+
+<Retenir type="astuce" titre="Cours d'exemple">
+Ce chapitre sert à tester la page de cours : il sera remplacé par le vrai cours, rédigé à partir du PDF du prof.
+</Retenir>
+
+## Le fond et la forme
+
+Une page web repose sur deux langages qui ont chacun leur rôle :
+
+- **HTML** décrit *ce qu'il y a* sur la page : titres, paragraphes, images, liens. C'est **le fond**.
+- **CSS** décrit *comment c'est affiché* : couleurs, tailles, positions. C'est **la forme**.
+
+Le navigateur lit le fichier HTML, puis applique le CSS qui y est lié. Ouvrir un fichier `.html` directement depuis le disque (double-clic) n'est **pas** du web client/serveur : la page n'est pas *servie*, elle est simplement lue sur le disque.
+
+## Les balises
+
+Le HTML est un langage de **description** fait de **balises** entre chevrons `<` et `>`. La plupart vont par paire :
+
+```html
+<h1>Météo de Chelles</h1>
+<p>Il fait <strong>12 °C</strong> aujourd'hui.</p>
+```
+
+- `<h1>` est la balise **ouvrante**, `</h1>` la balise **fermante** (avec un `/`).
+- Les balises s'**imbriquent** : `<strong>` est à l'intérieur de `<p>`. On ferme toujours dans l'ordre inverse.
+- Certaines balises sont **orphelines** (pas de fermante) : `<img>`, `<br>`, `<meta>`.
+
+Modifie le code ci-dessous : ajoute un `<h2>`, mets un mot en `<em>`, ou ajoute un élément à la liste.
+
+<Apercu code={`<h1>Météo de Chelles</h1>
+<p>Il fait <strong>12 °C</strong> aujourd'hui.</p>
+
+<ul>
+  <li>Vent : 15 km/h</li>
+  <li>Humidité : 70 %</li>
+</ul>`} />
+
+<Retenir>
+Une balise ouverte doit être fermée, et dans le bon ordre : `<p><strong>…</strong></p>` et jamais `<p><strong>…</p></strong>`.
+</Retenir>
+
+## Les attributs
+
+Un **attribut** précise une balise. Il s'écrit dans la balise ouvrante : `nom="valeur"`.
+
+| Balise | Rôle | Attributs utiles |
+|---|---|---|
+| `<a>` | lien (hyperlien) | `href` = la cible, `target="_blank"` = nouvel onglet |
+| `<img>` | image | `src` = le fichier, `alt` = texte de remplacement |
+| `<div>` | bloc qui regroupe d'autres éléments | `class`, `id` |
+| `<body>` | le corps de la page | `background` (ancien, remplacé par le CSS) |
+
+Une image peut être cliquable : il suffit de mettre `<img>` **dans** un `<a>`.
+
+<Apercu titre="Un lien et une image cliquable" dossier="cours/de-cecco/exemples" code={`<p>
+  Voir les prévisions sur
+  <a href="https://meteofrance.com" target="_blank">Météo-France</a>
+</p>
+
+<a href="https://www.chelles.fr" target="_blank">
+  <img src="images/france.svg" alt="Drapeau français" width="90">
+</a>`} />
+
+## Les chemins
+
+Pour trouver un fichier (une image, une feuille CSS), on lui donne un **chemin**.
+
+| Système | Exemple | Point de départ |
+|---|---|---|
+| Windows | `C:\dossier\page.html` | le lecteur `C:` |
+| Linux / macOS | `/home/eleve/www/page.html` | la racine `/` |
+| Web | `/static/images/logo.gif` | la racine **du site** |
+
+- Un chemin **absolu** commence par `/` : il part de la racine.
+- Un chemin **relatif** ne commence pas par `/` : il part du dossier où l'on se trouve. `..` remonte d'un dossier.
+
+Le site du TP est rangé comme ci-dessous. Navigue dedans avec `ls`, `cd` et `pwd` pour bien voir la différence entre relatif et absolu.
+
+<Terminal
+  titre="Le dossier du site"
+  cwd="/home/eleve"
+  fs={{
+    home: {
+      eleve: {
+        www: {
+          'meteo.html': '<!DOCTYPE html>\n<html lang="fr">\n  <head>\n    <meta charset="UTF-8">\n    <title>Météo</title>\n    <link rel="stylesheet" href="/static/css/meteo.css">\n  </head>\n  <body background="static/images/fond.jpg">\n    <h1>Météo de Chelles</h1>\n  </body>\n</html>',
+          static: {
+            css: { 'meteo.css': 'h1 {\n  text-align: center;\n}' },
+            images: { 'fond.jpg': '(image binaire)', 'logo.gif': '(image binaire)', 'mairie_chelles.png': '(image binaire)' },
+          },
+        },
+      },
+    },
+  }}
+  suggestions={['pwd', 'ls', 'cd www', 'ls static/images', 'cat meteo.html', 'cd ..', 'cd /home/eleve/www/static']}
+/>
+
+<Retenir>
+Depuis `www/`, l'image de fond se trouve en `static/images/fond.jpg` (relatif) ou en `/home/eleve/www/static/images/fond.jpg` (absolu).
+</Retenir>
+
+## La structure d'une page
+
+Toute page HTML a la même ossature :
+
+```html
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <title>Ma page</title>
+    <link rel="stylesheet" href="/static/css/meteo.css">
+  </head>
+  <body>
+    <h1>Bonjour</h1>
+  </body>
+</html>
+```
+
+1. `<!DOCTYPE html>` annonce une page HTML5.
+2. `<head>` contient les **informations** sur la page : encodage (`charset`), titre de l'onglet (`<title>`), lien vers le CSS (`<link>`). Rien de tout ça ne s'affiche dans la page.
+3. `<body>` contient **ce qui s'affiche**.
+
+<Retenir type="attention">
+Sans `<meta charset="UTF-8">`, les accents peuvent s'afficher en caractères bizarres (« MÃ©tÃ©o »).
+</Retenir>
+
+</Complet>
+
+<Resume>
+
+## Le fond et la forme
+
+**HTML** = le fond (ce qu'il y a). **CSS** = la forme (comment c'est affiché).
+
+## Les balises
+
+- Entre chevrons, par paire : `<p>…</p>`. On ferme dans l'ordre inverse de l'ouverture.
+- Orphelines : `<img>`, `<br>`, `<meta>`.
+- Titres `<h1>`…`<h6>`, paragraphe `<p>`, liste `<ul>` + `<li>`, bloc `<div>`.
+
+## Les attributs
+
+- `nom="valeur"` dans la balise ouvrante.
+- Lien : `<a href="url" target="_blank">` (nouvel onglet). Image : `<img src="chemin" alt="texte">`.
+
+## Les chemins
+
+- **Absolu** : commence par `/` (part de la racine). **Relatif** : part du dossier courant, `..` remonte.
+
+## La structure d'une page
+
+`<!DOCTYPE html>` → `<html>` → `<head>` (charset, title, link CSS) + `<body>` (ce qui s'affiche).
+
+</Resume>

@@ -1,0 +1,248 @@
+---
+// Page d'un cours : aperçu (« dans ce chapitre »), bascule Résumé / Cours complet,
+// fichiers PDF, entraînement (quiz + test blanc) et sommaire.
+import { render, getEntry } from 'astro:content';
+import {
+  ChevronRight, ChevronLeft, Download, Paperclip, ListChecks, Zap, Target, BookOpenText, AlignLeft, Clock,
+} from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import ProfIcone from './ProfIcone.astro';
+import Resume from './cours/Resume.astro';
+import Complet from './cours/Complet.astro';
+import Retenir from './cours/Retenir.astro';
+import Terminal from './cours/Terminal.astro';
+import Apercu from './cours/Apercu.astro';
+import { SECTIONS } from '../site.config';
+import { lienEntree, matiere, styleCouleur, prof, fichierUrl, tailleFichier, extension, url } from '../lib/utils';
+
+interface Props { entree: any; prec: any; suiv: any }
+const { entree, prec, suiv } = Astro.props;
+const d = entree.data;
+const m = matiere(d.matiere);
+const p = prof(d.prof);
+const couleur = p?.couleur ?? m.couleur;
+const { Content, headings } = await render(entree);
+const quiz = await getEntry('quiz', entree.id);
+const nbQuiz = quiz?.data.quiz.length ?? 0;
+const nbTest = quiz?.data.test.length ?? 0;
+const num = String(d.chapitre).padStart(2, '0');
+
+// Sommaire : les titres du cours complet (placé en premier dans le fichier → pas de suffixe « -1 »)
+const vus = new Set<string>();
+const sommaire = headings.filter((h: any) => {
+  if (h.depth !== 2 || /-\d+$/.test(h.slug) || vus.has(h.text)) return false;
+  vus.add(h.text);
+  return true;
+});
+
+// Fichiers : cours complet et résumé d'abord
+const ordre = { complet: 0, resume: 1 } as Record<string, number>;
+const fichiers = [...d.fichiers].sort((a: any, b: any) => (ordre[a.role] ?? 9) - (ordre[b.role] ?? 9));
+const lienEntrainement = url(`cours/${entree.id}/entrainement/`);
+---
+
+<Base titre={`${d.titre} — chapitre ${d.chapitre}`} description={d.resume}>
+  <div style={styleCouleur(couleur)}>
+    <nav class="crumbs" aria-label="Fil d'Ariane">
+      <a href={url()}>Accueil</a>
+      <ChevronRight size={14} />
+      <a href={url('cours/')}>Cours</a>
+      <ChevronRight size={14} />
+      {p ? <a href={url(`cours/#${p.cle}`)}>{p.nom}</a> : <span>{m.nom}</span>}
+      <ChevronRight size={14} />
+      <span>Chapitre {d.chapitre}</span>
+    </nav>
+
+    <header class="cours-head reveal">
+      <div class="cours-head-txt">
+        {
+          p && (
+            <a class="doc-prof" href={url(`cours/#${p.cle}`)}>
+              <span class="prof-ico sm"><ProfIcone icone={p.icone} size={15} /></span>
+              <span><b>{p.nom}</b><span>{p.matiere}</span></span>
+            </a>
+          )
+        }
+        <h1>{d.titre}</h1>
+        {d.resume && <p class="lead">{d.resume}</p>}
+      </div>
+      <span class="chap-num" aria-label={`Chapitre ${d.chapitre}`}><small>Chapitre</small>{num}</span>
+    </header>
+
+    <div class="doc-grid">
+      <div class="stack-14">
+        {
+          d.objectifs.length > 0 && (
+            <section class="tile overview reveal" style="--i:1">
+              <div class="tile-head">
+                <h2 class="tile-title"><ListChecks size={17} stroke-width={1.9} />Dans ce chapitre</h2>
+                {d.duree && <span class="tag mono"><Clock size={12} stroke-width={2} />{d.duree}</span>}
+              </div>
+              <ol class="goals">
+                {d.objectifs.map((o: string) => <li>{o}</li>)}
+              </ol>
+            </section>
+          )
+        }
+
+        <div class="view-switch reveal" style="--i:2" data-switch>
+          <div class="seg seg-lg" role="tablist" aria-label="Affichage du cours">
+            <button role="tab" type="button" data-mode="resume" aria-selected="true"><AlignLeft size={15} stroke-width={2} />Résumé</button>
+            <button role="tab" type="button" data-mode="complet" aria-selected="false"><BookOpenText size={15} stroke-width={2} />Cours complet</button>
+          </div>
+          {quiz && <a class="btn btn-ink btn-sm" href={lienEntrainement}><Target size={15} stroke-width={2} />S'entraîner</a>}
+        </div>
+
+        <article class="tile prose reveal" style="--i:3" data-cours>
+          <Content components={{ Resume, Complet, Retenir, Terminal, Apercu }} />
+        </article>
+
+        {
+          (prec || suiv) && (
+            <nav class="pager" aria-label="Chapitres">
+              {prec && (
+                <a class="tile" href={lienEntree('cours', prec.id)}>
+                  <span class="l"><ChevronLeft size={14} />Chapitre {prec.data.chapitre}</span>
+                  <span class="t">{prec.data.titre}</span>
+                </a>
+              )}
+              {suiv && (
+                <a class="tile next" href={lienEntree('cours', suiv.id)}>
+                  <span class="l">Chapitre {suiv.data.chapitre}<ChevronRight size={14} /></span>
+                  <span class="t">{suiv.data.titre}</span>
+                </a>
+              )}
+            </nav>
+          )
+        }
+      </div>
+
+      <aside class="doc-aside">
+        {
+          fichiers.length > 0 && (
+            <section class="tile reveal" style="--i:2">
+              <div class="tile-head" style="margin-bottom:12px">
+                <h2 class="tile-title"><Paperclip size={16} stroke-width={1.9} />Télécharger</h2>
+              </div>
+              <ul class="files">
+                {fichiers.map((f: any) => {
+                  const ext = extension(f.chemin);
+                  const taille = tailleFichier(f.chemin);
+                  return (
+                    <li>
+                      <a class:list={['file', { main: f.role === 'complet' }]} href={fichierUrl(f.chemin)} download data-astro-reload>
+                        <span class:list={['ft', ext]}>{ext.slice(0, 4)}</span>
+                        <span>
+                          <span class="fn">{f.nom}</span>
+                          {taille && <span class="fs" style="display:block">{taille}</span>}
+                        </span>
+                        <Download class="go" size={17} stroke-width={2} />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )
+        }
+
+        {
+          quiz && (
+            <section class="tile reveal" style="--i:3" data-train={entree.id}>
+              <div class="tile-head" style="margin-bottom:12px">
+                <h2 class="tile-title"><Target size={16} stroke-width={1.9} />S'entraîner</h2>
+              </div>
+              <div class="train-links">
+                <a class="train-link" href={`${lienEntrainement}?mode=quiz`}>
+                  <span class="train-ico"><Zap size={16} stroke-width={2} /></span>
+                  <span><b>Quiz rapide</b><span>{nbQuiz} questions · l'essentiel</span></span>
+                  <span class="mono train-score" data-score="quiz"></span>
+                </a>
+                <a class="train-link" href={`${lienEntrainement}?mode=test`}>
+                  <span class="train-ico"><Target size={16} stroke-width={2} /></span>
+                  <span><b>Test blanc</b><span>{nbTest} questions · plus dur</span></span>
+                  <span class="mono train-score" data-score="test"></span>
+                </a>
+              </div>
+            </section>
+          )
+        }
+
+        {
+          sommaire.length > 0 && (
+            <section class="tile reveal toc" style="--i:4">
+              <div class="tile-head" style="margin-bottom:10px">
+                <h2 class="tile-title"><AlignLeft size={16} stroke-width={1.9} />Sommaire</h2>
+              </div>
+              <ol>
+                {sommaire.map((h: any) => <li><a href={`#${h.slug}`} data-toc>{h.text}</a></li>)}
+              </ol>
+            </section>
+          )
+        }
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<script>
+  const CLE = 'bts-ciel:vue-cours';
+
+  function init() {
+    const zone = document.querySelector<HTMLElement>('[data-switch]');
+    const cours = document.querySelector<HTMLElement>('[data-cours]');
+    if (!zone || !cours) return;
+    const boutons = [...zone.querySelectorAll<HTMLButtonElement>('[data-mode]')];
+    const vues = [...cours.querySelectorAll<HTMLElement>('[data-vue]')];
+
+    function choisir(mode: string, memoriser = true) {
+      if (!vues.some((v) => v.dataset.vue === mode)) mode = vues[0]?.dataset.vue ?? 'resume';
+      vues.forEach((v) => {
+        const ok = v.dataset.vue === mode;
+        v.hidden = !ok;
+        if (ok) { v.classList.remove('vue-in'); void v.offsetWidth; v.classList.add('vue-in'); }
+      });
+      boutons.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
+      if (memoriser) localStorage.setItem(CLE, mode);
+    }
+    boutons.forEach((b) => b.addEventListener('click', () => choisir(b.dataset.mode!)));
+
+    // Lien vers une partie du cours (sommaire, conseils du quiz) → afficher le cours complet
+    function suivreAncre() {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const cible = id && document.getElementById(id);
+      if (cible && cible.closest('[data-vue="complet"]')) {
+        choisir('complet', false);
+        requestAnimationFrame(() => cible.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      }
+    }
+    document.querySelectorAll<HTMLAnchorElement>('[data-toc]').forEach((a) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        history.replaceState(null, '', a.getAttribute('href'));
+        suivreAncre();
+      }),
+    );
+
+    // ?pdf=complet ou ?pdf=resume : version imprimable (génération des PDF)
+    const pdf = new URLSearchParams(location.search).get('pdf');
+    if (pdf) document.documentElement.classList.remove('dark'); // PDF toujours en clair
+    choisir(pdf ?? localStorage.getItem(CLE) ?? 'resume', false);
+    if (pdf === 'resume') document.querySelector<HTMLElement>('.overview')?.removeAttribute('hidden');
+    suivreAncre();
+
+    // Derniers scores du quiz / test blanc
+    const train = document.querySelector<HTMLElement>('[data-train]');
+    if (train) {
+      const hist = JSON.parse(localStorage.getItem(`bts-ciel:quiz-hist:${train.dataset.train}`) || '[]');
+      for (const mode of ['quiz', 'test']) {
+        const dernier = [...hist].reverse().find((h: any) => h.mode === mode);
+        const el = train.querySelector<HTMLElement>(`[data-score="${mode}"]`);
+        if (el && dernier) el.textContent = `${Math.round((dernier.score / dernier.total) * 100)} %`;
+        const enCours = localStorage.getItem(`bts-ciel:quiz:${train.dataset.train}:${mode}`);
+        if (el && enCours && !dernier) el.textContent = 'en cours';
+      }
+    }
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

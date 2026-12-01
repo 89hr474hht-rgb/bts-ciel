@@ -13,7 +13,11 @@ const section = Astro.params.section as SectionKey;
 const infos = SECTIONS[section];
 const estTp = section === 'tp';
 const liste = await entrees(section);
+const estCours = section === 'cours';
 if (estTp) liste.sort((a, b) => (a.data.numero ?? 999) - (b.data.numero ?? 999));
+if (estCours) liste.sort((a, b) => a.data.chapitre - b.data.chapitre);
+/** Grand numéro de la carte : n° de TP ou n° de chapitre */
+const numero = (e: any): number | null => (estTp ? e.data.numero ?? null : estCours ? e.data.chapitre : null);
 
 // Une section par prof (ordre de PROFS) ; sans prof → rangé par matière à la fin
 type Groupe = { cle: string; titre: string; sous: string; couleur: string; icone?: string; items: any[] };
@@ -92,12 +96,13 @@ const total = liste.length;
                   class="tile card tile-link reveal"
                   style={`--i:${3 + gi * 2 + i}`}
                   data-g={g.cle}
-                  data-texte={[e.data.titre, g.titre, g.sous, matiere(e.data.matiere).nom, e.data.resume, ...e.data.tags, e.data.numero && `tp${e.data.numero}`].filter(Boolean).join(' ').toLowerCase()}
+                  data-texte={[e.data.titre, g.titre, g.sous, matiere(e.data.matiere).nom, e.data.resume, ...e.data.tags, e.data.numero && `tp${e.data.numero}`, estCours && `chapitre ${e.data.chapitre}`].filter(Boolean).join(' ').toLowerCase()}
                 >
-                  {estTp && e.data.numero != null ? (
+                  {numero(e) != null ? (
                     <div class="tp-top">
-                      <span class="tp-num">{String(e.data.numero).padStart(2, '0')}</span>
-                      {e.data.version && e.data.version !== 'original' && <span class="tag">{e.data.version}</span>}
+                      <span class="tp-num">{String(numero(e)).padStart(2, '0')}</span>
+                      {estTp && e.data.version && e.data.version !== 'original' && <span class="tag">{e.data.version}</span>}
+                      {estCours && <span class="tag mono">Chapitre {e.data.chapitre}</span>}
                     </div>
                   ) : (
                     <span class="subj">{matiere(e.data.matiere).nom}</span>
@@ -123,6 +128,8 @@ const total = liste.length;
                           </a>
                         )}
                       </div>
+                    ) : estCours ? (
+                      <span class="card-flags">{e.data.duree && <span>{e.data.duree}</span>}{e.data.fichiers.some((f: any) => f.role === 'complet') && <span>PDF</span>}</span>
                     ) : (
                       e.data.fichiers.length > 0 && <span>{e.data.fichiers.length} fichier{e.data.fichiers.length > 1 ? 's' : ''}</span>
                     )}

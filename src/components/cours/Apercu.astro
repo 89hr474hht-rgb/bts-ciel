@@ -1,0 +1,67 @@
+---
+/**
+ * Éditeur HTML/CSS en direct : on modifie le code, le rendu s'affiche à côté.
+ * Le rendu tourne dans un <iframe sandbox> isolé du site.
+ */
+import { Code, Eye, RotateCcw } from '@lucide/astro';
+import { fichierUrl } from '../../lib/utils';
+
+interface Props {
+  code: string;
+  titre?: string;
+  hauteur?: number;
+  /** Dossier de public/fichiers/ d'où sont chargées les images du code (ex. « cours/de-cecco/exemples ») */
+  dossier?: string;
+}
+const { code, titre = 'Essaie par toi-même', hauteur = 260, dossier } = Astro.props;
+const base = dossier ? fichierUrl(dossier.replace(/\/?$/, '/')) : '';
+---
+
+<figure class="live" data-apercu data-base={base} style={`--live-h:${hauteur}px`}>
+  <figcaption class="live-bar">
+    <span class="live-title"><Code size={14} stroke-width={2} />{titre}</span>
+    <span class="live-hint">Modifie le code : le rendu se met à jour.</span>
+    <button type="button" class="term-reset" data-reset title="Revenir au code de départ" aria-label="Revenir au code de départ">
+      <RotateCcw size={14} stroke-width={2} />
+    </button>
+  </figcaption>
+  <div class="live-grid">
+    <textarea data-code spellcheck="false" aria-label="Code HTML">{code}</textarea>
+    <div class="live-out">
+      <span class="live-label"><Eye size={13} stroke-width={2} />Rendu</span>
+      <iframe data-rendu sandbox="allow-scripts" title="Rendu du code" loading="lazy"></iframe>
+    </div>
+  </div>
+</figure>
+
+<script>
+  function initApercu(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const ta = root.querySelector<HTMLTextAreaElement>('[data-code]')!;
+    const frame = root.querySelector<HTMLIFrameElement>('[data-rendu]')!;
+    const depart = ta.value;
+    const style = '<style>body{font:15px/1.5 system-ui,sans-serif;margin:14px;color:#21201c}a{color:#0d74ce}img{max-width:100%}</style>';
+    let t: number | undefined;
+    const base = root.dataset.base ? `<base href="${new URL(root.dataset.base, location.href).href}">` : '';
+    const rendre = () => (frame.srcdoc = base + style + ta.value);
+    ta.addEventListener('input', () => {
+      clearTimeout(t);
+      t = window.setTimeout(rendre, 250);
+    });
+    ta.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      e.preventDefault();
+      const { selectionStart: a, selectionEnd: b } = ta;
+      ta.setRangeText('  ', a, b, 'end');
+    });
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      ta.value = depart;
+      rendre();
+    });
+    rendre();
+  }
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-apercu]').forEach(initApercu);
+  });
+</script>

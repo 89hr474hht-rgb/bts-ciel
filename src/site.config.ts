@@ -10,7 +10,7 @@ export const SECTIONS = {
     court: 'Cours',
     dossier: 'cours',
     icone: 'cours',
-    description: 'Les cours, rangés par matière.',
+    description: 'Les cours de chaque prof, chapitre par chapitre, avec résumé, exemples et entraînement.',
     vide: 'Les cours arrivent bientôt.',
   },
   tp: {

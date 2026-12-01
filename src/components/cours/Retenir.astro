@@ -1,0 +1,10 @@
+---
+// Encadré « À retenir » (ou autre titre)
+interface Props { titre?: string; type?: 'retenir' | 'attention' | 'astuce' }
+const { titre, type = 'retenir' } = Astro.props;
+const titres = { retenir: 'À retenir', attention: 'Attention', astuce: 'Astuce' };
+---
+<aside class:list={['callout', type]}>
+  <p class="callout-title">{titre ?? titres[type]}</p>
+  <div class="callout-body"><slot /></div>
+</aside>

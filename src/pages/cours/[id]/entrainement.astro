@@ -1,0 +1,509 @@
+---
+// Entraînement d'un cours : menu → quiz rapide ou test blanc → résultats.
+// Progression sauvegardée dans le navigateur (localStorage) : on peut quitter et reprendre.
+import { getCollection, getEntry } from 'astro:content';
+import {
+  ChevronRight, Zap, Target, Play, RotateCcw, X, Check, ArrowRight, BookOpenText, TrendingUp, History,
+} from '@lucide/astro';
+import Base from '../../../layouts/Base.astro';
+import ProfIcone from '../../../components/ProfIcone.astro';
+import { prof, matiere, styleCouleur, url } from '../../../lib/utils';
+
+export async function getStaticPaths() {
+  const quiz = await getCollection('quiz');
+  const chemins = [];
+  for (const q of quiz) {
+    const cours = await getEntry('cours', q.data.cours);
+    if (cours && !cours.data.brouillon) chemins.push({ params: { id: cours.id }, props: { quiz: q, cours } });
+  }
+  return chemins;
+}
+
+const { quiz, cours } = Astro.props as { quiz: any; cours: any };
+const d = cours.data;
+const p = prof(d.prof);
+const couleur = p?.couleur ?? matiere(d.matiere).couleur;
+const lienCours = url(`cours/${cours.id}/`);
+const donnees = JSON.stringify({
+  cours: cours.id,
+  lienCours,
+  themes: quiz.data.themes,
+  quiz: quiz.data.quiz,
+  test: quiz.data.test,
+});
+const nb = { quiz: quiz.data.quiz.length, test: quiz.data.test.length };
+const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
+---
+
+<Base titre={`S'entraîner — ${d.titre}`} description={`Quiz et test blanc : ${d.titre}`}>
+  <div style={styleCouleur(couleur)} data-entrainement>
+    <script type="application/json" data-quiz set:html={donnees} />
+
+    <nav class="crumbs" aria-label="Fil d'Ariane">
+      <a href={url('cours/')}>Cours</a>
+      <ChevronRight size={14} />
+      {p && <><a href={url(`cours/#${p.cle}`)}>{p.nom}</a><ChevronRight size={14} /></>}
+      <a href={lienCours}>Chapitre {d.chapitre}</a>
+      <ChevronRight size={14} />
+      <span>S'entraîner</span>
+    </nav>
+
+    <!-- ============ MENU ============ -->
+    <section data-ecran="menu">
+      <header class="page-head reveal" style="margin-bottom:22px">
+        <div>
+          {
+            p && (
+              <span class="doc-prof">
+                <span class="prof-ico sm"><ProfIcone icone={p.icone} size={15} /></span>
+                <span><b>{p.nom}</b><span>Chapitre {d.chapitre}</span></span>
+              </span>
+            )
+          }
+          <h1 style="margin-top:16px">S'entraîner</h1>
+          <p>{d.titre}. Ta progression est enregistrée sur cet appareil : tu peux quitter et reprendre quand tu veux.</p>
+        </div>
+      </header>
+
+      <div class="modes">
+        <article class="tile mode reveal" style="--i:1" data-mode-carte="quiz">
+          <div class="mode-top">
+            <span class="mode-ico"><Zap size={20} stroke-width={1.9} /></span>
+            <span class="tag mono">~{Math.max(2, Math.round(nb.quiz * 0.4))} min</span>
+          </div>
+          <h2>Quiz rapide</h2>
+          <p>{nb.quiz} questions à choix. L'essentiel du cours, pour vérifier que c'est acquis.</p>
+          <p class="mode-etat mono" data-etat></p>
+          <div class="mode-actions">
+            <button type="button" class="btn btn-ink" data-commencer="quiz"><Play size={15} stroke-width={2.2} /><span data-lib>Commencer</span></button>
+            <button type="button" class="btn btn-ghost" data-recommencer="quiz" hidden><RotateCcw size={15} stroke-width={2} />Recommencer</button>
+          </div>
+        </article>
+
+        <article class="tile mode reveal" style="--i:2" data-mode-carte="test">
+          <div class="mode-top">
+            <span class="mode-ico dark"><Target size={20} stroke-width={1.9} /></span>
+            <span class="tag mono">~{Math.max(5, Math.round(nb.test * 1.2))} min</span>
+          </div>
+          <h2>Test blanc</h2>
+          <p>{nb.test} questions plus dures, comme un vrai contrôle{saisies ? `, dont ${saisies} où il faut taper la réponse (code, commande)` : ''}.</p>
+          <p class="mode-etat mono" data-etat></p>
+          <div class="mode-actions">
+            <button type="button" class="btn btn-ink" data-commencer="test"><Play size={15} stroke-width={2.2} /><span data-lib>Commencer</span></button>
+            <button type="button" class="btn btn-ghost" data-recommencer="test" hidden><RotateCcw size={15} stroke-width={2} />Recommencer</button>
+          </div>
+        </article>
+      </div>
+
+      <section class="tile reveal" style="--i:3;margin-top:14px" data-historique hidden>
+        <div class="tile-head">
+          <h2 class="tile-title"><History size={17} stroke-width={1.9} />Tes derniers essais</h2>
+        </div>
+        <ul class="rows" data-hist-liste></ul>
+      </section>
+    </section>
+
+    <!-- ============ QUESTION ============ -->
+    <section data-ecran="question" hidden>
+      <div class="run-bar">
+        <span class="eyebrow" data-run-mode></span>
+        <span class="mono run-count" data-run-count></span>
+        <button type="button" class="btn btn-ghost btn-sm" data-quitter><X size={14} stroke-width={2.2} />Quitter <span class="muted">· sauvegardé</span></button>
+      </div>
+      <div class="run-progress"><i data-run-prog></i></div>
+
+      <article class="tile qcard" data-qcard>
+        <span class="tag" data-q-theme></span>
+        <h2 class="q-text" data-q-text></h2>
+        <pre class="q-code" data-q-code hidden></pre>
+        <p class="q-hint muted" data-q-hint hidden></p>
+        <div class="q-choix" data-q-choix></div>
+        <div class="q-saisie" data-q-saisie hidden>
+          <input type="text" class="mono" data-q-input spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Ta réponse" />
+        </div>
+        <div class="q-feedback" data-q-feedback hidden></div>
+        <div class="q-actions">
+          <span class="muted q-keys" data-q-keys></span>
+          <button type="button" class="btn btn-ink" data-valider disabled>Valider</button>
+          <button type="button" class="btn btn-ink" data-suivante hidden>Suivante<ArrowRight size={15} stroke-width={2.2} /></button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ RÉSULTATS ============ -->
+    <section data-ecran="resultats" hidden>
+      <div class="res-grid">
+        <article class="tile res-score reveal">
+          <span class="eyebrow" data-res-mode></span>
+          <div class="res-big"><span data-res-pct></span><small>%</small></div>
+          <p class="mono muted" data-res-detail></p>
+          <p class="res-verdict" data-res-verdict></p>
+          <div class="mode-actions">
+            <button type="button" class="btn btn-ink" data-refaire><RotateCcw size={15} stroke-width={2} />Refaire</button>
+            <button type="button" class="btn btn-ghost" data-menu>Menu</button>
+            <a class="btn btn-ghost" href={lienCours}><BookOpenText size={15} stroke-width={2} />Le cours</a>
+          </div>
+        </article>
+
+        <article class="tile reveal" style="--i:1">
+          <div class="tile-head"><h2 class="tile-title"><TrendingUp size={17} stroke-width={1.9} />Par thème</h2></div>
+          <ul class="themes" data-res-themes></ul>
+        </article>
+
+        <article class="tile res-conseil reveal" style="--i:2">
+          <div class="tile-head"><h2 class="tile-title"><Target size={17} stroke-width={1.9} />Ce qu'il faut réviser</h2></div>
+          <div data-res-conseils></div>
+        </article>
+
+        <article class="tile reveal" style="--i:3">
+          <div class="tile-head"><h2 class="tile-title"><Check size={17} stroke-width={1.9} />Tes points forts</h2></div>
+          <div data-res-forts></div>
+        </article>
+
+        <article class="tile res-wide reveal" style="--i:4" data-res-erreurs-bloc>
+          <div class="tile-head"><h2 class="tile-title"><X size={17} stroke-width={1.9} />Tes erreurs, corrigées</h2></div>
+          <ol class="erreurs" data-res-erreurs></ol>
+        </article>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  type Q = {
+    id: string; type: 'qcm' | 'saisie'; theme: string; question: string; code?: string; explication: string;
+    choix?: string[]; reponse?: number | number[];
+    reponses?: string[]; motifs?: string[]; solution?: string; placeholder?: string; casse?: boolean;
+  };
+  type Rep = { valeur: number[] | string; juste: boolean };
+  type Partie = { ordre: string[]; perm: Record<string, number[]>; index: number; reponses: Record<string, Rep>; debut: number; ecoule: number; repondu?: boolean };
+  type Donnees = { cours: string; lienCours: string; themes: Record<string, { titre: string; ancre?: string }>; quiz: Q[]; test: Q[] };
+
+  const NOMS = { quiz: 'Quiz rapide', test: 'Test blanc' } as const;
+
+  function melanger<T>(t: T[]): T[] {
+    const a = [...t];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /** Compare une saisie sans tenir compte des espaces, des guillemets ni (par défaut) de la casse. */
+  function normaliser(s: string, casse = false) {
+    let t = s.trim().replace(/[‘’`']/g, '"').replace(/[“”«»]/g, '"').replace(/\s+/g, ' ');
+    t = t.replace(/\s*=\s*/g, '=').replace(/<\s+/g, '<').replace(/\s+>/g, '>').replace(/\s*\/>/g, '>');
+    return casse ? t : t.toLowerCase();
+  }
+
+  function init() {
+    const racine = document.querySelector<HTMLElement>('[data-entrainement]');
+    if (!racine) return;
+    const D: Donnees = JSON.parse(racine.querySelector('[data-quiz]')!.textContent || '{}');
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => racine.querySelector<T>(s)!;
+    const cle = (mode: string) => `bts-ciel:quiz:${D.cours}:${mode}`;
+    const cleHist = `bts-ciel:quiz-hist:${D.cours}`;
+    const lire = (mode: string): Partie | null => JSON.parse(localStorage.getItem(cle(mode)) || 'null');
+    const ecrire = (mode: string, p: Partie | null) => (p ? localStorage.setItem(cle(mode), JSON.stringify(p)) : localStorage.removeItem(cle(mode)));
+    const historique = (): any[] => JSON.parse(localStorage.getItem(cleHist) || '[]');
+
+    let mode: 'quiz' | 'test' = 'quiz';
+    let partie: Partie;
+    let selection: number[] = [];
+    let t0 = Date.now();
+
+    const questions = (m: string) => (m === 'quiz' ? D.quiz : D.test);
+    const parId = (id: string) => [...D.quiz, ...D.test].find((q) => q.id === id)!;
+    const bonnes = (q: Q) => (Array.isArray(q.reponse) ? q.reponse : [q.reponse!]);
+
+    function ecran(nom: string) {
+      racine.querySelectorAll<HTMLElement>('[data-ecran]').forEach((e) => (e.hidden = e.dataset.ecran !== nom));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------------- Menu ----------------
+    function menu() {
+      for (const m of ['quiz', 'test'] as const) {
+        const carte = $(`[data-mode-carte="${m}"]`);
+        const p = lire(m);
+        const total = questions(m).length;
+        const fait = p ? Object.keys(p.reponses).length : 0;
+        const dernier = [...historique()].reverse().find((h) => h.mode === m);
+        carte.querySelector('[data-lib]')!.textContent = p && fait > 0 ? `Reprendre · ${fait}/${total}` : 'Commencer';
+        carte.querySelector<HTMLElement>(`[data-recommencer="${m}"]`)!.hidden = !(p && fait > 0);
+        carte.querySelector('[data-etat]')!.textContent = dernier
+          ? `Dernier score : ${dernier.score}/${dernier.total} (${Math.round((dernier.score / dernier.total) * 100)} %)`
+          : '';
+      }
+      const h = historique().slice(-6).reverse();
+      $('[data-historique]').hidden = h.length === 0;
+      $('[data-hist-liste]').innerHTML = h
+        .map((x) => {
+          const pct = Math.round((x.score / x.total) * 100);
+          const date = new Date(x.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          return `<li><div class="row"><div><div class="row-title">${NOMS[x.mode as 'quiz' | 'test']}</div><div class="row-meta"><span class="muted" style="font-size:12.5px">${date}</span></div></div><span class="row-side"><b class="niv ${pct >= 80 ? 'ok' : pct >= 50 ? 'moyen' : 'ko'}">${x.score}/${x.total} · ${pct} %</b></span></div></li>`;
+        })
+        .join('');
+      ecran('menu');
+    }
+
+    function demarrer(m: 'quiz' | 'test', neuf: boolean) {
+      mode = m;
+      const existant = lire(m);
+      if (!neuf && existant && existant.index < existant.ordre.length) {
+        partie = existant;
+        // Quitté juste après avoir validé : on passe à la question suivante
+        if (partie.repondu) { partie.index++; partie.repondu = false; ecrire(m, partie); }
+        if (partie.index >= partie.ordre.length) { t0 = Date.now(); return terminer(); }
+      } else {
+        const qs = melanger(questions(m));
+        const perm: Record<string, number[]> = {};
+        for (const q of qs) if (q.type === 'qcm') perm[q.id] = melanger(q.choix!.map((_, i) => i));
+        partie = { ordre: qs.map((q) => q.id), perm, index: 0, reponses: {}, debut: Date.now(), ecoule: 0 };
+        ecrire(m, partie);
+      }
+      t0 = Date.now();
+      afficherQuestion();
+      ecran('question');
+    }
+
+    function sauver() {
+      partie.ecoule += Date.now() - t0;
+      t0 = Date.now();
+      ecrire(mode, partie);
+    }
+
+    // ---------------- Question ----------------
+    function afficherQuestion() {
+      const q = parId(partie.ordre[partie.index]);
+      const total = partie.ordre.length;
+      selection = [];
+      $('[data-run-mode]').textContent = NOMS[mode];
+      $('[data-run-count]').textContent = `${partie.index + 1} / ${total}`;
+      $('[data-run-prog]').style.width = `${(partie.index / total) * 100}%`;
+      $('[data-q-theme]').textContent = D.themes[q.theme]?.titre ?? q.theme;
+      $('[data-q-text]').textContent = q.question;
+      const code = $('[data-q-code]');
+      code.hidden = !q.code;
+      code.textContent = q.code ?? '';
+      const fb = $('[data-q-feedback]');
+      fb.hidden = true;
+      fb.className = 'q-feedback';
+      $('[data-valider]').hidden = false;
+      $<HTMLButtonElement>('[data-valider]').disabled = true;
+      $('[data-suivante]').hidden = true;
+      const carte = $('[data-qcard]');
+      carte.classList.remove('q-in');
+      void carte.offsetWidth;
+      carte.classList.add('q-in');
+
+      const zoneChoix = $('[data-q-choix]');
+      const zoneSaisie = $('[data-q-saisie]');
+      const input = $<HTMLInputElement>('[data-q-input]');
+      const hint = $('[data-q-hint]');
+      if (q.type === 'qcm') {
+        const multi = bonnes(q).length > 1;
+        hint.hidden = !multi;
+        hint.textContent = 'Plusieurs réponses possibles.';
+        zoneSaisie.hidden = true;
+        zoneChoix.hidden = false;
+        zoneChoix.innerHTML = '';
+        partie.perm[q.id].forEach((orig, k) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'choix';
+          b.dataset.orig = String(orig);
+          b.innerHTML = `<span class="choix-k mono">${k + 1}</span><span class="choix-t"></span>`;
+          b.querySelector('.choix-t')!.textContent = q.choix![orig];
+          b.addEventListener('click', () => choisir(orig, multi));
+          zoneChoix.appendChild(b);
+        });
+        $('[data-q-keys]').textContent = `Touches 1–${q.choix!.length} · Entrée pour valider`;
+      } else {
+        hint.hidden = true;
+        zoneChoix.hidden = true;
+        zoneSaisie.hidden = false;
+        input.value = '';
+        input.disabled = false;
+        input.placeholder = q.placeholder ?? 'Ta réponse';
+        $('[data-q-keys]').textContent = 'Entrée pour valider';
+        setTimeout(() => input.focus(), 50);
+      }
+    }
+
+    function choisir(orig: number, multi: boolean) {
+      if (!$('[data-suivante]').hidden) return;
+      if (multi) selection = selection.includes(orig) ? selection.filter((x) => x !== orig) : [...selection, orig];
+      else selection = [orig];
+      racine.querySelectorAll<HTMLElement>('.choix').forEach((b) => b.classList.toggle('sel', selection.includes(Number(b.dataset.orig))));
+      $<HTMLButtonElement>('[data-valider]').disabled = selection.length === 0;
+    }
+
+    function valider() {
+      const q = parId(partie.ordre[partie.index]);
+      let juste: boolean;
+      let valeur: number[] | string;
+      if (q.type === 'qcm') {
+        if (!selection.length) return;
+        const b = bonnes(q);
+        juste = selection.length === b.length && b.every((x) => selection.includes(x));
+        valeur = [...selection];
+        racine.querySelectorAll<HTMLElement>('.choix').forEach((el) => {
+          const o = Number(el.dataset.orig);
+          el.classList.toggle('bon', b.includes(o));
+          el.classList.toggle('faux', selection.includes(o) && !b.includes(o));
+          (el as HTMLButtonElement).disabled = true;
+        });
+      } else {
+        const input = $<HTMLInputElement>('[data-q-input]');
+        valeur = input.value;
+        if (!valeur.trim()) return;
+        const n = normaliser(valeur, q.casse);
+        juste = q.reponses!.some((r) => normaliser(r, q.casse) === n)
+          || (q.motifs ?? []).some((m) => new RegExp(m, q.casse ? '' : 'i').test(valeur.trim()));
+        input.disabled = true;
+      }
+      partie.reponses[q.id] = { valeur, juste };
+      partie.repondu = true;
+      sauver();
+
+      const fb = $('[data-q-feedback]');
+      fb.hidden = false;
+      fb.className = `q-feedback ${juste ? 'ok' : 'ko'}`;
+      fb.innerHTML = `<p class="fb-titre">${juste ? 'Bonne réponse' : 'Pas tout à fait'}</p>`;
+      if (!juste && q.type === 'saisie') {
+        const sol = document.createElement('pre');
+        sol.className = 'fb-sol';
+        sol.textContent = q.solution ?? q.reponses![0];
+        fb.appendChild(sol);
+      }
+      const ex = document.createElement('p');
+      ex.textContent = q.explication;
+      fb.appendChild(ex);
+      $('[data-valider]').hidden = true;
+      $('[data-suivante]').hidden = false;
+      $('[data-suivante]').focus();
+    }
+
+    function suivante() {
+      partie.index++;
+      partie.repondu = false;
+      sauver();
+      if (partie.index >= partie.ordre.length) return terminer();
+      afficherQuestion();
+    }
+
+    // ---------------- Résultats ----------------
+    function terminer() {
+      const ids = partie.ordre;
+      const score = ids.filter((id) => partie.reponses[id]?.juste).length;
+      const total = ids.length;
+      const pct = Math.round((score / total) * 100);
+      const themes: Record<string, { ok: number; n: number }> = {};
+      for (const id of ids) {
+        const q = parId(id);
+        themes[q.theme] ??= { ok: 0, n: 0 };
+        themes[q.theme].n++;
+        if (partie.reponses[id]?.juste) themes[q.theme].ok++;
+      }
+      const h = historique();
+      h.push({ mode, date: Date.now(), score, total, duree: partie.ecoule, themes });
+      localStorage.setItem(cleHist, JSON.stringify(h.slice(-30)));
+      const reponses = partie.reponses;
+      ecrire(mode, null);
+
+      $('[data-res-mode]').textContent = NOMS[mode];
+      $('[data-res-pct]').textContent = String(pct);
+      const min = Math.max(1, Math.round(partie.ecoule / 60000));
+      $('[data-res-detail]').textContent = `${score} / ${total} bonnes réponses · ${min} min`;
+      $('[data-res-verdict]').textContent =
+        pct >= 90 ? 'Excellent, ce chapitre est maîtrisé.'
+        : pct >= 70 ? 'Bien. Encore quelques points à consolider.'
+        : pct >= 50 ? 'C\'est en route, mais il faut retravailler certaines parties.'
+        : 'Reprends le cours avant de recommencer.';
+
+      const liste = Object.entries(themes).map(([k, v]) => ({ k, ...v, taux: v.ok / v.n, titre: D.themes[k]?.titre ?? k, ancre: D.themes[k]?.ancre }));
+      liste.sort((a, b) => a.taux - b.taux);
+      const niveau = (t: number) => (t >= 0.8 ? ['ok', 'Maîtrisé'] : t >= 0.5 ? ['moyen', 'À consolider'] : ['ko', 'À revoir']);
+      $('[data-res-themes]').innerHTML = liste
+        .map((t) => {
+          const [c, l] = niveau(t.taux);
+          return `<li><div class="th-top"><span>${t.titre}</span><span class="niv ${c}">${l} · ${t.ok}/${t.n}</span></div><div class="th-bar ${c}"><i style="width:${Math.round(t.taux * 100)}%"></i></div></li>`;
+        })
+        .join('');
+
+      const faibles = liste.filter((t) => t.taux < 0.8);
+      const lien = (t: any) => `${D.lienCours}${t.ancre ? '#' + t.ancre : ''}`;
+      $('[data-res-conseils]').innerHTML = faibles.length
+        ? `<ol class="conseils">${faibles
+            .map((t, i) => `<li><b>${i === 0 ? 'En priorité : ' : ''}${t.titre}</b><span>${t.ok}/${t.n} bonne${t.ok > 1 ? 's' : ''} réponse${t.ok > 1 ? 's' : ''}. ${t.taux < 0.5 ? 'Relis cette partie du cours complet et refais les exemples interactifs.' : 'Relis le résumé de cette partie et refais les questions ratées.'}</span><a class="tile-more" href="${lien(t)}">Revoir dans le cours →</a></li>`)
+            .join('')}</ol>${mode === 'quiz' ? '<p class="muted conseil-fin">Quand le quiz passe au-dessus de 80 %, tente le test blanc.</p>' : ''}`
+        : `<p class="muted">Rien à signaler : tout est maîtrisé.${mode === 'quiz' ? ' Passe au test blanc pour aller plus loin.' : ' Tu peux passer au chapitre suivant.'}</p>`;
+
+      const forts = liste.filter((t) => t.taux >= 0.8).reverse();
+      $('[data-res-forts]').innerHTML = forts.length
+        ? `<ul class="forts">${forts.map((t) => `<li><span>${t.titre}</span><span class="niv ok">${t.ok}/${t.n}</span></li>`).join('')}</ul>`
+        : '<p class="muted">Pas encore de thème maîtrisé — ça viendra.</p>';
+
+      const ratees = ids.filter((id) => !reponses[id]?.juste);
+      $('[data-res-erreurs-bloc]').hidden = ratees.length === 0;
+      const ol = $('[data-res-erreurs]');
+      ol.innerHTML = '';
+      for (const id of ratees) {
+        const q = parId(id);
+        const r = reponses[id];
+        const li = document.createElement('li');
+        const ta = q.type === 'qcm' ? (r?.valeur as number[] ?? []).map((i) => q.choix![i]).join(' + ') : String(r?.valeur ?? '');
+        const bonne = q.type === 'qcm' ? bonnes(q).map((i) => q.choix![i]).join(' + ') : (q.solution ?? q.reponses![0]);
+        li.innerHTML = '<p class="er-q"></p><p class="er-r"><span class="niv ko">Ta réponse</span> <code></code></p><p class="er-r"><span class="niv ok">Réponse</span> <code></code></p><p class="muted er-ex"></p>';
+        li.querySelector('.er-q')!.textContent = q.question;
+        const codes = li.querySelectorAll('code');
+        codes[0].textContent = ta || '—';
+        codes[1].textContent = bonne;
+        li.querySelector('.er-ex')!.textContent = q.explication;
+        ol.appendChild(li);
+      }
+      ecran('resultats');
+    }
+
+    // ---------------- Événements ----------------
+    racine.querySelectorAll<HTMLButtonElement>('[data-commencer]').forEach((b) => b.addEventListener('click', () => demarrer(b.dataset.commencer as any, false)));
+    racine.querySelectorAll<HTMLButtonElement>('[data-recommencer]').forEach((b) =>
+      b.addEventListener('click', () => {
+        ecrire(b.dataset.recommencer!, null);
+        demarrer(b.dataset.recommencer as any, true);
+      }),
+    );
+    $('[data-valider]').addEventListener('click', valider);
+    $('[data-suivante]').addEventListener('click', suivante);
+    $('[data-quitter]').addEventListener('click', () => { sauver(); menu(); });
+    $('[data-refaire]').addEventListener('click', () => demarrer(mode, true));
+    $('[data-menu]').addEventListener('click', menu);
+    $<HTMLInputElement>('[data-q-input]').addEventListener('input', (e) => {
+      $<HTMLButtonElement>('[data-valider]').disabled = !(e.target as HTMLInputElement).value.trim();
+    });
+
+    const clavier = (e: KeyboardEvent) => {
+      if (!document.body.contains(racine) || $('[data-ecran="question"]').hidden) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (!$('[data-suivante]').hidden) suivante();
+        else valider();
+        return;
+      }
+      if ((e.target as HTMLElement).tagName === 'INPUT') return;
+      const n = Number(e.key);
+      const boutons = [...racine.querySelectorAll<HTMLButtonElement>('.choix')];
+      if (n >= 1 && n <= boutons.length) boutons[n - 1].click();
+    };
+    document.addEventListener('keydown', clavier);
+    document.addEventListener('astro:before-swap', () => document.removeEventListener('keydown', clavier), { once: true });
+
+    // Lien direct depuis la page du cours : ?mode=quiz ou ?mode=test
+    const m = new URLSearchParams(location.search).get('mode');
+    menu();
+    if (m === 'quiz' || m === 'test') demarrer(m, false);
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

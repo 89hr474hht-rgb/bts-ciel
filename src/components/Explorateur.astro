@@ -1,0 +1,67 @@
+---
+/**
+ * Explorateur de fichiers façon VS Code pour un dossier de public/fichiers/
+ * (ex. « tp/TP6 »). Généré au build : liste les dossiers et fichiers, chaque
+ * fichier s'ouvre dans un nouvel onglet.
+ */
+import { readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { FolderTree } from '@lucide/astro';
+import { fichierUrl } from '../lib/utils';
+
+interface Props { dossier: string; titre?: string }
+const { dossier, titre } = Astro.props;
+
+type Noeud = { nom: string; chemin: string; dossier: boolean; taille?: number; enfants?: Noeud[] };
+const IGNORES = new Set(['.DS_Store', 'Thumbs.db']);
+
+function lire(rel: string): Noeud[] {
+  const abs = join('public/fichiers', rel);
+  let noms: string[] = [];
+  try { noms = readdirSync(abs); } catch { return []; }
+  return noms
+    .filter((n) => !IGNORES.has(n) && !n.startsWith('.'))
+    .map((n) => {
+      const chemin = `${rel}/${n}`;
+      const st = statSync(join(abs, n));
+      return st.isDirectory()
+        ? { nom: n, chemin, dossier: true, enfants: lire(chemin) }
+        : { nom: n, chemin, dossier: false, taille: st.size };
+    })
+    .sort((a, b) => Number(b.dossier) - Number(a.dossier) || a.nom.localeCompare(b.nom));
+}
+const arbre = lire(dossier);
+const compter = (l: Noeud[]): number => l.reduce((n, x) => n + (x.dossier ? compter(x.enfants ?? []) : 1), 0);
+const nb = compter(arbre);
+const ext = (n: string) => (n.includes('.') ? n.split('.').pop()!.toLowerCase() : '');
+const taille = (o = 0) => (o < 1024 ? `${o} o` : o < 1024 ** 2 ? `${Math.round(o / 1024)} Ko` : `${(o / 1024 ** 2).toFixed(1).replace('.', ',')} Mo`);
+const famille = (e: string) =>
+  ({ html: 'html', htm: 'html', css: 'css', js: 'js', php: 'php', pdf: 'pdf', zip: 'zip', txt: 'txt', md: 'txt', json: 'js',
+     png: 'img', jpg: 'img', jpeg: 'img', gif: 'img', svg: 'img', ico: 'img', webp: 'img' } as Record<string, string>)[e] ?? 'autre';
+---
+
+{
+  nb > 0 && (
+    <section class="explorer reveal" style="--i:2">
+      <header class="explorer-bar">
+        <FolderTree size={14} stroke-width={2} />
+        <span>Explorateur{titre ? ` — ${titre}` : ''}</span>
+        <span class="explorer-n">{nb} fichiers</span>
+      </header>
+      <div class="explorer-tree">
+        <Fragment set:html={(function rendu(liste: Noeud[], niveau: number): string {
+          return liste.map((n) => {
+            const pad = `style="--niv:${niveau}"`;
+            if (n.dossier) {
+              const ouvert = niveau === 0 ? ' open' : '';
+              return `<details${ouvert}><summary ${pad}><span class="chev"></span><span class="ico dir"></span>${esc(n.nom)}</summary>${rendu(n.enfants ?? [], niveau + 1)}</details>`;
+            }
+            const e = ext(n.nom);
+            return `<a class="ex-file" ${pad} href="${fichierUrl(n.chemin)}" target="_blank" rel="noopener" data-astro-reload><span class="ico f-${famille(e)}">${esc(e.slice(0, 3))}</span><span class="ex-name">${esc(n.nom)}</span><span class="ex-size">${taille(n.taille)}</span></a>`;
+          }).join('');
+          function esc(s: string) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!); }
+        })(arbre, 0)} />
+      </div>
+    </section>
+  )
+}

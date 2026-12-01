@@ -1,0 +1,50 @@
+---
+# Modèle de cours (ignoré par le site car le nom commence par "_")
+# Nom du fichier : <prof>-<NN>-<sujet>.mdx  (ex. leroy-02-adressage-ip.mdx)
+titre: Titre du chapitre
+matiere: Informatique
+prof: leroy                 # clé du prof (PROFS dans src/site.config.ts)
+chapitre: 2                 # numéro du chapitre chez ce prof
+date: 2026-12-01
+duree: 20 min
+resume: Une phrase qui dit de quoi parle le chapitre.
+objectifs:                  # « Dans ce chapitre » (3 à 6 points)
+  - Premier objectif
+  - Deuxième objectif
+tags: []
+fichiers:
+  - nom: Cours complet (PDF)
+    chemin: cours/leroy/02-adressage-ip-complet.pdf
+    role: complet
+  - nom: Fiche résumé (PDF)
+    chemin: cours/leroy/02-adressage-ip-resume.pdf
+    role: resume
+---
+
+<Complet>
+
+## Première partie
+
+Texte, listes, tableaux, code…
+
+<Retenir>L'essentiel à retenir.</Retenir>
+<Retenir type="attention">Le piège classique.</Retenir>
+
+<Terminal
+  cwd="/home/eleve"
+  fs={{ home: { eleve: { 'notes.txt': 'contenu' } } }}
+  sorties={{ 'ip a': '2: eth0: <BROADCAST,MULTICAST,UP>\n    inet 192.168.1.10/24' }}
+  suggestions={['ls', 'cat notes.txt', 'ip a']}
+/>
+
+<Apercu code={`<h1>Bonjour</h1>`} />
+
+</Complet>
+
+<Resume>
+
+## Première partie
+
+L'essentiel en quelques lignes.
+
+</Resume>

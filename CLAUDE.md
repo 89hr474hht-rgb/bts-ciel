@@ -18,7 +18,7 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 | Demande | Fichier |
 |---|---|
 | Devoir / contrôle / info / rappel ajouté à la main | `src/data/manuel.yaml` |
-| Cours | `src/content/cours/<matiere>-<sujet>.md` |
+| Cours (chapitre) | `src/content/cours/<prof>-<NN>-<sujet>.mdx` + quiz `src/content/quiz/<même nom>.yaml` |
 | TP (original ou mis à jour) | `src/content/tp/tpN-<sujet>.md` |
 | Compte rendu | `src/content/comptes-rendus/<...>.md` |
 | Ce qu'un prof a dit (hors Pronote) | `src/content/notes-profs/<date>-<sujet>.md` |
@@ -36,6 +36,23 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   icônes Lucide (`@lucide/astro`). Pas de dégradés, pas d'emoji, tuiles `.tile`. Les scripts
   des pages s'exécutent sur `astro:page-load` (transitions de page activées).
 - `src/data/edt.json` et `src/data/devoirs.json` sont **générés** par la synchro Pronote : ne pas les éditer.
+
+## Cours (chapitres)
+
+- **Toujours rédigés à partir du PDF du prof** (cours complet). Un cours = un chapitre d'un prof,
+  numéroté (`chapitre: 1, 2…`). Modèle : `src/content/cours/_modele.mdx`.
+- Le fichier contient `<Complet>…</Complet>` **puis** `<Resume>…</Resume>` (dans cet ordre : les
+  titres `##` du complet donnent les ancres du sommaire et des conseils du quiz).
+- Composants disponibles sans import : `<Retenir>`, `<Terminal>` (shell simulé : `fs`, `sorties`,
+  `suggestions`), `<Apercu>` (HTML/CSS en direct, `dossier` pour les images).
+- PDF : `public/fichiers/cours/<prof>/NN-sujet-complet.pdf` (`role: complet`) et `-resume.pdf`
+  (`role: resume`). Le PDF du prof = le complet. Pour générer un PDF depuis la page :
+  `?pdf=complet` ou `?pdf=resume` + Chrome headless `--print-to-pdf` (sur le site en ligne,
+  les images des exemples ne chargent pas depuis localhost).
+- Quiz `src/content/quiz/<id-du-cours>.yaml` : `themes` (titre + ancre = slug d'un `##` du complet),
+  `quiz` (8–10 QCM rapides, l'essentiel) et `test` (10–15 questions plus dures, dont des `saisie`
+  à taper : commandes, balises, adresses…). Questions utiles et ciblées uniquement, chaque question
+  a une `explication`. Mettre entre guillemets les textes qui contiennent « : ».
 
 ## Ajout manuel (manuel.yaml)
 

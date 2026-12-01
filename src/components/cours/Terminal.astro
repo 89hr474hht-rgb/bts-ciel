@@ -1,0 +1,191 @@
+---
+/**
+ * Terminal simulé (dans le navigateur, rien n'est exécuté pour de vrai).
+ *
+ * - `fs` : arborescence de fichiers. Un dossier = objet, un fichier = texte.
+ * - `sorties` : réponses toutes faites pour des commandes précises
+ *   (ex. { "ping -c 1 8.8.8.8": "64 bytes from 8.8.8.8: ..." }).
+ * - `suggestions` : commandes proposées en un clic.
+ *
+ * Commandes gérées : help, pwd, ls, cd, cat, echo, whoami, hostname, clear,
+ * plus toutes celles de `sorties`.
+ */
+import { SquareTerminal, RotateCcw } from '@lucide/astro';
+
+interface Props {
+  titre?: string;
+  fs?: Record<string, any>;
+  cwd?: string;
+  user?: string;
+  host?: string;
+  sorties?: Record<string, string>;
+  suggestions?: string[];
+  intro?: string;
+}
+const {
+  titre = 'Terminal',
+  fs = {},
+  cwd = '/',
+  user = 'eleve',
+  host = 'ciel',
+  sorties = {},
+  suggestions = [],
+  intro = 'Terminal simulé — tape « help » pour voir les commandes.',
+} = Astro.props;
+const config = JSON.stringify({ fs, cwd, user, host, sorties, intro });
+---
+
+<figure class="term" data-terminal>
+  <script type="application/json" data-config set:html={config} />
+  <figcaption class="term-bar">
+    <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="term-title"><SquareTerminal size={14} stroke-width={2} />{titre}</span>
+    <button type="button" class="term-reset" data-reset title="Recommencer" aria-label="Recommencer">
+      <RotateCcw size={14} stroke-width={2} />
+    </button>
+  </figcaption>
+  <div class="term-screen" data-screen tabindex="-1">
+    <div data-out></div>
+    <label class="term-line">
+      <span class="term-prompt" data-prompt></span>
+      <input type="text" data-in spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Commande" />
+    </label>
+  </div>
+  {
+    suggestions.length > 0 && (
+      <div class="term-sugg">
+        <span>Essaie :</span>
+        {suggestions.map((s) => <button type="button" data-cmd={s}>{s}</button>)}
+      </div>
+    )
+  }
+</figure>
+
+<script>
+  type Noeud = string | { [nom: string]: Noeud };
+
+  function initTerminal(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const cfg = JSON.parse(root.querySelector('[data-config]')!.textContent || '{}');
+    const out = root.querySelector<HTMLElement>('[data-out]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-in]')!;
+    const prompt = root.querySelector<HTMLElement>('[data-prompt]')!;
+    const screen = root.querySelector<HTMLElement>('[data-screen]')!;
+    let cwd: string = cfg.cwd;
+    const historique: string[] = [];
+    let hIndex = 0;
+
+    const norm = (p: string) => {
+      const parts: string[] = [];
+      for (const s of p.split('/')) {
+        if (!s || s === '.') continue;
+        if (s === '..') parts.pop();
+        else parts.push(s);
+      }
+      return '/' + parts.join('/');
+    };
+    const absolu = (p: string) => norm(p.startsWith('/') ? p : `${cwd}/${p}`);
+    const trouver = (p: string): Noeud | undefined => {
+      let n: Noeud = cfg.fs;
+      for (const s of p.split('/').filter(Boolean)) {
+        if (typeof n !== 'object' || !(s in n)) return undefined;
+        n = n[s];
+      }
+      return n;
+    };
+    const afficheCwd = () => (cwd === `/home/${cfg.user}` ? '~' : cwd.replace(`/home/${cfg.user}`, '~'));
+    const majPrompt = () => (prompt.textContent = `${cfg.user}@${cfg.host}:${afficheCwd()}$`);
+
+    function ecrire(texte: string, classe = '') {
+      const p = document.createElement('pre');
+      p.className = classe;
+      p.textContent = texte;
+      out.appendChild(p);
+    }
+    function executer(ligne: string) {
+      const cmd = ligne.trim();
+      ecrire(`${prompt.textContent} ${ligne}`, 'cmd');
+      if (!cmd) return;
+      historique.push(cmd);
+      hIndex = historique.length;
+      if (cfg.sorties[cmd] !== undefined) return ecrire(cfg.sorties[cmd]);
+      const [nom, ...args] = cmd.split(/\s+/);
+      const arg = args.filter((a) => !a.startsWith('-'))[0];
+      switch (nom) {
+        case 'help':
+          return ecrire(['Commandes disponibles :', '  pwd, ls [dossier], cd <dossier>, cat <fichier>', '  echo <texte>, whoami, hostname, clear', ...Object.keys(cfg.sorties).map((c) => '  ' + c)].join('\n'));
+        case 'pwd':
+          return ecrire(cwd);
+        case 'whoami':
+          return ecrire(cfg.user);
+        case 'hostname':
+          return ecrire(cfg.host);
+        case 'echo':
+          return ecrire(args.join(' ').replace(/^["']|["']$/g, ''));
+        case 'clear':
+          out.innerHTML = '';
+          return;
+        case 'ls': {
+          const cible = arg ? absolu(arg) : cwd;
+          const n = trouver(cible);
+          if (n === undefined) return ecrire(`ls: impossible d'accéder à '${arg}': Aucun fichier ou dossier de ce type`, 'err');
+          if (typeof n === 'string') return ecrire(arg!);
+          const noms = Object.keys(n).map((k) => (typeof n[k] === 'object' ? k + '/' : k));
+          return ecrire(noms.join('   ') || '');
+        }
+        case 'cd': {
+          const cible = !arg || arg === '~' ? `/home/${cfg.user}` : absolu(arg.replace(/^~/, `/home/${cfg.user}`));
+          const n = trouver(cible);
+          if (n === undefined) return ecrire(`cd: ${arg}: Aucun fichier ou dossier de ce type`, 'err');
+          if (typeof n === 'string') return ecrire(`cd: ${arg}: N'est pas un dossier`, 'err');
+          cwd = cible;
+          return majPrompt();
+        }
+        case 'cat': {
+          if (!arg) return ecrire('cat: il manque un nom de fichier', 'err');
+          const n = trouver(absolu(arg));
+          if (n === undefined) return ecrire(`cat: ${arg}: Aucun fichier ou dossier de ce type`, 'err');
+          if (typeof n === 'object') return ecrire(`cat: ${arg}: est un dossier`, 'err');
+          return ecrire(n);
+        }
+        default:
+          return ecrire(`${nom} : commande introuvable (tape « help »)`, 'err');
+      }
+    }
+    function reset() {
+      cwd = cfg.cwd;
+      out.innerHTML = '';
+      ecrire(cfg.intro, 'muted');
+      majPrompt();
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        executer(input.value);
+        input.value = '';
+        screen.scrollTop = screen.scrollHeight;
+      } else if (e.key === 'ArrowUp' && hIndex > 0) {
+        input.value = historique[--hIndex];
+        e.preventDefault();
+      } else if (e.key === 'ArrowDown') {
+        hIndex = Math.min(historique.length, hIndex + 1);
+        input.value = historique[hIndex] ?? '';
+      }
+    });
+    screen.addEventListener('click', () => input.focus());
+    root.querySelector('[data-reset]')!.addEventListener('click', reset);
+    root.querySelectorAll<HTMLButtonElement>('[data-cmd]').forEach((b) =>
+      b.addEventListener('click', () => {
+        executer(b.dataset.cmd!);
+        screen.scrollTop = screen.scrollHeight;
+        input.focus({ preventScroll: true });
+      }),
+    );
+    reset();
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-terminal]').forEach(initTerminal);
+  });
+</script>
