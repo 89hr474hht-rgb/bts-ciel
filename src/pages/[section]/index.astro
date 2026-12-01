@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { SECTIONS, SECTION_KEYS, type SectionKey } from '../../site.config';
-import { entrees, lienEntree, couleurMatiere, fmt } from '../../lib/utils';
+import { entrees, lienEntree, couleurMatiere, fmt, url } from '../../lib/utils';
 
 export function getStaticPaths() {
   return SECTION_KEYS.map((section) => ({ params: { section } }));
@@ -10,6 +10,8 @@ export function getStaticPaths() {
 const section = Astro.params.section as SectionKey;
 const infos = SECTIONS[section];
 const liste = await entrees(section);
+// Les TP sont rangés par numéro (TP1, TP2…)
+if (section === 'tp') liste.sort((a, b) => (a.data.numero ?? 999) - (b.data.numero ?? 999));
 const matieres = [...new Set(liste.map((e) => e.data.matiere))].sort((a, b) => a.localeCompare(b, 'fr'));
 ---
 
@@ -17,6 +19,13 @@ const matieres = [...new Set(liste.map((e) => e.data.matiere))].sort((a, b) => a
   <div class="page-head">
     <h1>{infos.titre}</h1>
     <p>{infos.description}</p>
+    {
+      section === 'tp' && (
+        <a class="btn-dl btn-dl-lg" href={url('fichiers/tp/TP1-a-TP6.zip')} download="TP1-a-TP6.zip">
+          Télécharger les TP 1 à 6 (.zip)
+        </a>
+      )
+    }
   </div>
 
   {

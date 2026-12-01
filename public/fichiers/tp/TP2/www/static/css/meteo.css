@@ -1,0 +1,44 @@
+body {
+
+}
+
+
+h1 {
+	color: white; 
+	background-color:  #4682B4;
+}
+
+h1:hover {
+	color: white; 
+	background-color:  #4682B4;
+	text-align:center
+}
+
+
+.grandeurs-mesurees {
+	position: relative;
+	top: 10vh;
+	left: 20vw;
+	width: auto;
+	height: auto;
+	font-size: 20px;
+}
+
+
+
+.image1 {
+	position: absolute;
+
+}
+
+.image2 {
+	position: absolute;
+	top: 10vh;
+	width: auto;
+	height: auto;
+	transition: transform 0.5s ease-out;
+}
+
+.image2:hover {
+	transform: scale(1.2);
+}

@@ -1,0 +1,59 @@
+
+body {
+	font-size:20px;
+	color: white;
+	position: relative;
+	text-align: left;
+}
+
+
+h1 {
+	background-color: #4682B4;
+	color: white;
+	position: relative;
+	text-align:center;
+	top: 0vh;
+	left: 0vw;
+}
+
+h1:hover {
+	background-color: white;
+	color: #4682B4;
+	text-align:center
+}
+
+
+#login {
+	position: absolute;
+	top: 70vh;
+	left: 40vw;
+	width: auto;
+	height: auto;
+}
+#pwd {
+	position: absolute;
+	top: 75vh;
+	left: 40vw;
+	width: auto;
+	height: auto;
+}
+
+#BtnSub {
+	position: absolute;
+	top: 80vh;
+	left: 40vw;
+	width: auto;
+	height: auto;
+}
+
+
+.grandeurs-mesurees:hover {
+	background-color: #4682B4;
+}
+
+
+.commentaire {
+	position: absolute;
+	top: 90vh;
+	left: 5vw;
+}

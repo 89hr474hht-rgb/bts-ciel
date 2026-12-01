@@ -1,0 +1,85 @@
+/* Réinitialisation simple */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    /* Remplace l'attribut background obsolète */
+    background: url('/static/images/fond.jpg') no-repeat center center fixed;
+    background-size: cover;
+    
+    /* Centrage vertical et horizontal */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Carte principale responsive */
+.container {
+    background-color: rgba(255, 255, 255, 0.92); /* Fond blanc légèrement transparent */
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    
+    /* S'adapte aux petits écrans (90%) tout en limitant la taille sur PC (400px) */
+    width: 90%;
+    max-width: 400px;
+    margin: auto;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+    color: #333;
+}
+
+/* Disposition des champs en colonne */
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 1rem; /* Évite le zoom automatique sur iPhone */
+}
+
+input[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    background-color: #0056b3;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+input[type="submit"]:hover {
+    background-color: #004494;
+}
+
+.compte {
+    display: inline-block;
+    margin-top: 1.2rem;
+    font-size: 0.9rem;
+    color: #0056b3;
+    text-decoration: none;
+}
+
+.compte:hover {
+    text-decoration: underline;
+}

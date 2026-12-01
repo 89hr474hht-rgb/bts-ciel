@@ -1,0 +1,186 @@
+body {
+    background-color: bisque;
+    margin: 0;
+    padding: 0;
+}
+
+.main-responsive-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.images-container {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.images-container img {
+    max-width: 80px;
+    height: auto;
+}
+
+.title1 {
+    font-family: "Montserrat", sans-serif;
+    font-size: 6vh;
+    left: 3vh;
+    position: relative;
+}
+
+.network-information {
+    font-family: "Montserrat", sans-serif;
+    top: -3vh;
+    left: 4vh;
+    position: relative;
+    color: rgb(75, 75, 75);
+}
+
+.controle {
+    font-family: "Montserrat", sans-serif;
+    position: relative;
+    left: 5vh;
+    border: 50px;
+    border-color: black;
+    width: fit-content;
+    padding: 15px;
+}
+
+#btn_open {
+    border: none;
+    border-radius: 15px;
+    width: 10vh;
+    height: 5vh;
+    background-color: rgb(217, 217, 217);
+    box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.3); 
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#btn_open:hover {
+    box-shadow: 0px 6px 12px rgba(0, 0, 0, 0.4);
+    width: 12vh;
+    height: 6vh;
+    transform: translateY(-2px);
+}
+
+#btn_open:active {
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+    transform: translateY(1px);
+}
+
+#btn_close {
+    border: none;
+    left: 2vh;
+    border-radius: 15px;
+    position: relative;
+    width: 10vh;
+    height: 5vh;
+    background-color: rgb(217, 217, 217);
+    box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.3); 
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#btn_close:hover {
+    width: 12vh;
+    height: 6vh;
+    transform: translateY(-2px);
+}
+
+#btn_close:active {
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+    transform: translateY(1px);
+}
+
+#btn_switchon {
+    border: none;
+    border-radius: 15px;
+    position: relative;
+    width: 10vh;
+    height: 5vh;
+    background-color: rgb(217, 217, 217);
+    box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.3); 
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#btn_switchon:hover {
+    width: 12vh;
+    height: 6vh;
+    transform: translateY(-2px);
+}
+
+#btn_switchon:active {
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+    transform: translateY(1px);
+}
+
+#btn_switchoff {
+    border: none;
+    left: 2vh;
+    border-radius: 15px;
+    position: relative;
+    width: 10vh;
+    height: 5vh;
+    background-color: rgb(217, 217, 217);
+    box-shadow: 2px 4px 6px rgba(0, 0, 0, 0.3); 
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#btn_switchoff:hover {
+    width: 12vh;
+    height: 6vh;
+    transform: translateY(-2px);
+}
+
+#btn_switchoff:active {
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+    transform: translateY(1px);
+}
+
+.first_div {
+    flex: 1;
+    min-width: 300px;
+}
+
+#etat_barriere {
+    width: 45%;
+    top: -4vh;
+    position: relative;
+}
+
+.car_presence {
+    font-family: "Montserrat", sans-serif;
+    position: relative;
+    left: 65vh; 
+    width: fit-content;
+    padding: 15px;
+    background-color: transparent;
+    display: inline-block;
+    vertical-align: top;
+    top: -65vh;
+}
+
+.car_presence img {
+    position: relative;
+    top: 5vh;
+    left: 5vh;
+}
+
+@media (max-width: 1024px) {
+    .main-responsive-container {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .interactive_img {
+        margin-top: 40px;
+    }
+}

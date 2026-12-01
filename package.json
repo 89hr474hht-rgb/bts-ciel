@@ -3,7 +3,9 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "predev": "node scripts/zip-tp.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/zip-tp.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "sync:pronote": "node scripts/sync-pronote.mjs",

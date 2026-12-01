@@ -23,6 +23,9 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 | Ce qu'un prof a dit (hors Pronote) | `src/content/notes-profs/<date>-<sujet>.md` |
 | Fichiers joints (PDF, docx, pkt, zip…) | `public/fichiers/<section>/` puis référencés dans `fichiers:` |
 
+- TP : un dossier par TP `public/fichiers/tp/TPn/` (sujet PDF + `www/`). Les zips `TPn.zip` et
+  `TP1-a-TP6.zip` (bouton « Télécharger les TP » du menu) sont générés par `scripts/zip-tp.mjs`
+  à chaque build : ne pas les committer. Toujours retirer le nom de l'élève des fichiers (ex. `pied.php`).
 - Les modèles de frontmatter sont dans chaque dossier : `_modele.md` (ignorés par le site).
 - Fichiers : `chemin` est relatif à `public/fichiers/` (ex. `tp/tp4-vlan-original.pdf`).
 - TP mis à jour : garder l'original dans `fichiers:` et ajouter la nouvelle version ;

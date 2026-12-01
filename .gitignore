@@ -4,3 +4,6 @@ dist/
 .DS_Store
 # Session Pronote : ne JAMAIS la committer
 .pronote/
+
+# Archives générées par scripts/zip-tp.mjs
+public/fichiers/tp/*.zip

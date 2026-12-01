@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<HTML lang="fr">
+    <head>
+        <title>Lycee G. BACHELARD</title>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="static/css/barriere.css">
+        <meta http-equiv="Access-Control-Allow-Origin" content="*" />
+        <meta http-equiv="Access-Control-Allow-Headers" content="*" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    </head>
+    <body>
+
+    <div class="main-responsive-container">
+
+        <div class="first_div">
+            <h1 class="title1">Contrôle de la barrière</h1>
+            <p class="network-information">Êtat : Non connecté.</p>
+
+            <div class="controle">
+                <div class="barriere">
+                    <h2>Paramêtre de la barriere :</h2>
+                    <button id="btn_open" onclick="ouvrirBarriere()">Ouvrir</button>
+                    <button id="btn_close" onclick="fermerBarriere()">Fermer</button>
+                    <p>Êtat actuel :</p>
+                    <img id="etat_barriere" src="static/images/barriere_fermee.png">
+                </div>
+                <br>
+                <div class="gyro" style="top: -7vh; position: relative;">
+                    <h2>Paramètre du gyro :</h2>
+                    <button id="btn_switchon" onclick="allumerGyro()">Allumer</button>
+                    <button id="btn_switchoff" onclick="eteindreGyro()">Eteindre</button>
+                    <p>Êtat actuel :</p>
+                    <img id="etat_gyro" src="static/images/gyro_eteint.png">
+                </div>
+                <br>
+                <div class="car_presence">
+                    <h2>Présence de la voiture</h2>
+                    <p>Lorsqu'une voiture sera detecté, elle apparaitra ci-dessous.</p>
+                    <img id="pres_voiture" src="static/images/voiture.png" alt="Voiture">
+                </div>
+            </div>
+        </div>
+
+    <script type="text/javascript" src="static/js/barriere.min.js"></script>
+    <script type="text/javascript" src="static/js/barriere2.js"></script>
+
+    </body>
+</HTML>
