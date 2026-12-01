@@ -1,36 +1,36 @@
 {
-  "majLe": "2026-12-01T18:55:01.117Z",
+  "majLe": "2026-12-01T19:02:01.690Z",
   "devoirs": [
     {
-      "id": "147#_-RESUB6ZvDggH4bnbSlSpbssPcee0Ilboug5D5WQG4",
+      "id": "147#P2ofylhOJqBikP4NDNzymK7Xc6-nIHRKAIY3aTQXHXU",
       "matiere": "MATHEMATIQUES",
       "pour": "2026-11-30T00:00:00.000Z",
       "description": "Exercices donné en classe",
       "couleur": "#F2ED82"
     },
     {
-      "id": "147#JZNA4O0LpvMOpNpzDoU0Rmbr90a7BvkUb3Gw2wIj5M8",
+      "id": "147#BzmSSzZeTFYBjafdRxWzaSecZfElP209mMFWSfbw34E",
       "matiere": "MATHEMATIQUES",
       "pour": "2026-12-07T00:00:00.000Z",
       "description": "DEVOIR MAISON : Les questions 3; 5 et 6 de l'exercice 3 puis les questions 4;5 et 6 de l'exercice 2",
       "couleur": "#F2ED82"
     },
     {
-      "id": "147#7jyD0Nr49kEd3iItBVK9OKHRnOaaNgFQzc6KTDq6CRQ",
+      "id": "147#qad5UXC_PJCHLUgnrDNO_hOSjwYFid5k6zSWBKZ92E4",
       "matiere": "PHYSIQUE-CHIMIE",
       "pour": "2026-12-08T00:00:00.000Z",
       "description": "Rédaction Finir le diagramme de Bode",
       "couleur": "#7CB927"
     },
     {
-      "id": "147#pj9H8YJ83RGaI2x_e6m4k2bVMvQWmyrMpQoN3NiX3QQ",
+      "id": "147#tjXLfk7cqHiHQBOBKTz_g1_rI-bDQYMOeXvdI7nnzPg",
       "matiere": "ENS.SPEC. EN ANGLAIS",
       "pour": "2026-12-15T00:00:00.000Z",
       "description": "Power Point en binôme (au maximum) sur une technologie de paratage en fichier déployable rapidement en salle de cours par exemple.\n\n- Décrire la technologie (points clefs)\n\n- Ce que la personne qui dépose doit faire (quel logiciel, etc).\n\n- Ce qu&#039;un utiilsateur doit faire (etc).\n\n- Aborder le point de vue de la sécurité (gestion des accès -> qui y a accès et des droits -> qu&#039;est ce que la personne peut faire).\n\n- Un exemple d&#039;outils (nom, configuration, comment on gère les points demandés).\n\n-- Avantages et inconvénients de cette solution.\n\nEn anglais, bien sûr !",
       "couleur": "#FFED00"
     },
     {
-      "id": "147#vKAtRjIrH9YMPjLYxYwelzsae9DcvenCnwWay5m2jak",
+      "id": "147#-3badyOZxpLxP7ROsu00FnzDAm_eE2ID61HaV1Uw1D0",
       "matiere": "PHYSIQUE-CHIMIE",
       "pour": "2026-12-15T00:00:00.000Z",
       "description": "Révision Evaluation programme évaluation précédente + Bode",
