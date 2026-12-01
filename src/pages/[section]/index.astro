@@ -1,5 +1,5 @@
 ---
-import { Search, FileText, Archive, Inbox } from '@lucide/astro';
+import { Search, FileText, Archive, Inbox, Download, Lightbulb } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
 import ProfIcone from '../../components/ProfIcone.astro';
 import { SECTIONS, SECTION_KEYS, PROFS, type SectionKey } from '../../site.config';
@@ -20,7 +20,7 @@ if (estCours) liste.sort((a, b) => a.data.chapitre - b.data.chapitre);
 const numero = (e: any): number | null => (estTp ? e.data.numero ?? null : estCours ? e.data.chapitre : null);
 
 // Une section par prof (ordre de PROFS) ; sans prof → rangé par matière à la fin
-type Groupe = { cle: string; titre: string; sous: string; couleur: string; icone?: string; items: any[] };
+type Groupe = { cle: string; titre: string; sous: string; couleur: string; icone?: string; ressources?: { nom: string; chemin: string }[]; items: any[] };
 const groupes = new Map<string, Groupe>();
 for (const e of liste) {
   const p = prof(e.data.prof);
@@ -28,7 +28,7 @@ for (const e of liste) {
   const cle = p ? p.cle : `matiere-${m.cle}`;
   if (!groupes.has(cle)) {
     groupes.set(cle, p
-      ? { cle, titre: p.nom, sous: p.matiere, couleur: p.couleur, icone: p.icone, items: [] }
+      ? { cle, titre: p.nom, sous: p.matiere, couleur: p.couleur, icone: p.icone, ressources: estCours ? p.ressources : undefined, items: [] }
       : { cle, titre: m.nom, sous: 'Prof non renseigné', couleur: m.couleur, items: [] });
   }
   groupes.get(cle)!.items.push(e);
@@ -61,6 +61,19 @@ const total = liste.length;
       </div>
     ) : (
       <>
+        {estCours && (
+          <section class="tile methode reveal" style="--i:1">
+            <span class="sect-ico"><Lightbulb size={18} stroke-width={1.8} /></span>
+            <div>
+              <h2>Comment réviser un chapitre</h2>
+              <ol>
+                <li><b>Lis le résumé</b>, puis le cours complet en t'arrêtant à chaque « Vérifie-toi » : réponds avant d'ouvrir la réponse.</li>
+                <li><b>Fais le quiz rapide</b> sans regarder le cours. À 80 % ou plus, passe au test blanc.</li>
+                <li><b>Reviens le lendemain</b> sur les thèmes « À revoir » : réviser en plusieurs fois retient mieux qu'une seule longue séance.</li>
+              </ol>
+            </div>
+          </section>
+        )}
         <div class="toolbar reveal" style="--i:1" data-filtres>
           <label class="search">
             <Search size={16} stroke-width={2} />
@@ -90,6 +103,13 @@ const total = liste.length;
               </div>
               <span class="mono prof-count">{String(g.items.length).padStart(2, '0')}</span>
             </div>
+            {g.ressources && g.ressources.length > 0 && (
+              <div class="prof-ress">
+                {g.ressources.map((r) => (
+                  <a class="btn btn-ghost btn-sm" href={fichierUrl(r.chemin)} download data-astro-reload><Download size={14} stroke-width={2} />{r.nom}</a>
+                ))}
+              </div>
+            )}
             <div class="cards">
               {g.items.map((e, i) => (
                 <article

@@ -48,14 +48,16 @@ export const SECTION_KEYS = Object.keys(SECTIONS) as SectionKey[];
  * dans `prof:` en tête des fichiers .md (cours, TP, CR, notes).
  * L'ordre ici = l'ordre des sections sur le site.
  */
-export const PROFS = [
-  { cle: 'de-cecco', nom: 'E. De Cecco', pronote: 'DE CECCO E.', matiere: 'Informatique — programmation web', couleur: 'grass', icone: 'code' },
+export type Ressource = { nom: string; chemin: string };
+export const PROFS: { cle: string; nom: string; pronote: string; matiere: string; couleur: string; icone: string; ressources?: Ressource[] }[] = [
+  { cle: 'de-cecco', nom: 'E. De Cecco', pronote: 'DE CECCO E.', matiere: 'Informatique — programmation web', couleur: 'grass', icone: 'code',
+    ressources: [{ nom: 'Fiche de révision JS & PHP (TP3 à TP6)', chemin: 'cours/de-cecco/revision-js-php.pdf' }] },
   { cle: 'leroy', nom: 'J. Leroy', pronote: 'LEROY J.', matiere: 'Informatique & réseaux', couleur: 'cyan', icone: 'reseau' },
   { cle: 'el-handouz', nom: 'M. El Handouz', pronote: 'EL HANDOUZ M.', matiere: 'Mathématiques', couleur: 'blue', icone: 'maths' },
   { cle: 'salamat', nom: 'A. Salamat', pronote: 'SALAMAT A.', matiere: 'Physique-chimie', couleur: 'amber', icone: 'physique' },
   { cle: 'kyte', nom: 'R. Kyte', pronote: 'KYTE R.', matiere: 'Anglais', couleur: 'tomato', icone: 'langues' },
   { cle: 'inocencio', nom: 'A. Inocencio', pronote: 'INOCENCIO A.', matiere: 'Culture générale et expression', couleur: 'violet', icone: 'plume' },
-] as const;
+];
 
 /**
  * Matières : nom affiché + couleur (palette Radix).

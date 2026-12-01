@@ -1,0 +1,328 @@
+# Quiz du cours « JavaScript : dynamiser la page » (de-cecco-03-javascript)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des réponses à taper
+cours: de-cecco-03-javascript
+
+themes:
+  client: { titre: Un langage côté client, ancre: un-langage-côté-client }
+  operateurs: { titre: Variables et opérateurs, ancre: les-variables-et-les-opérateurs }
+  fonctions: { titre: Fonctions et événements, ancre: les-fonctions }
+  dom: { titre: Le DOM, ancre: le-dom }
+  minuteurs: { titre: Les minuteurs, ancre: les-minuteurs }
+  date: { titre: Tableaux et date, ancre: afficher-la-date }
+  diaporama: { titre: "Diaporama, logo et animation", ancre: le-diaporama-des-images-de-chelles }
+
+quiz:
+  - id: q-navigateur
+    type: qcm
+    theme: client
+    question: "Qui exécute le code JavaScript d'une page web ?"
+    choix: [Le serveur web, Le navigateur du visiteur, Le compilateur, La base de données]
+    reponse: 1
+    explication: "Le JavaScript est un langage côté client, interprété : le navigateur lit le fichier .js et l'exécute directement, sans compilation."
+
+  - id: q-script
+    type: qcm
+    theme: client
+    question: "Pourquoi place-t-on la balise <script> à la fin du <body> ?"
+    choix:
+      - Pour que la page se charge plus vite
+      - Pour que les balises existent déjà quand le script les cherche
+      - Parce que <script> est interdit dans le <head>
+      - Pour cacher le code aux visiteurs
+    reponse: 1
+    explication: "Le navigateur lit la page de haut en bas. Placé dans le <head>, le script s'exécuterait avant que <p id=\"p1\"> existe, et getElementById renverrait null."
+
+  - id: q-concat
+    type: qcm
+    theme: operateurs
+    question: "Que vaut \"chelles\" + 0 + 1 ?"
+    choix: ['"chelles1"', '"chelles01"', '"chelles" + 1', Une erreur]
+    reponse: 1
+    explication: "Dès qu'une chaîne est dans le calcul, le + colle, de gauche à droite : \"chelles\" + 0 donne \"chelles0\", puis + 1 donne \"chelles01\". Pour additionner d'abord : \"chelles\" + (0 + 1)."
+
+  - id: q-modulo
+    type: qcm
+    theme: operateurs
+    question: "Que vaut 13 % 5 ?"
+    choix: ['2', '2.6', '3', '65']
+    reponse: 2
+    explication: "Le % donne le reste de la division : 13 = 2 × 5 + 3. Dans le diaporama, le modulo ramène l'indice à 0 quand il atteint 5."
+
+  - id: q-classe
+    type: qcm
+    theme: dom
+    question: "Le logo a class=\"image1\" mais pas d'id. Comment le retrouver ?"
+    choix:
+      - 'document.getElementById("image1")'
+      - 'document.getElementsByName("image1")'
+      - 'document.getElementsByClassName("image1")[0]'
+      - 'document.getElementsByClassName("image1")'
+    reponse: 2
+    explication: "getElementsByClassName renvoie une liste (plusieurs balises peuvent partager une classe) : [0] prend la première. getElementsByName cherche l'attribut name, pas la classe."
+
+  - id: q-timeout-interval
+    type: qcm
+    theme: minuteurs
+    question: "Quelle est la différence entre setTimeout et setInterval ?"
+    choix:
+      - setTimeout lance la fonction une fois, setInterval en boucle à chaque période
+      - setTimeout lance la fonction en boucle, setInterval une seule fois
+      - setTimeout compte en secondes, setInterval en millisecondes
+      - Aucune, ce sont deux noms pour la même chose
+    reponse: 0
+    explication: "setTimeout(f, délai) exécute f une seule fois après le délai ; setInterval(f, période) l'exécute à chaque période. Les deux comptent en millisecondes."
+
+  - id: q-parentheses
+    type: qcm
+    theme: minuteurs
+    question: "Avec setInterval(afficherDate(), 30000), la date s'affiche une fois puis plus jamais. Pourquoi ?"
+    choix:
+      - 30000 ms, c'est trop long
+      - Les parenthèses exécutent afficherDate tout de suite et setInterval reçoit undefined
+      - Il faut écrire setTimeout à la place
+      - afficherDate doit être déclarée après setInterval
+    reponse: 1
+    explication: "On donne le nom de la fonction sans parenthèses, pour que le minuteur l'appelle lui-même : setInterval(afficherDate, 30000);"
+
+  - id: q-getmonth
+    type: qcm
+    theme: date
+    question: "Que renvoie getMonth() en janvier, et getDay() un dimanche ?"
+    choix: [1 et 7, 0 et 0, 1 et 0, 0 et 7]
+    reponse: 1
+    explication: "getMonth() commence à 0 = janvier et getDay() à 0 = dimanche. C'est pour ça que tabMois commence par \"janvier\" et tabJour par \"dimanche\"."
+
+  - id: q-date-figee
+    type: qcm
+    theme: date
+    question: "afficherDate() est bien rappelée toutes les 30 s, mais l'heure ne bouge plus. Quelle est la cause la plus probable ?"
+    choix:
+      - "var date = new Date(); est écrit hors de la fonction"
+      - Il manque le setTimeout du premier affichage
+      - getMinutes() ne renvoie que des multiples de 30
+      - tabMois n'est pas dans le bon ordre
+    reponse: 0
+    explication: "Créé hors de la fonction, l'objet Date n'est fabriqué qu'une fois, au chargement : la fonction relit toujours la même heure. Il faut new Date() dans afficherDate()."
+
+  - id: q-animation
+    type: qcm
+    theme: diaporama
+    question: "Quels sont les deux morceaux d'une animation CSS ?"
+    choix:
+      - "@keyframes nom (from / to), puis animation-name et animation-duration dans la règle de la balise"
+      - Une fonction JavaScript et un setInterval
+      - "transition-duration et :hover"
+      - "@animation nom, puis animation-time dans la règle"
+    reponse: 0
+    explication: "@keyframes décrit les étapes (from = départ, to = arrivée), puis animation-name (le même nom) et animation-duration s'ajoutent dans la règle de la balise animée."
+
+test:
+  - id: t-concat
+    type: qcm
+    theme: operateurs
+    question: "Que valent a et b ?"
+    code: |
+      var a = "logo" + 1 + 1 + ".gif";
+      var b = 1 + 1 + "logo";
+    choix:
+      - 'a = "logo2.gif" et b = "2logo"'
+      - 'a = "logo11.gif" et b = "11logo"'
+      - 'a = "logo11.gif" et b = "2logo"'
+      - 'a = "logo2.gif" et b = "11logo"'
+    reponse: 2
+    explication: "Le + travaille de gauche à droite. Pour a, la chaîne arrive en premier : tout est collé (\"logo11.gif\"). Pour b, 1 + 1 est calculé avant d'arriver à la chaîne : \"2logo\"."
+
+  - id: t-chelles1
+    type: qcm
+    theme: operateurs
+    question: "Lesquelles de ces expressions valent \"chelles1\" ? (plusieurs réponses)"
+    choix:
+      - '"chelles" + (0 + 1)'
+      - '"chelles" + 0 + 1'
+      - '"chelles" + 1'
+      - '"chelles" + (1).toString()'
+    reponse: [0, 2, 3]
+    explication: "Avec les parenthèses, l'addition est faite d'abord. Le + convertit le nombre tout seul, toString() est juste plus explicite. Sans parenthèses, \"chelles\" + 0 + 1 colle les deux chiffres : \"chelles01\"."
+
+  - id: t-clic-modulo
+    type: qcm
+    theme: fonctions
+    question: "Qu'affiche ce code ?"
+    code: |
+      var n = 0;
+      function clic() {
+        n++;
+        return n % 3;
+      }
+      console.log(clic(), clic(), clic(), clic());
+    choix: ['1 2 3 4', '0 1 2 0', '1 2 0 1', '1 1 1 1']
+    reponse: 2
+    explication: "n est globale, elle garde sa valeur : 1, 2, 3, 4. return renvoie le reste par 3 : 1, 2, 0, 1."
+
+  - id: t-evenements
+    type: qcm
+    theme: fonctions
+    question: "Lesquels de ces attributs d'événements existent vraiment ? (plusieurs réponses)"
+    choix: [onclick, onmouseover, onmousemouve, onquit, onload, onmousemove]
+    reponse: [0, 1, 4, 5]
+    explication: "onmousemouve est une coquille du sujet (c'est onmousemove), et onquit n'existe pas : pour le départ de la page, c'est onbeforeunload."
+
+  - id: t-getelementsbyname
+    type: qcm
+    theme: dom
+    question: "Le logo (class=\"image1\") ne change pas au clic. Pourquoi ?"
+    code: |
+      function changerLogo() {
+        var logo = document.getElementsByName("image1");
+        logo.src = "static/images/logo2.gif";
+      }
+    choix:
+      - Il faut écrire Document avec une majuscule
+      - getElementsByName cherche l'attribut name et renvoie une liste ; il faut getElementsByClassName("image1")[0]
+      - Le chemin de l'image doit commencer par /
+      - Il manque return logo; à la fin de la fonction
+    reponse: 1
+    explication: "getElementsByName cherche l'attribut name, pas la classe. Et une liste n'a pas de src : il faut document.getElementsByClassName(\"image1\")[0]."
+
+  - id: t-null
+    type: qcm
+    theme: client
+    question: "Ce script est appelé dans le <head>. La console affiche « Cannot set properties of null ». Pourquoi ?"
+    code: |
+      var b = document.getElementById("p1");
+      b.innerHTML = "Bonjour";
+    choix:
+      - innerHTML ne s'utilise que sur des images
+      - "<p id=\"p1\"> n'existe pas encore quand le script s'exécute, donc b vaut null"
+      - Il faut écrire getElementsById
+      - "\"Bonjour\" doit être écrit sans guillemets"
+    reponse: 1
+    explication: "Le navigateur lit la page de haut en bas : dans le <head>, le paragraphe n'est pas encore créé. Il faut mettre le <script> à la fin du <body>."
+
+  - id: t-date-noel
+    type: qcm
+    theme: date
+    question: "Avec tabJour, tabMois et deuxChiffres du cours, qu'affiche ce code ? (Le 25 décembre 2025 est un jeudi.)"
+    code: |
+      var d = new Date(2025, 11, 25, 8, 7);
+      console.log(tabJour[d.getDay()] + " " + d.getDate() + " " + tabMois[d.getMonth()]
+                  + " à " + d.getHours() + " h " + deuxChiffres(d.getMinutes()));
+    choix:
+      - jeudi 25 novembre à 8 h 07
+      - jeudi 25 décembre à 8 h 07
+      - jeudi 25 décembre à 08 h 7
+      - vendredi 25 décembre à 8 h 07
+    reponse: 1
+    explication: "Le mois 11 est décembre (janvier vaut 0). Les minutes passent par deuxChiffres (07), mais pas l'heure (8)."
+
+  - id: t-ind
+    type: qcm
+    theme: diaporama
+    question: "tab contient \"chelles0.jpg\" à \"chelles4.jpg\" (cases 0 à 4). Quelles images s'affichent aux six premiers appels de changer() ?"
+    code: |
+      var ind = 0;
+      function changer() {
+        document.getElementById("image2").src = "static/images/" + tab[++ind];
+        if (ind == 4) {
+          ind = 0;
+        }
+      }
+    choix:
+      - chelles0, chelles1, chelles2, chelles3, chelles4, chelles0
+      - chelles1, chelles2, chelles3, chelles4, chelles0, chelles1
+      - chelles1, chelles2, chelles3, chelles4, chelles1, chelles2
+      - chelles0, chelles1, chelles2, chelles3, chelles0, chelles1
+    reponse: 2
+    explication: "++ind augmente l'indice avant de lire, et la remise à 0 a lieu dès 4 : l'indice vaut 1, 2, 3, 4, 1, 2… La case 0 n'est jamais lue, seules quatre images tournent."
+
+  - id: t-ordre-diaporama
+    type: qcm
+    theme: diaporama
+    question: "Dans quel ordre faut-il mettre ces lignes pour obtenir un diaporama qui fonctionne ?"
+    code: |
+      1   }
+      2   setInterval(changer, 2000);
+      3   var indice_img = 0;
+      4   function changer() {
+      5       tab[i] = "static/images/chelles" + (i + 1) + ".jpg";
+      6       indice_img = (indice_img + 1) % 5;
+      7   for (let i = 0; i < 5; i++) {
+      8   }
+      9   var tab = new Array(5);
+      10      document.getElementById("image2").src = tab[indice_img];
+    choix:
+      - 9, 3, 7, 5, 8, 4, 6, 10, 1, 2
+      - 4, 6, 10, 1, 9, 3, 7, 5, 8, 2
+      - 9, 3, 4, 6, 10, 1, 7, 5, 8, 2
+      - 2, 9, 3, 7, 5, 8, 4, 6, 10, 1
+    reponse: 0
+    explication: "D'abord le tableau et l'indice, puis la boucle qui remplit le tableau, puis la fonction (indice, puis src), et enfin le minuteur. Les deux } sont interchangeables."
+
+  - id: t-ordre-compteur
+    type: qcm
+    theme: diaporama
+    question: "Dans quel ordre faut-il mettre ces lignes pour le compteur de clics ?"
+    code: |
+      1       document.getElementById("compteur").innerHTML = nbClics;
+      2   function compter() {
+      3   var nbClics = 0;
+      4   }
+      5       nbClics++;
+    choix: ['2, 3, 5, 1, 4', '3, 2, 5, 1, 4', '3, 2, 1, 5, 4', '2, 5, 3, 1, 4']
+    reponse: 1
+    explication: "Le compteur est déclaré hors de la fonction (sinon il repart de 0 à chaque clic), puis la fonction l'incrémente et l'affiche."
+
+  - id: t-setinterval
+    type: saisie
+    theme: minuteurs
+    question: "Écris l'appel qui lance la fonction changer toutes les 3 secondes."
+    placeholder: 'setInterval(…);'
+    reponses: ['setInterval(changer, 3000);', 'setInterval(changer, 3000)', 'setInterval(changer,3000);', 'setInterval(changer,3000)']
+    motifs: ['^setInterval\(\s*changer\s*,\s*3000\s*\)\s*;?$']
+    casse: true
+    solution: 'setInterval(changer, 3000);'
+    explication: "setInterval pour répéter, le nom de la fonction sans parenthèses, et la période en millisecondes : 3 s = 3000 ms."
+
+  - id: t-innerhtml
+    type: saisie
+    theme: dom
+    question: "Écris la ligne qui remplace le contenu de la balise d'id p1 par le texte Bonjour."
+    placeholder: 'document.…'
+    reponses:
+      - 'document.getElementById("p1").innerHTML = "Bonjour";'
+      - 'document.getElementById("p1").innerHTML = "Bonjour"'
+    motifs: ['^document\.getElementById\(\s*["''`]p1["''`]\s*\)\.innerHTML\s*=\s*["''`]Bonjour["''`]\s*;?$']
+    casse: true
+    solution: 'document.getElementById("p1").innerHTML = "Bonjour";'
+    explication: "On retrouve la balise par son id avec document.getElementById, puis on remplace ce qu'il y a entre la balise ouvrante et la fermante avec innerHTML. Attention aux majuscules : getElementById, innerHTML."
+
+  - id: t-classe
+    type: saisie
+    theme: dom
+    question: "Écris l'expression qui renvoie la première balise de classe image1 (le logo)."
+    placeholder: 'document.…'
+    reponses: ['document.getElementsByClassName("image1")[0]', 'document.getElementsByClassName("image1")[0];']
+    motifs: ['^document\.getElementsByClassName\(\s*["''`]image1["''`]\s*\)\s*\[\s*0\s*\]\s*;?$']
+    casse: true
+    solution: 'document.getElementsByClassName("image1")[0]'
+    explication: "Elements avec un s : la fonction renvoie une liste, car plusieurs balises peuvent partager une classe. [0] prend la première."
+
+  - id: t-mars
+    type: saisie
+    theme: date
+    question: "Que renvoie getMonth() en mars ?"
+    placeholder: 'un nombre'
+    reponses: ['2']
+    solution: '2'
+    explication: "getMonth() commence à 0 = janvier : janvier 0, février 1, mars 2. D'où tabMois[date.getMonth()], sans - 1."
+
+  - id: t-duree
+    type: saisie
+    theme: diaporama
+    question: "Dans la règle .image1, écris la déclaration CSS qui fait durer l'animation 2 secondes."
+    placeholder: 'propriété: valeur;'
+    reponses: ['animation-duration: 2s;', 'animation-duration: 2s', 'animation-duration:2s;', 'animation-duration:2s']
+    motifs: ['^animation-duration\s*:\s*(2s|2000ms)\s*;?$']
+    solution: 'animation-duration: 2s;'
+    explication: "animation-duration fixe la durée, à côté de animation-name qui reprend le nom donné dans @keyframes."

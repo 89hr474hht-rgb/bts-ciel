@@ -11,6 +11,7 @@
  * plus toutes celles de `sorties`.
  */
 import { SquareTerminal, RotateCcw } from '@lucide/astro';
+import { jsonSur } from '../../lib/utils';
 
 interface Props {
   titre?: string;
@@ -32,7 +33,7 @@ const {
   suggestions = [],
   intro = 'Terminal simulé — tape « help » pour voir les commandes.',
 } = Astro.props;
-const config = JSON.stringify({ fs, cwd, user, host, sorties, intro });
+const config = jsonSur({ fs, cwd, user, host, sorties, intro });
 ---
 
 <figure class="term" data-terminal>

@@ -1,0 +1,282 @@
+# Quiz du cours « Le HTML : le fond de la page » (de-cecco-01-html)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des réponses à taper
+cours: de-cecco-01-html
+
+themes:
+  bases: { titre: "Fond, forme, disque ou serveur", ancre: le-fond-et-la-forme }
+  balises: { titre: Balises et attributs, ancre: les-balises-et-les-attributs }
+  chemins: { titre: Les chemins, ancre: les-chemins }
+  structure: { titre: "Structure de la page et titres", ancre: la-structure-dune-page }
+  listes: { titre: Listes et barre de progression, ancre: les-listes-et-la-barre-de-progression }
+  images-liens: { titre: Images et liens, ancre: les-liens-et-les-images-cliquables }
+  blocs: { titre: "Blocs, class et id", ancre: paragraphes-et-blocs }
+
+quiz:
+  - id: q-fond-forme
+    type: qcm
+    theme: bases
+    question: "Quel est le rôle du HTML par rapport au CSS ?"
+    choix:
+      - "Le HTML décrit le contenu et son sens (le fond), le CSS la présentation (la forme)"
+      - "Le HTML gère les couleurs, le CSS le texte"
+      - "Le HTML fait les calculs, le CSS l'affichage"
+      - "Ce sont deux noms du même langage"
+    reponse: 0
+    explication: "HTML = le fond (titre, liste, image…), CSS = la forme (couleur, taille, position). Le HTML ne calcule rien : c'est un langage de description, sans variables ni boucles."
+
+  - id: q-file
+    type: qcm
+    theme: bases
+    question: "La barre d'adresse affiche file:///home/moi/www/meteo.html. Que peut-on en dire ?"
+    choix:
+      - "La page est servie par Apache"
+      - "Firefox lit le fichier sur le disque : la page n'est pas servie et le PHP ne s'exécuterait pas"
+      - "La page vient d'un serveur distant"
+      - "La page est servie, mais sans CSS"
+    reponse: 1
+    explication: "file:// = fichier lu sur le disque, sans serveur. Une page servie a une adresse en http:// ou https://, et seul ce cas permet d'exécuter du PHP."
+
+  - id: q-orpheline
+    type: qcm
+    theme: balises
+    question: "Laquelle de ces balises est orpheline (sans balise fermante) ?"
+    choix: ["<p>", "<li>", "<br>", "<a>"]
+    reponse: 2
+    explication: "<br> n'a pas de contenu, donc pas de fermante. Les orphelines de meteo.html sont <meta>, <link>, <br> et <img>."
+
+  - id: q-parent
+    type: qcm
+    theme: chemins
+    question: "Au début d'un chemin, que signifie ../ ?"
+    choix: ["Le dossier courant", "Le dossier parent", "La racine du disque", "La racine du site"]
+    reponse: 1
+    explication: "../ remonte d'un dossier (dossier parent) ; ./ désigne le dossier courant."
+
+  - id: q-css-logo
+    type: qcm
+    theme: chemins
+    question: "Dans le dossier www du TP, quel chemin écrit dans static/css/meteo.css mène à static/images/logo.gif ?"
+    choix: ["static/images/logo.gif", "./images/logo.gif", "../images/logo.gif", "../../logo.gif"]
+    reponse: 2
+    explication: "Un chemin relatif part du dossier du fichier qui l'écrit (css). On remonte dans static avec ../, puis on descend dans images."
+
+  - id: q-charset
+    type: qcm
+    theme: structure
+    question: "Quelle ligne permet d'afficher correctement é, à et ° ?"
+    choix: ['<meta charset="UTF-8">', '<html lang="fr">', '<!doctype html>', '<title>Météo</title>']
+    reponse: 0
+    explication: "<meta charset=\"UTF-8\"> annonce l'encodage, à condition que le fichier soit bien enregistré en UTF-8. Sinon on voit Ã© à la place de é."
+
+  - id: q-ol
+    type: qcm
+    theme: listes
+    question: "Quelle balise crée une liste numérotée ?"
+    choix: ["<ul>", "<ol>", "<li>", "<list>"]
+    reponse: 1
+    explication: "<ol> (ordered list) numérote, <ul> (unordered list) fait des puces. Chaque élément est un <li>."
+
+  - id: q-alt
+    type: qcm
+    theme: images-liens
+    question: "À quoi sert l'attribut alt d'une image ?"
+    choix:
+      - "À afficher une infobulle au survol"
+      - "À donner un texte qui remplace l'image si elle ne s'affiche pas, lu par les lecteurs d'écran"
+      - "À régler la taille de l'image"
+      - "À rendre l'image cliquable"
+    reponse: 1
+    explication: "alt est obligatoire et doit décrire l'image. L'infobulle au survol, c'est title."
+
+  - id: q-blank
+    type: qcm
+    theme: images-liens
+    question: "Quelle valeur de target ouvre un nouvel onglet à chaque clic ?"
+    choix: ['target="blank"', 'target="_blank"', 'target="_self"', 'target="new"']
+    reponse: 1
+    explication: "Les mots-clés commencent par un tiret bas. Sans tiret bas, « blank » n'est qu'un nom d'onglet : tous les liens rechargent ce même onglet."
+
+  - id: q-p-marge
+    type: qcm
+    theme: blocs
+    question: "Pourquoi y a-t-il un espace entre deux paragraphes <p> alors qu'il n'y a aucun <br> ?"
+    choix:
+      - "Parce que le navigateur ajoute un <br> automatiquement"
+      - "Parce que <p> est un bloc avec une marge par défaut au-dessus et en dessous"
+      - "Parce que le code source contient un retour à la ligne"
+      - "Parce que <p> est un élément en ligne"
+    reponse: 1
+    explication: "<p> est un élément bloc (nouvelle ligne, toute la largeur) avec une marge par défaut. Les retours à la ligne du code source, eux, sont ignorés."
+
+test:
+  - id: t-img-cliquable
+    type: saisie
+    theme: images-liens
+    question: "Depuis meteo.html, écris l'image static/images/france.png (chemin relatif) rendue cliquable vers https://meteofrance.com/, ouverte dans un nouvel onglet, avec le texte de remplacement « Carte de France »."
+    placeholder: '<a …><img …></a>'
+    reponses:
+      - '<a href="https://meteofrance.com/" target="_blank"><img src="./static/images/france.png" alt="Carte de France"></a>'
+      - '<a href="https://meteofrance.com/" target="_blank"><img src="static/images/france.png" alt="Carte de France"></a>'
+    motifs:
+      - '^<a\s+(?=[^>]*\bhref\s*=\s*["'']?https://meteofrance\.com/?["'']?[\s>])(?=[^>]*\btarget\s*=\s*["'']?_blank["'']?[\s>])[^>]*>\s*<img\s+(?=[^>]*\bsrc\s*=\s*["'']?(\./)?static/images/france\.png["'']?[\s/>])(?=[^>]*\balt\s*=\s*["'']carte de france["''])[^>]*>\s*</a>$'
+    solution: '<a href="https://meteofrance.com/" target="_blank"><img src="./static/images/france.png" alt="Carte de France"></a>'
+    explication: "Le <img> se place DANS le <a> : tout ce qui est entre <a> et </a> devient cliquable. URL complète avec https://, target=\"_blank\" avec le tiret bas, et un alt qui décrit l'image."
+
+  - id: t-erreurs-lien
+    type: qcm
+    theme: images-liens
+    question: "Quelles sont les erreurs de cette ligne ? (plusieurs réponses)"
+    code: '<a href="www.chelles.fr" target="blank"><img src=".\static\images\mairie_chelles.png"></a>'
+    choix:
+      - "Il manque https:// devant www.chelles.fr"
+      - "blank doit s'écrire _blank"
+      - "Les antislashs \\ doivent être des slashs /"
+      - "L'image n'a pas d'attribut alt"
+      - "Il manque la balise fermante </img>"
+    reponse: [0, 1, 2, 3]
+    explication: "Sans https://, le navigateur cherche un fichier local nommé www.chelles.fr ; blank sans tiret bas est un nom d'onglet ; sur le Web, on sépare toujours avec des / ; alt est obligatoire. En revanche <img> est orpheline : pas de </img>."
+
+  - id: t-espaces
+    type: qcm
+    theme: listes
+    question: "Combien de lignes ce paragraphe occupe-t-il à l'écran ?"
+    code: "<p>Mesures\n     effectuées\nle :     lundi 6 septembre</p>"
+    choix: ["Une seule", "Deux", "Trois", "Trois, avec des espaces en début de ligne"]
+    reponse: 0
+    explication: "Le navigateur remplace les retours à la ligne et les espaces multiples du code par une seule espace : « Mesures effectuées le : lundi 6 septembre ». Pour aller à la ligne, il faut <br> ou un élément bloc."
+
+  - id: t-image-absente
+    type: qcm
+    theme: images-liens
+    question: "Le fichier france.png a été supprimé. Que se passe-t-il avec ce code ?"
+    code: '<a href="https://meteofrance.com/"><img src="./static/images/france.png" alt="Carte de France"></a>'
+    choix:
+      - "Rien ne s'affiche et rien n'est cliquable"
+      - "Le texte « Carte de France » remplace l'image et reste cliquable ; il ouvre Météo-France dans le même onglet"
+      - "Le texte « Carte de France » s'affiche et ouvre Météo-France dans un nouvel onglet"
+      - "Le navigateur affiche une erreur 404 à la place de la page"
+    reponse: 1
+    explication: "Le texte de alt prend la place de l'image (parfois avec une icône d'image cassée) et reste dans le lien. Sans attribut target, la cible s'ouvre dans le même onglet (_self par défaut)."
+
+  - id: t-slash-racine
+    type: qcm
+    theme: chemins
+    question: "Le fichier /home/moi/www/meteo.html contient <img src=\"/static/images/logo.gif\" alt=\"Logo\">. Quel fichier le navigateur cherche-t-il par double-clic, puis quand la page est servie par http://localhost/ avec /home/moi/www comme racine du site ?"
+    choix:
+      - "Double-clic : /home/moi/www/static/images/logo.gif ; servie : /home/moi/www/static/images/logo.gif"
+      - "Double-clic : /static/images/logo.gif (racine du disque, introuvable) ; servie : /home/moi/www/static/images/logo.gif"
+      - "Double-clic : /home/moi/www/static/images/logo.gif ; servie : /static/images/logo.gif (introuvable)"
+      - "Dans les deux cas : /static/images/logo.gif à la racine du disque"
+    reponse: 1
+    explication: "Un chemin qui commence par / part de la racine : celle du disque en file://, celle du site quand la page est servie. ./static/images/logo.gif marche dans les deux cas."
+
+  - id: t-chemin-css
+    type: saisie
+    theme: chemins
+    question: "Dans le dossier www du TP, le CSS est dans static/css/meteo.css et l'image de fond dans static/images/fond.jpg. Quel chemin relatif faut-il écrire dans meteo.css pour atteindre fond.jpg ?"
+    placeholder: "chemin relatif"
+    reponses: ["../images/fond.jpg", "./../images/fond.jpg"]
+    solution: "../images/fond.jpg"
+    explication: "En CSS, le chemin part du dossier du fichier CSS (css) : ../ remonte dans static, puis on descend dans images."
+
+  - id: t-casse
+    type: qcm
+    theme: chemins
+    question: "Le fichier s'appelle fond.jpg. Sous Windows le fond s'affiche, sur le serveur Linux du lycée il disparaît. Pourquoi ?"
+    code: '<body background="./static/images/Fond.JPG">'
+    choix:
+      - "L'attribut background n'existe pas sous Linux"
+      - "Linux distingue majuscules et minuscules : Fond.JPG n'est pas fond.jpg"
+      - "Il faut un chemin absolu sur un serveur"
+      - "Les images JPEG ne sont pas acceptées par Apache"
+    reponse: 1
+    explication: "Windows et macOS (par défaut) ignorent la casse des noms de fichiers, pas Linux. Un chemin peut donc marcher sur ta machine et casser sur le serveur."
+
+  - id: t-structure-erreur
+    type: qcm
+    theme: structure
+    question: "Ce début de page s'affiche, mais il est mal construit. Qu'est-ce qui cloche ? (plusieurs réponses)"
+    code: "<!doctype html>\n<html lang=\"fr\">\n\t<head>\n\t\t<title>Météo Chelles</title>\n\t\t<meta charset=\"UTF-8\">\n\t<body>\n\t\t<h1>RELEVES SUR CHELLES</h2>"
+    choix:
+      - "Il manque </head> avant <body>"
+      - "Le <h1> est fermé par </h2>"
+      - "<meta charset> doit obligatoirement être la première ligne du fichier"
+      - "lang=\"fr\" n'a rien à faire sur <html>"
+    reponse: [0, 1]
+    explication: "L'en-tête n'est jamais fermé et le titre est fermé par la mauvaise balise. Le navigateur rattrape, mais le code est faux. La première ligne reste le doctype, et lang=\"fr\" se met bien sur <html>."
+
+  - id: t-ordre
+    type: qcm
+    theme: structure
+    question: "Dans quel ordre faut-il placer ces lignes pour obtenir une page valide ?"
+    code: "1  </head>\n2  <html lang=\"fr\">\n3  </html>\n4  <meta charset=\"UTF-8\">\n5  <body>\n6  <!doctype html>\n7  <h1>RELEVES SUR CHELLES</h1>\n8  <head>\n9  </body>\n10 <title>Météo Chelles</title>"
+    choix:
+      - "6, 2, 8, 4, 10, 1, 5, 7, 9, 3"
+      - "2, 6, 8, 4, 10, 1, 5, 7, 9, 3"
+      - "6, 2, 8, 4, 10, 5, 7, 9, 1, 3"
+      - "6, 8, 4, 10, 1, 2, 5, 7, 9, 3"
+    reponse: 0
+    explication: "Doctype, puis <html>, puis l'en-tête (charset, title) que l'on ferme avant d'ouvrir le corps. On ferme dans l'ordre inverse : </body> puis </html>."
+
+  - id: t-link
+    type: saisie
+    theme: structure
+    question: "Écris la ligne du <head> qui relie la page à la feuille de style ./static/css/meteo.css."
+    placeholder: '<link …>'
+    reponses:
+      - '<link rel="stylesheet" href="./static/css/meteo.css">'
+      - '<link href="./static/css/meteo.css" rel="stylesheet">'
+      - '<link rel="stylesheet" href="static/css/meteo.css">'
+      - '<link href="static/css/meteo.css" rel="stylesheet">'
+    motifs:
+      - '^<link\s+(?=[^>]*\brel\s*=\s*["'']?stylesheet["'']?[\s/>])(?=[^>]*\bhref\s*=\s*["'']?(\./)?static/css/meteo\.css["'']?[\s/>])[^>]*>$'
+    solution: '<link rel="stylesheet" href="./static/css/meteo.css">'
+    explication: "<link> est orpheline. href donne le chemin du fichier et rel=\"stylesheet\" dit qu'il s'agit d'une feuille de style : sans rel, le CSS ne s'applique pas."
+
+  - id: t-charset
+    type: saisie
+    theme: structure
+    question: "Écris la balise qui annonce l'encodage UTF-8, pour que les accents s'affichent correctement."
+    placeholder: '<meta …>'
+    reponses: ['<meta charset="UTF-8">', '<meta charset=UTF-8>']
+    solution: '<meta charset="UTF-8">'
+    explication: "<meta charset=\"UTF-8\"> se place dans le <head>. Le fichier doit aussi être enregistré en UTF-8 par l'éditeur."
+
+  - id: t-progress
+    type: saisie
+    theme: listes
+    question: "Écris une barre de progression dont la valeur pleine est 100 et qui est remplie à 60 %."
+    placeholder: '<progress …></progress>'
+    reponses:
+      - '<progress value="60" max="100"></progress>'
+      - '<progress max="100" value="60"></progress>'
+    motifs:
+      - '^<progress\s+(?=[^>]*\bvalue\s*=\s*["'']?60(?![0-9]))(?=[^>]*\bmax\s*=\s*["'']?100(?![0-9]))[^>]*>\s*</progress>$'
+    solution: '<progress value="60" max="100"></progress>'
+    explication: "max est la valeur pleine, value la valeur actuelle. <progress> a une balise fermante."
+
+  - id: t-titres
+    type: qcm
+    theme: structure
+    question: "« Je mets mon sous-titre en <h4> parce que <h2> est trop gros. » Qu'en penser ?"
+    choix:
+      - "C'est correct : on choisit le niveau de titre selon la taille voulue"
+      - "C'est faux : le niveau se choisit selon la place dans le plan (sous-titre du <h1> = <h2>), la taille se règle en CSS"
+      - "C'est faux : il faut toujours utiliser <h1> pour tous les titres"
+      - "C'est correct, à condition de ne pas avoir de <h3>"
+    reponse: 1
+    explication: "Les titres <h1> à <h6> forment le plan de la page, comme les chapitres d'un livre ; moteurs de recherche et lecteurs d'écran s'en servent. La taille, c'est de la forme : CSS."
+
+  - id: t-class-id
+    type: qcm
+    theme: blocs
+    question: "Lesquelles de ces affirmations sont vraies ? (plusieurs réponses)"
+    choix:
+      - "Un id doit être unique dans la page"
+      - "Une même classe peut être portée par plusieurs éléments"
+      - "En CSS, .time vise les éléments class=\"time\""
+      - "Ajouter class=\"time\" change à lui seul l'affichage de l'élément"
+      - "<div> est un élément en ligne, comme <img>"
+    reponse: [0, 1, 2]
+    explication: "class et id sont des étiquettes sans effet visible seules : le CSS les vise avec . (classe) ou # (id). <div> est un bloc, <img> est en ligne."

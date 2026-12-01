@@ -1,0 +1,17 @@
+---
+/**
+ * Encadré « Vérifie-toi » : une question, la réponse cachée derrière un bouton.
+ * Usage : <Verifie question="Que fait …?">La réponse en Markdown.</Verifie>
+ */
+interface Props { question: string; titre?: string }
+const { question, titre = 'Vérifie-toi' } = Astro.props;
+---
+
+<details class="verif">
+  <summary>
+    <span class="verif-titre">{titre}</span>
+    <span class="verif-q">{question}</span>
+    <span class="verif-btn">Voir la réponse</span>
+  </summary>
+  <div class="verif-rep"><slot /></div>
+</details>

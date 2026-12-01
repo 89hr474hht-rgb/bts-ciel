@@ -1,0 +1,889 @@
+---
+titre: "JavaScript : dynamiser la page"
+matiere: Informatique
+prof: de-cecco
+chapitre: 3
+date: 2026-10-06
+duree: 35 min
+resume: Rendre la page météo de Chelles vivante en JavaScript — retrouver une balise, la modifier au bon moment (au chargement, au clic, à intervalles réguliers) et animer le logo en CSS.
+objectifs:
+  - Savoir où et quand s'exécute un script JavaScript
+  - Manipuler variables, chaînes, modulo, fonctions et tableaux
+  - Retrouver une balise avec getElementById ou getElementsByClassName et modifier son contenu
+  - Réagir aux actions de l'utilisateur avec les événements onclick, onmouseover…
+  - Utiliser setTimeout et setInterval pour afficher la date et faire défiler des images
+  - Animer un élément avec @keyframes en CSS
+tags: [javascript, dom, web, côté client]
+tp: [3]
+fichiers:
+  - nom: Cours complet — original (PDF)
+    chemin: cours/de-cecco/03-javascript-cours.pdf
+    role: complet
+  - nom: Fiche de révision — original (PDF)
+    chemin: cours/de-cecco/03-javascript-fiche.pdf
+    role: resume
+---
+
+<Complet>
+
+Au TP1, on a écrit le contenu du site météo de Chelles en HTML, au TP2 on l'a mis en forme en CSS. Le TP3 rend la page vivante avec le **JavaScript** : la date s'affiche et se met à jour toute seule, les photos de Chelles défilent, un bouton change le logo et compte les clics, et le logo arrive avec une animation. La suite du fil rouge repose dessus : regex en JS au TP4, AJAX dans le mini-projet barrière, puis PHP côté serveur au TP6.
+
+À la fin de ce chapitre, tu sauras écrire un petit script qui **retrouve une balise**, **modifie son contenu au bon moment** et **réagit aux actions de l'utilisateur**.
+
+## Un langage côté client
+
+Le JavaScript est un langage **côté client** : il n'est pas exécuté par le serveur, mais par le **navigateur** du visiteur. Il est **interprété** : le navigateur lit le fichier `.js` et l'exécute directement, sans compilation. N'importe qui peut donc lire ton code avec F12, et c'est dans l'onglet **Console** de cet outil que tu verras tes erreurs.
+
+### Où placer le script
+
+Dans le `meteo.html` du TP, la balise `<script>` est placée **à la fin du `<body>`**. Le navigateur lit la page de haut en bas : si le script était dans le `<head>`, il s'exécuterait avant que `<p id="p1">` ou `<img id="image2">` existent, et `getElementById` renverrait `null`.
+
+```html
+	<script type="text/javascript" src="static/js/meteo.js"></script>
+	</body>
+```
+
+Dans l'exemple ci-dessous, le même `getElementById("p1")` est lancé deux fois : une fois **avant** le paragraphe, une fois **après**.
+
+<Apercu titre="Avant ou après la balise ?" hauteur={220} code={`<h1>RELEVES SUR CHELLES</h1>
+<p id="info"></p>
+
+<script>
+  // script placé AVANT le paragraphe p1
+  var b = document.getElementById("p1");
+  document.getElementById("info").innerHTML = "Script avant p1 : getElementById('p1') vaut " + b;
+</script>
+
+<p id="p1">.......</p>
+
+<script>
+  // script placé APRÈS le paragraphe p1
+  document.getElementById("p1").innerHTML = "Script après p1 : la balise est trouvée et modifiée.";
+</script>`} />
+
+### Quand le code s'exécute
+
+Il faut aussi savoir **quand** le code s'exécute. Au chargement du fichier, le navigateur exécute tout le code **en dehors des fonctions** : variables, boucle `for`, appels à `setTimeout` et `setInterval`. Le code **dans une fonction** attend qu'on appelle la fonction, par un clic ou par un minuteur.
+
+```js
+var indice_img = 0;          // exécuté au chargement
+
+function changer() {         // seulement définie : rien ne se passe encore
+	document.getElementById("image2").src = tab[indice_img];
+}
+
+setInterval(changer, 2000);  // exécuté au chargement : changer() toutes les 2 s
+```
+
+<Retenir>
+Le `<script>` se met **à la fin du `<body>`**. Au chargement, tout le code **hors des fonctions** s'exécute ; une fonction attend qu'on l'appelle.
+</Retenir>
+
+<Verifie question="Qui exécute le code JavaScript d'une page web ?">
+Le **navigateur**, qui l'interprète (il le lit et l'exécute directement, sans compilation).
+</Verifie>
+
+<Verifie question="Pourquoi la balise script est-elle à la fin du body ?">
+Pour que les balises existent déjà quand le script les cherche. Sinon `getElementById` renvoie `null`.
+</Verifie>
+
+## Les variables et les opérateurs
+
+### Variables et types
+
+Une **variable** est une boîte qui porte un nom. On la crée avec :
+
+- **`var`** : l'ancienne façon, celle du sujet ;
+- **`let`** : la variable n'existe que dans le bloc entre accolades où elle est créée ;
+- **`const`** : pour une valeur qui ne changera plus (la modifier provoque une erreur).
+
+JS devine le **type** tout seul : **nombre** (`5`), **chaîne** (`"chelles"`), **booléen** (`true`, `false`), **tableau**, **objet**.
+
+### Le signe plus : additionner ou coller
+
+Le signe **`+`** **additionne** deux nombres, mais dès qu'une chaîne est dans le calcul, il **concatène** : il colle les morceaux, et le nombre devient du texte. Le calcul va **de gauche à droite**, donc `"chelles" + 0 + 1` donne `"chelles01"`. Pour additionner d'abord, on met des **parenthèses**.
+
+**`toString()`** transforme un nombre en chaîne : `(5).toString()` vaut `"5"`. Petite nuance avec le sujet, qui dit que `"chelles" + i + ".jpg"` ne marchera pas sans `toString()` : en fait le `+` convertit le nombre tout seul. `i.toString()` n'est pas faux, il est juste plus explicite.
+
+### Le modulo et l'incrémentation
+
+Le **`%`** (modulo) donne le **reste** de la division : `7 % 5` vaut 2, `5 % 5` vaut 0. Il sert à **revenir à 0** au bout d'une série. Enfin, **`n++`** ajoute 1 à `n`.
+
+```js
+var nom = "static/images/chelles" + 3 + ".jpg";   // "static/images/chelles3.jpg"
+"chelles" + 0 + 1      // "chelles01" : collage de gauche à droite
+"chelles" + (0 + 1)    // "chelles1"  : addition d'abord
+1 + 1 + "logo"         // "2logo"     : addition, puis collage
+(4 + 1) % 5            // 0
+```
+
+Ajoute tes propres lignes `montre(...)` pour tester d'autres calculs. Les guillemets dans le résultat indiquent une **chaîne**.
+
+<Apercu titre="Additionner, coller, modulo" hauteur={300} code={`<div id="sortie" style="font-family: monospace"></div>
+
+<script>
+  // affiche le calcul et son résultat (entre guillemets si c'est une chaîne)
+  function montre(calcul, valeur) {
+    document.getElementById("sortie").innerHTML += calcul + "  →  " + JSON.stringify(valeur) + "<br>";
+  }
+
+  montre('"chelles" + 0 + 1', "chelles" + 0 + 1);
+  montre('"chelles" + (0 + 1)', "chelles" + (0 + 1));
+  montre('1 + 1 + "logo"', 1 + 1 + "logo");
+  montre('"logo" + 1 + 1', "logo" + 1 + 1);
+  montre('"static/images/chelles" + 3 + ".jpg"', "static/images/chelles" + 3 + ".jpg");
+  montre('(5).toString()', (5).toString());
+  montre('7 % 5', 7 % 5);
+  montre('5 % 5', 5 % 5);
+  montre('(4 + 1) % 5', (4 + 1) % 5);
+</script>`} />
+
+<Retenir>
+Dès qu'une chaîne entre dans le calcul, le `+` **colle**, de gauche à droite. Pour additionner d'abord : des **parenthèses**. Le `%` donne le **reste** et sert à revenir à 0.
+</Retenir>
+
+<Verifie question='Que vaut "logo" + 1 + 1 ?'>
+`"logo11"` : dès qu'il y a une chaîne, le `+` colle.
+</Verifie>
+
+<Verifie question="Que vaut 12 % 5 ?">
+2 (12 = 2 × 5 + **2**).
+</Verifie>
+
+## Les fonctions
+
+Une **fonction** regroupe des instructions sous un nom, pour les lancer au moment choisi. Le mot-clé est **`function`**, en minuscules. Entre parenthèses viennent les **arguments**, les valeurs données à l'appel. **`return`** arrête la fonction et **renvoie** un résultat à l'endroit de l'appel.
+
+```js
+function changer(source1) {
+	document.getElementById("image2").src = "static/images/" + source1;
+}
+
+function deuxChiffres(n) {
+	if (n < 10) {
+		return "0" + n;      // 5 devient "05"
+	}
+	return n.toString();     // 18 devient "18"
+}
+```
+
+<Retenir type="attention" titre="Erreurs dans le sujet">
+
+- JS distingue **majuscules et minuscules** : le `Function` du sujet ne marcherait pas (pareil pour `SetTimeout` et `Var`). Il faut `function`, `setTimeout`, `var`.
+- Le sujet fait appeler `onclick="changer()"` alors que `changer` attend `source1`. Sans argument, `source1` vaut `undefined` et la source devient `"static/images/undefined"`. Il faut écrire `onclick="changer('chelles2.jpg')"`.
+- Le dossier s'appelle `images`, pas `image`.
+
+</Retenir>
+
+### Les fonctions fléchées
+
+Une **fonction fléchée** est une fonction **sans nom**, écrite là où on en a besoin : `()` contient les arguments, `=>` mène au code à exécuter.
+
+```js
+setTimeout(() => alert("Bonjour"), 1000);   // boîte "Bonjour" après 1 s
+const carre = (x) => x * x;                 // carre(4) vaut 16
+```
+
+<Verifie question="À quoi sert return ?">
+À **renvoyer une valeur** à l'endroit de l'appel (et à arrêter la fonction).
+</Verifie>
+
+<Verifie question="Écris une fonction sans nom qui affiche « Salut ».">
+`() => alert("Salut")`
+</Verifie>
+
+## Le DOM
+
+Le **DOM** est la page vue par le JS : chaque balise y est un **objet** dont on change les propriétés.
+
+### Retrouver une balise
+
+Il faut d'abord **retrouver** la balise.
+
+- Avec un **`id`**, on écrit **`document.getElementById("p1")`**. Un `id` est **unique**, donc on obtient **un** élément. Le `document.` devant est obligatoire, même si le sujet l'oublie dans ses premiers exemples.
+- Avec une **`class`**, la bonne fonction est **`document.getElementsByClassName("image1")`**. Note le **s** de `Elements` : plusieurs balises peuvent partager une classe, elle renvoie donc une **liste**, et on prend la première avec **`[0]`**. C'est utile ici, car le logo a `class="image1"` mais pas d'`id`.
+
+<Retenir type="attention" titre="Erreur dans le sujet">
+Le sujet indique `getElementsByName` pour retrouver une classe. Mais cette fonction cherche l'attribut **`name`**, pas la classe. La bonne fonction est `document.getElementsByClassName("image1")[0]`.
+</Retenir>
+
+### Modifier la balise
+
+Ensuite :
+
+- **`innerHTML`** est le contenu **entre** la balise ouvrante et la fermante ;
+- **`src`** est la source d'une image ;
+- **`style`** est son CSS (avec des noms en un mot : `backgroundColor`).
+
+```js
+var b = document.getElementById("p1");
+b.innerHTML = "mardi 02 septembre 2025 à 12 h 18";          // remplace les pointillés
+
+var logo = document.getElementsByClassName("image1")[0];   // la première de la liste
+logo.src = "static/images/logo2.gif";
+
+document.getElementById("p1").style.color = "yellow";
+```
+
+Clique sur le bouton pour lancer ce code (le bouton sert juste à choisir le moment : les événements arrivent juste après). Essaie ensuite d'enlever le `[0]` : le logo ne change plus.
+
+<Apercu titre="Retrouver et modifier des balises" dossier="tp/TP3/www" hauteur={320} code={`<p>Mesures effectuées le :</p>
+<p id="p1">.......</p>
+<img class="image1" src="static/images/logo1.gif" alt="logo" width="180">
+<br>
+<button onclick="modifier()">Lancer le script</button>
+
+<script>
+  function modifier() {
+    var b = document.getElementById("p1");
+    b.innerHTML = "mardi 02 septembre 2025 à 12 h 18";
+
+    var logo = document.getElementsByClassName("image1")[0];
+    logo.src = "static/images/logo2.gif";
+
+    document.getElementById("p1").style.backgroundColor = "yellow";
+  }
+</script>`} />
+
+<Retenir>
+Par `id` : `document.getElementById("p1")` donne **un** élément. Par `class` : `document.getElementsByClassName("image1")[0]`, car on reçoit une **liste**. Puis on change `innerHTML`, `src` ou `style`.
+</Retenir>
+
+<Verifie question="Pourquoi [0] après getElementsByClassName et pas après getElementById ?">
+Une classe peut être partagée par plusieurs balises : on reçoit une **liste**. Un `id` est **unique** : on reçoit directement l'élément.
+</Verifie>
+
+<Verifie question="Que remplace innerHTML dans le paragraphe p1 qui contient des pointillés ?">
+Les pointillés : tout le contenu entre `<p id="p1">` et `</p>`.
+</Verifie>
+
+## Les événements
+
+Un **événement** est une action de l'utilisateur ou du navigateur : clic, survol, fin du chargement. On **branche une fonction** dessus dans la balise HTML, avec un attribut en `on…`. Les plus courants :
+
+| Attribut | Déclenché quand… |
+|---|---|
+| `onclick` | on clique |
+| `onmouseover` | la souris arrive sur l'élément |
+| `onmousemove` | la souris bouge sur l'élément |
+| `onmousedown` | le bouton de la souris est enfoncé |
+| `onload` | le chargement est terminé |
+
+```html
+<button onclick="changerLogo()">Changer le logo</button>
+<img class="image2" id="image2" src="./static/images/chelles1.jpg" onmouseover="changer()">
+<body onload="afficherDate()">
+```
+
+Dans l'attribut, on écrit l'appel **avec** les parenthèses, car c'est du code exécuté au moment du clic. C'est l'inverse des minuteurs.
+
+<Retenir type="attention" titre="Coquilles dans le sujet">
+C'est `onmousemove` et non `onmousemouve`. Et `onquit` n'existe pas : pour le départ de la page, c'est `onbeforeunload`.
+</Retenir>
+
+Passe la souris sur la zone grise, bouge-la, appuie, clique : chaque événement a son compteur.
+
+<Apercu titre="Quatre événements" hauteur={260} code={`<div onmouseover="noter('survol')" onmousemove="noter('bouge')"
+     onmousedown="noter('appui')" onclick="noter('clic')"
+     style="background: #e9e8e2; padding: 30px; text-align: center">
+  Passe la souris ici, puis clique
+</div>
+
+<p>
+  onmouseover : <b id="survol">0</b><br>
+  onmousemove : <b id="bouge">0</b><br>
+  onmousedown : <b id="appui">0</b><br>
+  onclick : <b id="clic">0</b>
+</p>
+
+<script>
+  // ajoute 1 au compteur dont on donne l'id
+  function noter(id) {
+    var b = document.getElementById(id);
+    b.innerHTML = Number(b.innerHTML) + 1;
+  }
+</script>`} />
+
+<Verifie question="Quel attribut lance une fonction au survol ?">
+`onmouseover`.
+</Verifie>
+
+<Verifie question='Que se passe-t-il au clic sur une image qui a l’attribut onclick="changer()" ?'>
+Le navigateur exécute `changer()`.
+</Verifie>
+
+## Les minuteurs
+
+- **`setTimeout(fonction, délai)`** exécute la fonction **une seule fois** après le délai.
+- **`setInterval(fonction, période)`** l'exécute **en boucle**, à chaque période.
+
+Le temps est en **millisecondes** : 1 s = 1000 ms, 30 s = 30000 ms.
+
+On donne le **nom de la fonction, sans parenthèses**, pour que le minuteur l'appelle lui-même au bon moment. Avec `setInterval(afficherDate(), 30000)`, la fonction est exécutée tout de suite, une fois, et `setInterval` reçoit son résultat (`undefined`) : plus rien ne se répète. Les arguments éventuels se placent **après le délai**.
+
+```js
+setTimeout(afficherDate, 100);                // une fois, 100 ms après le chargement
+setInterval(afficherDate, 30000);             // toutes les 30 s
+setInterval(changer, 1000, "chelles1.jpg");   // changer("chelles1.jpg") chaque seconde
+```
+
+Pour la date, on utilise les deux : `setInterval` seul attendrait 30 s avant le premier affichage, et `setTimeout(afficherDate, 100)` affiche la date presque tout de suite.
+
+Compare les trois lignes : le message n'apparaît qu'une fois, le premier compteur avance chaque seconde, le second reste bloqué à 1 à cause des parenthèses.
+
+<Apercu titre="setTimeout, setInterval et le piège des parenthèses" hauteur={240} code={`<p>setTimeout(message, 2000) : <b id="msg">en attente…</b></p>
+<p>setInterval(compter, 1000) : <b id="a">0</b></p>
+<p>setInterval(compterMal(), 1000) : <b id="b">0</b></p>
+
+<script>
+  var a = 0;
+  var b = 0;
+
+  function message() {
+    document.getElementById("msg").innerHTML = "Bonjour, une seule fois";
+  }
+  function compter() {
+    a++;
+    document.getElementById("a").innerHTML = a;
+  }
+  function compterMal() {
+    b++;
+    document.getElementById("b").innerHTML = b;
+  }
+
+  setTimeout(message, 2000);         // une fois, après 2 s
+  setInterval(compter, 1000);        // toutes les secondes
+  setInterval(compterMal(), 1000);   // PIÈGE : exécutée une fois, puis plus rien
+</script>`} />
+
+<Retenir type="attention">
+`setInterval(afficherDate(), 30000)` est faux : la fonction s'exécute une fois et le minuteur reçoit `undefined`. On écrit `setInterval(afficherDate, 30000)`, **sans parenthèses** après le nom.
+</Retenir>
+
+<Verifie question="Combien de fois setTimeout lance-t-il la fonction ?">
+Une seule fois.
+</Verifie>
+
+<Verifie question="Écris l'appel qui lance changer toutes les 3 s.">
+`setInterval(changer, 3000);`
+</Verifie>
+
+## Les tableaux
+
+### Le tableau indicé
+
+Un **tableau indicé** range plusieurs valeurs dans une variable. Chaque case a un **indice** qui **commence à 0**. Le sujet donne trois syntaxes équivalentes. Cas spécial : `new Array(5)`, avec **un seul nombre**, crée **5 cases vides**, à remplir ensuite (c'est ce que fait le `meteo.js` de départ).
+
+```js
+var seq = ["lundi", "mardi", "mercredi"];
+var seq = Array("lundi", "mardi", "mercredi");
+var seq = new Array("lundi", "mardi", "mercredi");
+// seq[0] vaut "lundi", seq.length vaut 3, seq[3] vaut undefined
+var tab = new Array(5);   // 5 cases vides : tab[0] à tab[4]
+```
+
+### La boucle for
+
+La **boucle `for`** a trois parties : départ (`let i = 0`), condition pour continuer (`i < 5`), action après chaque tour (`i++`). Le corps est exécuté pour `i` = 0, 1, 2, 3, 4.
+
+```js
+for (let i = 0; i < 5; i++) {
+	tab[i] = "static/images/chelles" + (i + 1).toString() + ".jpg";
+}
+// tab[0] vaut "static/images/chelles1.jpg", tab[4] vaut ".../chelles5.jpg"
+```
+
+### Le tableau associatif
+
+Un **tableau associatif** utilise des **clés** (des noms) au lieu de numéros. En JS, c'est un **objet** entre accolades, comme un dictionnaire Python.
+
+```js
+var mesure = {"temp": 30, "hygro": 50, "pression": 1009};
+mesure["temp"]      // 30
+mesure.hygro        // 50
+```
+
+<Retenir>
+Les indices commencent à **0** : un tableau de 5 cases va de `tab[0]` à `tab[4]`. `new Array(5)` crée **5 cases vides**, alors que `new Array("a", "b")` crée un tableau de 2 valeurs.
+</Retenir>
+
+<Verifie question="Quel est l'indice de la dernière case d'un tableau de 7 éléments ?">
+6 : les indices vont de 0 à 6.
+</Verifie>
+
+<Verifie question="Que crée new Array(5) ?">
+Un tableau de **5 cases vides**.
+</Verifie>
+
+## Afficher la date
+
+### L'objet Date
+
+**`new Date()`** crée un objet qui contient la date et l'heure **de l'instant où il est créé**. Deux méthodes renvoient un **numéro** : **`getDay()`**, avec **0 = dimanche**, et **`getMonth()`**, avec **0 = janvier**. C'est pourquoi, au premier essai du TP, les pointillés sont remplacés par un simple chiffre.
+
+| Méthode | Ce qu'elle renvoie | Mardi 2 septembre 2025, 12 h 18 |
+|---|---|---|
+| `getDay()` | jour de la semaine, 0 = dimanche | 2 |
+| `getDate()` | jour du mois, 1 à 31 | 2 |
+| `getMonth()` | mois, 0 = janvier | 8 |
+| `getFullYear()` | année sur 4 chiffres | 2025 |
+| `getHours()` | heure, 0 à 23 | 12 |
+| `getMinutes()` | minutes, 0 à 59 | 18 |
+
+### Traduire les numéros avec des tableaux
+
+Les tableaux `tabJour` et `tabMois` traduisent les numéros, à condition d'être rangés **dans le même ordre** : `tabJour[0]` vaut `"dimanche"`, `tabMois[0]` vaut `"janvier"`. Pour le format « mardi 02 septembre 2025 à 12 h 18 », le jour et les minutes doivent avoir **deux chiffres** (sinon 9 h 05 s'afficherait « 9 h 5 ») : c'est le rôle de `deuxChiffres`.
+
+```js
+var tabJour = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+var tabMois = ["janvier", "février", "mars", "avril", "mai", "juin",
+               "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+function afficherDate() {
+	var date = new Date();      // DANS la fonction : l'heure est relue à chaque appel
+	var myDate = tabJour[date.getDay()] + " " + deuxChiffres(date.getDate()) + " "
+	           + tabMois[date.getMonth()] + " " + date.getFullYear()
+	           + " à " + date.getHours() + " h " + deuxChiffres(date.getMinutes());
+	document.getElementById("p1").innerHTML = myDate;
+}
+
+setTimeout(afficherDate, 100);      // premier affichage
+setInterval(afficherDate, 30000);   // mise à jour toutes les 30 s
+```
+
+Voici le code complet du TP qui tourne pour de vrai. Pour revoir le premier essai du TP, remplace `tabJour[date.getDay()]` par `date.getDay()` : un simple chiffre apparaît.
+
+<Apercu titre="La date du TP, en direct" hauteur={330} code={`<div style="background: #4682B4; color: white; padding: 10px; text-align: center">
+  <p>Mesures effectuées le :</p>
+  <p id="p1">.......</p>
+</div>
+
+<script>
+  var tabJour = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  var tabMois = ["janvier", "février", "mars", "avril", "mai", "juin",
+                 "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+  function deuxChiffres(n) {
+    if (n < 10) {
+      return "0" + n;
+    }
+    return n.toString();
+  }
+
+  function afficherDate() {
+    var date = new Date();
+    var myDate = tabJour[date.getDay()] + " " + deuxChiffres(date.getDate()) + " "
+               + tabMois[date.getMonth()] + " " + date.getFullYear()
+               + " à " + date.getHours() + " h " + deuxChiffres(date.getMinutes());
+    document.getElementById("p1").innerHTML = myDate;
+  }
+
+  setTimeout(afficherDate, 100);
+  setInterval(afficherDate, 30000);
+</script>`} />
+
+### Le piège de la date figée
+
+Regarde où est le `new Date()`. Dans le code de départ du TP, il est **hors** de la fonction : il est exécuté une seule fois, au chargement. La fonction est bien rappelée toutes les 30 s, mais relit toujours le même objet, donc **l'heure ne bouge plus**. Il faut créer la date **dans** `afficherDate()`. Autre erreur fréquente : écrire `minutes = …` sans `var` crée une variable globale par accident.
+
+Pour le voir sans attendre 30 s, l'exemple ci-dessous affiche aussi les secondes (`getSeconds()`) et se met à jour chaque seconde.
+
+<Apercu titre="Date créée dans ou hors de la fonction" hauteur={200} code={`<p>new Date() DANS la fonction : <b id="bonne">...</b></p>
+<p>new Date() HORS de la fonction : <b id="figee">...</b></p>
+
+<script>
+  var dateFigee = new Date();     // créée une seule fois, au chargement
+
+  function afficher() {
+    var date = new Date();        // recréée à chaque appel
+    document.getElementById("bonne").innerHTML =
+      date.getHours() + " h " + date.getMinutes() + " min " + date.getSeconds() + " s";
+    document.getElementById("figee").innerHTML =
+      dateFigee.getHours() + " h " + dateFigee.getMinutes() + " min " + dateFigee.getSeconds() + " s";
+  }
+
+  setTimeout(afficher, 100);
+  setInterval(afficher, 1000);
+</script>`} />
+
+<Retenir type="attention">
+`var date = new Date();` se met **dans** `afficherDate()`. Créé hors de la fonction, l'objet n'est jamais renouvelé et l'heure reste figée.
+</Retenir>
+
+<Verifie question="Que renvoie getMonth() en décembre ?">
+11, car janvier vaut 0.
+</Verifie>
+
+<Verifie question="Pourquoi l'heure reste-t-elle figée si new Date() est hors de la fonction ?">
+L'objet est créé **une seule fois**, au chargement, et la fonction relit toujours la même heure.
+</Verifie>
+
+## Le diaporama des images de Chelles
+
+Les photos s'appellent `chelles1.jpg` à `chelles5.jpg`, et `i` va de 0 à 4 : d'où le **`(i + 1)`** dans la boucle. Une variable **globale** `indice_img` retient la case affichée. Elle est déclarée **hors de la fonction**, sinon elle repartirait de 0 à chaque appel.
+
+À chaque appel, `changer()` augmente l'indice puis change la `src` de `image2`. Avec le modulo, `(indice_img + 1) % 5` donne 1, 2, 3, 4, 0, 1… On peut aussi écrire `indice_img++` puis remettre `indice_img` à 0 quand il vaut 5 (avec un `if`). Au chargement, le HTML affiche déjà `chelles1.jpg` (case 0), donc le premier appel passe à la case 1.
+
+```js
+var tab = new Array(5);
+var indice_img = 0;
+for (let i = 0; i < 5; i++) {
+	tab[i] = "static/images/chelles" + (i + 1).toString() + ".jpg";
+}
+
+function changer() {
+	indice_img = (indice_img + 1) % 5;     // 1, 2, 3, 4, 0, 1, ...
+	document.getElementById("image2").src = tab[indice_img];
+}
+
+setInterval(changer, 2000);
+```
+
+Les vraies photos du TP défilent ci-dessous. Essaie `% 3` à la place de `% 5`, ou une période de 500 ms.
+
+<Apercu titre="Le diaporama du TP" dossier="tp/TP3/www" hauteur={300} code={`<img id="image2" src="static/images/chelles1.jpg" alt="Chelles" width="225">
+<p>Case affichée : <b id="indice">0</b></p>
+
+<script>
+  var tab = new Array(5);
+  var indice_img = 0;
+  for (let i = 0; i < 5; i++) {
+    tab[i] = "static/images/chelles" + (i + 1).toString() + ".jpg";
+  }
+
+  function changer() {
+    indice_img = (indice_img + 1) % 5;     // 1, 2, 3, 4, 0, 1, ...
+    document.getElementById("image2").src = tab[indice_img];
+    document.getElementById("indice").innerHTML = indice_img + " → " + tab[indice_img];
+  }
+
+  setInterval(changer, 2000);
+</script>`} />
+
+### Une version courante qui ne tourne que sur quatre images
+
+Une version fréquente contient deux erreurs qui se compensent à moitié. La boucle écrit `"chelles" + i.toString()`, donc `tab[0]` vaut `chelles0.jpg`, qui n'existe pas. Puis `tab[++ind]` augmente l'indice **avant** de lire, et la remise à 0 se fait dès 4. L'indice vaut donc 1, 2, 3, 4, 1… : la case 0 n'est jamais lue, mais `chelles5.jpg` n'est jamais affiché. Le diaporama tourne sur **quatre images au lieu de cinq**.
+
+<Retenir>
+Une variable **globale** (déclarée hors des fonctions) garde sa valeur d'un appel à l'autre. Le **modulo** la fait boucler : `(indice_img + 1) % 5` donne 1, 2, 3, 4, 0…
+</Retenir>
+
+<Verifie question="Pourquoi indice_img est-elle déclarée hors de changer() ?">
+Pour **garder sa valeur** d'un appel à l'autre. Déclarée dans la fonction, elle repartirait de 0 à chaque appel.
+</Verifie>
+
+<Verifie question="Quelles valeurs prend (n + 1) % 5 en partant de n = 3 ?">
+4, 0, 1, 2…
+</Verifie>
+
+## Le bouton du logo et le compteur de clics
+
+Même principe que le diaporama, mais déclenché par un **clic**. Dans le HTML, un `<button>` avec `onclick` et un `<label>` pour le compteur. Dans le JS, une variable globale `nbClics` **initialisée à 0** au chargement, et **incrémentée** (`nbClics++`) à chaque clic.
+
+Le compteur choisit aussi le logo : `nbClics % 2 + 1` vaut 2, 1, 2, 1…, donc le premier clic affiche `logo2.gif` et le suivant revient à `logo1.gif`. Le logo n'ayant pas d'`id`, on le retrouve par sa classe avec `[0]`.
+
+```html
+<button onclick="changerLogo()">Changer le logo</button>
+<label id="compteur">0</label>
+```
+
+```js
+var nbClics = 0;
+
+function changerLogo() {
+	nbClics++;
+	var logo = document.getElementsByClassName("image1")[0];
+	logo.src = "static/images/logo" + (nbClics % 2 + 1) + ".gif";
+	document.getElementById("compteur").innerHTML = nbClics;
+}
+```
+
+Le sujet suggère aussi un tableau `tabLogo` de deux chemins, lu avec `tabLogo[nbClics % 2]` : c'est la même idée.
+
+Clique sur le bouton. Puis déplace la ligne `var nbClics = 0;` **dans** la fonction : le compteur reste bloqué à 1.
+
+<Apercu titre="Le bouton du logo" dossier="tp/TP3/www" hauteur={300} code={`<img class="image1" src="static/images/logo1.gif" alt="logo" width="200">
+<br>
+<button onclick="changerLogo()">Changer le logo</button>
+<label id="compteur">0</label>
+
+<script>
+  var nbClics = 0;
+
+  function changerLogo() {
+    nbClics++;
+    var logo = document.getElementsByClassName("image1")[0];
+    logo.src = "static/images/logo" + (nbClics % 2 + 1) + ".gif";
+    document.getElementById("compteur").innerHTML = nbClics;
+  }
+</script>`} />
+
+<Verifie question="Pourquoi nbClics est-elle initialisée hors de la fonction ?">
+Pour qu'elle **garde sa valeur** entre deux clics.
+</Verifie>
+
+<Verifie question="Quel logo est affiché après le troisième clic ?">
+`logo2.gif`, car `3 % 2 + 1` vaut 2.
+</Verifie>
+
+## L'animation CSS
+
+L'animation se fait en CSS, en deux morceaux :
+
+1. **`@keyframes nom`** décrit les étapes : **`from`** l'état de départ, **`to`** l'état d'arrivée.
+2. Dans la règle de la balise, **`animation-name`** choisit l'animation et **`animation-duration`** fixe sa durée.
+
+Le nom (`toto` dans le sujet) doit être **le même** aux deux endroits.
+
+Dans le `meteo.css` du TP, `.image1` est en `position: absolute` avec `left: 70vw`. Pour faire arriver le logo depuis la gauche, on anime `left`, avec un fondu sur `opacity`. Le navigateur calcule les positions intermédiaires.
+
+```css
+@keyframes arrivee {
+	from { left: -30vw; opacity: 0; }
+	to   { left: 70vw;  opacity: 1; }
+}
+
+.image1 {
+	position: absolute;
+	top: 10vh;
+	left: 70vw;
+	animation-name: arrivee;
+	animation-duration: 2s;
+}
+```
+
+Après l'animation, le logo reprend les propriétés normales de `.image1` : l'état `to` doit donc être la **position finale**.
+
+Dans l'exemple, la position finale est ramenée à `40vw` pour tenir dans la petite fenêtre. Clique sur la flèche « revenir au code de départ » pour rejouer l'animation, ou change la durée.
+
+<Apercu titre="Le logo qui arrive" dossier="tp/TP3/www" hauteur={240} code={`<style>
+  @keyframes arrivee {
+    from { left: -30vw; opacity: 0; }
+    to   { left: 40vw;  opacity: 1; }
+  }
+
+  .image1 {
+    position: absolute;
+    top: 10vh;
+    left: 40vw;
+    width: 180px;
+    animation-name: arrivee;
+    animation-duration: 2s;
+  }
+</style>
+
+<img class="image1" src="static/images/logo1.gif" alt="logo">`} />
+
+<Retenir>
+`@keyframes nom` avec `from` et `to`, puis `animation-name: nom;` et `animation-duration` dans la règle de la balise. **Même nom** aux deux endroits.
+</Retenir>
+
+<Verifie question="Quelles propriétés ajoute-t-on dans la règle de la balise animée ?">
+`animation-name` et `animation-duration`.
+</Verifie>
+
+<Verifie question="Que se passe-t-il si les deux noms sont différents ?">
+L'animation n'est pas trouvée : rien ne bouge.
+</Verifie>
+
+## Le TP question par question
+
+**Qu'est-ce que `innerHTML` ?** C'est le contenu HTML entre la balise ouvrante et la fermante d'un élément. On peut le lire, ou le remplacer pour mettre la page à jour sans la recharger.
+
+**À quoi sert `document.getElementById("")` ?** Elle renvoie l'élément qui a l'`id` indiqué, pour ensuite modifier son contenu, sa source ou son style.
+
+**Compléter avec l'id de la balise `<p>`.** `document.getElementById("p1")`.
+
+**Compléter `setTimeout( ,100)`.** `setTimeout(afficherDate, 100);` : nom de la fonction sans parenthèses, exécutée une fois après 100 ms.
+
+**La date vous satisfait-elle ?** Non : on voit un seul chiffre, le résultat de `getDay()`, c'est-à-dire le numéro du jour de la semaine (0 = dimanche).
+
+**Que renvoient `getDay()`, `getDate()`… ?** `getDay()` renvoie le numéro du jour de la semaine (0 = dimanche) et `getMonth()` celui du mois (0 = janvier). `getDate()`, `getFullYear()`, `getHours()` et `getMinutes()` donnent directement le jour du mois, l'année, l'heure et les minutes.
+
+**Compléter `tabJour` et `tabMois`.** Les sept jours en commençant par `"dimanche"`, les douze mois en commençant par `"janvier"`, pour que les indices correspondent aux numéros renvoyés.
+
+**Format « mardi 02 septembre 2025 à 12 h 18 ».** On concatène `tabJour[date.getDay()]`, le jour sur deux chiffres, `tabMois[date.getMonth()]`, l'année, `" à "`, l'heure, `" h "` et les minutes sur deux chiffres.
+
+**Mise à jour toutes les 30 s.** `setInterval(afficherDate, 30000);`, avec `new Date()` créé dans `afficherDate()`, sinon l'heure ne change pas.
+
+**Que contient `tab[i]` ?** Le chemin d'une image, en chaîne : `tab[0]` vaut `"static/images/chelles1.jpg"`, `tab[4]` vaut `"static/images/chelles5.jpg"`.
+
+**Faire défiler les images.** Dans `changer()`, `indice_img = (indice_img + 1) % 5;` puis on affecte `tab[indice_img]` à la `src` de `image2`, le tout lancé par `setInterval(changer, 2000);`.
+
+**Bouton qui change le logo.** Un `<button onclick="changerLogo()">` appelle une fonction qui retrouve le logo par `getElementsByClassName("image1")[0]` et alterne sa `src` entre `logo1.gif` et `logo2.gif` avec un modulo 2.
+
+**Label qui compte les clics.** Un `<label id="compteur">0</label>`, une variable `nbClics = 0` hors de toute fonction, puis `nbClics++` et `innerHTML = nbClics` dans la fonction du bouton.
+
+**Animer le logo.** `@keyframes arrivee` avec ses étapes `from` et `to`, puis `animation-name: arrivee;` et `animation-duration: 2s;` dans `.image1`.
+
+## Les pièges
+
+<Retenir type="attention" titre="Créer la date une seule fois">
+
+```js
+var date = new Date();
+function afficherDate() { … date.getMinutes() … }
+```
+
+L'objet n'est jamais renouvelé, l'heure reste figée. Il faut `var date = new Date();` **dans** la fonction.
+
+</Retenir>
+
+<Retenir type="attention" titre="Mettre des parenthèses dans le minuteur">
+
+```js
+setInterval(afficherDate(), 30000);
+```
+
+La fonction s'exécute une fois et `setInterval` reçoit `undefined`. Il faut `setInterval(afficherDate, 30000);`.
+
+</Retenir>
+
+<Retenir type="attention" titre="Oublier le [0] avec une classe">
+
+```js
+var logo = document.getElementsByClassName("image1");
+logo.src = "static/images/logo2.gif";
+```
+
+On obtient une liste, qui n'a pas de `src` : rien ne change. Il faut `getElementsByClassName("image1")[0]`.
+
+</Retenir>
+
+<Retenir type="attention" titre="Oublier les parenthèses dans un nom construit">
+
+```js
+tab[i] = "static/images/chelles" + i + 1 + ".jpg";
+```
+
+Le `+` colle de gauche à droite : pour `i = 0`, on obtient `chelles01.jpg`. Il faut `"chelles" + (i + 1) + ".jpg"`.
+
+</Retenir>
+
+<Retenir type="attention" titre="Oublier que les mois commencent à 0">
+
+```js
+var mois = tabMois[date.getMonth() - 1];
+```
+
+En janvier on lit `tabMois[-1]`, qui vaut `undefined`, et les autres mois sont décalés. Il faut `tabMois[date.getMonth()]`.
+
+</Retenir>
+
+<Retenir type="attention" titre="Déclarer le compteur dans la fonction">
+
+```js
+function changerLogo() {
+	var nbClics = 0;
+	nbClics++;
+}
+```
+
+La variable repart de 0 à chaque clic et vaut toujours 1. Il faut déclarer `var nbClics = 0;` **hors** de la fonction.
+
+</Retenir>
+
+</Complet>
+
+<Resume>
+
+Le JavaScript est exécuté par le **navigateur** et rend la page vivante sans la recharger. Tout le TP repose sur une seule idée : **retrouver une balise**, puis **modifier** son contenu ou sa source **au bon moment** (au chargement, au clic, ou à intervalles réguliers).
+
+## Quand le code s'exécute
+
+Le `<script>` se place **à la fin du `<body>`**, pour que les balises existent quand il les cherche. Au chargement, tout le code **hors des fonctions** s'exécute ; une fonction attend qu'on l'appelle.
+
+## Variables et opérateurs
+
+`var`, `let` (limitée au bloc), `const` (ne change plus). Le **`+`** additionne les nombres mais **colle** dès qu'il y a une chaîne, de gauche à droite. Le **`%`** donne le reste et sert à **revenir à 0**.
+
+```js
+"chelles" + 0 + 1        // "chelles01"
+"chelles" + (0 + 1)      // "chelles1"
+(5).toString()           // "5"
+(4 + 1) % 5              // 0
+```
+
+## Retrouver une balise
+
+- Par `id` : **`document.getElementById("p1")`** (un seul élément).
+- Par `class` : **`document.getElementsByClassName("image1")[0]`**, qui renvoie une **liste**, d'où le `[0]`. Le sujet dit `getElementsByName` : erreur, celle-là cherche l'attribut `name`.
+- On modifie ensuite **`innerHTML`** (le contenu entre les balises), **`src`** (l'image), **`style`** (le CSS).
+
+## Fonctions et événements
+
+`function nom(arg)`, avec `return valeur;` pour renvoyer un résultat. Fonction fléchée sans nom : `() => alert("Bonjour")`. On la branche dans le HTML : `onclick`, `onmouseover`, `onmousemove`, `onload`, **avec** les parenthèses : `onclick="changerLogo()"`.
+
+## Minuteurs
+
+Délai en **millisecondes**, **nom de fonction sans parenthèses**, arguments après le délai. `setTimeout` : **une fois**. `setInterval` : **en boucle**.
+
+```js
+setTimeout(afficherDate, 100);                // premier affichage
+setInterval(afficherDate, 30000);             // toutes les 30 s
+setInterval(changer, 1000, "chelles1.jpg");   // avec un argument
+```
+
+## Tableaux
+
+Indices à partir de **0**. `[a, b]`, `Array(a, b)` et `new Array(a, b)` sont équivalents, mais `new Array(5)` crée **5 cases vides**. Associatif (objet) : `var m = {"temp": 30};` puis `m["temp"]` ou `m.temp`.
+
+## La date
+
+`getDay()` : **0 = dimanche**. `getMonth()` : **0 = janvier**. `getDate()`, `getFullYear()`, `getHours()`, `getMinutes()` donnent les valeurs. Le `new Date()` va **dans** la fonction.
+
+```js
+var tabJour = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+var tabMois = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
+               "août", "septembre", "octobre", "novembre", "décembre"];
+function deuxChiffres(n) { if (n < 10) { return "0" + n; } return n.toString(); }
+function afficherDate() {
+	var date = new Date();
+	document.getElementById("p1").innerHTML = tabJour[date.getDay()] + " "
+		+ deuxChiffres(date.getDate()) + " " + tabMois[date.getMonth()] + " "
+		+ date.getFullYear() + " à " + date.getHours() + " h " + deuxChiffres(date.getMinutes());
+}   // "mardi 02 septembre 2025 à 12 h 18"
+```
+
+## Diaporama logo et compteur
+
+Une variable **globale** (hors fonction) garde sa valeur d'un appel à l'autre ; le modulo la fait boucler.
+
+```js
+var tab = new Array(5);
+for (let i = 0; i < 5; i++) { tab[i] = "static/images/chelles" + (i + 1) + ".jpg"; }
+var indice_img = 0;
+function changer() {
+	indice_img = (indice_img + 1) % 5;                       // 1, 2, 3, 4, 0...
+	document.getElementById("image2").src = tab[indice_img];
+}
+setInterval(changer, 2000);
+
+var nbClics = 0;                                             // <button onclick="changerLogo()">
+function changerLogo() {                                     // <label id="compteur">0</label>
+	nbClics++;
+	var logo = document.getElementsByClassName("image1")[0];
+	logo.src = "static/images/logo" + (nbClics % 2 + 1) + ".gif";       // logo2, logo1...
+	document.getElementById("compteur").innerHTML = nbClics;
+}
+```
+
+## Animation CSS
+
+Le même nom dans `@keyframes` et dans `animation-name`.
+
+```css
+@keyframes arrivee { from { left: -30vw; opacity: 0; } to { left: 70vw; opacity: 1; } }
+.image1 { animation-name: arrivee; animation-duration: 2s; }
+```
+
+## Les pièges
+
+- Ne pas écrire `var date = new Date();` hors de la fonction (heure figée) ; le créer dans `afficherDate()`.
+- Ne pas écrire `setInterval(afficherDate(), 30000)` ; écrire `setInterval(afficherDate, 30000)`.
+- Ne pas oublier `[0]` après `getElementsByClassName(…)` ; une liste n'a pas de `src`.
+- Ne pas écrire `"chelles" + i + 1` (donne `chelles01`) ; écrire `"chelles" + (i + 1)`.
+- Ne pas écrire `tabMois[date.getMonth() - 1]` ; `getMonth()` commence déjà à 0.
+- Ne pas déclarer le compteur dans la fonction (il repart à 0) ; le déclarer avant.
+
+</Resume>

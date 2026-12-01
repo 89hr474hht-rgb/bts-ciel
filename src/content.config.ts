@@ -73,6 +73,8 @@ export const collections = {
       objectifs: z.array(z.string()).default([]),
       /** Durée de lecture estimée, ex. « 15 min » */
       duree: z.string().optional(),
+      /** Numéros des TP liés à ce cours (affichés en haut de la page), ex. [1] */
+      tp: z.array(z.number()).default([]),
     }),
   ),
   tp: dossier(
@@ -101,8 +103,14 @@ export const collections = {
       type: z.enum(['devoir', 'controle', 'info', 'rappel']),
       date: z.coerce.date(),
       matiere: z.string().optional(),
+      /** Clé du prof (PROFS dans site.config.ts), affiché à côté de la matière */
+      prof: z.string().optional(),
       titre: z.string(),
       details: z.string().optional(),
+      /** Liens donnés par le prof (fiche, vidéo, ressource externe) */
+      liens: z.array(z.object({ nom: z.string(), url: z.string() })).optional(),
+      /** true = informations incomplètes (affiche « À préciser ») */
+      apreciser: z.boolean().default(false),
     }),
   }),
 };

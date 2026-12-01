@@ -1,0 +1,824 @@
+---
+titre: "La barrière : piloter un objet en AJAX"
+matiere: Informatique
+prof: de-cecco
+chapitre: 5
+date: 2026-10-09
+duree: 35 min
+resume: Commander la barrière de parking de la salle C031 depuis une page web avec des requêtes AJAX, et lire l'état de ses capteurs bit par bit avec des masques.
+objectifs:
+  - Situer le matériel (Raspberry Pi, bus I2C) et l'API cmd_set.php / cmd_get.php
+  - Découper une URL et faire la différence entre GET et POST
+  - Expliquer chaque ligne d'une requête AJAX avec XMLHttpRequest
+  - Scruter l'état toutes les secondes avec setInterval
+  - Convertir en hexadécimal et binaire, isoler un bit avec un masque
+  - Écrire testEtat, les fonctions des boutons et la sécurité de fermeture
+tags: [javascript, ajax, http, binaire, masques, côté client]
+tp: [5]
+fichiers:
+  - nom: Cours complet — original (PDF)
+    chemin: cours/de-cecco/05-barriere-ajax-cours.pdf
+    role: complet
+  - nom: Fiche de révision — original (PDF)
+    chemin: cours/de-cecco/05-barriere-ajax-fiche.pdf
+    role: resume
+---
+
+<Complet>
+
+Après le HTML (TP1), le CSS (TP2), le JavaScript (TP3) et les regex (TP4) sur le site météo de Chelles, le mini-projet change de décor : la page ne se contente plus d'afficher, elle **commande un vrai objet**, la barrière de la salle C031. Tu réutilises HTML, CSS et DOM, et tu ajoutes deux idées : envoyer des requêtes HTTP sans recharger la page (**AJAX**) et lire des informations codées **bit par bit**. C'est le pont vers le TP6, où tu écriras le PHP qui répond à ces requêtes. À la fin, tu sauras expliquer chaque ligne de `barriere.min.js` et écrire un `barriere2.js` qui commande la barrière et affiche correctement son état.
+
+## Le matériel, l'API et la structure du site
+
+La barrière est commandée par un **Raspberry Pi**, relié à une carte d'interface par un **bus I2C** : une liaison à deux fils où chaque circuit a une **adresse**.
+
+| Adresse I2C | Circuit | Rôle |
+|---|---|---|
+| `0x38` | interface d'entrée | lit les capteurs |
+| `0x39` | interface de sortie | commande la lisse et le gyrophare |
+| `0x20` | afficheur LCD | affiche des messages |
+
+Chaque interface manipule un **octet** : 8 bits, un par capteur ou actionneur.
+
+Le Raspberry contient une **API**, des programmes tout prêts :
+
+- `cmd_set.php` **reçoit une commande** (ouvrir, fermer, allumer, éteindre) ;
+- `cmd_get.php` **renvoie l'état** des capteurs.
+
+Côté page, `barriere.min.js` fournit **`sendSetRequest(cmd)`** et **`sendGetRequest()`**. Le site est « sans serveur » car **ta** page n'est hébergée nulle part (tu ouvres `index.html` depuis ton disque), mais elle discute avec le serveur du Raspberry, en `172.16.12.29`.
+
+### La structure du site
+
+`index.html` est à la **racine** ; le dossier `static` contient `css`, `images` et `js`. Les chemins sont **relatifs à la page HTML**, même quand c'est le JS qui change une image : dans `barriere2.js`, on écrit `"static/images/barriere_ouverte.png"`.
+
+```text
+client_eleve/
+├── index.html
+└── static/
+    ├── css/barriere.css
+    ├── images/  (barriere_ouverte.png, barriere_fermee.png, gyro_allume.png, gyro_eteint.png, voiture.png, fond.jpg)
+    └── js/      (barriere.min.js = l'API, barriere2.js = ton code)
+```
+
+### L'ordre des scripts
+
+Les deux `<script>` sont **à la fin du `<body>`**, pour que les éléments existent quand le JS les cherche. Et l'**ordre** compte : la première ligne de ton fichier, `setInterval(sendGetRequest, 1000)`, utilise tout de suite une fonction de l'API. Si l'API n'était pas encore chargée, on aurait `ReferenceError: sendGetRequest is not defined`.
+
+```html
+    <script src="static/js/barriere.min.js"></script>  <!-- l'API d'abord -->
+    <script src="static/js/barriere2.js"></script>     <!-- ton code ensuite -->
+</body>
+```
+
+<Retenir>
+L'API (`barriere.min.js`) se charge **avant** ton code (`barriere2.js`), et les deux scripts se placent à la fin du `<body>`.
+</Retenir>
+
+<Verifie question="Quel fichier PHP du Raspberry reçoit les commandes ?">
+`cmd_set.php`. (`cmd_get.php`, lui, renvoie l'état des capteurs.)
+</Verifie>
+
+<Verifie question="Que se passe-t-il si on inverse les deux lignes script ?">
+`setInterval(sendGetRequest, 1000)` s'exécute avant que `sendGetRequest` existe : `ReferenceError`, rien ne se met à jour.
+</Verifie>
+
+## L'URL, GET et POST
+
+Quand tu cherches « methode GET » sur Google, la barre d'adresse affiche `https://www.google.com/search?q=methode%20GET&...`. Le découpage est une question classique.
+
+| Morceau | Nom | Rôle |
+|---|---|---|
+| `https://` | protocole | la façon de parler au serveur |
+| `www.google.com` | FQDN (nom de domaine complet) | la machine à contacter |
+| `/search` | chemin (« rubrique ») | la ressource demandée |
+| `?` | début des paramètres | la suite, ce sont des données |
+| `q=methode%20GET` | paramètre = valeur | `q` reçoit « methode GET » |
+| `%20` | encodage pourcent | un espace, interdit dans une URL |
+| `&` | séparateur | annonce le paramètre suivant |
+
+### GET ou POST
+
+- Avec **GET**, les données voyagent **dans l'URL**, visibles dans la barre d'adresse et l'historique : jamais de mot de passe.
+- Avec **POST**, elles voyagent **dans le corps de la requête**. C'est plus discret mais **pas chiffré** : quelqu'un qui écoute le réseau lit un POST envoyé en `http://`. Seul **HTTPS** chiffre.
+
+```js
+// GET  : dans l'URL    -> http://172.16.12.29/cmd_set.php?cmd=OB
+// POST : dans le corps -> xhr.send("cmd=OB");
+```
+
+Envoie la même commande en GET puis en POST, et compare ce qui part vers le Raspberry.
+
+<Requete
+  titre="GET ou POST vers cmd_set.php"
+  methode="GET"
+  choixMethode
+  action="http://172.16.12.29/cmd_set.php"
+  champs={[{ nom: 'cmd', label: 'Commande', valeur: 'OB' }]}
+/>
+
+<Retenir type="attention">
+POST n'est **pas** chiffré : il cache seulement les données de l'URL. Seul **HTTPS** protège ce qui circule.
+</Retenir>
+
+Enfin, un formulaire (GET ou POST) **recharge la page** à chaque envoi : inutilisable pour surveiller une barrière en continu. D'où AJAX.
+
+<Verifie question="Que devient un espace dans une URL ?">
+`%20` (encodage pourcent).
+</Verifie>
+
+<Verifie question="Un mot de passe envoyé en POST sur un site en http:// est-il protégé ?">
+Non : POST cache les données de l'URL sans les chiffrer ; seul HTTPS chiffre.
+</Verifie>
+
+## AJAX avec XMLHttpRequest
+
+**AJAX** désigne une requête HTTP lancée **par le JS, en arrière-plan, sans recharger la page**. On crée un objet `XMLHttpRequest` (on l'**instancie**), puis `sendSetRequest` suit toujours le même ordre.
+
+### Les étapes, ligne par ligne
+
+1. **`xhr.open(method, url, true)`** prépare la requête : la méthode, l'adresse du PHP, et `true` pour **asynchrone**. Le JS n'attend pas la réponse : il continue, et une fonction sera rappelée à son arrivée. La page ne se fige jamais.
+2. **`setRequestHeader("Content-Type", "application/x-www-form-urlencoded")`** annonce le format des données, `nom=valeur&nom2=valeur2`, comme dans une URL (d'où le nom). Elle vient **après** `open` et **avant** `send`.
+3. **`xhr.onerror`** est appelée en cas d'erreur **réseau** (Raspberry injoignable). Une erreur 404 ne la déclenche pas : le serveur a répondu, avec un mauvais code.
+4. **`xhr.onreadystatechange`** traite la réponse. Le sujet dit qu'elle est « exécutée si une requête HTTP est reçue » ; plus exactement, elle est appelée **à chaque changement d'état** : `readyState` passe de 1 à 2, 3, puis **4 (terminée)**. On teste donc `readyState === 4` et `status === 200` (code HTTP « OK »). La réponse est dans **`xhr.responseText`**, **toujours une chaîne**.
+5. **`xhr.send("cmd=" + cmd)`** envoie la requête, données dans le corps.
+
+L'API attend quatre valeurs :
+
+| Commande | Effet |
+|---|---|
+| `OB` | ouvrir la barrière |
+| `FB` | fermer la barrière |
+| `AG` | allumer le gyrophare |
+| `EG` | éteindre le gyrophare |
+
+### Le gabarit de chaîne
+
+`` `Reponse = ${xhr.responseText}` `` est un **gabarit de chaîne** (template literal), écrit entre **accents graves** (back quotes, AltGr+7 sur PC AZERTY) : `${...}` y est remplacé par la valeur. Entre guillemets normaux, il resterait écrit tel quel.
+
+### La fonction de l'API
+
+```js
+function sendSetRequest(cmd) {
+    xhr.open(method, url_set, true);                      // POST, asynchrone
+    xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+    xhr.onerror = function () { alert("Network Error"); };
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) { // réponse complète et OK
+            console.log(`Reponse = ${xhr.responseText}`);
+        }
+    };
+    xhr.send("cmd=" + cmd);                               // corps : cmd=OB...
+    if (cmd == "OB" || cmd == "FB") {                     // seulement pour la lisse
+        setDisabledBtn();
+        setTimeout(setEnableBtn, 3000);
+    }
+}
+```
+
+Choisis une commande et envoie-la comme le ferait `sendSetRequest` : la requête part en POST, en arrière-plan.
+
+<Requete
+  titre="sendSetRequest(cmd) en AJAX"
+  methode="POST"
+  ajax
+  action="http://172.16.12.29/cmd_set.php"
+  champs={[{ nom: 'cmd', label: 'Commande', valeur: 'OB', options: ['OB', 'FB', 'AG', 'EG'] }]}
+  reponse={{ OB: 'OB : ouverture de la barrière (boutons bloqués 3 s)', FB: 'FB : fermeture de la barrière (boutons bloqués 3 s)', AG: 'AG : gyrophare allumé', EG: 'EG : gyrophare éteint' }}
+/>
+
+<Retenir>
+L'ordre est toujours le même : `open` → `setRequestHeader` → fonctions de réponse (`onerror`, `onreadystatechange`) → `send`. La réponse se lit seulement quand `readyState === 4` **et** `status === 200`.
+</Retenir>
+
+<Verifie question="Que signifie le true dans xhr.open(...) ?">
+Asynchrone : le JS continue sans attendre la réponse.
+</Verifie>
+
+<Verifie question="Pourquoi teste-t-on readyState === 4 en plus de status === 200 ?">
+La fonction est appelée à chaque changement d'état ; on ne lit la réponse que complète (4) et correcte (200).
+</Verifie>
+
+## Le fichier minifié et la scrutation
+
+### Un fichier minifié
+
+`barriere.min.js` tient sur une ligne : il est **minifié**, sans espaces, retours à la ligne ni commentaires (et `3e3` y veut dire 3000). Le sujet dit « pour être plus rapidement exécuté » ; plus exactement, le fichier est **plus léger, donc plus vite téléchargé**, l'exécution ne change presque pas. En contrepartie, il est illisible.
+
+### La réponse de cmd_get.php
+
+`sendGetRequest()` envoie un POST vide à `cmd_get.php`, qui répond une chaîne comme `"2A 04"` : deux nombres en **hexadécimal**. L'API la découpe avec `split(" ")`, convertit chaque morceau avec `parseInt(..., 16)` et appelle **ta** fonction `testEtat(E1, E2)`.
+
+### La scrutation
+
+Qui appelle `sendGetRequest` ? Toi, régulièrement : c'est la **scrutation** (polling). Le serveur ne peut pas prévenir la page, alors la page redemande l'état chaque seconde avec **`setInterval(fonction, délai)`**, délai en **millisecondes**. On donne le **nom** de la fonction, sans parenthèses : c'est `setInterval` qui l'appellera.
+
+```js
+var etat = xhr.responseText.split(" ");   // "2A 04" -> ["2A", "04"]   (dans l'API)
+testEtat(parseInt(etat[0], 16), parseInt(etat[1], 16));   // testEtat(42, 4)
+
+setInterval(sendGetRequest, 1000);        // 1re ligne de ton barriere2.js
+```
+
+Lance le chronomètre : `A` et `C` s'affichent tout de suite, `B` une seule fois au bout de 3 s (`setTimeout`), et le « tic » revient chaque seconde (`setInterval`), comme la scrutation.
+
+<Apercu titre="setTimeout et setInterval" hauteur={300} code={`<button onclick="lancer()">Lancer</button>
+<button onclick="arreter()">Arrêter le tic</button>
+<div id="sortie" style="font-family: monospace; margin-top: 10px;"></div>
+
+<script>
+var depart, minuteur;
+
+// Écrit une ligne avec le temps écoulé depuis le départ
+function ecrire(texte) {
+  var ligne = document.createElement("div");
+  var secondes = (Date.now() - depart) / 1000;
+  ligne.textContent = secondes.toFixed(1) + " s : " + texte;
+  document.getElementById("sortie").appendChild(ligne);
+}
+
+function lancer() {
+  arreter();
+  document.getElementById("sortie").innerHTML = "";
+  depart = Date.now();
+  ecrire("A");
+  setTimeout(function () { ecrire("B  (setTimeout : une seule fois)"); }, 3000);
+  ecrire("C");
+  // comme setInterval(sendGetRequest, 1000) : en boucle
+  minuteur = setInterval(function () { ecrire("tic  (setInterval)"); }, 1000);
+}
+
+function arreter() { clearInterval(minuteur); }
+</script>`} />
+
+<Retenir type="attention">
+`setInterval(sendGetRequest(), 1000)` ne marche pas : les parenthèses appellent la fonction **une fois**, tout de suite, et `setInterval` reçoit `undefined`. On passe le **nom** seul : `setInterval(sendGetRequest, 1000)`.
+</Retenir>
+
+<Verifie question="Pourquoi minifie-t-on un fichier JS ?">
+Pour l'alléger, donc accélérer son téléchargement.
+</Verifie>
+
+<Verifie question="Combien d'appels à sendGetRequest par minute ?">
+60 (un toutes les 1000 ms).
+</Verifie>
+
+## Binaire, hexadécimal et masques
+
+### Du binaire à l'hexadécimal
+
+Un octet a 8 bits, de **b0 (à droite)** à **b7 (à gauche)** ; le bit n vaut **2ⁿ** (1, 2, 4, 8, 16, 32...). L'**hexadécimal** (base 16) utilise 0 à 9 puis A (10) à F (15), et **un chiffre hexa = 4 bits**.
+
+Pour `2A` : 2 donne `0010`, A donne `1010`, donc `0010 1010`, bits b5, b3 et b1 à 1, soit 32 + 8 + 2 = **42**. En JS, `0x2A` et `42` sont le même nombre.
+
+- **`parseInt("2A", 16)`** donne 42 ; sans la base, `parseInt("2A")` lit en décimal et s'arrête au A : **2**.
+- Dans l'autre sens, **`(42).toString(2)`** donne `"101010"`.
+
+### Isoler un bit avec un masque
+
+Pour savoir si **un** capteur est actif, on isole son bit avec le **ET bit à bit `&`** et un **masque**, un nombre qui n'a qu'un bit à 1. `&` ne garde un 1 que là où **les deux** nombres en ont un : `E1 & 0x20` vaut 0 si b5 est à 0, et 32 s'il est à 1.
+
+| Bit | Masque | E1 : entrées (0x38) | E2 : sorties (0x39) |
+|---|---|---|---|
+| b0 | `0x01` (1) | capteur d'entrée | baisser la lisse |
+| b1 | `0x02` (2) | capteur de sortie | monter la lisse |
+| b2 | `0x04` (4) | bouton d'appel | allumer le gyrophare |
+| b3 | `0x08` (8) | télécommande | lecteur de badge |
+| b4 | `0x10` (16) | capteur bas | non utilisé |
+| b5 | `0x20` (32) | capteur haut | non utilisé |
+
+```js
+var E1 = parseInt("2A", 16);    // 0010 1010
+console.log(E1 & 0x20);         // 32 : capteur haut actif
+console.log(E1 & 0x10);         // 0  : capteur bas inactif
+console.log((E1 & 0x02) != 0);  // true : voiture au capteur de sortie
+```
+
+Tape une réponse de `cmd_get.php` (deux nombres hexa séparés par un espace) : le décodeur applique chaque masque.
+
+<Apercu titre="Décode la réponse du Raspberry" hauteur={380} code={`<p>
+  Réponse de cmd_get.php :
+  <input id="reponse" value="2A 04" size="8" oninput="decoder()">
+</p>
+<div id="resultat" style="font-family: monospace; font-size: 14px;"></div>
+
+<script>
+var masques = [0x01, 0x02, 0x04, 0x08, 0x10, 0x20];
+var nomsE1 = ["capteur d'entrée", "capteur de sortie", "bouton d'appel",
+              "télécommande", "capteur bas", "capteur haut"];
+var nomsE2 = ["baisser la lisse", "monter la lisse", "gyrophare",
+              "lecteur de badge", "(non utilisé)", "(non utilisé)"];
+
+// 8 chiffres binaires : 42 -> "00101010"
+function bin8(n) { return ("0000000" + n.toString(2)).slice(-8); }
+
+function decoder() {
+  var etat = document.getElementById("reponse").value.trim().split(" ");
+  var E1 = parseInt(etat[0], 16);
+  var E2 = parseInt(etat[1], 16);
+  var html = "";
+  if (isNaN(E1) || isNaN(E2)) {
+    document.getElementById("resultat").innerHTML = "Il faut deux nombres hexa, ex. 2A 04";
+    return;
+  }
+  html += "<b>E1 = " + E1 + " = " + bin8(E1) + "</b><br>";
+  for (var i = 0; i < 6; i++) {
+    var actif = (E1 & masques[i]) != 0;
+    var masque = "0x" + ("0" + masques[i].toString(16)).slice(-2);   // ex. "0x20"
+    html += "b" + i + " (masque " + masque + ") = " + (actif ? "1 : " + nomsE1[i] : "0") + "<br>";
+  }
+  html += "<br><b>E2 = " + E2 + " = " + bin8(E2) + "</b><br>";
+  for (var j = 0; j < 6; j++) {
+    if (E2 & masques[j]) html += "b" + j + " = 1 : " + nomsE2[j] + "<br>";
+  }
+  // Ce que montrerait testEtat
+  html += "<br>Barrière : ";
+  if ((E1 & 0x20) && (E1 & 0x10)) html += "incohérent (haut ET bas : capteur en panne ?)";
+  else if (E1 & 0x20) html += "ouverte";
+  else if (E1 & 0x10) html += "fermée";
+  else html += "en mouvement";
+  html += "<br>Voiture : " + ((E1 & 0x03) ? "présente" : "absente");
+  html += "<br>Gyrophare : " + ((E2 & 0x04) ? "allumé" : "éteint");
+  document.getElementById("resultat").innerHTML = html;
+}
+decoder();
+</script>`} />
+
+<Retenir type="attention">
+Ne confonds pas `&` (sur les **bits**) et `&&` (**ET logique** entre deux conditions, qui regarde seulement si chaque côté est non nul) : `6 & 3` donne 2, `6 && 3` donne 3. Et `&` est **moins prioritaire** que `==` : écris toujours `(E1 & 0x20) != 0`. Dans un `if`, `if (E1 & 0x20)` suffit, car 0 compte comme faux.
+</Retenir>
+
+<Verifie question="Convertis 0x12 en binaire puis en décimal.">
+`0001 0010`, soit 16 + 2 = 18.
+</Verifie>
+
+<Verifie question="Quel masque isole le bouton d'appel ?">
+`0x04` sur E1.
+</Verifie>
+
+## Écrire la fonction testEtat
+
+### Le problème du code de départ
+
+Le `barriere2.js` de départ teste `if (E1)` partout. Or cette condition est vraie dès que **n'importe quel** bit est à 1. Avec `0x11` (capteur bas et voiture à l'entrée), les trois `if` sont vrais : l'image passe à « fermée » puis aussitôt à « ouverte ». De même, `if (E2)` montre le gyrophare allumé dès que la lisse monte (b1 de E2). Il faut un masque par information.
+
+### Un masque par information
+
+- **Capteur haut** (b5) actif : lisse levée, barrière ouverte.
+- **Capteur bas** (b4) actif : barrière fermée.
+- Aucun des deux : la lisse bouge, on laisse l'image.
+- La **voiture** se lit sur b0 ou b1, le **gyrophare** sur b2 de E2.
+
+Pour la voiture, on change **`style.visibility`** (`"visible"` ou `"hidden"`) : l'image disparaît mais garde sa place, alors que `display = "none"` la libère. Pour la barrière et le gyrophare, on change **`src`**.
+
+On suppose qu'un capteur actif met son bit à 1 (à vérifier en salle dans la console, F12).
+
+```js
+function testEtat(E1, E2) {
+    var img = document.getElementById("etat_barriere");
+    if (E1 & 0x20) {                       // b5 : capteur haut
+        img.src = "static/images/barriere_ouverte.png";
+    } else if (E1 & 0x10) {                // b4 : capteur bas
+        img.src = "static/images/barriere_fermee.png";
+    }
+    var v = document.getElementById("pres_voiture");
+    if (E1 & 0x03) {                       // b0 ou b1 (0x01 + 0x02)
+        v.style.visibility = "visible";
+    } else {
+        v.style.visibility = "hidden";
+    }
+    var g = document.getElementById("etat_gyro");
+    if (E2 & 0x04) {                       // E2 b2 : gyrophare
+        g.src = "static/images/gyro_allume.png";
+    } else {
+        g.src = "static/images/gyro_eteint.png";
+    }
+}
+```
+
+<Retenir>
+Jamais `if (E1)` seul : il est vrai dès qu'un bit quelconque est à 1. Une information = un masque : `E1 & 0x20` (haut), `E1 & 0x10` (bas), `E1 & 0x03` (voiture), `E2 & 0x04` (gyrophare).
+</Retenir>
+
+<Verifie question="Pourquoi if (E1) ne dit-il pas si la barrière est ouverte ?">
+Il est vrai dès qu'un bit quelconque est à 1 (une voiture, la télécommande...).
+</Verifie>
+
+<Verifie question="Pourquoi E1 & 0x03 teste-t-il les deux capteurs de voiture à la fois ?">
+`0x03` = `0000 0011` : le résultat est non nul si b0 ou b1 (ou les deux) est à 1.
+</Verifie>
+
+## Les boutons et le blocage pendant la commande
+
+### Les fonctions des boutons
+
+Les boutons de `index.html` appellent `ouvrirBarriere()`, `fermerBarriere()`, `allumerGyro()` et `eteindreGyro()`, mais ces fonctions ne sont écrites nulle part dans le fichier de départ : au clic, la console affiche `ReferenceError: ouvrirBarriere is not defined` et rien ne part. Chacune appelle simplement `sendSetRequest` avec le bon code.
+
+```html
+<button id="btn_open" onclick="ouvrirBarriere()">Ouvrir</button>
+<button id="btn_close" onclick="fermerBarriere()">Fermer</button>
+<button id="btn_switchon" onclick="allumerGyro()">Allumer</button>
+<button id="btn_switchoff" onclick="eteindreGyro()">Eteindre</button>
+```
+
+### Le blocage de 3 secondes
+
+Pour OB et FB, l'API appelle `setDisabledBtn()`, puis `setEnableBtn()` 3000 ms plus tard grâce à **`setTimeout`**, qui lance une fonction **une seule fois** après un délai (`setInterval`, lui, boucle). C'est à toi d'écrire ces deux fonctions, avec **ces noms et ce sens**. Un bouton dont **`disabled`** vaut `true` est grisé et ignore les clics.
+
+Dans le fichier de départ, les noms sont inversés : son `setEnableBtn` met `disabled = true`. L'API appellerait `setDisabledBtn` (qui ne bloque rien), puis `setEnableBtn` (qui bloque tout) : boutons grisés pour toujours. Le nom d'une fonction est un contrat.
+
+```js
+function ouvrirBarriere() { sendSetRequest("OB"); }
+function allumerGyro()    { sendSetRequest("AG"); }
+function eteindreGyro()   { sendSetRequest("EG"); }
+
+function changerBoutons(bloque) {           // true = grisés
+    var ids = ["btn_open", "btn_close", "btn_switchon", "btn_switchoff"];
+    for (var i = 0; i < ids.length; i++) {
+        document.getElementById(ids[i]).disabled = bloque;
+    }
+}
+function setDisabledBtn() { changerBoutons(true); }   // appelée tout de suite
+function setEnableBtn()   { changerBoutons(false); }  // appelée 3 s après
+```
+
+<Retenir type="attention">
+L'API appelle tes fonctions **par leur nom** : `setDisabledBtn` doit mettre `disabled = true` et `setEnableBtn` `disabled = false`. Inversées, les boutons restent bloqués pour toujours.
+</Retenir>
+
+<Verifie question="Différence entre setTimeout et setInterval ?">
+`setTimeout` exécute une fois après le délai, `setInterval` en boucle.
+</Verifie>
+
+<Verifie question="Pourquoi les boutons ne se bloquent-ils pas quand on allume le gyrophare ?">
+L'API ne bloque que pour `"OB"` et `"FB"`.
+</Verifie>
+
+## Les améliorations, voitures et sécurité
+
+### III.1 : voiture dedans ou dehors
+
+III.1 demande de **distinguer les voitures dedans et dehors**. Le capteur d'entrée (b0) voit une voiture qui arrive de la rue, le capteur de sortie (b1) une voiture qui veut quitter le parking. Le plus simple : deux images de voiture, `voiture_dehors` et `voiture_dedans`, placées en CSS de chaque côté de la barrière et pilotées chacune par son bit.
+
+### III.2 : interdire la fermeture
+
+III.2 demande d'**interdire la fermeture** si la barrière est ouverte avec une voiture présente. L'état est connu dans `testEtat`, mais la décision se prend dans `fermerBarriere` : on passe par deux **variables globales**, que `testEtat` met à jour et que `fermerBarriere` consulte. Dans `testEtat`, pas de `var` devant `ouverte`, sinon tu crées une variable locale et la globale reste à `false`. L'écriture `c ? "visible" : "hidden"` est un **opérateur ternaire**, un `if/else` compact.
+
+```js
+var ouverte = false, voiture = false;      // globales, en haut du fichier
+
+// dans testEtat, à la place du bloc « voiture »
+var dehors = (E1 & 0x01) != 0, dedans = (E1 & 0x02) != 0;
+document.getElementById("voiture_dehors").style.visibility = dehors ? "visible" : "hidden";
+document.getElementById("voiture_dedans").style.visibility = dedans ? "visible" : "hidden";
+ouverte = (E1 & 0x20) != 0;                // sans var
+voiture = dehors || dedans;
+
+function fermerBarriere() {
+    if (ouverte && voiture) {
+        alert("Fermeture interdite : une voiture est sous la barrière.");
+        return;                            // on sort sans envoyer FB
+    }
+    sendSetRequest("FB");
+}
+```
+
+<Retenir type="attention">
+Pas de `var` devant `ouverte` dans `testEtat` : il créerait une variable **locale**, la globale resterait à `false` et la sécurité ne se déclencherait jamais.
+</Retenir>
+
+<Verifie question="Pourquoi ouverte et voiture doivent-elles être globales ?">
+Elles sont écrites dans `testEtat` et lues dans `fermerBarriere` ; une locale n'existe que dans sa fonction.
+</Verifie>
+
+<Verifie question="Que fait le return dans fermerBarriere ?">
+Il quitte la fonction, donc `sendSetRequest("FB")` n'est pas atteint.
+</Verifie>
+
+## La barrière en direct
+
+Voici tout le mini-projet assemblé, avec les images du TP. Le réseau est remplacé par un **faux Raspberry** : `sendSetRequest` et `sendGetRequest` gardent leur rôle, mais au lieu d'envoyer une requête à `172.16.12.29`, elles agissent sur des variables locales après un petit délai (comme une vraie réponse asynchrone). Le reste, c'est le `barriere2.js` corrigé du cours.
+
+Essaie : ouvre la barrière (les boutons sont grisés 3 s), coche « voiture dehors », puis tente de fermer. Allume le gyrophare. Observe E1 et E2 changer bit par bit.
+
+<Apercu titre="Simulateur de la barrière" dossier="tp/TP5/client_eleve" hauteur={620} code={`<style>
+  body { margin: 10px; font-family: system-ui, sans-serif; }
+  button { padding: 6px 10px; border-radius: 10px; border: 1px solid #aaa;
+           background: #eee; cursor: pointer; font: inherit; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .capteurs { font-size: 13px; }
+  .scene { display: flex; align-items: flex-end; gap: 8px; margin: 8px 0; }
+  #etat_barriere { width: 120px; }
+  #etat_gyro { width: 40px; }
+  .voiture { width: 75px; visibility: hidden; }
+  #voiture_dedans { transform: scaleX(-1); }   /* tournée vers la sortie */
+  #trame, #journal { font: 12px/1.5 monospace; background: #f4f2ee;
+                     padding: 6px 8px; border-radius: 6px; }
+  #alerte { color: #c00; min-height: 1.2em; margin: 4px 0; }
+</style>
+
+<p>
+  <button id="btn_open" onclick="ouvrirBarriere()">Ouvrir</button>
+  <button id="btn_close" onclick="fermerBarriere()">Fermer</button>
+  <button id="btn_switchon" onclick="allumerGyro()">Allumer</button>
+  <button id="btn_switchoff" onclick="eteindreGyro()">Eteindre</button>
+</p>
+<p class="capteurs">
+  Capteurs :
+  <label><input type="checkbox" id="c_entree"> voiture dehors (b0)</label>
+  <label><input type="checkbox" id="c_sortie"> voiture dedans (b1)</label>
+  <label><input type="checkbox" id="c_appel"> appel (b2)</label>
+</p>
+<div class="scene">
+  <img id="voiture_dehors" class="voiture" src="static/images/voiture.png" alt="Voiture dehors">
+  <img id="etat_barriere" src="static/images/barriere_fermee.png" alt="Barrière">
+  <img id="voiture_dedans" class="voiture" src="static/images/voiture.png" alt="Voiture dedans">
+  <img id="etat_gyro" src="static/images/gyro_eteint.png" alt="Gyrophare">
+</div>
+<p id="info"></p>
+<p id="alerte"></p>
+<div id="trame">En attente de la première réponse...</div>
+<p style="margin: 8px 0 2px; font-size: 13px;">Requêtes envoyées (la plus récente en haut) :</p>
+<div id="journal"></div>
+
+<script>
+// ============ 1. Le faux Raspberry (remplace cmd_set.php et cmd_get.php) ============
+var lisse = "bas";      // "bas", "monte", "haut" ou "descend"
+var gyro = false;
+
+// Ce que ferait cmd_set.php : agir sur la barrière
+function raspCommande(cmd) {
+  if (cmd == "OB" && lisse != "haut") {
+    lisse = "monte";
+    setTimeout(function () { lisse = "haut"; }, 2000);   // la lisse met 2 s à monter
+  }
+  if (cmd == "FB" && lisse != "bas") {
+    lisse = "descend";
+    setTimeout(function () { lisse = "bas"; }, 2000);
+  }
+  if (cmd == "AG") gyro = true;
+  if (cmd == "EG") gyro = false;
+  return "OK " + cmd;
+}
+
+// Ce que ferait cmd_get.php : construire E1 et E2 en additionnant les masques
+function raspEtat() {
+  var E1 = 0, E2 = 0;
+  if (document.getElementById("c_entree").checked) E1 += 0x01;  // b0
+  if (document.getElementById("c_sortie").checked) E1 += 0x02;  // b1
+  if (document.getElementById("c_appel").checked)  E1 += 0x04;  // b2
+  if (lisse == "bas")  E1 += 0x10;                              // b4 capteur bas
+  if (lisse == "haut") E1 += 0x20;                              // b5 capteur haut
+  if (lisse == "descend") E2 += 0x01;                           // b0 baisser
+  if (lisse == "monte")   E2 += 0x02;                           // b1 monter
+  if (gyro) E2 += 0x04;                                         // b2 gyrophare
+  return hex(E1) + " " + hex(E2);                               // ex. "2A 04"
+}
+
+function hex(n) { return (n < 16 ? "0" : "") + n.toString(16).toUpperCase(); }
+function bin8(n) { return ("0000000" + n.toString(2)).slice(-8); }
+function journal(texte) {
+  var ligne = document.createElement("div");
+  ligne.textContent = texte;
+  var j = document.getElementById("journal");
+  j.prepend(ligne);
+  if (j.children.length > 5) j.lastChild.remove();
+}
+
+// ============ 2. L'API (barriere.min.js), version sans réseau ============
+function sendSetRequest(cmd) {
+  // Vraie API : xhr.open("POST", url_set, true) ... xhr.send("cmd=" + cmd)
+  journal("POST /cmd_set.php   corps : cmd=" + cmd);
+  setTimeout(function () {                    // la réponse arrive plus tard
+    journal("Reponse = " + raspCommande(cmd));
+  }, 300);
+  if (cmd == "OB" || cmd == "FB") {           // seulement pour la lisse
+    setDisabledBtn();
+    setTimeout(setEnableBtn, 3000);
+  }
+}
+
+function sendGetRequest() {
+  setTimeout(function () {
+    var texte = raspEtat();                   // ce que renverrait cmd_get.php
+    var etat = texte.split(" ");
+    var E1 = parseInt(etat[0], 16), E2 = parseInt(etat[1], 16);
+    document.getElementById("trame").innerHTML =
+      "cmd_get.php répond " + texte + "<br>E1 = " + bin8(E1) + " (" + E1 + ")" +
+      "<br>E2 = " + bin8(E2) + " (" + E2 + ")";
+    testEtat(E1, E2);
+  }, 100);
+}
+
+// ============ 3. barriere2.js (la version corrigée du cours) ============
+var ouverte = false, voiture = false;         // globales pour la sécurité (III.2)
+setInterval(sendGetRequest, 1000);            // scrutation : toutes les secondes
+
+function ouvrirBarriere() { sendSetRequest("OB"); }
+function allumerGyro()    { sendSetRequest("AG"); }
+function eteindreGyro()   { sendSetRequest("EG"); }
+function fermerBarriere() {
+  if (ouverte && voiture) {
+    // Au TP : alert(...) ; ici un message, car l'aperçu bloque les alert
+    document.getElementById("alerte").textContent =
+      "Fermeture interdite : une voiture est sous la barrière.";
+    return;                                   // on sort sans envoyer FB
+  }
+  document.getElementById("alerte").textContent = "";
+  sendSetRequest("FB");
+}
+
+function changerBoutons(bloque) {             // true = grisés
+  var ids = ["btn_open", "btn_close", "btn_switchon", "btn_switchoff"];
+  for (var i = 0; i < ids.length; i++) {
+    document.getElementById(ids[i]).disabled = bloque;
+  }
+}
+function setDisabledBtn() { changerBoutons(true); }    // appelée tout de suite
+function setEnableBtn()   { changerBoutons(false); }   // appelée 3 s après
+
+function testEtat(E1, E2) {
+  var img = document.getElementById("etat_barriere");
+  if (E1 & 0x20) {                            // b5 : capteur haut
+    img.src = "static/images/barriere_ouverte.png";
+  } else if (E1 & 0x10) {                     // b4 : capteur bas
+    img.src = "static/images/barriere_fermee.png";
+  }                                           // aucun des deux : elle bouge
+  var dehors = (E1 & 0x01) != 0, dedans = (E1 & 0x02) != 0;
+  document.getElementById("voiture_dehors").style.visibility = dehors ? "visible" : "hidden";
+  document.getElementById("voiture_dedans").style.visibility = dedans ? "visible" : "hidden";
+  ouverte = (E1 & 0x20) != 0;                 // sans var : on met à jour la globale
+  voiture = dehors || dedans;
+  document.getElementById("etat_gyro").src =
+    (E2 & 0x04) ? "static/images/gyro_allume.png" : "static/images/gyro_eteint.png";
+  document.getElementById("info").textContent = (E1 & 0x04) ? "Appel en cours" : "";
+}
+</script>`} />
+
+<Retenir type="astuce">
+Modifie le code pour retrouver les bugs du fichier de départ : remplace `E1 & 0x20` par `E1`, ou inverse le contenu de `setDisabledBtn` et `setEnableBtn`, puis observe le résultat.
+</Retenir>
+
+## Le TP question par question
+
+**Créer le site (structure, HTML, CSS, images).**
+`index.html` à la racine, `static` avec `css/`, `images/` et `js/` : le dossier `client_eleve` est conforme (le sujet dit une fois `barriere.html`, c'est `index.html`). Trois zones : fond, boutons en haut à droite, états en bas à gauche, chaque élément avec un `id`.
+
+**Expliquer l'URL de recherche Google.**
+Protocole `https://`, FQDN `www.google.com`, chemin `/search`, `?` qui ouvre les paramètres, `q=methode%20GET` (`%20` code l'espace), `&` qui sépare les paramètres.
+
+**Lire le cours sur AJAX** (le sujet renvoie au « III », c'est la partie IV).
+Un formulaire recharge la page à chaque envoi ; AJAX échange des données dans les deux sens sans rechargement. Il faut savoir expliquer chaque ligne de `sendSetRequest`.
+
+**Coder en JS le contrôle des flux.**
+`setInterval(sendGetRequest, 1000)`, quatre fonctions qui appellent `sendSetRequest`, et `testEtat(E1, E2)` qui isole chaque bit avec un masque.
+
+**Désactiver les boutons 3 s lors d'une commande de la barrière.**
+Écrire `setDisabledBtn` (`disabled = true`) et `setEnableBtn` (`false`), que l'API appelle avec `setTimeout(setEnableBtn, 3000)`.
+
+**Améliorations III.1 et III.2.**
+Deux images de voiture pilotées par `E1 & 0x01` et `E1 & 0x02` ; `fermerBarriere` refuse FB si la barrière est ouverte avec une voiture.
+
+**Rédiger le compte rendu.**
+Conception (structure, fonctions, masques), problèmes et solutions (`if (E1)` remplacé par des masques, noms corrigés), perspectives.
+
+## Les pièges
+
+<Retenir type="attention" titre="&& au lieu de &">
+
+```js
+if (E1 && 0x20) { ... }
+```
+
+`&&` est le ET logique : `0x20` étant toujours « vrai », ce test revient à `if (E1)`. Le ET bit à bit s'écrit avec un seul `&`.
+
+</Retenir>
+
+<Retenir type="attention" titre="Oublier les parenthèses autour du masque">
+
+```js
+if (E1 & 0x20 == 0x20) { ... }
+```
+
+`==` passe avant `&` : JS calcule `E1 & 1`, donc teste le bit 0. Correction : `if ((E1 & 0x20) == 0x20)`.
+
+</Retenir>
+
+<Retenir type="attention" titre="Des parenthèses dans setInterval">
+
+```js
+setInterval(sendGetRequest(), 1000);
+```
+
+Les parenthèses appellent la fonction une seule fois, tout de suite, et `setInterval` reçoit `undefined`. On passe le nom : `setInterval(sendGetRequest, 1000)`.
+
+</Retenir>
+
+<Retenir type="attention" titre="parseInt sans la base">
+
+```js
+var E1 = parseInt("2A");
+```
+
+Sans base, on obtient 2 au lieu de 42. Correction : `parseInt("2A", 16)`.
+
+</Retenir>
+
+<Retenir type="attention" titre="Un gabarit entre guillemets">
+
+```js
+console.log("Reponse = ${xhr.responseText}");
+```
+
+Entre guillemets, `${...}` s'affiche tel quel. Un gabarit s'écrit entre accents graves.
+
+</Retenir>
+
+</Complet>
+
+<Resume>
+
+La page web commande la barrière de la salle C031 en envoyant des **requêtes AJAX** au Raspberry Pi (`172.16.12.29`), sans jamais recharger la page. Le Raspberry répond l'état des capteurs sous forme de deux nombres hexadécimaux, **E1** et **E2**, dont chaque **bit** est un capteur : tout le travail consiste à isoler le bon bit avec un **masque**.
+
+## Matériel et structure
+
+**Matériel.** Raspberry Pi relié à la carte par un **bus I2C** : interface d'entrée `0x38` (capteurs, donne E1), interface de sortie `0x39` (lisse et gyrophare, donne E2), LCD `0x20`. L'**API** : `cmd_set.php` reçoit une commande, `cmd_get.php` renvoie l'état ; `barriere.min.js` fournit `sendSetRequest(cmd)` et `sendGetRequest()`.
+
+**Structure.** `index.html` à la racine, `static/css`, `static/images`, `static/js`. Chemins relatifs à la **page HTML**, même dans le JS. Scripts en fin de `<body>`, **l'API d'abord**, car `barriere2.js` utilise `sendGetRequest` dès son chargement.
+
+## URL, GET et POST
+
+**URL.** `https://` protocole, `www.google.com` FQDN, `/search` chemin, `?` début des paramètres, `q=methode%20GET` paramètre = valeur, `%20` un espace, `&` séparateur.
+
+**GET / POST.** GET : données dans l'URL (visibles). POST : dans le corps de la requête, discret mais **pas chiffré** (seul HTTPS chiffre). Un formulaire **recharge la page** ; **AJAX** (asynchrone) non.
+
+## AJAX
+
+```js
+xhr.open("POST", url_set, true);          // true = asynchrone, on n'attend pas
+xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded"); // après open
+xhr.onerror = function () { alert("Network Error"); };   // erreur réseau
+xhr.onreadystatechange = function () {    // appelée à chaque changement d'état
+    if (xhr.readyState === 4 && xhr.status === 200) {     // terminée et OK
+        console.log(`Reponse = ${xhr.responseText}`);     // back quotes, texte
+    }
+};
+xhr.send("cmd=" + cmd);                   // OB, FB, AG ou EG
+```
+
+**Minifié** : sans espaces ni commentaires, donc plus léger et plus vite **téléchargé** (pas vraiment plus vite exécuté). **Scrutation** : `setInterval(sendGetRequest, 1000)`, le nom de la fonction **sans parenthèses**, délai en ms.
+
+## Hexadécimal et masques
+
+**Hexa et binaire.** Un chiffre hexa = 4 bits. `0x2A` = `0010 1010` = 32 + 8 + 2 = 42. `parseInt("2A", 16)` donne 42 ; `(42).toString(2)` donne `"101010"`. La réponse `"2A 04"` est découpée par `split(" ")` puis convertie par l'API, qui appelle `testEtat(42, 4)`.
+
+**Masques.** Le bit n vaut 2ⁿ. `E1 & masque` vaut 0 si le bit est à 0. `&` = ET **bit à bit**, `&&` = ET **logique** (`6 & 3` = 2, `6 && 3` = 3). Toujours des parenthèses : `(E1 & 0x20) != 0`.
+
+| Bit | Masque | E1 (entrées, 0x38) | E2 (sorties, 0x39) |
+|---|---|---|---|
+| b0 | `0x01` | capteur d'entrée | baisser la lisse |
+| b1 | `0x02` | capteur de sortie | monter la lisse |
+| b2 | `0x04` | bouton d'appel | allumer le gyrophare |
+| b3 | `0x08` | télécommande | lecteur de badge |
+| b4 | `0x10` | capteur bas (fermée) | non utilisé |
+| b5 | `0x20` | capteur haut (ouverte) | non utilisé |
+
+## testEtat
+
+```js
+var ouverte = false, voiture = false;          // globales pour la sécurité
+function testEtat(E1, E2) {
+    var img = document.getElementById("etat_barriere");
+    if (E1 & 0x20)      img.src = "static/images/barriere_ouverte.png";
+    else if (E1 & 0x10) img.src = "static/images/barriere_fermee.png";
+    voiture = (E1 & 0x03) != 0;                // b0 ou b1
+    ouverte = (E1 & 0x20) != 0;                // sans var
+    document.getElementById("pres_voiture").style.visibility = voiture ? "visible" : "hidden";
+    document.getElementById("etat_gyro").src = (E2 & 0x04) ? "static/images/gyro_allume.png"
+                                                           : "static/images/gyro_eteint.png";
+}
+```
+
+## Boutons et sécurité
+
+**Boutons.** Pour OB et FB, l'API appelle `setDisabledBtn()` puis `setTimeout(setEnableBtn, 3000)` : à toi d'écrire ces deux fonctions avec **ce sens** (`disabled = true`, puis `false`). `setTimeout` = une fois, `setInterval` = en boucle.
+
+```js
+function ouvrirBarriere() { sendSetRequest("OB"); }
+function fermerBarriere() {
+    if (ouverte && voiture) { alert("Fermeture interdite"); return; }  // III.2
+    sendSetRequest("FB");
+}
+```
+
+**Améliorations.** III.1 : deux images, voiture dehors (b0, capteur d'entrée) et dedans (b1, capteur de sortie). III.2 : refuser FB si la barrière est ouverte avec une voiture.
+
+## Les pièges
+
+- Ne pas écrire `if (E1)` : écrire `if (E1 & 0x20)`, sinon n'importe quel bit rend le test vrai.
+- Ne pas écrire `E1 && 0x20` ni `E1 & 0x20 == 0x20` : écrire `(E1 & 0x20) == 0x20`.
+- Ne pas écrire `setInterval(sendGetRequest(), 1000)` : écrire `setInterval(sendGetRequest, 1000)`.
+- Ne pas écrire `parseInt("2A")` (donne 2) : écrire `parseInt("2A", 16)`.
+- Ne pas écrire `"Reponse = ${x}"` : écrire `` `Reponse = ${x}` `` entre accents graves.
+- Ne pas inverser `setDisabledBtn` et `setEnableBtn` : l'API les appelle par leur nom, les boutons resteraient bloqués.
+
+</Resume>

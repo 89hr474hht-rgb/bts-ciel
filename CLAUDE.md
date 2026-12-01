@@ -43,8 +43,13 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   numéroté (`chapitre: 1, 2…`). Modèle : `src/content/cours/_modele.mdx`.
 - Le fichier contient `<Complet>…</Complet>` **puis** `<Resume>…</Resume>` (dans cet ordre : les
   titres `##` du complet donnent les ancres du sommaire et des conseils du quiz).
-- Composants disponibles sans import : `<Retenir>`, `<Terminal>` (shell simulé : `fs`, `sorties`,
-  `suggestions`), `<Apercu>` (HTML/CSS en direct, `dossier` pour les images).
+- Composants disponibles sans import (props documentées en tête de chaque fichier de
+  `src/components/cours/`) : `<Retenir>`, `<Verifie question="…">réponse</Verifie>`,
+  `<Terminal>` (shell simulé : `fs`, `sorties`, `suggestions`), `<Apercu>` (HTML/CSS/JS en direct,
+  `dossier` = base des chemins, ex. `tp/TP1/www`), `<Regex>` (testeur de regex),
+  `<Requete>` (simulateur GET/POST/AJAX, `logins` pour simuler login.php).
+- `tp: [N]` dans le frontmatter = TP liés : affichés en haut du cours, et le TP renvoie au cours.
+- Ressources d'un prof (ex. fiche de révision globale) : `ressources` dans `PROFS` (site.config.ts).
 - PDF : `public/fichiers/cours/<prof>/NN-sujet-complet.pdf` (`role: complet`) et `-resume.pdf`
   (`role: resume`). Le PDF du prof = le complet. Pour générer un PDF depuis la page :
   `?pdf=complet` ou `?pdf=resume` + Chrome headless `--print-to-pdf` (sur le site en ligne,
@@ -61,9 +66,17 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   type: controle                   # devoir | controle | info | rappel
   date: 2026-12-04                 # date limite / du contrôle
   matiere: Réseaux                 # optionnel
+  prof: leroy                      # optionnel : clé du prof (PROFS) → nom affiché
   titre: Contrôle sur les VLAN
   details: Revoir le TP4 et le cours 802.1Q.   # optionnel
+  apreciser: true                  # optionnel : infos incomplètes → étiquette « À préciser »
+  liens:                           # optionnel : liens donnés par le prof
+    - { nom: Fiche d'exercices, url: "https://…" }
 ```
+- Reformuler proprement ce que dit l'élève ; si une info manque, l'écrire (« contenu pas encore
+  précisé ») et mettre `apreciser: true`, mais toujours signaler un contrôle.
+- Devoirs Pronote : la synchro ajoute le prof, les liens et les fichiers joints (téléchargés dans
+  `public/fichiers/pronote/`, faits le ménage automatiquement).
 Les éléments passés disparaissent seuls de l'accueil ; on peut nettoyer les vieux de temps en temps.
 
 ## Commandes

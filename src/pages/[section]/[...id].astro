@@ -1,6 +1,6 @@
 ---
-import { render } from 'astro:content';
-import { ChevronRight, ChevronLeft, Download, Paperclip, Info } from '@lucide/astro';
+import { render, getCollection } from 'astro:content';
+import { ChevronRight, ChevronLeft, Download, Paperclip, Info, BookOpenText, Target, ArrowUpRight } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
 import ProfIcone from '../../components/ProfIcone.astro';
 import PageCours from '../../components/PageCours.astro';
@@ -40,6 +40,10 @@ const { Content } = estCours ? { Content: null } : await render(entree);
 const aDuTexte = Boolean(entree.body?.trim());
 const titreCourt = (e: any) => e.data.titre;
 // Dossier du TP (ex. « tp/TP6 ») d'après ses fichiers, pour l'explorateur
+// Cours liés à ce TP (champ `tp:` des cours)
+const coursLies = section === 'tp' && d.numero != null
+  ? (await getCollection('cours', (c: any) => !c.data.brouillon && c.data.tp.includes(d.numero)))
+  : [];
 const dossierTp = section === 'tp'
   ? d.fichiers.map((f: any) => f.chemin.match(/^(tp\/TP\d+)\//)?.[1]).find(Boolean)
   : undefined;
@@ -111,6 +115,22 @@ const dossierTp = section === 'tp'
     </div>
 
     <aside class="doc-aside">
+      {
+        coursLies.map((c: any) => (
+          <section class="tile cours-lien reveal" style="--i:1">
+            <p class="eyebrow">Le cours qui va avec</p>
+            <a class="cours-lien-main" href={url(`cours/${c.id}/`)}>
+              <span class="tp-num sm">{String(c.data.chapitre).padStart(2, '0')}</span>
+              <span><b>{c.data.titre}</b><span>Chapitre {c.data.chapitre} · résumé, cours complet, exemples</span></span>
+              <ArrowUpRight class="prof-go" size={16} stroke-width={2} />
+            </a>
+            <div class="cours-lien-actions">
+              <a class="btn btn-ghost btn-sm" href={url(`cours/${c.id}/`)}><BookOpenText size={14} stroke-width={2} />Le cours</a>
+              <a class="btn btn-ink btn-sm" href={url(`cours/${c.id}/entrainement/`)}><Target size={14} stroke-width={2} />S'entraîner</a>
+            </div>
+          </section>
+        ))
+      }
       {
         d.fichiers.length > 0 && (
           <section class="tile reveal" style="--i:2">

@@ -1,20 +1,21 @@
 ---
 import { getCollection } from 'astro:content';
-import { ListTodo, PartyPopper } from '@lucide/astro';
+import { ListTodo, PartyPopper, Paperclip, Link2, FileDown, ChevronDown } from '@lucide/astro';
 import devoirsPronote from '../data/devoirs.json';
-import { isoJour, libelleJour, matiere, styleMatiere } from '../lib/utils';
+import { isoJour, libelleJour, matiere, styleMatiere, nomsProfs, profDuDevoir, fichierUrl } from '../lib/utils';
 
 type Item = {
   jour: string; type: 'devoir' | 'controle' | 'info' | 'rappel';
-  matiere?: string; texte: string; details?: string; source: 'Pronote' | 'Classe';
+  matiere?: string; prof?: string; texte: string; details?: string; source: 'Pronote' | 'Classe'; apreciser?: boolean;
+  liens?: { nom: string; url: string }[]; fichiers?: { nom: string; chemin: string }[];
 };
 
 const items: Item[] = [];
 for (const d of devoirsPronote.devoirs as any[]) {
-  items.push({ jour: isoJour(new Date(d.pour)), type: 'devoir', matiere: d.matiere, texte: d.description, source: 'Pronote' });
+  items.push({ jour: isoJour(new Date(d.pour)), type: 'devoir', matiere: d.matiere, prof: profDuDevoir(d), texte: d.description, source: 'Pronote', liens: d.liens, fichiers: d.fichiers });
 }
 for (const m of await getCollection('manuel')) {
-  items.push({ jour: isoJour(m.data.date), type: m.data.type, matiere: m.data.matiere, texte: m.data.titre, details: m.data.details, source: 'Classe' });
+  items.push({ jour: isoJour(m.data.date), type: m.data.type, matiere: m.data.matiere, prof: nomsProfs(m.data.prof), texte: m.data.titre, details: m.data.details, source: 'Classe', apreciser: m.data.apreciser, liens: m.data.liens });
 }
 
 const ordre = { controle: 0, devoir: 1, rappel: 2, info: 3 };
@@ -24,6 +25,9 @@ const groupes = jours.map((jour) => ({
   items: items.filter((i) => i.jour === jour).sort((a, b) => ordre[a.type] - ordre[b.type]),
 }));
 const libelles = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel', info: 'Info' };
+const nbPj = (i: Item) => (i.liens?.length ?? 0) + (i.fichiers?.length ?? 0);
+// Une carte se déplie s'il y a plus à voir : pièces jointes, liens ou long texte
+const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
 ---
 
 <section class="tile span-4 row-2 reveal" style="--i:1" data-afaire>
@@ -31,6 +35,7 @@ const libelles = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel', in
     <h2 class="tile-title"><ListTodo size={17} stroke-width={1.9} />À faire</h2>
     <span class="tag mono" data-compte></span>
   </div>
+  <div class="todo-liste">
   {
     groupes.map((g) => (
       <div class="todo-day" data-jour={g.jour}>
@@ -39,21 +44,41 @@ const libelles = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel', in
         </h3>
         <ul class="todo">
           {g.items.map((i) => (
-            <li style={i.matiere ? styleMatiere(i.matiere) : undefined}>
+            <li style={i.matiere ? styleMatiere(i.matiere) : undefined} class:list={[{ 'a-pj': nbPj(i) > 0 }]}>
               <div class="top">
-                <span class="subj">{i.matiere ? matiere(i.matiere).nom : 'Vie de classe'}</span>
-                {i.type !== 'devoir' && (
-                  <span class:list={['tag', { danger: i.type === 'controle', now: i.type === 'rappel' }]}>{libelles[i.type]}</span>
-                )}
+                <span class="subj">{i.matiere ? matiere(i.matiere).nom : 'Vie de classe'}{i.prof && <span class="subj-prof"> · {i.prof}</span>}</span>
+                <span class="tags">
+                  {nbPj(i) > 0 && <span class="tag mono" title="Liens et fichiers joints"><Paperclip size={11} stroke-width={2.2} />{nbPj(i)}</span>}
+                  {i.apreciser && <span class="tag warn">À préciser</span>}
+                  {i.type !== 'devoir' && (
+                    <span class:list={['tag', { danger: i.type === 'controle', now: i.type === 'rappel' }]}>{libelles[i.type]}</span>
+                  )}
+                </span>
               </div>
-              <p class:list={[{ clamp: i.source === 'Pronote' }]}>{i.texte}</p>
+              <p class:list={['todo-texte', { clamp: extensible(i) }]}>{i.texte}</p>
               {i.details && <p class="details">{i.details}</p>}
+              {nbPj(i) > 0 && (
+                <ul class="todo-pj">
+                  {i.fichiers?.map((f) => (
+                    <li><a href={fichierUrl(f.chemin)} target="_blank" rel="noopener" data-astro-reload><FileDown size={14} stroke-width={2} /><span>{f.nom}</span></a></li>
+                  ))}
+                  {i.liens?.map((l) => (
+                    <li><a href={l.url} target="_blank" rel="noopener noreferrer"><Link2 size={14} stroke-width={2} /><span>{l.nom}</span></a></li>
+                  ))}
+                </ul>
+              )}
+              {extensible(i) && (
+                <button type="button" class="todo-plus" data-plus aria-expanded="false">
+                  <span data-lib>Voir plus</span><ChevronDown size={14} stroke-width={2} />
+                </button>
+              )}
             </li>
           ))}
         </ul>
       </div>
     ))
   }
+  </div>
   <div class="empty" data-vide hidden={groupes.length > 0}>
     <PartyPopper size={28} stroke-width={1.5} />
     Rien à faire pour l'instant.
@@ -76,6 +101,15 @@ const libelles = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel', in
       if (jour === auj) { h.textContent = "Aujourd'hui"; g.classList.add('soon'); }
       else if (jour === demain) { h.textContent = 'Demain'; g.classList.add('soon'); }
     });
+    root.querySelectorAll<HTMLButtonElement>('[data-plus]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const li = b.closest('li')!;
+        const ouvert = !li.classList.contains('ouvert');
+        li.classList.toggle('ouvert', ouvert);
+        b.setAttribute('aria-expanded', String(ouvert));
+        b.querySelector('[data-lib]')!.textContent = ouvert ? 'Voir moins' : 'Voir plus';
+      }),
+    );
     root.querySelector<HTMLElement>('[data-vide]')!.hidden = n > 0;
     root.querySelector('[data-compte]')!.textContent = String(n);
   }

@@ -1,0 +1,849 @@
+---
+titre: "PHP : traiter un formulaire"
+matiere: Informatique
+prof: de-cecco
+chapitre: 6
+date: 2026-11-20
+duree: 40 min
+resume: "Le site passe côté serveur avec PHP : recevoir un formulaire en GET ou en POST, vérifier un login dans un fichier, créer un compte et rediriger le navigateur."
+objectifs:
+  - Lancer le site avec le mini serveur PHP et comprendre ce que reçoit le navigateur
+  - Écrire un formulaire avec action, method, name et required
+  - Faire la différence entre GET et POST et lire les données dans $_GET et $_POST
+  - Expliquer login.php ligne par ligne (file, foreach, explode, trim, strcmp, header)
+  - Ajouter un compte dans un fichier avec fopen, fwrite et fclose sans tout effacer
+  - Repérer les pièges de header, des guillemets et de la sécurité (XSS, vérification côté serveur)
+tags: [php, formulaire, get, post, côté serveur]
+tp: [6]
+fichiers:
+  - nom: Cours complet — original (PDF)
+    chemin: cours/de-cecco/06-php-formulaires-cours.pdf
+    role: complet
+  - nom: Fiche de révision — original (PDF)
+    chemin: cours/de-cecco/06-php-formulaires-fiche.pdf
+    role: resume
+---
+
+<Complet>
+
+Jusqu'ici, le site météo de Chelles vivait dans le navigateur : le HTML du TP1, le CSS du TP2, le JavaScript du TP3, les regex du TP4, puis la barrière du mini-projet qui allait chercher ses mesures en AJAX. Le TP6 passe de l'autre côté, sur le **serveur**, avec le langage **PHP** : une page de connexion, un fichier `logins.txt` pour vérifier les comptes, une page pour en créer, et des morceaux de page réutilisables. À la fin, tu sauras lire et écrire un petit script PHP qui reçoit un formulaire, lit ou écrit un fichier et envoie le visiteur vers la bonne page.
+
+## Pourquoi un serveur web
+
+Un **serveur web** est un programme qui attend les demandes des navigateurs (les **clients**) et leur renvoie les pages. Premier avantage, donné par le sujet : pour changer le site, on modifie les fichiers **une seule fois**, sur le serveur, et tous les visiteurs voient la nouvelle version. Deuxième avantage, le cœur du TP : le serveur peut **traiter des données**. Il reçoit ce qu'on a tapé dans un formulaire, lit un fichier, puis décide quoi répondre. C'est le travail de **PHP**.
+
+### Le mini serveur de PHP
+
+PHP contient un mini serveur de test. Ouvre un terminal **dans le dossier racine du site** (le dossier `www`, qui contient `index.php`), tape la commande ci-dessous, puis va sur `localhost:8888` dans le navigateur. `localhost` veut dire « mon ordinateur », `8888` est le **port**. Ctrl+C arrête le serveur.
+
+```bash
+cd www
+php -S localhost:8888
+```
+
+Tu n'as tapé aucun nom de fichier, et la page de connexion s'affiche quand même : quand on demande un dossier, le serveur envoie sa **page par défaut**, `index.php`. C'est pour ça que la page météo s'appelle maintenant `meteo.php` et que `index.php` est la page de connexion.
+
+Voici le dossier du TP. Va dans `www`, regarde les fichiers, affiche `logins.txt` et `login.php`, puis lance le serveur. Les deux commandes `curl` jouent le rôle du navigateur (dans la réalité, on les tape dans un **second** terminal, car le serveur occupe le premier).
+
+<Terminal
+  titre="Le dossier du TP6"
+  cwd="/home/eleve/TP6"
+  fs={{"home":{"eleve":{"TP6":{"TP6-sujet-PHP-formulaires.pdf":"(fichier PDF)","www":{"adv_caract_autor.php":"<!DOCTYPE html>\n<!-- index.php -->\n<HTML lang=\"fr\">\n\t<HEAD>\n\t\t<TITLE>SITE EN PHP</TITLE>\n\t\t<meta charset=\"UTF-8\">\n\t\t<link rel=\"stylesheet\" type=\"text/css\" href=\"./static/css/index.css\">\n\t</HEAD>\n\t<h1>Creer un compte</h1>\n\t<body background=\"./static/images/fond.jpg\">\n            <?php require('tete.php'); ?>\n            <label class=\"advert\">4 A 8 CARACTERES NON SPECIAUX !!</label>\n\t    <a href=\"/creer_compte.php\"><label class=\"advert2\">>> Retour</label></a>\n\n            <script type=\"text/javascript\" src=\"./static/js/index.js\"></script>\n\n            <?php require('pied.php'); ?>\n\t</body>\n</html>","creation_compte.php":"<?php\n    // Vérifie que le login et le mot de passe saisis contiennent chacun entre 4 et 8 caractères\n    if(iconv_strlen($_POST['login'])>=4 AND iconv_strlen($_POST['login'])<=8 AND iconv_strlen($_POST['pwd'])>=4 AND iconv_strlen($_POST['pwd'])<=8)\n    {\n        // Lit le fichier logins.txt ligne par ligne dans un tableau et initialise le témoin d'existence du login à 0\n        $data = file(\"logins.txt\");\n        $logExist = 0;\n        // Parcourt chaque ligne (chaque compte enregistré) du tableau $data\n        foreach($data as $d) {\n                // Découpe la ligne au niveau de l'espace pour séparer le login ($logs[0]) et le mot de passe ($logs[1])\n                $logs = explode(\" \",$d);\n                // Supprime les caractères invisibles (notamment le saut de ligne \\n) à la fin du mot de passe\n                $logs[1] = trim($logs[1]);\n                // Compare le login du fichier avec celui saisi dans le formulaire ; s'ils sont identiques, passe $logExist à 1\n                if(strcmp($logs[0], $_POST[\"login\"]) == 0) {\n                    $logExist = 1;\n                }\n        }\n        // Teste si le login saisi existe déjà dans le fichier\n        if($logExist == 1) {\n            // Redirige l'utilisateur vers la page l'informant que ce login est déjà utilisé\n            header('location: login_deja_utilise.php');\n        }\n        // Sinon (si le login est disponible)\n        else {\n            // Ouvre le fichier logins.txt en mode ajout (\"a\" pour append) afin d'écrire à la fin sans effacer le contenu existant\n            $fich = fopen(\"logins.txt\", \"a\");\n            // Écrit le nouveau login et le mot de passe séparés par un espace, suivis d'un retour à la ligne\n            fwrite($fich, $_POST[\"login\"] . \" \" . $_POST[\"pwd\"] . \"\\n\");\n            // Ferme le fichier logins.txt pour libérer la ressource et valider l'enregistrement\n            fclose($fich);\n        }\n    }\n    else {\n            // Si la longueur du login ou du mot de passe n'est pas comprise entre 4 et 8 caractères, redirige vers la page d'avertissement\n            header('location: adv_caract_autor.php');\n    }\n    // Redirige l'utilisateur vers la page confirmant que le compte a bien été créé\n    header('location: info_compte_cree.php');\n\n?>","creer_compte.php":"<!DOCTYPE html>\n\n<HTML lang=\"fr\">\n\t<HEAD>\n\t\t<TITLE>SITE EN PHP</TITLE>\n\t\t<meta charset=\"UTF-8\">\n\t\t<link rel=\"stylesheet\" type=\"text/css\" href=\"./static/css/index.css\">\n\t</HEAD>\n\t<h1>Creer un compte</h1>\n\t<body background=\"./static/images/fond.jpg\">\n            <?php require('tete.php'); ?>\n            <form action=\"creation_compte.php\" method=\"POST\" onsubmit=\"return valider()\">\n            \t<input type=\"text\" id=\"login\" name=\"login\" required placeHolder=\"Votre login souhaite\" />\n                <input type=\"text\" id=\"pwd\" name=\"pwd\" required placeHolder=\"Votre mot de passe souhaite\" />\n                <input type=\"submit\" value=\"Soumettre\" id=\"BtnSub\">\n            </form>\n\n            <a href=\"/index.php\"><label class=\"compte\">J'ai deja un compte : Me connecter</label></a>\n\n            <script type=\"text/javascript\" src=\"./static/js/index.js\"></script>\n\n            <?php require('pied.php'); ?>\n\t</body>\n</html>","favicon.ico":"(fichier binaire)","index.php":"<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n    <meta charset=\"UTF-8\">\n    <!-- Indispensable pour le responsive sur mobile -->\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>SITE SECURISE</title>\n    <link rel=\"stylesheet\" href=\"/static/css/index.css\">\n</head>\n<body>\n\n    <?php require('tete.php'); ?>\n\n    <main class=\"container\">\n        <h1>CONNEXION</h1>\n        \n        <form action=\"login.php\" method=\"post\" class=\"login-form\">\n            <input type=\"text\" id=\"login\" name=\"login\" placeholder=\"Votre login\" required>\n            <input type=\"password\" id=\"pwd\" name=\"pwd\" placeholder=\"Votre mot de passe\" required> \n            <input type=\"submit\" value=\"Soumettre\" id=\"BtnSub\">\n        </form>\n\n        <a href=\"creer_compte.php\" class=\"compte\">Je n'ai pas de compte : Créer un compte</a>\n    </main>\n            \n    <?php require('pied.php'); ?>\n    <script src=\"./static/js/index.js\"></script>\n</body>\n</html>","info_compte_cree.php":"<!DOCTYPE html>\n<!-- index.php -->\n<HTML lang=\"fr\">\n\t<HEAD>\n\t\t<TITLE>SITE EN PHP</TITLE>\n\t\t<meta charset=\"UTF-8\">\n\t\t<link rel=\"stylesheet\" type=\"text/css\" href=\"./static/css/index.css\">\n\t</HEAD>\n\t<h1>Creer un compte</h1>\n\t<body background=\"./static/images/fond.jpg\">\n            <?php require('tete.php'); ?>\n            <label class=\"advert3\">COMPTE CREE. CONNECTEZ-VOUS !!</label>\n\t    <a href=\"/index.php\"><label class=\"advert2\">>> Retour</label></a>\n\n            <?php require('pied.php'); ?>\n\t</body>\n</html>","login.php":"<?php\n        //lecture fichier contenant les logins/mdp\n        $data = file(\"logins.txt\");\n\n        // traitement de chaque ligne\n        foreach($data as $d) {\n                $logs = explode(\" \",$d);\n                $logs[1] = trim($logs[1]);\n                // test si login et mdp correspondent a la saisie utilisateur\n                if(strcmp($logs[0], $_POST[\"login\"]) == 0 and strcmp($logs[1], $_POST[\"pwd\"]) == 0) {\n                        // on redirige l'utilisateur vers la page meteo (meteo.php)\n                        header('location: meteo.php');\n                        break;\n                }\n                else {\n                        // on redirige l'utilisateur vers la page de connexion (index.php)\n                        header('location: index.php');\n                }\n        }\n\n?>","login_deja_utilise.php":"<!DOCTYPE html>\n<!-- index.php -->\n<HTML lang=\"fr\">\n\t<HEAD>\n\t\t<TITLE>SITE EN PHP</TITLE>\n\t\t<meta charset=\"UTF-8\">\n\t\t<link rel=\"stylesheet\" type=\"text/css\" href=\"./static/css/index.css\">\n\t</HEAD>\n\t<h1>Creer un compte</h1>\n\t<body background=\"./static/images/fond.jpg\">\n            <?php require('tete.php'); ?>\n\n\t    <a href=\"/creer_compte.php\"><label class=\"advert\">CE LOGIN EXISTE DEJA. MERCI DE CHANGER. >> Retour</label></a>\n\n            <script type=\"text/javascript\" src=\"./static/js/index.js\"></script>\n\n            <?php require('pied.php'); ?>\n\t</body>\n</html>","logins.txt":"Jean 123\nJacques 456\nPaul 789","logout.php":"<?php\n    session_start(); \n    $_SESSION[\"id\"] = \"\";\n    header ('location: index.php');\n?>","mesures.php":"<?php\n\t$meteo = file(\"meteo.txt\");\n\t$index = rand(0,count($meteo)-1);\n\t$m = explode(\" \",$meteo[$index]);\n\tprintf(\"%s %s %s %s\",$m[0],$m[1],$m[2],$m[3]);\n?>\n\t","meteo.php":"<!doctype html>\n<HTML lang=\"fr\">\n\t<HEAD>\n\t\t<TITLE>LPO G. BACHELARD</TITLE>\n\t\t<meta charset=\"UTF-8\">\n\t\t<link href=\"./static/css/meteo.css\" rel=\"stylesheet\">\n\t</HEAD>\n\t<body background=\"./static/images/fond.jpg\">\n\t\t<?php \n\t\t\techo(\"<h1>RELEVES SUR CHELLES pour M. \" . $_GET[\"user\"] . \"</h1>\");\n\t\t?>\n\t\t<ul class=\"grandeurs-mesurees\">\n\t\t\t<li>TEMPERATURE : <span id=\"p1\"></span> °C</li>\n\t\t\t<br>\n\t\t\t<li>HYGROMETRIE : <span id=\"p2\"></span> %</li>\n\t\t\t<br>\n\t\t\t<li>PRESSION : <span id=\"p3\"></span> mB</li>\n\t\t\t<br>\n\t\t\t<li>QUALITE AIR : <progress value=\"0\" max=\"100\" id=\"p4\"></progress></li>\n\t\t</ul>\n\n\t\t<?php\n\t\t\t$src = \"static/images/logo\" . rand(1,3) . \".gif\";\n\t\t\techo('<img class=\"image1\" id=\"image1\" src=' . $src . ' alt=\"logo\" title=\"Bella e vita\">');\n\t\t?>\n\n\t\t<br>\n\t\t<a href=\"https://www.chelles.fr/\" target=\"_blank\"><img class=\"image2\" id=\"image2\" src=\"static/images/chelles1.jpg\" alt=\"Chelles\" title=\"site Meteo France Mayotte\"></a>\n\t\t<a href=\"https://meteofrance.com/\" target=\"_blank\"><img class=\"image3\" src=\"static/images/france.jpg\" alt=\"France\" title=\"site Meteo France\"></a>\n\n\t\t<img class=\"btn_meteo\" id=\"btn_meteo\" name=\"btn_meteo\" src=\"static/images/bouton.png\" onclick=\"mesurer()\">\n\n\t\t<input type=\"button\" class=\"button_logo\" id=\"button_logo\" value=\"changer le logo\" src=\"static/images/button_logo.jpg\" onclick=\"changer_logo()\">\n\t\t<a href=\"logout.php\"><label class=\"logout\" id=\"logout\">DECONNEXION</label></a>\n\n\t\t<div class=\"time\">\n\t\t\t<p>Mesures effectuées le :</p>\n\t\t\t<p id=\"date\">.......</p>\n\t\t</div>\n\t\t<div class=\"commentaire\">\n\t\t\t<p> <font size=\"-1\"><i>E.  de CECCO - BTS CIEL1 - LPO G. BACHELARD - CHELLES - FRANCE</i></font></p>\n\t\t</div>\n\t<script type=\"text/javascript\" src=\"static/js/meteo.js\"></script>\n\t<script type=\"text/javascript\" src=\"static/js/mesures.js\"></script>\n\t</body>\n</html>","meteo.txt":"25 60 1013 87\n24 61 1010 50\n23 65 1012 72\n22 64 1008 65\n21 70 1005 98\n20 67 1009 57\n13 65 1017 80\n5 64 1000 50\n30 70 1023 40","pied.php":"<div class=\"time\">\n\t<p>\n\t<?php\n\t\techo('Le ');\n\t\techo(date('D d/m/Y'));\n\t?>\n\t</p>\n</div>\n<br>\n<div class=\"commentaire\">\n\t<p> <i>Votre nom - LPO G. Bachelard - FRANCE</i></p>\n</div>","redir.php":"<?php\n    session_start();\n    if(session_id() != $_SESSION[\"id\"]) {\n        $_SESSION[\"id\"] = \"\";\n        header('location: index.php');\n    }\n?>","static":{"css":{"index.css":"/* Réinitialisation simple */\n* {\n    box-sizing: border-box;\n    margin: 0;\n    padding: 0;\n}\n\nbody {\n    font-family: Arial, sans-serif;\n    /* Remplace l'attribut background obsolète */\n    background: url('/static/images/fond.jpg') no-repeat center center fixed;\n    background-size: cover;\n    \n    /* Centrage vertical et horizontal */\n    min-height: 100vh;\n    display: flex;\n    flex-direction: column;\n    justify-content: space-between;\n    align-items: center;\n}\n\n/* Carte principale responsive */\n.container {\n    background-color: rgba(255, 255, 255, 0.92); /* Fond blanc légèrement transparent */\n    padding: 2rem;\n    border-radius: 8px;\n    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);\n    \n    /* S'adapte aux petits écrans (90%) tout en limitant la taille sur PC (400px) */\n    width: 90%;\n    max-width: 400px;\n    margin: auto;\n    text-align: center;\n}\n\nh1 {\n    margin-bottom: 1.5rem;\n    font-size: 1.5rem;\n    color: #333;\n}\n\n/* Disposition des champs en colonne */\n.login-form {\n    display: flex;\n    flex-direction: column;\n    gap: 1rem;\n}\n\ninput[type=\"text\"],\ninput[type=\"password\"] {\n    width: 100%;\n    padding: 12px;\n    border: 1px solid #ccc;\n    border-radius: 5px;\n    font-size: 1rem; /* Évite le zoom automatique sur iPhone */\n}\n\ninput[type=\"submit\"] {\n    width: 100%;\n    padding: 12px;\n    background-color: #0056b3;\n    color: white;\n    border: none;\n    border-radius: 5px;\n    font-size: 1rem;\n    font-weight: bold;\n    cursor: pointer;\n    transition: background-color 0.2s;\n}\n\ninput[type=\"submit\"]:hover {\n    background-color: #004494;\n}\n\n.compte {\n    display: inline-block;\n    margin-top: 1.2rem;\n    font-size: 0.9rem;\n    color: #0056b3;\n    text-decoration: none;\n}\n\n.compte:hover {\n    text-decoration: underline;\n}","meteo.css":"\nbody {\n\tfont-size:40px\n\tcolor: #ff0000;\n\tposition: relative;\n\ttext-align: left;\n}\n\n\nh1 {\n\tbackground-color: #4682B4;\n\tcolor: white;\n\tposition: relative;\n\ttext-align:center;\n\ttop: 0vh;\n\tleft: 0vw;\n}\n\nh1:hover {\n\tbackground-color: white;\n\tcolor: #4682B4;\n\ttext-align:center\n}\n\n\n.grandeurs-mesurees {\n\tposition: relative;\n\ttop: 10vh;\n\tleft: 20vw;\n\twidth: 30vW;\n\theight: auto;\n\tfont-size:20px\n}\n\n.grandeurs-mesurees:hover {\n\tbackground-color: #4682B4;\n}4682B4\n\nimg {\n\ttransition-duration: 0.3s;\n}\n.image1 {\n\tposition: absolute;\n\ttop: 10vh;\n\tleft: 70vw;\n\twidth: 400;\n\theight: 200;\n}\n\nimg:hover {\n\ttransform: scale(130%);\n}\n\n.image2 {\n\tposition: absolute;\n\ttop:60vh;\n\tleft: 10vw;\n\twidth: auto;\n\theight: auto;\t\n}\n\n\n.image3 {\n\tposition: absolute;\n\ttop: 60vh;\n\tleft: 70vw;\n\twidth: auto;\n\theight: auto;\t\n}\n\n.button_logo {\n\tposition: absolute;\n\ttop: 35vh;\n\tleft: 75vw;\n\twidth: 10vw;\n}\n\n.btn_meteo {\n\tposition: absolute;\n\ttop: 65vh;\n\tleft: 45vw;\n\twidth: 12vmin;\n}\n\n.logout {\n\tposition: absolute;\n\ttop: 90vh;\n\tleft: 85vw;\n\tcolor: white;\n\tfont-size: 1.5rem;;\n}\n.logout:hover {\n\tcolor: #4682B4;\n\tbackground-color: white;\n}\n\n.time {\n\tposition: absolute;\n\ttop: 80vh;\n\tleft: 40vw;\n\twidth: auto;\n\theight: auto;\n\ttext-align: center;\n\tfont-size:20px\n}\n.commentaire {\n\tposition: absolute;\n\ttop: 90vh;\n\tleft: 5vw;\n}"},"images":{"bouton.png":"(fichier binaire)","button_logo.png":"(fichier binaire)","chelles1.jpg":"(fichier binaire)","chelles2.jpg":"(fichier binaire)","chelles3.jpg":"(fichier binaire)","chelles4.jpg":"(fichier binaire)","chelles5.jpg":"(fichier binaire)","favicon":{"favicon.ico":"(image binaire)"},"fond.jpg":"(fichier binaire)","france.jpg":"(fichier binaire)","logo1.gif":"(fichier binaire)","logo2.gif":"(fichier binaire)","logo3.gif":"(fichier binaire)","logo_bachelard2.gif":"(fichier binaire)"},"js":{"index.js":"function valider() {\n    var log = document.getElementById(\"login\");\n    var mdp = document.getElementById(\"pwd\");\n    \n    var regex = /^[a-zA-Z0-9_]+$/;\n\n    if (!regex.test(log.value) || !regex.test(mdp.value)) {\n        alert(\"Veuillez entrer un login/mot de passe correct, SVP (uniquement lettres, chiffres et _)\"); \n        return false; \n    } else {\n        return true; \n    }\n}","mesures.js":"var xhr = new XMLHttpRequest(),\n  method = \"GET\",\n  url = \"mesures.php\";\n\nfunction mesurer() {\n\txhr.open(method, url, true);\n\txhr.onreadystatechange = function () {\n\t  if (xhr.readyState === 4 && xhr.status === 200) {\n\t    console.log(xhr.responseText);\n\t    changeValues(xhr.responseText.split(\" \"));\n\t  }\n\t};\n\txhr.send();\n}\n\nfunction changeValues(meteo) {\n\tvar p1 = document.getElementById(\"p1\");\n\tvar p2 = document.getElementById(\"p2\");\n\tvar p3 = document.getElementById(\"p3\");\n\tvar p4 = document.getElementById(\"p4\");\n\tp1.innerHTML = meteo[0];\n\tp2.innerHTML = meteo[1];\n\tp3.innerHTML = meteo[2];\n\tp4.value = meteo[3];\n}","meteo.js":"var tab = new Array(5);\n// on initialise le tableau par une boucle\nvar ind = 0;\n\nfor(let i = 0; i < 5; i++) {\n\ttab[i] = \"static/images/chelles\" + i.toString() + \".jpg\";\n}\n\nfunction changer() {\n\tvar im = document.getElementById(\"image2\");\n\tim.src = tab[++ind];\n\tif(ind == 4) {\n\t\tind = 0;\n\t}\n}\n\nsetInterval(changer, 1000);\n\nvar date = new Date();\nvar tabJour = [\"Dimanche\", \"lundi\", \"mardi\", \"mercredi\", \"jeudi\", \"vendredi\", \"samedi\"];\nvar tabMois = [\"janvier\", \"fevrier\", \"mars\", \"avril\", \"mai\", \"juin\", \"juillet\", \"aout\", \"septembre\", \"octobre\", \"novembre\", \"decembre\"];\nfunction afficherDate() {\n\tminutes = date.getMinutes();\n\tif(minutes < 10) {\n\t\tminutes = \"0\" + minutes;\n\t}\n\tvar myDate = tabJour[date.getDay()] + \" \" + date.getDate() + \" \" + tabMois[date.getMonth()] + \" \" + date.getFullYear() + \" à \" + date.getHours() + \" h \" + minutes;\n\tvar b = document.getElementById(\"date\");\n\tb.innerHTML = myDate;\n}\n\nsetTimeout(afficherDate, 500);\nsetInterval(afficherDate, 30000);\n\nvar ind_img = 1;\nfunction changer_logo() {\n\tvar lg = document.getElementById(\"image1\");\n\tind_img++;\n\tvar indice = ind_img%3 + 1;\n\tlg.src = \"static/images/logo\" + indice.toString() + \".gif\";\n}"}},"tete.php":"<header>\n    <img src=\"./static/images/logo_bachelard2.gif\" alt=\"Logo Lycée G. Bachelard\">\n</header>"}}}}}}
+  sorties={{
+    'php -S localhost:8888': '[Fri Nov 20 10:12:03 2026] PHP 8.3.14 Development Server (http://localhost:8888) started',
+    'curl http://localhost:8888/pied.php': '<div class="time">\n\t<p>\n\tLe Fri 20/11/2026\t</p>\n</div>\n<br>\n<div class="commentaire">\n\t<p> <i>Votre nom - LPO G. Bachelard - FRANCE</i></p>\n</div>',
+    'curl -i -d "login=Jean&pwd=123" http://localhost:8888/login.php': 'HTTP/1.1 302 Found\nHost: localhost:8888\nDate: Fri, 20 Nov 2026 09:14:27 GMT\nConnection: close\nX-Powered-By: PHP/8.3.14\nLocation: meteo.php\nContent-type: text/html; charset=UTF-8',
+  }}
+  suggestions={['ls', 'cd www', 'cat logins.txt', 'cat login.php', 'cat pied.php', 'php -S localhost:8888', 'curl http://localhost:8888/pied.php', 'curl -i -d "login=Jean&pwd=123" http://localhost:8888/login.php']}
+/>
+
+### Le client ne voit jamais le PHP
+
+Retiens surtout ceci : le PHP **s'exécute sur le serveur**. Le serveur exécute ce qui est entre `<?php` et `?>` et n'envoie au navigateur que le **résultat**, du HTML. Le client ne voit **jamais** le code PHP. Avec `pied.php` ci-dessous, le navigateur reçoit seulement `<p>Le Fri 20/11/2026</p>` (le `D` donne le jour abrégé en anglais). Compare avec le `curl` du terminal : plus aucune trace de `echo` ni de `date`.
+
+```php
+<p>
+<?php
+    echo('Le ');
+    echo(date('D d/m/Y'));
+?>
+</p>
+```
+
+<Retenir>
+Le PHP tourne **sur le serveur** : le navigateur ne reçoit que le HTML produit. Ctrl+U (code source) ne montre jamais de PHP.
+</Retenir>
+
+<Retenir type="attention">
+Un fichier `.php` ouvert par double-clic ne marche pas : sans serveur, personne n'exécute le PHP. Il faut passer par `localhost:8888`.
+</Retenir>
+
+<Verifie question="Pourquoi la page de connexion s'appelle-t-elle index.php ?">
+C'est la **page par défaut** : le serveur l'envoie quand on demande le dossier (`localhost:8888` sans nom de fichier).
+</Verifie>
+
+<Verifie question="Avec Ctrl+U sur la page de connexion, vois-tu require('tete.php') ?">
+Non. On voit seulement le HTML de `tete.php`, déjà collé à sa place par le serveur.
+</Verifie>
+
+## La syntaxe PHP de base
+
+Le code PHP s'écrit entre **`<?php`** et **`?>`** ; ce qui est en dehors est envoyé tel quel. Toute variable commence par **`$`** et ne se déclare pas : on lui donne une valeur, c'est tout. Chaque instruction finit par **`;`**. Pour coller deux chaînes, on utilise le **point** `.` (en JS c'était `+`), et pour écrire dans la page, **`echo`**.
+
+Entre **guillemets doubles**, PHP remplace les variables par leur valeur et comprend `"\n"` comme un retour à la ligne. Entre **apostrophes**, il ne remplace rien : `'$nom'` reste le texte `$nom`, et `'\n'` reste un antislash suivi d'un n.
+
+```php
+<?php
+$nom = "Jean";
+echo "Bonjour " . $nom;     // Bonjour Jean
+echo "Bonjour $nom";        // Bonjour Jean
+echo 'Bonjour $nom';        // Bonjour $nom
+$src = "static/images/logo" . rand(1,3) . ".gif";   // ligne 23 de meteo.php
+?>
+```
+
+### Conditions, tableaux et boucle foreach
+
+Les conditions s'écrivent comme en JS : `if (...) { ... } else { ... }`, avec `==` (égal), `!=` (différent), `and` ou `&&` (et), `or` ou `||` (ou).
+
+- Un tableau **indicé** range des valeurs dans des cases numérotées à partir de 0.
+- Un tableau **associatif** les range sous des **clés** qui sont des noms, avec `=>`.
+- La boucle **`foreach ($tableau as $case)`** se lit « pour chaque case du tableau, appelle-la `$case` et exécute le bloc ».
+
+```php
+<?php
+$noms = ["Jean", "Jacques", "Paul"];            // indicé : $noms[0] vaut "Jean"
+$compte = ["login" => "Jean", "pwd" => "123"];  // associatif : $compte["pwd"] vaut "123"
+foreach ($noms as $n) {
+    echo $n . "<br>";                           // Jean, Jacques, Paul
+}
+if ($compte["login"] == "Jean" and $compte["pwd"] != "") { echo "ok"; } else { echo "non"; }
+?>
+```
+
+<Retenir>
+`$` devant chaque variable, `;` à la fin de chaque instruction, `.` pour coller des chaînes. Guillemets doubles : variables et `"\n"` remplacés. Apostrophes : rien n'est remplacé.
+</Retenir>
+
+<Verifie question="Qu'affiche echo 'Total : $n'; (entre apostrophes) ?">
+`Total : $n`, tel quel : les apostrophes ne remplacent rien.
+</Verifie>
+
+<Verifie question="Avec quel symbole colle-t-on deux chaînes en PHP ?">
+Le point `.` (en JavaScript, c'était `+`).
+</Verifie>
+
+## Le formulaire HTML
+
+La balise `<form>` regroupe des champs et un bouton.
+
+| Attribut | Où | Rôle |
+|---|---|---|
+| `action` | `<form>` | le fichier qui va traiter les données (ici `login.php`) |
+| `method` | `<form>` | la façon de les envoyer : GET ou POST (partie suivante) |
+| `name` | `<input>` | **le nom sous lequel la valeur arrive au serveur** : c'est lui qui compte pour PHP |
+| `id` | `<input>` | sert au CSS, au JavaScript et au label |
+| `required` | `<input>` | empêche l'envoi si le champ est vide |
+| `type="password"` | `<input>` | affiche des points à la place des caractères (à l'écran seulement, rien n'est chiffré) |
+| `type="submit"` | `<input>` | crée le bouton d'envoi |
+
+Le `<label>` décrit un champ ; son attribut `for` reprend l'`id` du champ. Le sujet en demande, alors que la page de connexion du site n'a que des `placeholder`, ce texte gris qui disparaît dès qu'on tape. La version complète :
+
+```html
+<form action="login.php" method="POST" onsubmit="return valider()">
+    <label for="login">Login :</label>
+    <input type="text" id="login" name="login" required>
+    <label for="pwd">Mot de passe :</label>
+    <input type="password" id="pwd" name="pwd" required>
+    <input type="submit" value="Soumettre">
+</form>
+<a href="creer_compte.php">Je n'ai pas de compte : Créer un compte</a>
+```
+
+Le lien ouvre `creer_compte.php`, cherché dans le même dossier (adresse **relative**). Avec le `href=""` vide du sujet, le lien renvoyait vers la page courante.
+
+Essaie : clique sur Soumettre avec un champ vide, puis remplis les deux. Clique sur un label : le curseur va dans le bon champ. Retire un `required` pour voir la différence. (Dans cet aperçu, le bouton simule l'envoi : rien ne part vraiment.)
+
+<Apercu titre="Le formulaire de connexion" hauteur={300} code={`<form id="f" action="login.php" method="POST">
+  <label for="login">Login :</label>
+  <input type="text" id="login" name="login" required>
+  <label for="pwd">Mot de passe :</label>
+  <input type="password" id="pwd" name="pwd" required>
+  <!-- dans le vrai site : <input type="submit" value="Soumettre"> -->
+  <input type="button" value="Soumettre" onclick="soumettre()">
+</form>
+<p id="msg"></p>
+
+<script>
+  // Aperçu seulement : simule le clic sur Soumettre
+  function soumettre() {
+    var f = document.getElementById("f");
+    var msg = document.getElementById("msg");
+    if (!f.reportValidity()) {
+      msg.textContent = "required : un champ est vide, le navigateur refuse d'envoyer.";
+    } else {
+      msg.textContent = "Envoi en " + f.getAttribute("method") + " vers " + f.getAttribute("action")
+        + " : login=" + f.login.value + " et pwd=" + f.pwd.value;
+    }
+  }
+</script>`} />
+
+<Retenir>
+Pour PHP, seul le **`name`** compte : `name="login"` donne la case `$_POST["login"]`. Un champ sans `name` n'est pas envoyé.
+</Retenir>
+
+<Verifie question="Quel attribut donne son nom à la donnée reçue par PHP : id ou name ?">
+`name`.
+</Verifie>
+
+<Verifie question="Que se passe-t-il si on soumet avec un champ required vide ?">
+Le navigateur refuse d'envoyer et signale le champ.
+</Verifie>
+
+## Les méthodes GET et POST
+
+Au clic sur Soumettre, le navigateur envoie une **requête HTTP** au fichier de `action`.
+
+- Avec **GET**, les données sont collées **à l'adresse** : `login.php?login=Jean&pwd=123`. Le `?` ouvre les paramètres, `&` les sépare. Le mot de passe s'affiche donc dans la barre d'adresse et reste dans l'historique.
+- Avec **POST**, les données voyagent **dans le corps de la requête**, après les en-têtes :
+
+```http
+POST /login.php HTTP/1.1
+Host: localhost:8888
+Content-Type: application/x-www-form-urlencoded
+
+login=Jean&pwd=123
+```
+
+Envoie le formulaire en GET, regarde la barre d'adresse, puis passe en POST et renvoie-le pour comparer.
+
+<Requete
+  titre="GET ou POST ?"
+  methode="GET"
+  choixMethode
+  action="login.php"
+  champs={[
+    { nom: 'login', label: 'Login', valeur: 'Jean' },
+    { nom: 'pwd', label: 'Mot de passe', valeur: '123', type: 'password' },
+  ]}
+/>
+
+<Retenir type="attention" titre="POST n'est pas chiffré">
+Le sujet laisse croire que POST est sûr : il **n'est pas chiffré**. Quelqu'un qui écoute le réseau avec Wireshark lit le mot de passe en clair, comme avec GET. Seul **HTTPS** chiffre. On prend POST pour un login parce que le mot de passe n'apparaît ni dans l'adresse ni dans l'historique.
+</Retenir>
+
+### Les superglobales
+
+Côté serveur, PHP range les données reçues dans des **superglobales**, des tableaux associatifs utilisables dans tous les fichiers. **`$_POST`** contient les champs envoyés en POST, **`$_GET`** les paramètres de l'adresse. La **clé** est la valeur de l'attribut **`name`**, majuscules comprises.
+
+```php
+$_POST["login"]   // "Jean", vient du champ name="login"
+$_POST["pwd"]     // "123",  vient du champ name="pwd"
+// ligne 10 de meteo.php, pour l'adresse meteo.php?user=Jean :
+echo("<h1>RELEVES SUR CHELLES pour M. " . $_GET["user"] . "</h1>");
+```
+
+Dans le site, `login.php` envoie vers `meteo.php` sans `?user=…` : la case `$_GET["user"]` n'existe pas et PHP le signale (« Undefined array key "user" »). La partie sur les sessions montre comment faire mieux avec **`$_SESSION`**.
+
+<Verifie question="POST rend-il le mot de passe secret sur le réseau ?">
+Non, POST n'est pas chiffré ; seul HTTPS chiffre.
+</Verifie>
+
+<Verifie question={'Pour <input name="pwd" id="motdepasse">, quelle case de $_POST contient la saisie ?'}>
+`$_POST["pwd"]` : c'est le `name` qui compte, pas l'`id`.
+</Verifie>
+
+## Vérifier avant l'envoi avec valider
+
+**`onsubmit="return valider()"`** dans `<form>` lance `valider()` au clic sur Soumettre : si elle renvoie `false`, l'envoi est annulé. Sans le mot **`return`**, la valeur est perdue et le formulaire part toujours. Le contrôle `required` passe avant.
+
+```js
+function valider() {
+    var log = document.getElementById("login");
+    var mdp = document.getElementById("pwd");
+    var regex = /^[a-zA-Z0-9_]+$/;
+    if (!regex.test(log.value) || !regex.test(mdp.value)) {
+        alert("Veuillez entrer un login/mot de passe correct, SVP (uniquement lettres, chiffres et _)");
+        return false;
+    } else {
+        return true;
+    }
+}
+```
+
+Les deux champs sont récupérés par leur `id`, et `.value` donne le texte tapé. Dans la regex :
+
+- `^` est le **début** du texte ;
+- `[a-zA-Z0-9_]` est **un** caractère parmi minuscules, majuscules, chiffres et underscore ;
+- `+` veut dire « une fois ou plus » ;
+- `$` est la **fin**.
+
+Le texte entier doit donc être fait de ces caractères, avec au moins un caractère. `regex.test(texte)` renvoie `true` si le texte correspond ; `!` inverse et `||` veut dire « ou ». Si le login **ou** le mot de passe est incorrect : alerte et `return false`.
+
+Teste la règle des logins. Ajoute tes propres essais, puis retire `^` et `$` du motif : `a<>!` passe alors grâce au `a`.
+
+<Regex
+  titre="La regex de valider()"
+  motif="^[a-zA-Z0-9_]+$"
+  exemples={['Jean', 'jean_du_77', 'Paul789', 'Jean-Paul', 'Jean Paul', 'a<>!', 'Éric', '']}
+/>
+
+<Retenir type="attention">
+Sans `^` et `$`, un seul bon caractère suffit : `"a<>!"` passerait grâce au `a`. C'est la version que décrit le compte rendu fourni (« rechercher un seul caractère »). Autre piège : dans le site, `creer_compte.php` a bien le `onsubmit`, mais pas `index.php`, donc la connexion n'est jamais vérifiée par `valider()`.
+</Retenir>
+
+Voici le formulaire avec la vraie fonction `valider()` du TP (l'`alert` est remplacée par un message dans la page). Essaie `Jean` / `123`, puis `Jean-Paul` / `123`, puis un champ vide.
+
+<Apercu titre="valider() en action" hauteur={320} code={`<form id="f" action="login.php" method="POST" onsubmit="return valider()">
+  <label for="login">Login :</label>
+  <input type="text" id="login" name="login" required>
+  <label for="pwd">Mot de passe :</label>
+  <input type="password" id="pwd" name="pwd" required>
+  <input type="button" value="Soumettre" onclick="soumettre()">
+</form>
+<p id="msg"></p>
+
+<script>
+  // index.js du TP (alert remplacée par afficher)
+  function valider() {
+    var log = document.getElementById("login");
+    var mdp = document.getElementById("pwd");
+    var regex = /^[a-zA-Z0-9_]+$/;
+    if (!regex.test(log.value) || !regex.test(mdp.value)) {
+      afficher("Veuillez entrer un login/mot de passe correct, SVP (uniquement lettres, chiffres et _)");
+      return false;
+    } else {
+      return true;
+    }
+  }
+
+  // Aperçu seulement : ce que fait le navigateur au clic sur Soumettre
+  function soumettre() {
+    if (!document.getElementById("f").reportValidity()) {
+      return afficher("Bloqué par required : un champ est vide.");
+    }
+    if (valider()) {
+      afficher("valider() renvoie true : le formulaire part vers login.php.");
+    }
+  }
+  function afficher(t) {
+    document.getElementById("msg").textContent = t;
+  }
+</script>`} />
+
+<Verifie question="Jean-Paul passe-t-il la regex ?">
+Non, le `-` n'est pas dans la liste `[a-zA-Z0-9_]`.
+</Verifie>
+
+<Verifie question={'Que se passe-t-il avec onsubmit="valider()" (sans return) ?'}>
+Le résultat de `valider()` est ignoré : le formulaire part toujours.
+</Verifie>
+
+## Vérifier le login ligne par ligne
+
+`logins.txt` contient une ligne par compte, login et mot de passe séparés par un espace :
+
+```text
+Jean 123
+Jacques 456
+Paul 789
+```
+
+`login.php` cherche la ligne qui correspond à la saisie :
+
+```php
+<?php
+    $data = file("logins.txt");
+    foreach($data as $d) {
+        $logs = explode(" ",$d);
+        $logs[1] = trim($logs[1]);
+        if(strcmp($logs[0], $_POST["login"]) == 0 and strcmp($logs[1], $_POST["pwd"]) == 0) {
+            header('location: meteo.php');
+            break;
+        }
+        else {
+            header('location: index.php');
+        }
+    }
+?>
+```
+
+### Les fonctions une par une
+
+| Fonction | Ce qu'elle fait | Exemple |
+|---|---|---|
+| `file("logins.txt")` | lit le fichier et renvoie un tableau avec **une ligne par case**, **retour à la ligne compris** | `$data[0]` vaut `"Jean 123\n"` |
+| `foreach` | donne chaque ligne à `$d`, tour à tour | |
+| `explode(" ", $d)` | coupe la chaîne à chaque espace, comme `split` en JS | `"Jean 123\n"` devient `["Jean", "123\n"]` |
+| `trim` | enlève les espaces et caractères invisibles (`\n`, `\r`, tabulation) aux deux bouts | `"123\n"` devient `"123"` |
+| `strcmp(a, b)` | compare deux chaînes : **0 si elles sont identiques**, un nombre négatif ou positif sinon | `strcmp("abc", "abc")` vaut 0 |
+| `header('location: meteo.php')` | ajoute à la réponse un **en-tête HTTP** `Location` qui dit au navigateur d'aller sur `meteo.php` | |
+| `break` | sort de la boucle | |
+
+Sans `trim`, `"123\n"` ne serait jamais égal à `"123"`. Et `strcmp(...) == 0` veut dire « égales » : c'est plus sûr que `==`, qui compare comme des nombres les textes qui y ressemblent (`"123" == "0123"` est vrai). Le nom de l'en-tête ignore les majuscules : `location` ou `Location`, c'est pareil.
+
+Voici l'équivalent **en JavaScript** de `login.php` (`split` pour `explode`, `.trim()` pour `trim`, `===` pour `strcmp(...) == 0`). Il affiche ce que vaut chaque variable à chaque tour. Change la saisie (`"Jacques"`, `"456"`) pour voir les autres cas.
+
+<Apercu titre="explode et trim pas à pas (équivalent JS)" hauteur={380} code={`<pre id="sortie"></pre>
+
+<script>
+  // Équivalent JavaScript de login.php
+  var data = ["Jean 123\\n", "Jacques 456\\n", "Paul 789\\n"]; // file("logins.txt")
+  var saisie = { login: "Jacques", pwd: "456" };              // $_POST
+  var entete = "(aucun)";
+  var s = "";
+  for (var d of data) {                          // foreach ($data as $d)
+    var logs = d.split(" ");                     // explode(" ", $d)
+    s += "$d      = " + JSON.stringify(d) + "\\n";
+    s += "explode → " + JSON.stringify(logs) + "\\n";
+    logs[1] = logs[1].trim();                    // trim($logs[1])
+    s += "trim    → " + JSON.stringify(logs) + "\\n";
+    if (logs[0] === saisie.login && logs[1] === saisie.pwd) {  // strcmp(...) == 0
+      entete = "meteo.php";
+      s += "header('location: meteo.php') puis break\\n\\n";
+      break;
+    } else {
+      entete = "index.php";
+      s += "header('location: index.php')\\n\\n";
+    }
+  }
+  s += "En-tête Location envoyé à la fin : " + entete;
+  document.getElementById("sortie").textContent = s;
+</script>`} />
+
+### Pourquoi le else dans la boucle marche quand même
+
+Le `else` est **dans** la boucle, et pourtant ça marche. `header` ne redirige pas sur le champ : il prépare un en-tête, la réponse ne part qu'à la fin du script, et un nouveau `header('Location: …')` **remplace** le précédent. Avec Jacques / 456 : ligne Jean, on prépare `index.php` ; ligne Jacques, on prépare `meteo.php` qui le remplace, puis `break`.
+
+Teste `login.php` avec le vrai contenu de `logins.txt` : un bon couple (`Jacques` / `456`), puis un mauvais mot de passe.
+
+<Requete
+  titre="Simule login.php"
+  methode="POST"
+  action="login.php"
+  champs={[
+    { nom: 'login', label: 'Login', valeur: 'Jacques' },
+    { nom: 'pwd', label: 'Mot de passe', valeur: '456', type: 'password' },
+  ]}
+  logins={['Jean 123', 'Jacques 456', 'Paul 789']}
+/>
+
+### La version propre
+
+La version propre décide une seule fois et arrête le script avec **`exit`** :
+
+```php
+<?php
+$data = file("logins.txt");
+foreach ($data as $d) {
+    $logs = explode(" ", $d);
+    $logs[1] = trim($logs[1]);
+    if (strcmp($logs[0], $_POST["login"]) == 0 and strcmp($logs[1], $_POST["pwd"]) == 0) {
+        header('Location: meteo.php');
+        exit;                          // c'est décidé : on arrête le script
+    }
+}
+header('Location: index.php');         // aucune ligne ne correspond
+exit;
+?>
+```
+
+<Retenir type="attention">
+Détail du site : `logins.txt` finit par une **ligne vide**. Pour elle, `explode` ne renvoie qu'une case, `$logs[1]` n'existe pas, et PHP affiche un avertissement quand aucun compte ne correspond.
+</Retenir>
+
+<Verifie question="Que contient $data[1] ?">
+`"Jacques 456\n"` : la deuxième ligne, retour à la ligne compris.
+</Verifie>
+
+<Verifie question="Pourquoi trim sur $logs[1] et pas sur $logs[0] ?">
+Le `\n` est en fin de ligne, donc collé au mot de passe (`$logs[1]`), pas au login.
+</Verifie>
+
+## Créer un compte
+
+Le formulaire de `creer_compte.php` a `action="creation_compte.php"` : c'est ce fichier qui s'exécute à l'envoi. Il vérifie la longueur, vérifie que le login est libre, puis ajoute le compte à `logins.txt`. (Dans ce formulaire, le mot de passe est en `type="text"`, donc visible à l'écran.)
+
+### La longueur
+
+**`strlen`** compte les **octets** et **`iconv_strlen`** les **caractères**. En UTF-8, `é` occupe 2 octets : `strlen("é")` vaut 2, `iconv_strlen("é")` vaut 1. Le script exige 4 à 8 caractères pour chacun des deux champs.
+
+### Le login est-il libre
+
+On utilise un **drapeau** : `$logExist` vaut 0 **avant** la boucle et passe à 1 si une ligne porte ce login. On ne peut conclure « libre » qu'**après** avoir lu toutes les lignes.
+
+### Écrire dans le fichier
+
+Pour écrire, on ouvre, on écrit, on ferme. **`fopen(fichier, mode)`** renvoie une « poignée » (`$fich`) qu'on passe à **`fwrite($fich, texte)`**, puis **`fclose($fich)`** ferme le fichier. Le `"\n"` final, entre guillemets doubles, met le compte suivant sur une nouvelle ligne. Tout se joue sur le mode :
+
+| Mode | Effet |
+|---|---|
+| `"r"` | lecture seule |
+| `"w"` | écriture : **vide le fichier** d'abord (le crée s'il manque) |
+| `"a"` | ajout **à la fin**, sans rien effacer (crée le fichier s'il manque) |
+
+```php
+$data = file("logins.txt");
+$logExist = 0;
+foreach($data as $d) {
+    $logs = explode(" ",$d);
+    $logs[1] = trim($logs[1]);
+    if(strcmp($logs[0], $_POST["login"]) == 0) {
+        $logExist = 1;
+    }
+}
+if($logExist == 1) {
+    header('location: login_deja_utilise.php');
+}
+else {
+    $fich = fopen("logins.txt", "a");
+    fwrite($fich, $_POST["login"] . " " . $_POST["pwd"] . "\n");
+    fclose($fich);
+}
+```
+
+<Retenir type="attention">
+`fopen("logins.txt", "w")` **vide** le fichier : tous les comptes disparaissent. Pour ajouter un compte, c'est `"a"`.
+</Retenir>
+
+<Verifie question={'Que devient logins.txt avec "w" au lieu de "a" ?'}>
+Il est vidé à chaque création : seul le dernier compte reste.
+</Verifie>
+
+<Verifie question="Pourquoi teste-t-on $logExist après la boucle ?">
+On ne sait que le login est libre qu'après avoir lu **toutes** les lignes.
+</Verifie>
+
+## Rediriger avec header
+
+Une réponse HTTP part en deux temps : d'abord les **en-têtes**, puis le **corps** (le HTML). Dès que PHP a envoyé le moindre caractère de page (un `echo`, du HTML, même une ligne vide avant `<?php`), il est trop tard : PHP affiche « Cannot modify header information - headers already sent » et ne redirige pas. Donc **`header()` avant tout affichage**. Certaines configurations mettent la page en mémoire tampon et masquent l'erreur ; ne compte pas dessus.
+
+### header n'arrête pas le script
+
+Et `header()` **n'arrête pas le script**. C'est le bug de `creation_compte.php` dans le site, qui se termine ainsi :
+
+```php
+    else {
+            header('location: adv_caract_autor.php');
+    }
+    header('location: info_compte_cree.php');
+?>
+```
+
+La dernière ligne est **hors des `if`** : elle s'exécute toujours et remplace la redirection préparée avant. Avec un login trop court ou déjà pris, on voit « COMPTE CREE » alors que rien n'a été écrit, et `login_deja_utilise.php` et `adv_caract_autor.php` ne s'affichent jamais.
+
+Correction : **`exit;`** après chaque `header`, ou la redirection vers `info_compte_cree.php` placée dans le `else`, après le `fclose`.
+
+<Retenir>
+`header('Location: …')` : **avant tout affichage**, et **suivi de `exit;`**. Sinon le script continue et un `header` suivant remplace le premier.
+</Retenir>
+
+<Verifie question="Pourquoi appeler header() avant tout echo ?">
+Les en-têtes partent avant le corps ; une fois du texte envoyé, c'est trop tard.
+</Verifie>
+
+<Verifie question="Dans le site, quelle page voit-on en essayant de créer le compte Jean ?">
+`info_compte_cree.php`, alors que rien n'est écrit (le login existe déjà, mais le dernier `header` remplace `login_deja_utilise.php`).
+</Verifie>
+
+## Réutiliser du code avec require
+
+Toutes les pages ont le même logo en haut et la même signature en bas. On écrit ce code une fois dans `tete.php` et `pied.php`, et **`require('tete.php')`** le **colle à cet endroit**, avant l'exécution du PHP. Changer le logo dans `tete.php` change toutes les pages.
+
+```php
+<body>
+    <?php require('tete.php'); ?>
+    <main class="container"> ... </main>
+    <?php require('pied.php'); ?>
+</body>
+```
+
+**`include`** fait pareil, sauf si le fichier est introuvable : `include` affiche un avertissement et **continue**, `require` provoque une erreur fatale et **arrête** tout. Pour le TP, `tete.php` contient `<img src="./static/images/logo_bachelard2.gif" alt="Logo Lycée G. Bachelard">` et `pied.php` ta signature.
+
+<Verifie question="Le fichier est-il collé avant ou après l'exécution du PHP ?">
+Avant.
+</Verifie>
+
+<Verifie question="Que fait include si le fichier n'existe pas ?">
+Il affiche un avertissement et continue (alors que `require` arrête tout).
+</Verifie>
+
+## Les sessions pour rester connecté
+
+HTTP **n'a pas de mémoire** : chaque requête est indépendante. Sans rien de plus, n'importe qui peut taper `localhost:8888/meteo.php` et sauter la connexion.
+
+- **`session_start()`**, tout en haut du fichier et avant tout affichage, ouvre ou retrouve la session du visiteur.
+- La première fois, le serveur lui donne un **identifiant** stocké dans un **cookie** (`PHPSESSID`), que le navigateur renvoie ensuite à chaque page. **`session_id()`** renvoie cet identifiant.
+- **`$_SESSION`** est un tableau associatif rangé **sur le serveur**, propre au visiteur, qui garde son contenu d'une page à l'autre.
+
+`redir.php` vérifie que `$_SESSION["id"]` contient l'identifiant de session ; sinon, il renvoie vers `index.php`. `logout.php` vide cette case puis renvoie vers `index.php`, ce qui referme l'accès.
+
+### Brancher les sessions
+
+Dans le site, rien n'est branché : `login.php` ne remplit jamais `$_SESSION["id"]` et `meteo.php` n'inclut pas `redir.php`. Il faut :
+
+1. `session_start();` en haut de `login.php` ;
+2. les deux lignes ci-dessous avant le `header` vers `meteo.php` ;
+3. `<?php require('redir.php'); ?>` en toute première ligne de `meteo.php`, avant `<!doctype html>`.
+
+Dans `redir.php`, **`isset`** évite une erreur à la première visite, quand la case n'existe pas encore.
+
+```php
+<?php
+// dans login.php, quand le login est bon :
+$_SESSION["id"] = session_id();
+$_SESSION["login"] = $_POST["login"];   // meteo.php pourra afficher le nom
+
+// redir.php
+session_start();
+if (!isset($_SESSION["id"]) or session_id() != $_SESSION["id"]) {
+    $_SESSION["id"] = "";
+    header('Location: index.php');
+    exit;
+}
+?>
+```
+
+<Verifie question="$_SESSION est-il stocké chez le client ou sur le serveur ?">
+Sur le serveur ; le client garde seulement l'identifiant, dans un cookie.
+</Verifie>
+
+<Verifie question="Pourquoi require('redir.php') doit-il être la première ligne de meteo.php ?">
+`redir.php` appelle `session_start()` et `header()`, qui doivent passer avant tout affichage.
+</Verifie>
+
+## Du PHP qui répond au JavaScript
+
+Le bouton de `meteo.php` appelle `mesurer()` (`mesures.js`), qui envoie une requête AJAX en GET vers `mesures.php`. PHP ne renvoie pas une page mais **une ligne de texte**, par exemple `25 60 1013 87`, que le JS découpe avec `split(" ")`.
+
+```php
+<?php
+	$meteo = file("meteo.txt");
+	$index = rand(0,count($meteo)-1);
+	$m = explode(" ",$meteo[$index]);
+	printf("%s %s %s %s",$m[0],$m[1],$m[2],$m[3]);
+?>
+```
+
+- **`count`** donne le nombre de cases (9 lignes ici).
+- **`rand(min, max)`** tire un entier au hasard, **bornes comprises** : les cases vont de 0 à 8, d'où `count($meteo)-1`.
+- **`printf`** écrit un texte où chaque `%s` est remplacé par l'argument suivant, dans l'ordre.
+
+<Verifie question="Pourquoi count($meteo)-1 ?">
+Les cases vont de 0 à `count-1` et `rand` inclut ses bornes.
+</Verifie>
+
+<Verifie question="Que reçoit le JavaScript ?">
+Une ligne de texte comme `25 60 1013 87`.
+</Verifie>
+
+## La sécurité
+
+### Mots de passe en clair
+
+Les **mots de passe sont en clair** dans `logins.txt` : qui lit le fichier les voit tous. Un vrai site stocke une empreinte avec `password_hash()` et vérifie avec `password_verify()`.
+
+### La faille XSS
+
+On ne **réaffiche jamais** une saisie telle quelle. `meteo.php` écrit `$_GET["user"]` directement dans la page : avec l'adresse `meteo.php?user=<script>alert('pirate')</script>`, le navigateur exécute le script. C'est une **faille XSS**. **`htmlspecialchars()`** transforme `<`, `>`, `&` et les guillemets en codes HTML (`&lt;`…) : le texte s'affiche sans s'exécuter.
+
+```php
+echo("<h1>RELEVES SUR CHELLES pour M. " . htmlspecialchars($_GET["user"]) . "</h1>");
+```
+
+### Revérifier côté serveur
+
+Il faut **revérifier côté serveur** : `valider()` tourne chez le client, qui peut désactiver JavaScript ou envoyer la requête POST à la main. `creation_compte.php` contrôle la longueur mais pas les caractères, et un login avec un espace casserait le format du fichier. En PHP, **`preg_match(motif, texte)`** renvoie 1 si le texte correspond à la regex, 0 sinon.
+
+```php
+if (preg_match('/^[a-zA-Z0-9_]+$/', $_POST["login"])) { ... }
+```
+
+<Retenir>
+Trois réflexes : ne pas stocker les mots de passe en clair (`password_hash`), passer toute saisie réaffichée dans `htmlspecialchars`, et **toujours revérifier côté serveur** ce que le JavaScript a déjà vérifié.
+</Retenir>
+
+<Verifie question={'Que donne htmlspecialchars("<b>") ?'}>
+`&lt;b&gt;`, affiché comme le texte `<b>` (sans mettre en gras).
+</Verifie>
+
+<Verifie question="Pourquoi la vérification JavaScript ne suffit-elle pas ?">
+Elle tourne chez le client, qui peut la contourner (JavaScript désactivé, requête envoyée à la main).
+</Verifie>
+
+## Le TP question par question
+
+**Lancer le site avec le mini serveur PHP.** Dans le dossier `www`, taper `php -S localhost:8888`, puis aller sur `localhost:8888` : le serveur envoie `index.php`.
+
+**Qu'est-ce que la méthode GET ?** Une méthode du protocole HTTP (pas « un protocole » comme le dit le compte rendu fourni) qui envoie les données dans l'adresse, après `?`, en `nom=valeur` séparés par `&`. Tout est visible : à éviter pour un mot de passe.
+
+**Qu'est-ce que la méthode POST ?** Elle envoie les données dans le corps de la requête. Invisibles dans l'adresse, mais **pas chiffrées** : seul HTTPS chiffre.
+
+**Ajouter `required`, POST et `login.php`.** `<form action="login.php" method="POST">` et `required` dans chaque champ de saisie.
+
+**Expliquer `valider()`.** Elle récupère les champs par leur `id`, teste leur `.value` avec `/^[a-zA-Z0-9_]+$/` et `test()`, et renvoie `false` avec une alerte si l'un contient autre chose que lettres, chiffres et `_`. Avec `onsubmit="return valider()"`, `false` bloque l'envoi.
+
+**Modifier `valider()` pour qu'elle renvoie `true` si la saisie est correcte.** La version du site est juste : regex ancrée par `^` et `$` avec un `+`, et `return true` dans le `else`. Il manque seulement le `onsubmit` dans le `<form>` d'`index.php`.
+
+**Qu'est-ce qu'un tableau associatif ?** Un tableau dont les cases ont des **clés** (des noms) au lieu de numéros, comme `$_POST["login"]`.
+
+**L3 `file()`, L6 `foreach()`, L7 `explode()`.** `file` met chaque ligne de `logins.txt` dans une case d'un tableau ; `foreach` parcourt ces lignes une à une ; `explode` coupe la ligne à l'espace pour séparer login (`$logs[0]`) et mot de passe (`$logs[1]`).
+
+**L8 `trim()`.** Enlève le `\n` à la fin du mot de passe, sinon il ne serait jamais égal à la saisie. Dans le listing du sujet, c'est en fait la ligne 9 (la 8 est vide).
+
+**L11 `strcmp()`.** Renvoie 0 si les deux chaînes sont identiques : on exige que login et mot de passe correspondent.
+
+**L13 et L18 `header()`.** Envoie un en-tête `Location` qui redirige le navigateur : vers `meteo.php` si c'est bon, vers `index.php` sinon. Contrairement au compte rendu fourni, la ligne 18 ne s'exécute pas « une fois la boucle terminée » mais à chaque ligne fausse ; ça marche parce que seul le dernier `header` compte.
+
+**Modifier le lien.** `<a href="creer_compte.php">`.
+
+**Quel fichier est exécuté à la soumission ?** `creation_compte.php`, donné par l'`action` du formulaire de `creer_compte.php`.
+
+**Commenter `creation_compte.php`.** Expliquer le test de longueur (4 à 8), le drapeau `$logExist`, la boucle de recherche, la redirection si le login existe, l'ajout en mode `"a"` puis `fclose`, et la redirection si la longueur est mauvaise. Les commentaires du site sont justes, mais il manque le bug du dernier `header` (voir « Rediriger avec header »).
+
+**Modifier `tete.php` et `pied.php`.** Une balise `<img>` vers `./static/images/logo_bachelard2.gif` dans `tete.php`, ton nom dans `pied.php` ; `require` les ajoute à toutes les pages.
+
+## Les pièges
+
+<Retenir type="attention" titre="Deux header à la suite">
+```php
+header('Location: login_deja_utilise.php');
+header('Location: info_compte_cree.php');
+```
+Sans `exit;` après le premier, le script continue et le second remplace le premier.
+</Retenir>
+
+<Retenir type="attention" titre="Le mode w">
+```php
+$f = fopen("logins.txt", "w");
+```
+`"w"` vide le fichier, tous les comptes disparaissent : pour ajouter, c'est `"a"`.
+</Retenir>
+
+<Retenir type="attention" titre="Le retour à la ligne entre apostrophes">
+```php
+fwrite($f, $_POST["login"] . ' ' . $_POST["pwd"] . '\n');
+```
+`'\n'` entre apostrophes n'est pas un retour à la ligne : écris `"\n"`.
+</Retenir>
+
+<Retenir type="attention" titre="strcmp sans == 0">
+```php
+if (strcmp($logs[0], $_POST["login"])) { echo "trouvé"; }
+```
+`strcmp` renvoie 0, donc faux, quand les chaînes sont **égales** : écris `strcmp(...) == 0`.
+</Retenir>
+
+<Retenir type="attention" titre="onsubmit sans return">
+```html
+<form action="login.php" method="POST" onsubmit="valider()">
+```
+Sans `return`, le formulaire part toujours : `onsubmit="return valider()"`.
+</Retenir>
+
+<Retenir type="attention" titre="Du HTML avant header">
+```php
+<h1>Connexion</h1>
+<?php header('Location: index.php'); ?>
+```
+Du HTML est déjà parti, les en-têtes aussi : `header` doit venir avant tout affichage.
+</Retenir>
+
+</Complet>
+
+<Resume>
+
+Le PHP tourne **sur le serveur** : il reçoit un formulaire, lit ou écrit un fichier, puis renvoie du HTML ou redirige le navigateur. Le client ne voit jamais le code, seulement son résultat.
+
+## Lancer le site
+
+Dans le dossier racine `www` : `php -S localhost:8888`, puis `localhost:8888` dans le navigateur. Sans nom de fichier, le serveur envoie la **page par défaut** `index.php`.
+
+## La syntaxe
+
+Code entre `<?php` et `?>`, variables avec **`$`**, **`;`** à la fin, **`.`** pour coller des chaînes, `echo` pour écrire dans la page. Les **guillemets doubles** remplacent les variables et comprennent `"\n"` ; les **apostrophes** non.
+
+```php
+$nom = "Jean";
+echo "Bonjour $nom";            // Bonjour Jean
+echo 'Bonjour $nom';            // Bonjour $nom
+$c = ["login" => "Jean"];       // tableau associatif : $c["login"] vaut "Jean"
+foreach ($t as $v) { echo $v; } // parcourt chaque case
+```
+
+## Le formulaire
+
+**`action`** = fichier PHP qui traite, **`method`** = GET ou POST, **`name`** = nom de la case côté PHP (pas l'`id`), **`required`** = champ obligatoire, `<label for="id">` décrit le champ. **`onsubmit="return valider()"`** bloque l'envoi si `valider()` renvoie `false` ; sans `return`, le formulaire part toujours.
+
+```html
+<form action="login.php" method="POST" onsubmit="return valider()">
+    <label for="login">Login :</label> <input type="text" id="login" name="login" required>
+    <label for="pwd">Mot de passe :</label> <input type="password" id="pwd" name="pwd" required>
+    <input type="submit" value="Soumettre">
+</form>
+```
+
+**Regex de `valider()`.** `/^[a-zA-Z0-9_]+$/` : du début `^` à la fin `$`, une ou plusieurs `+` lettres, chiffres ou `_`. `regex.test(texte)` renvoie `true` ou `false`.
+
+## GET et POST
+
+GET met les données **dans l'adresse** (`login.php?login=Jean&pwd=123`) ; POST les met **dans le corps** de la requête. Aucun des deux n'est chiffré, seul **HTTPS** chiffre. PHP les range dans les **superglobales** `$_GET` et `$_POST` : `$_POST["login"]` vient du champ `name="login"`.
+
+## Les fonctions utiles
+
+| Fonction | Rôle |
+|---|---|
+| `file("f.txt")` | tableau, une ligne par case, `\n` compris |
+| `explode(" ", $s)` | coupe la chaîne à chaque espace (comme `split`) |
+| `trim($s)` | enlève espaces et `\n` aux deux bouts |
+| `strcmp($a, $b)` | 0 si identiques |
+| `strlen` / `iconv_strlen` | longueur en octets / en caractères |
+| `fopen($f, "a")` | ouvre : `"r"` lire, `"w"` vider puis écrire, `"a"` ajouter à la fin |
+| `fwrite($h, $txt)`, `fclose($h)` | écrit, puis ferme |
+| `count($t)`, `rand(a, b)` | taille du tableau, entier au hasard bornes comprises |
+| `htmlspecialchars($s)` | `<` devient `&lt;` : contre le XSS |
+
+## Le script de connexion
+
+Pour chaque ligne de `logins.txt` : couper, nettoyer, comparer. **`header('Location: …')`** redirige le navigateur. Il doit venir **avant tout affichage** et **n'arrête pas le script** : un `header` suivant le **remplace**, d'où **`exit;`** juste après.
+
+```php
+$data = file("logins.txt");
+foreach ($data as $d) {
+    $logs = explode(" ", $d);          // "Jean 123\n" -> ["Jean", "123\n"]
+    $logs[1] = trim($logs[1]);         // "123\n" -> "123"
+    if (strcmp($logs[0], $_POST["login"]) == 0 and strcmp($logs[1], $_POST["pwd"]) == 0) {
+        header('Location: meteo.php');
+        exit;
+    }
+}
+header('Location: index.php');
+exit;
+```
+
+## Créer un compte
+
+`creation_compte.php` teste la longueur (4 à 8), met un **drapeau** `$logExist = 0` avant la boucle et le passe à 1 si le login existe, puis ajoute `login mdp\n` avec `fopen(..., "a")`, `fwrite`, `fclose`. Dans le site, le dernier `header('location: info_compte_cree.php')` est hors des `if` et sans `exit` : il écrase toujours les autres redirections.
+
+## Require et sessions
+
+**`require('tete.php')`** colle le fichier à cet endroit avant l'exécution. Fichier manquant : `require` **arrête**, `include` **avertit et continue**.
+
+HTTP n'a pas de mémoire. **`session_start()`** (tout en haut) ouvre la session ; l'identifiant (`session_id()`) voyage dans un **cookie** ; **`$_SESSION`** est rangé **sur le serveur** et suit le visiteur de page en page. `login.php` doit y mettre `$_SESSION["id"] = session_id();`, `meteo.php` doit commencer par `require('redir.php')`, et `logout.php` vide la case.
+
+**`mesures.php`** répond à l'AJAX par une ligne de texte : `rand(0, count($meteo)-1)` choisit une ligne de `meteo.txt`, `printf("%s %s %s %s", ...)` l'écrit.
+
+## Sécurité
+
+Mots de passe en clair dans `logins.txt` (un vrai site utilise `password_hash`). `echo $_GET["user"]` sans `htmlspecialchars` = **faille XSS**. La vérification JS se contourne : il faut **revérifier côté serveur** (`preg_match`).
+
+## Pièges à éviter
+
+- Ne pas faire `header(...)` sans rien derrière ; faire `header(...); exit;`.
+- Ne pas ouvrir `logins.txt` en `"w"` (tout est effacé) ; faire `"a"`.
+- Ne pas écrire `'\n'` ; faire `"\n"` (guillemets doubles).
+- Ne pas tester `if (strcmp($a, $b))` ; faire `if (strcmp($a, $b) == 0)`.
+- Ne pas mettre du HTML ou un `echo` avant `header` ou `session_start` ; les placer tout en haut.
+- Ne pas croire que POST est chiffré ; seul HTTPS chiffre.
+
+</Resume>

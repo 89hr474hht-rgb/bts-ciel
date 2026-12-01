@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
 import { statSync } from 'node:fs';
 import { SITE, SECTIONS, MATIERES, PROFS, type SectionKey } from '../site.config';
+import edtDonnees from '../data/edt.json';
 
 const TZ = SITE.fuseau;
 
@@ -119,6 +120,38 @@ export function profDeListe(liste = ''): Prof | undefined {
   }
 }
 
+/**
+ * Nom(s) de prof à afficher, depuis une clé (« salamat ») ou une liste Pronote
+ * (« LEROY J., KYTE R. ») → « J. Leroy, R. Kyte ».
+ */
+export function nomsProfs(valeur?: string): string | undefined {
+  if (!valeur) return undefined;
+  const parCle = prof(valeur);
+  if (parCle) return parCle.nom;
+  return valeur
+    .split(',')
+    .map((n) => n.trim())
+    .filter(Boolean)
+    .map((n) => {
+      const p = prof(n);
+      if (p) return p.nom;
+      // « NEOU B. » → « B. Neou »
+      const m = n.match(/^(.+?)\s+([A-Z]\.)$/);
+      const nom = (m ? m[1] : n).toLowerCase().replace(/(^|[\s-])\p{L}/gu, (x) => x.toUpperCase());
+      return m ? `${m[2]} ${nom}` : nom;
+    })
+    .join(', ');
+}
+
+/** Prof d'un devoir Pronote : celui fourni par la synchro, sinon le dernier cours de la matière avant la date limite. */
+export function profDuDevoir(d: { matiere: string; pour: string; profs?: string }): string | undefined {
+  if (d.profs) return nomsProfs(d.profs);
+  const avant = (edtDonnees.cours as any[])
+    .filter((c) => c.matiere === d.matiere && c.profs && c.debut < d.pour)
+    .sort((a, b) => b.debut.localeCompare(a.debut));
+  return nomsProfs(avant[0]?.profs);
+}
+
 /** Couleur d'un cours de l'EDT : celle du prof si connu, sinon celle de la matière. */
 export function couleurCours(nomMatiere: string, profs?: string): string {
   return profDeListe(profs)?.couleur ?? matiere(nomMatiere).couleur;
@@ -132,6 +165,14 @@ export async function entrees(section: SectionKey) {
 
 export function lienEntree(section: SectionKey, id: string) {
   return url(`${section}/${id}/`);
+}
+
+/**
+ * JSON à placer dans un <script type="application/json"> : on échappe « < » pour
+ * qu'un « </script> » contenu dans les données ne ferme pas la balise.
+ */
+export function jsonSur(valeur: unknown): string {
+  return JSON.stringify(valeur).replace(/</g, '\\u003c');
 }
 
 export { SECTIONS };

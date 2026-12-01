@@ -1,0 +1,130 @@
+---
+/**
+ * Simulateur d'envoi de formulaire / de requête HTTP (rien ne part sur le réseau).
+ * Montre ce que le navigateur envoie (GET : dans l'adresse ; POST : dans le corps)
+ * et ce que PHP reçoit ($_GET / $_POST).
+ *
+ * - `methode` : « GET » ou « POST » ; `choixMethode` : afficher un bouton pour changer
+ * - `action` : le fichier qui reçoit (ex. « login.php » ou « http://172.16.12.29/cmd_set.php »)
+ * - `champs` : [{ nom, label?, valeur?, type? ('text' | 'password'), options?: string[] }]
+ * - `logins` : lignes de logins.txt (« Jean 123 ») → simule la vérification de login.php
+ * - `ajax` : envoi en AJAX (la page n'est pas rechargée)
+ * - `reponse` : texte renvoyé par le serveur (ou objet { valeurDuChamp: réponse })
+ */
+import { Send } from '@lucide/astro';
+import { jsonSur } from '../../lib/utils';
+
+type Champ = { nom: string; label?: string; valeur?: string; type?: 'text' | 'password'; options?: string[] };
+interface Props {
+  methode?: 'GET' | 'POST';
+  choixMethode?: boolean;
+  action: string;
+  champs: Champ[];
+  logins?: string[];
+  ajax?: boolean;
+  reponse?: string | Record<string, string>;
+  titre?: string;
+}
+const { methode = 'POST', choixMethode = false, action, champs, logins, ajax = false, reponse, titre = 'Simule l\'envoi' } = Astro.props;
+const config = jsonSur({ methode, action, logins, ajax, reponse });
+---
+
+<figure class="req" data-requete>
+  <script type="application/json" data-config set:html={config} />
+  <figcaption class="live-bar">
+    <span class="live-title"><Send size={14} stroke-width={2} />{titre}</span>
+    {
+      choixMethode && (
+        <span class="seg req-seg" role="tablist" aria-label="Méthode">
+          <button type="button" role="tab" data-m="GET" aria-selected={methode === 'GET' ? 'true' : 'false'}>GET</button>
+          <button type="button" role="tab" data-m="POST" aria-selected={methode === 'POST' ? 'true' : 'false'}>POST</button>
+        </span>
+      )
+    }
+  </figcaption>
+  <div class="req-grid">
+    <form class="req-form" data-form novalidate>
+      {
+        champs.map((c) => (
+          <label>
+            <span>{c.label ?? c.nom}</span>
+            {c.options ? (
+              <select name={c.nom}>
+                {c.options.map((o) => <option value={o} selected={o === c.valeur}>{o}</option>)}
+              </select>
+            ) : (
+              <input name={c.nom} type={c.type ?? 'text'} value={c.valeur ?? ''} spellcheck="false" autocomplete="off" />
+            )}
+          </label>
+        ))
+      }
+      <button type="submit" class="btn btn-ink btn-sm"><Send size={14} stroke-width={2} />Envoyer</button>
+    </form>
+    <div class="req-out" data-out>
+      <p class="req-wait">Remplis le formulaire puis clique sur <b>Envoyer</b> : tu verras exactement ce qui part vers le serveur.</p>
+    </div>
+  </div>
+</figure>
+
+<script>
+  function esc(s: string) {
+    return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  }
+
+  function initRequete(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const cfg = JSON.parse(root.querySelector('[data-config]')!.textContent || '{}');
+    let methode: string = cfg.methode;
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const out = root.querySelector<HTMLElement>('[data-out]')!;
+
+    root.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) =>
+      b.addEventListener('click', () => {
+        methode = b.dataset.m!;
+        root.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+        out.innerHTML = '<p class="req-wait">Méthode changée : renvoie le formulaire pour comparer.</p>';
+      }),
+    );
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const donnees = [...new FormData(form).entries()].map(([k, v]) => [k, String(v)] as [string, string]);
+      const corps = new URLSearchParams(donnees).toString();
+      const url = new URL(cfg.action, 'http://localhost:8888/');
+      const chemin = url.pathname + (methode === 'GET' && corps ? `?${corps}` : '');
+      const adresse = `${url.host}${chemin}`;
+      const tableau = `$_${methode} = [\n${donnees.map(([k, v]) => `  "${k}" => "${v}",`).join('\n')}\n];`;
+
+      let requete = `${methode} ${chemin} HTTP/1.1\nHost: ${url.host}`;
+      if (methode === 'POST') requete += `\nContent-Type: application/x-www-form-urlencoded\n\n${corps}`;
+
+      let resultat = '';
+      if (cfg.logins) {
+        const login = donnees[0]?.[1] ?? '', mdp = donnees[1]?.[1] ?? '';
+        const ok = (cfg.logins as string[]).some((l) => {
+          const [a, b] = l.split(/\s+/);
+          return a === login && (b ?? '').trim() === mdp;
+        });
+        resultat = ok
+          ? `<p class="req-ok">Login et mot de passe trouvés dans logins.txt → <code>header('location: meteo.php')</code> : le navigateur part sur la page météo.</p>`
+          : `<p class="req-ko">Aucune ligne de logins.txt ne correspond → <code>header('location: index.php')</code> : retour à la page de connexion.</p>`;
+      } else if (cfg.reponse !== undefined && cfg.reponse !== null) {
+        const r = typeof cfg.reponse === 'string' ? cfg.reponse : (cfg.reponse[donnees[0]?.[1] ?? ''] ?? '');
+        resultat = `<p class="req-label"><span>Réponse du serveur</span><span class="req-status">200 OK</span></p><pre>${esc(r)}</pre>`;
+      }
+
+      out.innerHTML = `
+        ${cfg.ajax ? '<p class="req-note">Requête AJAX : elle part en arrière-plan, <b>la page n\'est pas rechargée</b> et l\'adresse ne change pas.</p>' : `<p class="req-label"><span>Barre d'adresse</span></p><div class="req-url">${esc(adresse)}</div>`}
+        <p class="req-label"><span>Requête envoyée</span>${methode === 'GET' ? '<span class="req-warn">données visibles dans l\'adresse</span>' : '<span class="req-info">données dans le corps (non chiffrées sans HTTPS)</span>'}</p>
+        <pre>${esc(requete)}</pre>
+        <p class="req-label"><span>Ce que reçoit PHP</span></p>
+        <pre>${esc(tableau)}</pre>
+        ${resultat}`;
+      out.classList.remove('req-anim');
+      void out.offsetWidth;
+      out.classList.add('req-anim');
+    });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-requete]').forEach(initRequete));
+</script>

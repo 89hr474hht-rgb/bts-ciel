@@ -7,7 +7,7 @@ import {
 } from '@lucide/astro';
 import Base from '../../../layouts/Base.astro';
 import ProfIcone from '../../../components/ProfIcone.astro';
-import { prof, matiere, styleCouleur, url } from '../../../lib/utils';
+import { prof, matiere, styleCouleur, url, jsonSur } from '../../../lib/utils';
 
 export async function getStaticPaths() {
   const quiz = await getCollection('quiz');
@@ -24,7 +24,7 @@ const d = cours.data;
 const p = prof(d.prof);
 const couleur = p?.couleur ?? matiere(d.matiere).couleur;
 const lienCours = url(`cours/${cours.id}/`);
-const donnees = JSON.stringify({
+const donnees = jsonSur({
   cours: cours.id,
   lienCours,
   themes: quiz.data.themes,

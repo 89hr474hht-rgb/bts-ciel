@@ -9,8 +9,9 @@
 // Session : variable d'env PRONOTE_SESSION (JSON) ou fichier .pronote/session.json
 // créé par `npm run pronote:setup`.
 
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as pronote from '@blockshub/pawnote-lts';
@@ -148,14 +149,98 @@ await ecrireSiChange(FICHIER_EDT, 'cours', cours);
 const debutDevoirs = plusJours(aujourdhui, -options.joursDevoirsAvant);
 const finDevoirs = plusJours(aujourdhui, options.joursDevoirsApres);
 let devoirs = [];
+
+// Le prof d'un devoir : Pronote ne le donne pas directement. On le prend dans la
+// séance du cahier de textes liée au devoir, sinon dans l'EDT (dernier cours de la
+// matière avant la date limite).
+const profsParSeance = new Map();
+const fichiersParSeance = new Map(); // fichiers joints au contenu de la séance (cahier de textes)
+if (options.afficherProfs) {
+  try {
+    const seances = await pronote.resourcesFromIntervals(session, plusJours(aujourdhui, -35), finDevoirs);
+    for (const r of seances) {
+      if (r.teachers?.length) profsParSeance.set(r.id, r.teachers.join(', '));
+      const pj = (r.contents ?? []).flatMap((c) => c.files ?? []);
+      if (pj.length) fichiersParSeance.set(r.id, pj);
+    }
+  } catch (e) {
+    console.warn('! Cahier de textes non lu (profs des devoirs devinés avec l\'EDT) :', e?.message ?? e);
+  }
+}
+function profDuDevoir(a) {
+  if (!options.afficherProfs) return undefined;
+  if (a.resourceID && profsParSeance.has(a.resourceID)) return profsParSeance.get(a.resourceID);
+  const avant = cours
+    .filter((c) => c.matiere === a.subject?.name && c.profs && c.debut < a.deadline.toISOString())
+    .sort((x, y) => y.debut.localeCompare(x.debut));
+  return avant[0]?.profs;
+}
+
+// --- Pièces jointes et liens des profs -------------------------------------------
+// Les liens externes sont gardés tels quels. Les fichiers hébergés sur Pronote ne
+// s'ouvrent qu'avec une session : on les télécharge dans public/fichiers/pronote/.
+const DOSSIER_PJ = new URL('public/fichiers/pronote/', RACINE);
+const PJ_MAX = 20 * 1024 * 1024;
+const pjGardees = new Set();
+
+function liensDuTexte(html = '') {
+  return [...html.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
+    .map(([, url, texte]) => ({ nom: texteDepuisHtml(texte) || url, url: url.replace(/&amp;/g, '&') }))
+    .filter((l) => /^https?:\/\//.test(l.url));
+}
+
+async function telechargerPj(pj) {
+  const nomPropre = (pj.name || 'fichier').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.\-]+/g, '_').slice(0, 80);
+  const dossier = createHash('sha1').update(`${pj.id}|${pj.name}`).digest('hex').slice(0, 10);
+  const rel = `pronote/${dossier}/${nomPropre}`;
+  pjGardees.add(dossier);
+  const cible = new URL(`${dossier}/${nomPropre}`, DOSSIER_PJ);
+  if (existsSync(cible)) return { nom: pj.name, chemin: rel };
+  try {
+    const r = await fetch(pj.url);
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const octets = Buffer.from(await r.arrayBuffer());
+    if (octets.length > PJ_MAX) throw new Error('fichier trop gros');
+    await mkdir(new URL(`${dossier}/`, DOSSIER_PJ), { recursive: true });
+    await writeFile(cible, octets);
+    console.log(`  ↓ ${pj.name}`);
+    return { nom: pj.name, chemin: rel };
+  } catch (e) {
+    console.warn(`  ! Pièce jointe non récupérée (${pj.name}) :`, e?.message ?? e);
+    return null;
+  }
+}
+
+async function piecesJointes(a) {
+  const brutes = [...(a.attachments ?? []), ...(a.resourceID ? fichiersParSeance.get(a.resourceID) ?? [] : [])];
+  const liens = [], fichiers = [];
+  const vus = new Set();
+  for (const pj of brutes) {
+    if (vus.has(pj.id)) continue;
+    vus.add(pj.id);
+    if (pj.kind === pronote.AttachmentKind.Link) liens.push({ nom: pj.name || pj.url, url: pj.url });
+    else {
+      const f = await telechargerPj(pj);
+      if (f) fichiers.push(f);
+    }
+  }
+  for (const l of liensDuTexte(a.description)) if (!liens.some((x) => x.url === l.url)) liens.push(l);
+  return { liens, fichiers };
+}
+
 try {
   const liste = await pronote.assignmentsFromIntervals(session, debutDevoirs, finDevoirs);
+  const pjs = new Map();
+  for (const a of liste) pjs.set(a.id, await piecesJointes(a));
   devoirs = liste
     .map((a) => ({
       id: a.id,
       matiere: a.subject?.name ?? 'Devoir',
+      profs: profDuDevoir(a),
       pour: a.deadline.toISOString(),
       description: texteDepuisHtml(a.description),
+      liens: pjs.get(a.id).liens.length ? pjs.get(a.id).liens : undefined,
+      fichiers: pjs.get(a.id).fichiers.length ? pjs.get(a.id).fichiers : undefined,
       couleur: a.backgroundColor || undefined,
     }))
     .filter((d) => d.description)
@@ -164,4 +249,12 @@ try {
   console.warn('! Devoirs non récupérés :', e?.message ?? e);
   process.exitCode = 1;
 }
-if (!process.exitCode) await ecrireSiChange(FICHIER_DEVOIRS, 'devoirs', devoirs);
+if (!process.exitCode) {
+  await ecrireSiChange(FICHIER_DEVOIRS, 'devoirs', devoirs);
+  // Ménage : on retire les pièces jointes des devoirs qui ne sont plus affichés
+  if (existsSync(DOSSIER_PJ)) {
+    for (const d of await readdir(DOSSIER_PJ)) {
+      if (!pjGardees.has(d) && !d.startsWith('.')) await rm(new URL(`${d}/`, DOSSIER_PJ), { recursive: true, force: true });
+    }
+  }
+}

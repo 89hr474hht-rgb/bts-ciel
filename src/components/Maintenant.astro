@@ -3,22 +3,22 @@
 import { getCollection } from 'astro:content';
 import edt from '../data/edt.json';
 import devoirs from '../data/devoirs.json';
-import { isoJour, matiere, styleMatiere, libelleJour } from '../lib/utils';
+import { isoJour, matiere, styleMatiere, libelleJour, nomsProfs, profDuDevoir } from '../lib/utils';
 
 interface Props { nbTp: number; nbDocs: number }
 const { nbTp, nbDocs } = Astro.props;
 
-type Echeance = { jour: string; type: 'controle' | 'devoir' | 'rappel'; matiere?: string; texte: string };
+type Echeance = { jour: string; type: 'controle' | 'devoir' | 'rappel'; matiere?: string; prof?: string; texte: string; apreciser?: boolean };
 const echeances: Echeance[] = [];
 for (const d of devoirs.devoirs as any[]) {
-  echeances.push({ jour: isoJour(new Date(d.pour)), type: 'devoir', matiere: d.matiere, texte: d.description });
+  echeances.push({ jour: isoJour(new Date(d.pour)), type: 'devoir', matiere: d.matiere, prof: profDuDevoir(d), texte: d.description });
 }
 for (const c of edt.cours as any[]) {
-  if (c.controle && !c.annule) echeances.push({ jour: isoJour(new Date(c.debut)), type: 'controle', matiere: c.matiere, texte: 'Contrôle en cours' });
+  if (c.controle && !c.annule) echeances.push({ jour: isoJour(new Date(c.debut)), type: 'controle', matiere: c.matiere, prof: nomsProfs(c.profs), texte: 'Contrôle en cours' });
 }
 for (const m of await getCollection('manuel')) {
   if (m.data.type === 'info') continue;
-  echeances.push({ jour: isoJour(m.data.date), type: m.data.type as Echeance['type'], matiere: m.data.matiere, texte: m.data.titre });
+  echeances.push({ jour: isoJour(m.data.date), type: m.data.type as Echeance['type'], matiere: m.data.matiere, prof: nomsProfs(m.data.prof), texte: m.data.titre, apreciser: m.data.apreciser });
 }
 const ordre = { controle: 0, devoir: 1, rappel: 2 };
 echeances.sort((a, b) => a.jour.localeCompare(b.jour) || ordre[a.type] - ordre[b.type]);
@@ -51,7 +51,8 @@ const libelle = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel' };
             <div class="due-body">
               <div class="due-top">
                 <span class:list={['tag', { danger: e.type === 'controle', now: e.type === 'rappel' }]}>{libelle[e.type]}</span>
-                <span class="subj">{e.matiere ? matiere(e.matiere).nom : 'Classe'}</span>
+                <span class="subj">{e.matiere ? matiere(e.matiere).nom : 'Classe'}{e.prof && <span class="subj-prof"> · {e.prof}</span>}</span>
+                {e.apreciser && <span class="tag warn">À préciser</span>}
               </div>
               <p>{e.texte}</p>
             </div>

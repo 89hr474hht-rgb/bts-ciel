@@ -47,7 +47,7 @@ jobs:
       - name: Committer les changements
         id: commit
         run: |
-          git add src/data/edt.json src/data/devoirs.json
+          git add -A src/data/edt.json src/data/devoirs.json public/fichiers/pronote
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else

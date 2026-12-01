@@ -1,0 +1,280 @@
+# Quiz du cours « Les regex pour contrôler une saisie » (de-cecco-04-regex)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des regex à écrire
+cours: de-cecco-04-regex
+
+themes:
+  cadre: { titre: Le cadre et la méthode en trois étapes, ancre: une-regex-et-la-méthode-en-trois-étapes }
+  crochets: { titre: Les crochets et les raccourcis, ancre: les-crochets }
+  quantificateurs: { titre: Les quantificateurs et les groupes, ancre: les-quantificateurs }
+  tp: { titre: Les regex du TP, ancre: les-quatre-premières-regex-du-tp }
+  mdp: { titre: Le mot de passe et le lookahead, ancre: le-mot-de-passe-et-le-lookahead }
+  js: { titre: Les méthodes JavaScript, ancre: les-regex-en-javascript }
+  formulaire: { titre: Le formulaire et le bouton, ancre: brancher-la-regex-sur-le-formulaire }
+
+quiz:
+  - id: q-cadre
+    type: qcm
+    theme: cadre
+    question: "En dehors des crochets, que désignent ^ et $ dans une regex ?"
+    choix:
+      - Le début et la fin du texte
+      - « Sauf » et « fin »
+      - Une majuscule et un chiffre
+      - N'importe quel caractère
+    reponse: 0
+    explication: "^ et $ forment le cadre : avec eux, c'est le texte entier, du premier au dernier caractère, qui doit correspondre."
+
+  - id: q-sans-cadre
+    type: qcm
+    theme: cadre
+    question: "Que renvoie ce code ?"
+    code: '/\d+/.test("abc5xyz")'
+    choix: ['true', 'false', '"5"', 'Une erreur']
+    reponse: 0
+    explication: "Sans le cadre ^…$, test() cherche le modèle n'importe où : un seul chiffre suffit. Pour « uniquement des chiffres », il faut /^\\d+$/."
+
+  - id: q-crochets
+    type: qcm
+    theme: crochets
+    question: "Combien de caractères désigne [A-Za-z0-9] ?"
+    choix: [Un seul, Trois, "62", "Autant qu'on veut"]
+    reponse: 0
+    explication: "Des crochets désignent toujours UN seul caractère, choisi dans la liste. Pour en avoir plusieurs, il faut un quantificateur derrière."
+
+  - id: q-w
+    type: qcm
+    theme: crochets
+    question: '\w équivaut à…'
+    choix: ['[A-Za-z]', '[A-Za-z0-9_]', '[0-9]', 'un blanc (espace, tabulation…)']
+    reponse: 1
+    explication: '\w accepte les lettres, les chiffres et le souligné. Il ne convient donc pas pour « que des lettres ».'
+
+  - id: q-vide
+    type: qcm
+    theme: quantificateurs
+    question: "Laquelle de ces regex refuse un champ vide ?"
+    choix: ['/^\d*$/', '/^\d+$/', '/^\d?$/', '/^\d{0,3}$/']
+    reponse: 1
+    explication: "+ veut dire « 1 fois ou plus » : il faut au moins un chiffre. *, ? et {0,3} acceptent zéro répétition, donc le vide."
+
+  - id: q-zero-trois
+    type: qcm
+    theme: quantificateurs
+    question: "Comment écrire « entre 0 et 3 chiffres » en JavaScript ?"
+    choix: ['\d{,3}', '\d{0,3}', '\d{3}', '\d{3,0}']
+    reponse: 1
+    explication: "La forme {,3} n'existe pas en JavaScript : elle est lue comme du texte. Il faut écrire {0,3}."
+
+  - id: q-date
+    type: qcm
+    theme: tp
+    question: "Quelle regex vérifie le format de date JJ/MM/AAAA ?"
+    choix: ['/^\d{2}/\d{2}/\d{4}$/', '/^\d{2}\/\d{2}\/\d{4}$/', '/\d{2}\/\d{2}\/\d{4}/', '/^\d{2}\/\d{2}\/\d{2}$/']
+    reponse: 1
+    explication: "Il faut le cadre ^…$, des barres échappées (\\/) et 4 chiffres pour l'année. Sans échappement, la deuxième / ferme la regex."
+
+  - id: q-lookahead
+    type: qcm
+    theme: mdp
+    question: 'Que veut dire (?=.*\d) ?'
+    choix:
+      - Le texte commence par un chiffre
+      - Plus loin, il y a un chiffre, vérifié sans avancer
+      - Le texte ne contient aucun chiffre
+      - Le texte se termine par un chiffre
+    reponse: 1
+    explication: "(?=…) est un lookahead : il regarde devant sans avancer. .* veut dire « n'importe quoi, même rien », puis un chiffre."
+
+  - id: q-search
+    type: qcm
+    theme: js
+    question: "Que renvoie ce code ?"
+    code: '"Chelles".search(/z/)'
+    choix: ['0', '-1', 'null', 'false']
+    reponse: 1
+    explication: "search() renvoie la position de la première occurrence (comptée à partir de 0), ou -1 si le motif est absent."
+
+  - id: q-garde-fou
+    type: qcm
+    theme: formulaire
+    question: "Pourquoi un contrôle de saisie en JavaScript n'est-il pas une sécurité ?"
+    choix:
+      - Parce que les regex JavaScript sont moins précises que celles de PHP
+      - Parce que le JS tourne chez le client, qui peut le désactiver ou le modifier
+      - Parce que le serveur ignore toujours le JavaScript
+      - Parce que test() se trompe une fois sur deux
+    reponse: 1
+    explication: "Le visiteur peut désactiver le JS, le modifier (F12) ou envoyer une requête sans passer par la page. Le JS est un garde-fou ; la sécurité, c'est le contrôle en PHP côté serveur."
+
+test:
+  - id: t-date-multi
+    type: qcm
+    theme: tp
+    question: 'Lesquelles de ces saisies sont acceptées par /^\d{2}\/\d{2}\/\d{4}$/ ? (plusieurs réponses)'
+    choix: ['01/12/2026', '1/12/2026', '45/78/2026', '01-12-2026', '31/02/2026']
+    reponse: [0, 2, 4]
+    explication: "Cette regex ne vérifie que le format : deux chiffres, une barre, deux chiffres, une barre, quatre chiffres. « 45/78/2026 » passe donc, mais « 1/12/2026 » (un seul chiffre) et « 01-12-2026 » (tirets) sont refusés."
+
+  - id: t-mdp-multi
+    type: qcm
+    theme: mdp
+    question: "Lesquels de ces mots de passe sont acceptés par cette regex ? (plusieurs réponses)"
+    code: '/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)[A-Za-z\d*!]{8,}$/'
+    choix: ['Chelles77', 'chelles77', 'Chelles 77', 'Ch77!', 'Bonjour*1']
+    reponse: [0, 4]
+    explication: "« chelles77 » n'a pas de majuscule, « Chelles 77 » contient une espace (interdite), « Ch77! » n'a que 5 caractères. « Chelles77 » et « Bonjour*1 » remplissent les quatre conditions."
+
+  - id: t-match
+    type: qcm
+    theme: js
+    question: "Que renvoie ce code ?"
+    code: '"a1b22c333".match(/\d+/g)'
+    choix: ['["1", "22", "333"]', '["1"]', '["1", "2", "2", "3", "3", "3"]', '"122333"']
+    reponse: 0
+    explication: "\\d+ prend des blocs de chiffres consécutifs, et le drapeau g les renvoie tous dans un tableau."
+
+  - id: t-casse
+    type: qcm
+    theme: crochets
+    question: "Que renvoient ces deux lignes, dans l'ordre ?"
+    code: |-
+      /^[a-z]+$/.test("Chelles")
+      /^[a-z]+$/i.test("Chelles")
+    choix: ['true puis true', 'false puis true', 'false puis false', 'true puis false']
+    reponse: 1
+    explication: "Le C majuscule n'est pas dans [a-z], d'où false. Avec le drapeau i, la casse est ignorée : true."
+
+  - id: t-a-z
+    type: qcm
+    theme: crochets
+    question: "Pour n'accepter que des lettres, quelqu'un écrit cette regex. Quelle saisie passe à tort ?"
+    code: '/^[A-z]+$/'
+    choix: ['Chelles', 'a_b', 'Abc1', 'Élodie']
+    reponse: 1
+    explication: "Dans la table ASCII, [ \\ ] ^ _ et l'accent grave se trouvent entre Z et a. [A-z] les accepte donc. La correction : /^[A-Za-z]+$/."
+
+  - id: t-date-erreur
+    type: qcm
+    theme: tp
+    question: "Ce code déclenche une erreur. Pourquoi ?"
+    code: 'const r = /^\d{2}/\d{2}/\d{4}$/;'
+    choix:
+      - '\d ne s''écrit pas comme ça en JavaScript'
+      - 'La deuxième / ferme la regex : il faut écrire \/'
+      - Il manque le drapeau g
+      - Les accolades doivent être échappées
+    reponse: 1
+    explication: "En JS, la barre oblique termine la regex. Les barres de la date doivent être échappées : /^\\d{2}\\/\\d{2}\\/\\d{4}$/."
+
+  - id: t-oui-non
+    type: qcm
+    theme: quantificateurs
+    question: "Cette regex devait n'accepter que « oui » ou « non ». Pourquoi « ouiiii » est-il accepté ?"
+    code: '/^oui|non$/'
+    choix:
+      - 'Sans parenthèses, le | coupe toute la regex en « ^oui » ou « non$ »'
+      - Le $ ne fonctionne pas avec le |
+      - Il manque le drapeau i
+      - Les lettres doivent être écrites entre crochets
+    reponse: 0
+    explication: "Le « ou » s'applique à toute la regex : « commence par oui » OU « finit par non ». La correction : /^(oui|non)$/."
+
+  - id: t-virgule
+    type: qcm
+    theme: quantificateurs
+    question: "Que renvoie ce code en JavaScript ?"
+    code: '/^\d{,3}$/.test("12")'
+    choix: ['true', 'false', 'Une SyntaxError', '"12"']
+    reponse: 1
+    explication: "{,3} n'est pas un quantificateur en JavaScript : il est lu comme le texte « {,3} ». La regex cherche donc un chiffre suivi de « {,3} ». Il faut écrire \\d{0,3}."
+
+  - id: t-disabled
+    type: qcm
+    theme: formulaire
+    question: "Avec cette ligne, le bouton s'active quand la saisie est fausse. Quelle est la correction ?"
+    code: 'bouton.disabled = regex.test(champ.value);'
+    choix:
+      - 'bouton.disabled = !regex.test(champ.value);'
+      - 'bouton.disabled = regex.test(!champ.value);'
+      - 'bouton.enabled = regex.test(champ.value);'
+      - 'bouton.disabled = regex.test(champ.value) == true;'
+    reponse: 0
+    explication: "test() vaut true quand la saisie est valide ; il faut alors disabled = false. Le ! inverse le résultat."
+
+  - id: t-pourquoi-lookahead
+    type: qcm
+    theme: mdp
+    question: "Dans la regex du mot de passe, pourquoi écrire (?=.*[A-Z]) et pas simplement [A-Z] juste après le ^ ?"
+    choix:
+      - '[A-Z] juste après ^ obligerait le mot de passe à COMMENCER par une majuscule'
+      - "[A-Z] n'existe pas en JavaScript"
+      - (?=.*[A-Z]) accepte aussi les minuscules
+      - Pour que la regex soit plus courte
+    reponse: 0
+    explication: "On ne sait pas où sera la majuscule. (?=.*[A-Z]) la cherche n'importe où, sans avancer ; la lecture réelle du texte commence ensuite."
+
+  - id: t-chiffres
+    type: saisie
+    theme: tp
+    question: "Écris la regex qui n'accepte que des chiffres (au moins un)."
+    placeholder: '/^…$/'
+    casse: true
+    reponses: ['/^\d+$/', '^\d+$', '/^[0-9]+$/', '^[0-9]+$', '/^\d{1,}$/', '^\d{1,}$']
+    motifs:
+      - '^(/?)\^(\\d|\[0-9\])(\+|\{1,\})\$\1$'
+    solution: '/^\d+$/'
+    explication: "Cadre ^…$, quel caractère : \\d (ou [0-9]), combien : + (au moins un). Le + refuse le champ vide."
+
+  - id: t-minuscules
+    type: saisie
+    theme: tp
+    question: "Écris la regex qui n'accepte que des minuscules sans accent (au moins une)."
+    placeholder: '/^…$/'
+    casse: true
+    reponses: ['/^[a-z]+$/', '^[a-z]+$', '/^[a-z]{1,}$/', '^[a-z]{1,}$']
+    motifs:
+      - '^(/?)\^\[a-z\](\+|\{1,\})\$\1$'
+    solution: '/^[a-z]+$/'
+    explication: "[a-z] désigne une minuscule, + en demande au moins une, et le cadre impose que tout le texte en soit fait. « Chelles » est refusé à cause du C."
+
+  - id: t-date
+    type: saisie
+    theme: tp
+    question: "Écris la regex JavaScript qui vérifie le format d'une date JJ/MM/AAAA (format seulement)."
+    placeholder: '/^…$/'
+    casse: true
+    reponses:
+      - '/^\d{2}\/\d{2}\/\d{4}$/'
+      - '^\d{2}\/\d{2}\/\d{4}$'
+      - '/^[0-9]{2}\/[0-9]{2}\/[0-9]{4}$/'
+      - '/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/'
+    motifs:
+      - '^/\^((\\d|\[0-9\])\{2\}|(\\d|\[0-9\]){2})\\/((\\d|\[0-9\])\{2\}|(\\d|\[0-9\]){2})\\/((\\d|\[0-9\])\{4\}|(\\d|\[0-9\]){4})\$/$'
+      - '^\^((\\d|\[0-9\])\{2\}|(\\d|\[0-9\]){2})\\?/((\\d|\[0-9\])\{2\}|(\\d|\[0-9\]){2})\\?/((\\d|\[0-9\])\{4\}|(\\d|\[0-9\]){4})\$$'
+    solution: '/^\d{2}\/\d{2}\/\d{4}$/'
+    explication: "On découpe en morceaux : \\d{2}, \\/, \\d{2}, \\/, \\d{4}, puis on met le tout dans le cadre. Les barres sont échappées, sinon la deuxième / fermerait la regex."
+
+  - id: t-code-postal
+    type: saisie
+    theme: quantificateurs
+    question: "Écris la regex qui accepte un code postal français : exactement 5 chiffres."
+    placeholder: '/^…$/'
+    casse: true
+    reponses: ['/^\d{5}$/', '^\d{5}$', '/^[0-9]{5}$/', '^[0-9]{5}$']
+    motifs:
+      - '^(/?)\^((\\d|\[0-9\])\{5\}|(\\d|\[0-9\]){5})\$\1$'
+    solution: '/^\d{5}$/'
+    explication: "{5} veut dire « exactement 5 fois ». Avec le cadre, « 77500 » passe, mais pas « 7750 » ni « 775000 »."
+
+  - id: t-portable
+    type: saisie
+    theme: quantificateurs
+    question: "Écris la regex qui accepte un numéro de portable : 10 chiffres commençant par 06 ou 07."
+    placeholder: '/^…$/'
+    casse: true
+    reponses: ['/^0[67]\d{8}$/', '^0[67]\d{8}$', '/^0(6|7)\d{8}$/', '/^(06|07)\d{8}$/', '/^0[67][0-9]{8}$/']
+    motifs:
+      - '^(/?)\^(0\[67\]|0\[76\]|0\[6-7\]|0\(6\|7\)|0\(7\|6\)|\(06\|07\)|\(07\|06\))(\\d|\[0-9\])\{8\}\$\1$'
+    solution: '/^0[67]\d{8}$/'
+    explication: "Un 0, puis un 6 ou un 7 ([67]), puis 8 chiffres : 10 chiffres en tout."

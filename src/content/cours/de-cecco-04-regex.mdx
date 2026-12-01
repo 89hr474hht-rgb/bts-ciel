@@ -1,0 +1,717 @@
+---
+titre: Les regex pour contrôler une saisie
+matiere: Informatique
+prof: de-cecco
+chapitre: 4
+date: 2026-09-25
+duree: 35 min
+resume: Construire une expression régulière en trois étapes et la brancher sur un formulaire pour n'activer le bouton d'envoi que si la saisie a le bon format.
+objectifs:
+  - Comprendre pourquoi un contrôle en JavaScript est un garde-fou et pas une sécurité
+  - Construire une regex en trois étapes (cadre, quel caractère, combien de fois)
+  - Utiliser les crochets, les raccourcis, les quantificateurs, les groupes et l'alternative
+  - Écrire les regex du TP4, de « que des chiffres » au mot de passe avec lookahead
+  - Utiliser test, match, search, replace et split en JavaScript
+  - Déverrouiller le bouton « Soumettre » seulement quand la saisie est valide
+tags: [javascript, regex, formulaire, côté client]
+tp: [4]
+fichiers:
+  - nom: Cours complet — original (PDF)
+    chemin: cours/de-cecco/04-regex-cours.pdf
+    role: complet
+  - nom: Fiche de révision — original (PDF)
+    chemin: cours/de-cecco/04-regex-fiche.pdf
+    role: resume
+
+---
+
+<Complet>
+
+Dans le fil rouge du site météo de Chelles, la page a été écrite en HTML (TP1), habillée en CSS (TP2) puis animée en JavaScript (TP3). Le TP4 s'intéresse à la page de connexion `login.html` : son bouton « Soumettre » ne doit laisser passer que des saisies au bon format, par exemple uniquement des chiffres, une date JJ/MM/AAAA ou un mot de passe solide. L'outil qui décrit un format s'appelle une **expression régulière**, ou **regex**.
+
+Ensuite viendront le mini-projet barrière en AJAX, puis le TP6 où PHP refera ces contrôles côté serveur. À la fin de ce chapitre, tu sauras construire une regex en trois étapes et la brancher sur un formulaire pour activer ou bloquer le bouton d'envoi.
+
+<Retenir type="astuce" titre="Les testeurs de ce chapitre">
+Chaque encadré « Teste la regex » utilise le vrai moteur JavaScript de ton navigateur. Chaque ligne affiche `true` (vert) si le texte entier correspond, `false` sinon ; les morceaux trouvés sont surlignés. Modifie la regex, ajoute tes propres textes : c'est le meilleur moyen de comprendre.
+</Retenir>
+
+## Pourquoi contrôler la saisie côté client
+
+Le JavaScript s'exécute dans le navigateur du visiteur, c'est-à-dire **côté client**. Le visiteur a donc la main dessus : il peut désactiver le JS, modifier le code avec la touche F12, ou envoyer directement une requête au serveur sans passer par la page. Un contrôle en JS n'est donc **pas une sécurité**. Le sujet du prof le dit bien : c'est un **garde-fou**.
+
+Ce garde-fou reste utile :
+
+- il prévient **tout de suite** l'utilisateur qui s'est trompé ;
+- il évite d'envoyer des requêtes inutiles, donc de **surcharger le serveur**.
+
+La vraie vérification sera refaite en PHP au TP6.
+
+Le `login.html` du TP en donne une preuve involontaire : la balise `<script>` pointe vers un chemin de clé USB (`/media/C1E28/USB/...`). Sur un autre ordinateur, `login.js` est introuvable, `valider()` n'existe pas, et le formulaire part sans aucun contrôle. Un chemin relatif règle le problème, mais retiens qu'un contrôle côté client peut toujours disparaître.
+
+```html
+<form action="meteo.html" method="POST" onsubmit="return valider()">
+    <input type="text" id="login" name="login" required placeHolder="champ 1" />
+    <input type="password" id="pwd" name="pwd" required placeHolder="champ 2" />
+    <input type="submit" value="Soumettre" id="BtnSub">
+</form>
+<script src="static/js/login.js"></script>   <!-- chemin relatif : marche partout -->
+```
+
+<Retenir>
+Contrôle en JavaScript = **garde-fou** (confort de l'utilisateur, serveur moins sollicité). Contrôle en PHP côté serveur = **sécurité**. Les deux ne se remplacent pas.
+</Retenir>
+
+<Verifie question="1) Pourquoi un contrôle en JavaScript ne protège-t-il pas le serveur ? 2) Cite deux raisons de le faire quand même.">
+1) Le JS s'exécute chez le client, qui peut le désactiver, le modifier ou envoyer une requête sans passer par la page.
+2) Prévenir l'utilisateur tout de suite, et ne pas surcharger le serveur.
+</Verifie>
+
+## Une regex et la méthode en trois étapes
+
+Une regex est un **modèle** qui décrit la forme d'un texte. En JS, on l'écrit entre deux barres obliques, comme `/chelles/` : c'est un **littéral** regex. La méthode **`regex.test(texte)`** renvoie `true` si le texte correspond au modèle, `false` sinon.
+
+La plupart des caractères se représentent eux-mêmes (`/77/` cherche « 77 ») ; quelques-uns ont un sens spécial, ce sont les **méta-caractères** : `^ $ . | \ [ ] ( ) * + ? { }`.
+
+Pour contrôler un champ, construis toujours ta regex en **trois étapes**, dans cet ordre.
+
+1. **Le cadre `/^…$/`.** Le **`^`** veut dire « début du texte » et le **`$`** « fin du texte ». Sans eux, `test()` cherche le modèle **n'importe où** dans le texte : il suffit d'un chiffre quelque part pour que `/\d+/` réponde `true`. Avec le cadre, c'est le texte **entier**, du premier au dernier caractère, qui doit correspondre.
+2. **Quel caractère ?** Tu choisis la famille de caractères permis : des crochets `[ ]` ou un raccourci comme `\d`.
+3. **Combien de fois ?** Tu ajoutes un quantificateur juste derrière : `+`, `{2}`, `{8,}`…
+
+Si le texte est fait de plusieurs morceaux (une date, par exemple), tu répètes les étapes 2 et 3 pour chaque morceau, de gauche à droite.
+
+```js
+/\d+/.test("abc5xyz")     // true  : un chiffre a été trouvé quelque part
+/^\d+$/.test("abc5xyz")   // false : du début à la fin, il fallait des chiffres
+/^\d+$/.test("2026")      // true
+```
+
+Voici la regex **sans cadre**. Regarde : « abc5xyz » répond `true` alors qu'il contient des lettres. Ajoute ensuite `^` au début et `$` à la fin de la regex, et observe ce qui change.
+
+<Regex titre="Sans le cadre : un chiffre n'importe où suffit" motif="\d+" exemples={['2026', 'abc5xyz', '20 24', 'Chelles']} />
+
+<Regex titre="Avec le cadre : le texte entier doit être fait de chiffres" motif="^\d+$" exemples={['2026', 'abc5xyz', '20 24', 'Chelles']} />
+
+<Retenir>
+La méthode en trois étapes : 1) le **cadre** `^…$` pour vérifier le texte entier ; 2) **quel caractère** (crochets ou raccourci) ; 3) **combien de fois** (quantificateur juste après).
+</Retenir>
+
+<Verifie question="1) Que désignent ^ et $ hors des crochets ? 2) Pourquoi /\d+/ ne suffit-il pas pour vérifier « uniquement des chiffres » ?">
+1) Le début et la fin du texte.
+2) Sans cadre, un chiffre n'importe où suffit (« abc5xyz » passerait).
+</Verifie>
+
+## Les crochets
+
+C'est l'étape 2 : quel caractère ?
+
+Des crochets désignent **un seul caractère**, choisi dans la liste écrite à l'intérieur. `[aeiouy]` est une voyelle, une seule. Pour éviter d'écrire tout l'alphabet, on utilise un **intervalle** avec un tiret :
+
+- `[a-z]` est une minuscule, `[A-Z]` une majuscule, `[0-9]` un chiffre ;
+- on peut coller plusieurs intervalles : `[A-Za-z0-9]` est une lettre ou un chiffre ;
+- un tiret placé à la fin, comme dans `[a-z-]`, est un vrai tiret.
+
+Un **`^` juste après le crochet ouvrant** change de sens : il veut dire « **sauf** ». `[^0-9]` désigne n'importe quel caractère qui n'est pas un chiffre. Ne confonds pas avec le `^` du cadre, qui est en dehors des crochets.
+
+Dernier détail utile : à l'intérieur des crochets, presque tous les méta-caractères perdent leur pouvoir. `[*!]` désigne simplement une étoile ou un point d'exclamation, sans antislash.
+
+```js
+/^[A-Za-z]+$/.test("Chelles")   // true
+/^[A-Za-z]+$/.test("Élodie")    // false : É n'est pas dans A-Z
+/^[A-z]+$/.test("a_b")          // true  : le _ est entre Z et a, piège
+/^[^0-9]+$/.test("ab1")         // false : le 1 est un chiffre
+```
+
+<Regex titre="Que des lettres sans accent" motif="^[A-Za-z]+$" exemples={['Chelles', 'Élodie', 'a_b', 'Abc1', 'jean-paul']} />
+
+<Regex titre="Le « sauf » : aucun chiffre" motif="^[^0-9]+$" exemples={['abc', 'ab1', 'Météo !', '2026']} />
+
+### Le piège de l'intervalle A-z
+
+Le prof insiste sur un piège, et il a raison : **`[A-z]` n'est pas `[A-Za-z]`**. Dans la table ASCII, six caractères se trouvent entre `Z` et `a` : `[ \ ] ^ _` et l'accent grave. Avec `[A-z]`, la saisie `a_b` passerait pour « que des lettres ».
+
+Autre limite : les lettres accentuées ne sont pas dans `a-z`, donc « Élodie » est refusée par `[A-Za-z]`.
+
+<Regex titre="Le piège : [A-z] laisse passer des symboles" motif="^[A-z]+$" exemples={['Chelles', 'a_b', 'A[B', 'a^b', 'Élodie']} />
+
+<Retenir type="attention">
+`[A-z]` contient aussi `[ \ ] ^ _` et l'accent grave. Pour « que des lettres », écris toujours `[A-Za-z]`.
+</Retenir>
+
+<Verifie question="1) Combien de caractères désigne [A-Za-z0-9] ? 2) Que désigne [^aeiouy] ?">
+1) Un seul.
+2) Un caractère qui n'est pas une voyelle.
+</Verifie>
+
+## Les raccourcis, le point et l'antislash
+
+Certaines classes ont un **raccourci** :
+
+| Raccourci | Équivaut à | Sens |
+|---|---|---|
+| `\d` (digit) | `[0-9]` | un chiffre |
+| `\w` (word) | `[A-Za-z0-9_]` | une lettre, un **chiffre** ou le souligné |
+| `\s` (space) | | un blanc : espace, tabulation, retour à la ligne (`\n`, `\r`) |
+| `\D` `\W` `\S` | | le contraire : tout sauf un chiffre, tout sauf `[A-Za-z0-9_]`, tout sauf un blanc |
+| `.` | | n'importe quel caractère (sauf le retour à la ligne) |
+
+Le cours du prof décrit `\w` comme « minuscules, majuscules et souligné », mais l'équivalent qu'il donne, `[a-zA-Z0-9_]`, est le bon : **`\w` accepte les chiffres**. Donc `/^\w+$/` ne veut pas dire « que des lettres ».
+
+<Regex titre="\w accepte aussi les chiffres et le souligné" motif="^\w+$" exemples={['Bob', 'Bob42', 'Bob_42', 'Bob-42', 'Élodie']} />
+
+### L'antislash pour échapper
+
+Le **point `.`** désigne n'importe quel caractère. Pour chercher un vrai point, il faut l'**échapper** avec l'**antislash** : `\.`. L'antislash retire le sens spécial du caractère qui le suit. En JS, la barre oblique `/` termine la regex, donc une vraie barre s'écrit **`\/`**. Pareil pour `\$`, `\+`, `\?`…
+
+```js
+/^\w+$/.test("Bob42")                         // true : \w accepte les chiffres
+"Tel : 01.60.20.30.40".replace(/\./g, " ")    // "Tel : 01 60 20 30 40"
+"Le TP4 de JS est facile".match(/\b\w{3}\b/g)  // ["TP4", "est"]
+```
+
+Compare le point seul et le point échappé : `^\d\d.\d\d$` accepte « 01x60 », pas `^\d\d\.\d\d$`. Essaie d'ajouter l'antislash dans la regex ci-dessous.
+
+<Regex titre="Le point seul : n'importe quel caractère" motif="^\d\d.\d\d$" exemples={['01.60', '01x60', '01 60', '0160']} />
+
+### La frontière de mot
+
+Une petite correction au passage : le cours présente `\b\w+\b` comme « les mots de trois lettres ». `\b` est une **frontière de mot** (le passage entre un caractère de `\w` et autre chose), pas un blanc, et `\b\w+\b` trouve tous les mots, quelle que soit leur longueur. Pour trois lettres, il faut `\b\w{3}\b`. Le testeur ci-dessous utilise le drapeau `g` pour surligner **tous** les mots trouvés ; remplace `{3}` par `+` pour voir la différence.
+
+<Regex titre="Les mots de trois caractères" motif="\b\w{3}\b" drapeaux="g" exemples={['Le TP4 de JS est facile', 'Une regex pour la date']} />
+
+<Retenir type="attention">
+`\w` n'est pas « que des lettres » : il accepte aussi les chiffres et `_`. Et un vrai point ou une vraie barre s'écrivent `\.` et `\/`.
+</Retenir>
+
+<Verifie question="1) Écris \d et \w avec des crochets. 2) Comment écrit-on une vraie barre oblique dans une regex JS ?">
+1) `[0-9]` et `[A-Za-z0-9_]`.
+2) `\/`, car `/` termine la regex.
+</Verifie>
+
+## Les quantificateurs
+
+C'est l'étape 3 : combien de fois ?
+
+Un **quantificateur** se place **juste après** l'élément qu'il répète, et ne s'applique qu'à lui. Dans `/^ab+$/`, seul le `b` est répété : « abbb » est accepté, « abab » non.
+
+| Quantificateur | Sens | Exemple | Accepte | Refuse |
+|---|---|---|---|---|
+| `*` | 0 fois ou plus | `/^\d*$/` | "" et "123" | "12a" |
+| `+` | 1 fois ou plus | `/^\d+$/` | "7" et "2026" | "" |
+| `?` | 0 ou 1 fois | `/^colou?r$/` | "color" et "colour" | "colouur" |
+| `{n}` | exactement n fois | `/^\d{5}$/` | "77500" | "7750" |
+| `{n,}` | au moins n fois | `/^[a-z]{8,}$/` | "chelleses" | "chelles" |
+| `{n,m}` | de n à m fois | `/^\d{1,2}$/` | "7" et "31" | "310" |
+
+`?` équivaut à `{0,1}`.
+
+<Regex titre="Le point d'interrogation : 0 ou 1 fois" motif="^colou?r$" exemples={['color', 'colour', 'colouur', 'colr']} />
+
+<Regex titre="Exactement 5 chiffres : le code postal" motif="^\d{5}$" exemples={['77500', '7750', '775000', '77 500']} />
+
+<Regex titre="De 1 à 2 chiffres" motif="^\d{1,2}$" exemples={['7', '31', '310', '']} />
+
+### La forme qui n'existe pas en JavaScript
+
+Le cours du prof mentionne aussi `{,max}`. Cette forme **n'existe pas en JavaScript** : `/a{,2}/` y est lu comme le texte « `a{,2}` » tel quel. Écris toujours **`{0,max}`**.
+
+```js
+/^\d{5}$/.test("77500")    // true  : le code postal de Chelles
+/^a{0,2}$/.test("aaa")     // false : 3 fois, c'est trop
+/^a{,2}$/.test("aa")       // false : {,2} n'est pas compris comme un quantificateur
+```
+
+Le testeur le prouve : « aa » est refusé, mais le texte « a`{,2}` » est accepté ! Remplace `{,2}` par `{0,2}` pour corriger.
+
+<Regex titre="Le piège : {,2} est lu comme du texte" motif="^a{,2}$" exemples={['aa', 'a', 'a{,2}']} />
+
+<Retenir type="attention">
+En JavaScript, `{,3}` n'est pas un quantificateur : écris `{0,3}`.
+</Retenir>
+
+<Verifie question="1) Quelle différence entre * et + ? 2) Comment écrire « entre 0 et 3 chiffres » en JS ?">
+1) `*` accepte 0 répétition, `+` en exige au moins une.
+2) `\d{0,3}`.
+</Verifie>
+
+## Les groupes et l'alternative
+
+La **barre verticale** `|` veut dire « **ou** ». Les **parenthèses** regroupent plusieurs caractères pour leur appliquer un quantificateur ou pour limiter la portée du « ou ». `/^(ab)+$/` accepte « abab », et `/^(oui|non)$/` accepte « oui » ou « non », rien d'autre.
+
+<Regex titre="Oui ou non, rien d'autre" motif="^(oui|non)$" exemples={['oui', 'non', 'ouiiii', 'ouinon', 'Oui']} />
+
+Sans parenthèses, le « ou » coupe toute la regex en deux : `/^oui|non$/` signifie « commence par oui » **ou** « finit par non », donc « ouiiii » passe.
+
+<Regex titre="Le piège : sans parenthèses, le « ou » coupe tout" motif="^oui|non$" exemples={['oui', 'ouiiii', 'pas non', 'peut-être']} />
+
+C'est aussi pour cela que l'exemple du cours `^Bien | mal$` est délicat : les espaces autour de la barre font partie du modèle, et le texte « Bien » tout seul est refusé, car il faudrait « Bien » suivi d'une espace.
+
+Les groupes servent aussi à décrire des valeurs précises, comme un mois de 01 à 12 : soit un 0 suivi de 1 à 9, soit un 1 suivi de 0 à 2.
+
+```js
+/^(oui|non)$/.test("oui")       // true
+/^oui|non$/.test("ouiiii")      // true : le ^ ne s'applique qu'à "oui"
+/^(0[1-9]|1[0-2])$/.test("13")  // false : un mois va de 01 à 12
+```
+
+<Regex titre="Un mois de 01 à 12" motif="^(0[1-9]|1[0-2])$" exemples={['01', '09', '12', '13', '00', '7']} />
+
+<Retenir type="attention">
+Le « ou » se met toujours entre parenthèses : `/^(oui|non)$/` et pas `/^oui|non$/`.
+</Retenir>
+
+<Verifie question="1) Que fait | ? 2) Pourquoi faut-il des parenthèses dans /^(oui|non)$/ ?">
+1) Il veut dire « ou ».
+2) Sinon le « ou » coupe toute la regex en « ^oui » ou « non$ ».
+</Verifie>
+
+## Les quatre premières regex du TP
+
+On applique la méthode en trois étapes aux questions du TP.
+
+### Q1 uniquement des chiffres
+
+Cadre : `/^$/`. Quel caractère : un chiffre, `\d`. Combien : au moins un, `+`. Résultat : **`/^\d+$/`**. Le `+` refuse le champ vide, et « -5 » ou « 20 24 » sont refusés (le tiret et l'espace ne sont pas des chiffres).
+
+<Regex titre="Q1 : uniquement des chiffres" motif="^\d+$" exemples={['2026', '7', '', '12a', '20 24', '-5']} />
+
+### Q2 uniquement des lettres
+
+Le caractère devient `[A-Za-z]`, le reste ne change pas : **`/^[A-Za-z]+$/`**. On peut aussi écrire `/^[a-z]+$/i`, le drapeau `i` ignorant la casse. Le testeur ci-dessous utilise cette seconde écriture ; efface le `i` des drapeaux pour voir « Chelles » refusé.
+
+<Regex titre="Q2 : uniquement des lettres (version avec le drapeau i)" motif="^[a-z]+$" drapeaux="i" exemples={['Chelles', 'Élodie', 'jean-paul', 'Abc1']} />
+
+### Q3 uniquement des minuscules
+
+**`/^[a-z]+$/`**. « Chelles » est refusé à cause du C majuscule, « été » à cause des accents.
+
+<Regex titre="Q3 : uniquement des minuscules" motif="^[a-z]+$" exemples={['chelles', 'Chelles', 'été', 'meteo']} />
+
+### Q4 une date JJ/MM/AAAA
+
+Découpe d'abord le texte en morceaux : deux chiffres, une barre, deux chiffres, une barre, quatre chiffres. Puis traduis chaque morceau : `\d{2}`, `\/`, `\d{2}`, `\/`, `\d{4}`. Dans le cadre : **`/^\d{2}\/\d{2}\/\d{4}$/`**.
+
+C'est juste pour le **format**. Elle accepte cependant « 99/99/0000 ».
+
+<Regex titre="Q4 : une date JJ/MM/AAAA (format)" motif="^\d{2}\/\d{2}\/\d{4}$" exemples={['01/12/2026', '1/12/2026', '01-12-2026', '01/12/26', '99/99/0000']} />
+
+Une version plus stricte utilise des groupes : le jour vaut 01 à 09, 10 à 29, ou 30 et 31 ; le mois vaut 01 à 09 ou 10 à 12.
+
+```js
+const dateStricte = /^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/;
+dateStricte.test("01/12/2026")   // true
+dateStricte.test("32/01/2026")   // false
+dateStricte.test("31/02/2026")   // true : une regex ne connaît pas le calendrier
+```
+
+<Regex titre="Date stricte avec des groupes" motif="^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/\d{4}$" exemples={['01/12/2026', '32/01/2026', '15/13/2026', '31/02/2026', '99/99/0000']} />
+
+### Le tableau récapitulatif
+
+| N° | Regex | Acceptés | Refusés |
+|---|---|---|---|
+| 1 | `/^\d+$/` | "2026", "7" | "", "12a", "20 24", "-5" |
+| 2 | `/^[A-Za-z]+$/` | "Chelles" | "Élodie", "jean-paul", "Abc1" |
+| 3 | `/^[a-z]+$/` | "chelles" | "Chelles", "été" |
+| 4 | `/^\d{2}\/\d{2}\/\d{4}$/` | "01/12/2026" | "1/12/2026", "01-12-2026", "01/12/26" |
+| 5 | voir la partie suivante | "Bonjour1", "Chelles77!" | "bonjour1", "Bon1", "Bonjour 1", "Bonjour1?" |
+
+<Retenir type="attention">
+Dans une regex JS, la `/` de la date doit être échappée : `\/`. Sinon la deuxième `/` termine la regex et JS lève une `SyntaxError`.
+</Retenir>
+
+<Verifie question="1) Pourquoi la regex de date contient-elle \/ et pas / ? 2) La regex /^\d+$/ accepte-t-elle un champ vide ?">
+1) Une `/` seule fermerait la regex.
+2) Non, `+` exige au moins un chiffre.
+</Verifie>
+
+## Le mot de passe et le lookahead
+
+La Q5 impose cinq conditions en même temps : au moins 8 caractères, au moins une majuscule, une minuscule, un chiffre, et rien d'autre que des lettres, des chiffres, `*` et `!`. Le problème, c'est qu'on ne sait pas **où** sera la majuscule : au début, au milieu, à la fin. On ne peut pas l'écrire comme la date, morceau par morceau.
+
+### Quatre tests reliés par et
+
+La solution la plus lisible en JS, c'est **quatre tests** reliés par `&&`. Les trois premiers n'ont volontairement pas de cadre : on cherche une majuscule **quelque part**. Le dernier a un cadre : il vérifie le texte entier, ses caractères permis et sa longueur.
+
+```js
+const ok = /[A-Z]/.test(mdp) && /[a-z]/.test(mdp) && /\d/.test(mdp)
+        && /^[A-Za-z\d*!]{8,}$/.test(mdp);
+```
+
+### Regarder devant sans avancer
+
+Le **lookahead** permet de mettre ces quatre tests dans une seule regex. **`(?=…)`** veut dire « **vérifie que ce qui suit est devant toi, sans avancer** ». Imagine ton doigt posé sur la première lettre du mot de passe : tes yeux parcourent tout le mot pour chercher une majuscule, mais ton doigt ne bouge pas. Dans `(?=.*[A-Z])`, le `.*` veut dire « n'importe quoi, même rien », puis `[A-Z]` une majuscule. Lu en entier : « plus loin, il existe une majuscule ».
+
+```js
+const regexMdp = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)[A-Za-z\d*!]{8,}$/;
+// ^                   le doigt se pose au début du texte
+// (?=.*[A-Z])         regard 1 : une majuscule quelque part ?
+// (?=.*[a-z])         regard 2 : une minuscule quelque part ?
+// (?=.*\d)            regard 3 : un chiffre quelque part ?
+// [A-Za-z\d*!]{8,}$   lecture réelle : 8 caractères permis ou plus, jusqu'à la fin
+```
+
+Suis la regex sur « Bonjour1 ». Le doigt est au début. Les trois regards trouvent un B, un o et un 1 : tout va bien, et le doigt n'a pas bougé. Puis `[A-Za-z\d*!]{8,}$` lit les 8 caractères, tous permis, jusqu'à la fin : `true`. Sur « bonjour1 », le premier regard ne trouve aucune majuscule : `false`. Sur « Bonjour1? », les regards réussissent, mais le `?` n'est pas dans les crochets : `false`.
+
+<Regex titre="Q5 : le mot de passe" motif="^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)[A-Za-z\d*!]{8,}$" exemples={['Bonjour1', 'Chelles77!', 'bonjour1', 'Bon1', 'Bonjour 1', 'Bonjour1?', 'BONJOUR12']} />
+
+<Retenir>
+`(?=.*X)` = « plus loin, il y a un X », vérifié **sans avancer**. Les trois regards partent tous du début ; ensuite seulement, `[A-Za-z\d*!]{8,}$` lit vraiment le texte.
+</Retenir>
+
+### Le lookahead négatif et le lookbehind
+
+Le **lookahead négatif `(?!…)`** fait l'inverse : « vérifie que ce qui suit n'est **pas** devant toi ». Ainsi `/^(?!.*1234)/` refuse tout mot de passe contenant « 1234 ».
+
+<Regex titre="Lookahead négatif : interdit de contenir 1234" motif="^(?!.*1234).+$" exemples={['Chelles77', 'Abc12345', 'mdp1234!', '4321']} />
+
+Le cours cite aussi le **lookbehind** (regarder derrière) sous la forme `x(?<=y)` ; la bonne écriture est **`(?<=y)x`**, par exemple `/(?<=\$)\d+/` trouve « 45 » dans « $45 ». Le TP n'en a pas besoin.
+
+<Verifie question="1) Que veut dire (?=.*\d) en français ? 2) Pourquoi « Chelles 77 » est-il refusé ?">
+1) « Plus loin, il y a un chiffre », sans avancer.
+2) L'espace n'est pas dans `[A-Za-z\d*!]`.
+</Verifie>
+
+## Les regex en JavaScript
+
+### Les drapeaux
+
+Après la seconde barre, on peut ajouter des **drapeaux** :
+
+- **`g`** (global) traite **toutes** les occurrences au lieu de s'arrêter à la première ;
+- **`i`** ignore la différence majuscule/minuscule : `/^[a-z]+$/i.test("Chelles")` vaut `true`.
+
+### Les méthodes
+
+La méthode `test()` appartient à la regex. Les quatre autres appartiennent à la chaîne et reçoivent la regex en paramètre.
+
+| Méthode | Renvoie |
+|---|---|
+| `regex.test(ch)` | `true` ou `false` |
+| `ch.match(r)` | un tableau des morceaux trouvés (tous avec `g`, seulement le premier sans `g`), ou `null` |
+| `ch.search(r)` | la **position** de la première occurrence, comptée **à partir de 0**, ou `-1` |
+| `ch.replace(r, "…")` | la chaîne avec le motif remplacé (une seule fois sans `g`) |
+| `ch.split(r)` | un tableau : la chaîne découpée là où le motif est trouvé |
+
+Teste l'exemple du cours du prof : tous les résultats sont justes sauf un. `search` renvoie **6** et non 7, car on compte depuis 0 : U=0, n=1, e=2, espace=3, c=4, h=5, a=6.
+
+```js
+const ch = "Une chaine a tester, une simple chaine de caractères";
+const mask = /[aeiou]{2,3}n/g;
+ch.match(mask);          // ["ain", "ain"]
+ch.search(mask);         // 6
+ch.replace(mask, "en");  // "Une chene a tester, une simple chene de caractères"
+ch.split(mask);          // ["Une ch", "e a tester, une simple ch", "e de caractères"]
+mask.test(ch);           // true
+```
+
+<Regex titre="Le masque du cours : 2 ou 3 voyelles puis un n" motif="[aeiou]{2,3}n" drapeaux="g" exemples={['Une chaine a tester, une simple chaine de caractères', 'Le train de Chelles']} />
+
+<Retenir type="attention">
+N'utilise pas `g` avec `test()`. Une regex avec `g` retient où elle s'est arrêtée, si bien que `test()` répond `true`, puis `false`, puis `true` sur le même texte. Pour valider un champ, `g` ne sert à rien.
+</Retenir>
+
+<Verifie question="1) Que renvoie « Chelles ».search(/z/) ? 2) À quoi sert le drapeau i ?">
+1) `-1`, il n'y a pas de z.
+2) À ignorer la différence entre majuscules et minuscules.
+</Verifie>
+
+## Brancher la regex sur le formulaire
+
+### La méthode onsubmit
+
+Le `login.html` du TP utilise la méthode **`onsubmit="return valider()"`** : quand on clique sur « Soumettre », `valider()` est appelée ; si elle renvoie `false`, le formulaire n'est pas envoyé, si elle renvoie `true`, il part vers `meteo.html`. Le `return` dans l'attribut est indispensable, sinon la valeur renvoyée est perdue.
+
+Voici le `login.js` fourni avec le TP (le message d'erreur est corrigé) :
+
+```js
+function valider() {
+    const username = document.getElementById('login').value;
+    const usernameregex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)[A-Za-z\d*!]{8,}$/;
+    if (!usernameregex.test(username)) {
+        alert("Identifiant invalide : il doit contenir au moins 8 caractères, une majuscule, une minuscule, un chiffre, et aucun caractère spécial autre que '*' et '!'");
+        return false;
+    }
+    return true;
+}
+```
+
+### Déverrouiller le bouton
+
+Le sujet demande pourtant de **déverrouiller le bouton** seulement quand la saisie est bonne. Il faut donc un bouton bloqué dès le départ avec l'attribut **`disabled`**, et une fonction qui recalcule son état à chaque modification du champ.
+
+- L'événement **`oninput`** se déclenche à chaque changement, y compris un copier-coller à la souris.
+- **`onkeyup`** (touche relâchée) marche aussi, mais rate le collage à la souris.
+
+```html
+<input type="submit" value="Soumettre" id="BtnSub" disabled>
+```
+
+```js
+const champ = document.getElementById("login");
+const bouton = document.getElementById("BtnSub");
+const regex = /^\d+$/;               // à changer pour chaque question
+
+champ.oninput = function () {
+    bouton.disabled = !regex.test(champ.value);
+};
+```
+
+Lis bien la ligne clé. Saisie valide : `test()` renvoie `true`, le `!` en fait `false`, donc `disabled = false` et le bouton s'active. Saisie invalide : `disabled = true`, le bouton reste gris. Le `<script>` étant placé à la fin du `<body>`, le champ et le bouton existent déjà quand ce code s'exécute. Tu peux garder `valider()` en plus, comme seconde barrière.
+
+Essaie : tape dans le premier champ. Le bouton ne se déverrouille que si tu n'as saisi que des chiffres. Remplace ensuite la regex par celle d'une autre question (minuscules, date…).
+
+<Apercu titre="La page de connexion du TP4" dossier="tp/TP4/www" hauteur={340} code={`<style>
+  body { background: #4682B4 url(static/images/fond.jpg) center / cover; color: white; }
+  h1 { background-color: #4682B4; color: white; text-align: center; margin: 0 0 18px; }
+  form { display: grid; gap: 8px; max-width: 240px; margin: auto; }
+  input { font-size: 16px; padding: 4px 6px; }
+  #BtnSub:disabled { opacity: .5; cursor: not-allowed; }
+  #etat { text-align: center; font-weight: bold; text-shadow: 0 1px 2px black; }
+</style>
+
+<h1>CONNEXION</h1>
+<form action="meteo.html" method="POST" onsubmit="return valider()">
+  <input type="text" id="login" name="login" placeholder="champ 1">
+  <input type="password" id="pwd" name="pwd" placeholder="champ 2">
+  <input type="submit" value="Soumettre" id="BtnSub" disabled>
+</form>
+<p id="etat">Bouton verrouillé</p>
+
+<script>
+  const champ = document.getElementById("login");
+  const bouton = document.getElementById("BtnSub");
+  const etat = document.getElementById("etat");
+  const regex = /^\\d+$/;   // à changer pour chaque question
+
+  champ.oninput = function () {
+    bouton.disabled = !regex.test(champ.value);
+    etat.textContent = bouton.disabled ? "Bouton verrouillé" : "Bouton déverrouillé";
+  };
+
+  // Seconde barrière (ici, on n'envoie rien : c'est une démo)
+  function valider() {
+    etat.textContent = "Envoi vers meteo.html";
+    return false;
+  }
+</script>`} />
+
+### Appliquer la regex du mot de passe au bon champ
+
+Dans le `login.js` fourni, la regex du mot de passe est appliquée au champ `login` : il est plus logique de l'appliquer au champ `pwd`. La démo ci-dessous montre en direct chacune des conditions (les trois regards et la lecture finale) et ne déverrouille le bouton que si la regex complète répond `true`. Le champ est en `type="text"` pour que tu voies ce que tu tapes.
+
+<Apercu titre="Le mot de passe, condition par condition" hauteur={320} code={`<style>
+  li { color: #b42318; }
+  li.ok { color: #18794e; }
+  li::before { content: "[ ] "; font-family: monospace; }
+  li.ok::before { content: "[x] "; }
+  #BtnSub:disabled { opacity: .5; }
+</style>
+
+<input type="text" id="pwd" placeholder="mot de passe">
+<input type="submit" value="Soumettre" id="BtnSub" disabled>
+<ul>
+  <li id="maj">une majuscule quelque part : (?=.*[A-Z])</li>
+  <li id="min">une minuscule quelque part : (?=.*[a-z])</li>
+  <li id="chiffre">un chiffre quelque part : (?=.*\\d)</li>
+  <li id="lecture">8 caractères ou plus, seulement lettres, chiffres, * et ! : [A-Za-z\\d*!]{8,}$</li>
+</ul>
+
+<script>
+  const pwd = document.getElementById("pwd");
+  const bouton = document.getElementById("BtnSub");
+  const regexMdp = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)[A-Za-z\\d*!]{8,}$/;
+  const regles = [
+    ["maj", /[A-Z]/],
+    ["min", /[a-z]/],
+    ["chiffre", /\\d/],
+    ["lecture", /^[A-Za-z\\d*!]{8,}$/]
+  ];
+
+  pwd.oninput = function () {
+    for (const [id, r] of regles) {
+      document.getElementById(id).className = r.test(pwd.value) ? "ok" : "";
+    }
+    bouton.disabled = !regexMdp.test(pwd.value);
+  };
+</script>`} />
+
+<Retenir type="attention">
+N'oublie pas le `!` : `bouton.disabled = !regex.test(champ.value)`. Sans lui, le bouton s'active quand la saisie est **fausse**.
+</Retenir>
+
+<Verifie question="1) Pourquoi y a-t-il un ! devant regex.test(...) ? 2) Quelle différence entre oninput et onkeyup ?">
+1) `test()` vaut `true` quand c'est valide, et il faut alors `disabled = false`.
+2) `oninput` réagit à tout changement, collage compris ; `onkeyup` seulement au relâchement d'une touche.
+</Verifie>
+
+## Les regex en PHP et regex101
+
+Au TP6, le contrôle sera refait côté serveur, et c'est lui qui protège vraiment. En PHP :
+
+- la regex est une **chaîne entre guillemets** entourée de **délimiteurs**, habituellement **`~ # % @`** ; avec `~`, plus besoin d'échapper les barres de la date ;
+- **`preg_match($motif, $texte)`** renvoie **1** si le motif est trouvé, **0** sinon (`false` en cas d'erreur) : le cours dit « true ou false », ce qui revient au même dans un `if` ;
+- les classes du cours comme `[:alpha:]` existent en PHP (entre doubles crochets : `[[:alpha:]]`), pas en JS.
+
+```php
+<?php
+$date = $_POST['login'];
+if (preg_match('~^\d{2}/\d{2}/\d{4}$~', $date)) {
+    echo "Date au bon format";
+} else {
+    echo "Format refusé";
+}
+?>
+```
+
+### Tester sur regex101
+
+Pour mettre au point une regex, va sur **regex101.com**. À gauche, choisis la saveur **ECMAScript (JavaScript)** (ou PCRE pour PHP). Tape la regex en haut, sans les barres, et tes exemples en dessous : les correspondances s'allument, et le panneau de droite explique chaque morceau. Si tu écris un exemple par ligne, ajoute le drapeau **m** pour que `^` et `$` s'appliquent à chaque ligne.
+
+<Verifie question="1) Que renvoie preg_match quand le motif est trouvé ? 2) Pourquoi choisir ~ comme délimiteur pour une date ?">
+1) 1 (0 sinon).
+2) Pour ne pas avoir à échapper les `/` de la date.
+</Verifie>
+
+## Le TP question par question
+
+**Présentation : pourquoi faire ce contrôle en JS ?** Le JS tourne chez le client et peut être modifié, ce n'est donc pas une sécurité. C'est un garde-fou qui aide l'utilisateur et évite d'envoyer au serveur des requêtes inutiles.
+
+**1. Déverrouiller le bouton seulement si la saisie ne contient que des chiffres.** `/^\d+$/` (ou `/^[0-9]+$/`) : le cadre impose que tout le texte soit fait de chiffres, le `+` en exige au moins un. On l'utilise dans `oninput` avec `bouton.disabled = !regex.test(champ.value)`. La version `onsubmit` + `return false` bloque l'envoi au clic, mais ne verrouille pas le bouton lui-même.
+
+**2. Uniquement des lettres.** `/^[A-Za-z]+$/`. Attention à la faute de frappe `[A-Za-Z]` : JS refuse alors la regex (`SyntaxError`, intervalle a-Z à l'envers).
+
+**3. Uniquement des minuscules.** `/^[a-z]+$/` : majuscules et accents refusés.
+
+**4. Une date JJ/MM/AAAA.** `/^\d{2}\/\d{2}\/\d{4}$/`, barres échappées. Elle contrôle le format, pas la validité (99/99/0000 passe) ; des groupes comme `(0[1-9]|[12]\d|3[01])` limitent jours et mois. L'idée d'utiliser `type="date"` est bonne, mais le navigateur envoie alors AAAA-MM-JJ, et la question porte sur les regex.
+
+**5. Mot de passe : 8 caractères, une majuscule, une minuscule, un chiffre, seulement `*` et `!` comme caractères spéciaux.** `/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)[A-Za-z\d*!]{8,}$/`. Les trois lookahead vérifient sans avancer la présence d'une majuscule, d'une minuscule et d'un chiffre, puis la fin impose 8 caractères permis ou plus. C'est la regex du `login.js` ; il est logique de l'appliquer au champ `pwd`.
+
+## Les pièges
+
+```js
+/\d+/.test("abc5")
+```
+
+Sans cadre, un seul chiffre suffit et la réponse est `true`. Écris `/^\d+$/`.
+
+```js
+/^[A-z]+$/
+```
+
+L'intervalle `A-z` contient aussi `[ \ ] ^ _` et l'accent grave. Écris `[A-Za-z]`.
+
+```js
+/^\w+$/      // pour « uniquement des lettres »
+```
+
+`\w` accepte aussi les chiffres et le souligné. Pour des lettres, `[A-Za-z]`.
+
+```js
+const date = /^\d{2}/\d{2}/\d{4}$/;
+```
+
+La deuxième `/` termine la regex, d'où une `SyntaxError`. Il faut `\/`.
+
+```js
+/^oui|non$/
+```
+
+Le « ou » coupe toute la regex : « ouiiii » passe. Mets des parenthèses : `/^(oui|non)$/`.
+
+```js
+/^\d{,3}$/
+```
+
+`{,3}` n'existe pas en JS, il est lu comme du texte. Écris `{0,3}`.
+
+```js
+bouton.disabled = regex.test(champ.value);
+```
+
+Il manque le `!` : le bouton s'active quand la saisie est fausse.
+
+</Complet>
+
+<Resume>
+
+Une **regex** décrit la forme attendue d'une saisie, et `regex.test(texte)` répond `true` ou `false`. Dans le TP4, on s'en sert pour n'activer le bouton « Soumettre » de `login.html` que si le champ a le bon format. Ce contrôle en JS est un **garde-fou** (confort, serveur moins sollicité), **pas une sécurité** : le visiteur peut le contourner, le vrai contrôle se refait en PHP.
+
+## La méthode en trois étapes
+
+1. Le **cadre** `/^…$/` : `^` début, `$` fin, pour que le texte **entier** soit vérifié.
+2. **Quel caractère ?** crochets ou raccourci.
+3. **Combien de fois ?** quantificateur juste après.
+
+Pour un texte en plusieurs morceaux (une date), on répète 2 et 3 de gauche à droite.
+
+## Les symboles
+
+| Symbole | Sens | Symbole | Sens |
+|---|---|---|---|
+| `[abc]` | UN caractère parmi a, b, c | `*` | 0 fois ou plus |
+| `[a-z]` `[A-Z]` `[0-9]` | intervalle | `+` | 1 fois ou plus |
+| `[^0-9]` | tout SAUF un chiffre | `?` | 0 ou 1 fois |
+| `\d` | `[0-9]` | `{n}` | exactement n fois |
+| `\w` | `[A-Za-z0-9_]` (chiffres inclus) | `{n,}` | au moins n fois |
+| `\s` | blanc (espace, tab, retour ligne) | `{n,m}` | de n à m fois |
+| `\D` `\W` `\S` | le contraire | `( )` | groupe |
+| `.` | n'importe quel caractère | `\.` `\/` | vrai point, vraie barre |
+
+La barre verticale veut dire « ou », toujours entre parenthèses : `/^(oui|non)$/`. En JS, `{,max}` n'existe pas : écris `{0,max}`.
+
+## Les 5 regex du TP
+
+```js
+/^\d+$/                     // 1. que des chiffres (au moins un)
+/^[A-Za-z]+$/               // 2. que des lettres (sans accents)
+/^[a-z]+$/                  // 3. que des minuscules
+/^\d{2}\/\d{2}\/\d{4}$/     // 4. date JJ/MM/AAAA (format seulement : 99/99/0000 passe)
+/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)[A-Za-z\d*!]{8,}$/   // 5. mot de passe
+```
+
+**Le lookahead `(?=…)`** regarde devant **sans avancer**. `(?=.*[A-Z])` = « plus loin, il y a une majuscule quelque part ». Les trois regards partent tous du début ; ensuite `[A-Za-z\d*!]{8,}$` lit vraiment le texte : 8 caractères ou plus, seulement lettres, chiffres, `*` et `!`. `(?!…)` est la version négative (« il n'y a PAS… »).
+
+Date plus stricte : `/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/\d{4}$/`.
+
+## En JavaScript
+
+Drapeaux après la barre : `g` (toutes les occurrences), `i` (ignore la casse). Avec `ch = "Une chaine a tester"` et `r = /ai/g` :
+
+```js
+r.test(ch)            // true / false  (pas de g avec test : il alterne true/false)
+ch.match(r)           // ["ai"]  tableau des morceaux trouvés, ou null
+ch.search(r)          // 6       position, comptée à partir de 0 (-1 si absent)
+ch.replace(r, "e")    // "Une chene a tester"   (une seule fois sans g)
+"01/12/2026".split(/\//)   // ["01", "12", "2026"]
+```
+
+## Brancher sur le bouton
+
+Le bouton commence bloqué (`<input type="submit" id="BtnSub" disabled>`), puis :
+
+```js
+const champ = document.getElementById("login");
+const bouton = document.getElementById("BtnSub");
+const regex = /^\d+$/;
+champ.oninput = function () {             // à chaque frappe ou collage
+    bouton.disabled = !regex.test(champ.value);
+};
+```
+
+Autre façon : `<form onsubmit="return valider()">`, où `valider()` renvoie `false` pour bloquer l'envoi.
+
+## En PHP
+
+Délimiteurs `~ # % @` : `preg_match('~^\d{2}/\d{2}/\d{4}$~', $date)` renvoie 1 si trouvé, 0 sinon (avec `~`, pas besoin d'échapper `/`). Pour tester : **regex101.com**, saveur ECMAScript (JavaScript).
+
+## Les pièges
+
+1. Ne pas écrire `/\d+/` pour « que des chiffres » (« abc5 » passe) : écrire `/^\d+$/`.
+2. Ne pas écrire `[A-z]` (contient `[ \ ] ^ _` et l'accent grave) : écrire `[A-Za-z]`.
+3. Ne pas utiliser `\w` pour « que des lettres » : il accepte chiffres et `_`.
+4. Ne pas laisser `/` nu dans la date (`SyntaxError`) : écrire `\/`.
+5. Ne pas oublier le `!` : `bouton.disabled = !regex.test(champ.value)`.
+6. Ne pas compter `search()` à partir de 1 : la première position est 0.
+
+</Resume>

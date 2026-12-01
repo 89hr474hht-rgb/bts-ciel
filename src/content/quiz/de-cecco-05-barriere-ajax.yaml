@@ -1,0 +1,287 @@
+# Quiz du cours « La barrière : piloter un objet en AJAX » (de-cecco-05-barriere-ajax)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des réponses à taper
+cours: de-cecco-05-barriere-ajax
+
+themes:
+  materiel: { titre: "Le matériel, l'API et le site", ancre: le-matériel-lapi-et-la-structure-du-site }
+  http: { titre: "L'URL, GET et POST", ancre: lurl-get-et-post }
+  ajax: { titre: AJAX avec XMLHttpRequest, ancre: ajax-avec-xmlhttprequest }
+  scrutation: { titre: Fichier minifié et scrutation, ancre: le-fichier-minifié-et-la-scrutation }
+  masques: { titre: "Binaire, hexadécimal et masques", ancre: binaire-hexadécimal-et-masques }
+  etat: { titre: La fonction testEtat, ancre: écrire-la-fonction-testetat }
+  commandes: { titre: Boutons et sécurité, ancre: les-boutons-et-le-blocage-pendant-la-commande }
+
+quiz:
+  - id: q-cmd-set
+    type: qcm
+    theme: materiel
+    question: "Quel fichier du Raspberry reçoit les commandes (ouvrir, fermer, allumer, éteindre) ?"
+    choix: [cmd_get.php, cmd_set.php, barriere.min.js, index.html]
+    reponse: 1
+    explication: "cmd_set.php reçoit une commande ; cmd_get.php renvoie l'état des capteurs. barriere.min.js est l'API côté page."
+
+  - id: q-ordre-scripts
+    type: qcm
+    theme: materiel
+    question: "Pourquoi barriere.min.js doit-il être chargé AVANT barriere2.js ?"
+    choix:
+      - Parce qu'il est plus léger
+      - "Parce que barriere2.js utilise sendGetRequest dès son chargement : la fonction doit déjà exister"
+      - Parce que le navigateur charge les fichiers minifiés en premier
+      - L'ordre n'a pas d'importance
+    reponse: 1
+    explication: "La 1re ligne de barriere2.js est setInterval(sendGetRequest, 1000). Si l'API n'est pas encore chargée : ReferenceError, sendGetRequest is not defined."
+
+  - id: q-get
+    type: qcm
+    theme: http
+    question: "Avec la méthode GET, où voyagent les données ?"
+    choix: [Dans le corps de la requête, "Dans l'URL (visibles dans la barre d'adresse)", Dans un cookie, Dans un fichier joint]
+    reponse: 1
+    explication: "GET met les données dans l'URL, après le « ? » : elles sont visibles dans la barre d'adresse et l'historique. POST les met dans le corps."
+
+  - id: q-post-chiffre
+    type: qcm
+    theme: http
+    question: "Un mot de passe envoyé en POST sur un site en http:// est-il protégé ?"
+    choix:
+      - "Oui, POST chiffre les données"
+      - "Non : POST cache les données de l'URL sans les chiffrer, seul HTTPS chiffre"
+      - Oui, si le mot de passe est dans un champ password
+      - "Non, car POST met les données dans l'URL"
+    reponse: 1
+    explication: "POST est plus discret (rien dans l'URL) mais pas chiffré : quelqu'un qui écoute le réseau le lit. Seul HTTPS chiffre."
+
+  - id: q-asynchrone
+    type: qcm
+    theme: ajax
+    question: "Dans xhr.open(method, url_set, true), que signifie true ?"
+    choix:
+      - La requête est sécurisée
+      - "Asynchrone : le JS continue sans attendre la réponse"
+      - La page sera rechargée après l'envoi
+      - Les données sont envoyées en POST
+    reponse: 1
+    explication: "true = asynchrone : le JS n'attend pas la réponse, une fonction (onreadystatechange) sera rappelée à son arrivée. La page ne se fige jamais."
+
+  - id: q-readystate
+    type: qcm
+    theme: ajax
+    question: "Que signifie la condition xhr.readyState === 4 && xhr.status === 200 ?"
+    choix:
+      - La requête a été envoyée 4 fois avec succès
+      - "La requête est terminée (réponse complète) et le serveur a répondu « OK »"
+      - Le serveur a mis moins de 200 ms à répondre
+      - Il y a eu une erreur réseau
+    reponse: 1
+    explication: "onreadystatechange est appelée à chaque changement d'état ; on ne lit la réponse que complète (readyState 4) et correcte (code HTTP 200)."
+
+  - id: q-setinterval
+    type: qcm
+    theme: scrutation
+    question: "Que fait setInterval(sendGetRequest, 1000) ?"
+    choix:
+      - "Appelle sendGetRequest une seule fois, au bout d'1 s"
+      - Appelle sendGetRequest toutes les secondes, en boucle
+      - Appelle sendGetRequest toutes les 1000 secondes
+      - Attend 1 s puis recharge la page
+    reponse: 1
+    explication: "C'est la scrutation (polling) : la page redemande l'état chaque seconde, le délai étant en millisecondes. setTimeout, lui, n'appelle qu'une fois."
+
+  - id: q-masque-haut
+    type: qcm
+    theme: masques
+    question: "Quel masque isole le capteur haut (barrière ouverte) ?"
+    choix: ["0x10 sur E1", "0x20 sur E1", "0x04 sur E2", "0x02 sur E1"]
+    reponse: 1
+    explication: "Le capteur haut est le bit b5 de E1, qui vaut 2⁵ = 32 = 0x20. 0x10 (b4) est le capteur bas."
+
+  - id: q-parseint
+    type: qcm
+    theme: masques
+    question: "Que renvoie parseInt(\"2A\", 16) ?"
+    choix: ["2", "42", "\"101010\"", "NaN"]
+    reponse: 1
+    explication: "2A en hexa = 2 × 16 + 10 = 42. Sans la base 16, parseInt(\"2A\") lirait en décimal et s'arrêterait au A : 2."
+
+  - id: q-gyro
+    type: qcm
+    theme: etat
+    question: "Comment savoir, dans testEtat, si le gyrophare est allumé ?"
+    choix: ["if (E2)", "if (E1 & 0x04)", "if (E2 & 0x04)", "if (E2 && 0x04)"]
+    reponse: 2
+    explication: "Le gyrophare est le bit b2 de E2 (sorties), masque 0x04. if (E2) serait vrai dès que la lisse bouge ; 0x04 sur E1 est le bouton d'appel."
+
+test:
+  - id: t-que-fait-21
+    type: qcm
+    theme: masques
+    question: "Qu'affiche ce code ?"
+    code: |-
+      var E1 = parseInt("21 04".split(" ")[0], 16);
+      console.log(E1, E1.toString(2), E1 & 0x20, (E1 & 0x10) != 0);
+    choix: ["21 10101 32 false", "33 100001 32 false", "33 100001 true true", "21 100001 0 false"]
+    reponse: 1
+    explication: "\"21\" en hexa = 33 = 0010 0001 : capteur haut (b5, donc E1 & 0x20 = 32) et capteur d'entrée (b0). b4 est à 0, donc false."
+
+  - id: t-et-bit
+    type: qcm
+    theme: masques
+    question: "Qu'affiche console.log(6 & 3, 6 && 3, 12 & 10) ?"
+    choix: ["2 3 8", "2 2 8", "3 3 10", "true true true"]
+    reponse: 0
+    explication: "110 & 011 = 010 = 2 ; 6 est « vrai » donc && renvoie le second opérande, 3 ; 1100 & 1010 = 1000 = 8."
+
+  - id: t-actifs-2a
+    type: qcm
+    theme: masques
+    question: "Le Raspberry renvoie E1 = 0x2A. Quels capteurs sont actifs ? (plusieurs réponses)"
+    choix: [capteur d'entrée, capteur de sortie, bouton d'appel, télécommande, capteur bas, capteur haut]
+    reponse: [1, 3, 5]
+    explication: "0x2A = 0010 1010 : bits b1 (capteur de sortie), b3 (télécommande) et b5 (capteur haut) à 1."
+
+  - id: t-gabarit
+    type: qcm
+    theme: ajax
+    question: "Qu'affichent ces trois lignes ?"
+    code: |-
+      var cmd = "OB";
+      console.log("cmd=" + cmd);
+      console.log("Envoi de ${cmd}");
+      console.log(`Envoi de ${cmd}`);
+    choix:
+      - "cmd=OB, puis Envoi de OB, puis Envoi de OB"
+      - "cmd=OB, puis Envoi de ${cmd}, puis Envoi de OB"
+      - "cmd=cmd, puis Envoi de ${cmd}, puis Envoi de OB"
+      - "cmd=OB, puis Envoi de OB, puis Envoi de ${cmd}"
+    reponse: 1
+    explication: "Entre guillemets normaux, ${cmd} reste écrit tel quel. Seul le gabarit entre accents graves (back quotes) remplace ${cmd} par sa valeur."
+
+  - id: t-erreur-priorite
+    type: qcm
+    theme: masques
+    question: "La barrière est levée (E1 = 0x2A) mais ce test répond faux. Pourquoi ?"
+    code: 'if (E1 & 0x20 == 0x20) { ... }'
+    choix:
+      - "0x20 n'est pas le masque du capteur haut"
+      - "== est prioritaire sur & : JS calcule E1 & (0x20 == 0x20), soit E1 & 1, qui teste le bit 0"
+      - Il faut écrire && au lieu de &
+      - E1 est une chaîne, pas un nombre
+    reponse: 1
+    explication: "0x2A & 1 = 0, donc faux. Il faut des parenthèses : (E1 & 0x20) == 0x20."
+
+  - id: t-erreur-if-e1
+    type: qcm
+    theme: etat
+    question: "Ce code doit afficher la voiture seulement si le capteur d'entrée est actif. Pourquoi ne marche-t-il pas ?"
+    code: 'if (E1) { document.getElementById("pres_voiture").style.visibility = "visible"; }'
+    choix:
+      - "Il faut display au lieu de visibility"
+      - "if (E1) est vrai dès qu'un bit quelconque est à 1 (par exemple lisse en bas) ; il faut if (E1 & 0x01)"
+      - "Il faut tester E2 au lieu de E1"
+      - "Il faut écrire if (E1 == 1)"
+    reponse: 1
+    explication: "Avec la lisse en bas (b4), E1 vaut au moins 0x10 : la voiture s'afficherait toujours. Le masque 0x01 isole le capteur d'entrée (b0)."
+
+  - id: t-reponse-12-04
+    type: qcm
+    theme: etat
+    question: "Le Raspberry répond \"12 04\". Avec le testEtat du cours, que montre la page ?"
+    choix:
+      - "Barrière ouverte, pas de voiture, gyrophare éteint"
+      - "Barrière fermée, voiture visible, gyrophare allumé"
+      - "Barrière fermée, pas de voiture, gyrophare allumé"
+      - "Barrière ouverte, voiture visible, gyrophare éteint"
+    reponse: 1
+    explication: "0x12 = 0001 0010 : capteur bas (b4, fermée) et capteur de sortie (b1, voiture visible). E2 = 0x04 : b2, gyrophare allumé."
+
+  - id: t-noms-inverses
+    type: qcm
+    theme: commandes
+    question: "Dans le fichier de départ, setEnableBtn met disabled = true et setDisabledBtn met disabled = false. Que se passe-t-il quand on clique sur Ouvrir ?"
+    choix:
+      - "Les boutons se grisent 3 s puis se réactivent : tout va bien"
+      - "Rien n'est bloqué pendant 3 s, puis les boutons restent grisés pour toujours"
+      - "Les boutons ne se grisent jamais"
+      - "La commande OB n'est pas envoyée"
+    reponse: 1
+    explication: "L'API appelle setDisabledBtn() (qui ne bloque rien), puis setEnableBtn() 3 s après (qui bloque tout). Le nom d'une fonction est un contrat."
+
+  - id: t-var-locale
+    type: qcm
+    theme: commandes
+    question: "Dans testEtat, on écrit var ouverte = (E1 & 0x20) != 0; alors que ouverte est déjà déclarée en haut du fichier. Conséquence ?"
+    choix:
+      - "Aucune, c'est la même variable"
+      - "Erreur : une variable ne peut pas être déclarée deux fois"
+      - "Le var crée une locale ; la globale reste false et la sécurité ne se déclenche jamais"
+      - "La barrière ne peut plus s'ouvrir"
+    reponse: 2
+    explication: "La locale disparaît à la fin de testEtat. Dans fermerBarriere, ouverte && voiture est donc toujours faux. Il faut ouverte = ... sans var."
+
+  - id: t-saisie-ob
+    type: saisie
+    theme: commandes
+    question: "Écris l'appel à l'API qui ouvre la barrière (le contenu de ouvrirBarriere)."
+    placeholder: 'sendSetRequest(…)'
+    casse: true
+    reponses: ['sendSetRequest("OB")', 'sendSetRequest("OB");']
+    motifs: ['^sendSetRequest\(\s*["''`]OB["''`]\s*\)\s*;?$']
+    solution: 'sendSetRequest("OB");'
+    explication: "ouvrirBarriere appelle simplement sendSetRequest avec le code OB (ouvrir la barrière). JS respecte la casse : « ob » ne marcherait pas."
+
+  - id: t-saisie-ag
+    type: saisie
+    theme: commandes
+    question: "Écris l'appel à l'API qui allume le gyrophare (le contenu de allumerGyro)."
+    placeholder: 'sendSetRequest(…)'
+    casse: true
+    reponses: ['sendSetRequest("AG")', 'sendSetRequest("AG");']
+    motifs: ['^sendSetRequest\(\s*["''`]AG["''`]\s*\)\s*;?$']
+    solution: 'sendSetRequest("AG");'
+    explication: "Les quatre commandes de l'API sont OB (ouvrir), FB (fermer), AG (allumer le gyrophare) et EG (l'éteindre)."
+
+  - id: t-saisie-open
+    type: saisie
+    theme: ajax
+    question: "Écris la ligne qui prépare une requête POST asynchrone vers url_set (méthode écrite en toutes lettres)."
+    placeholder: 'xhr.open(…)'
+    casse: true
+    reponses: ['xhr.open("POST", url_set, true)', 'xhr.open("POST", url_set, true);']
+    motifs: ['^xhr\.open\(\s*(["''`]POST["''`]|method)\s*,\s*url_set\s*,\s*true\s*\)\s*;?$']
+    solution: 'xhr.open("POST", url_set, true);'
+    explication: "open prend la méthode, l'adresse du PHP et true pour asynchrone. Dans l'API, la méthode est dans la variable method (qui vaut \"POST\")."
+
+  - id: t-saisie-interval
+    type: saisie
+    theme: scrutation
+    question: "Écris la ligne qui demande l'état de la barrière toutes les secondes (1re ligne de barriere2.js)."
+    placeholder: 'setInterval(…)'
+    casse: true
+    reponses: ['setInterval(sendGetRequest, 1000)', 'setInterval(sendGetRequest, 1000);']
+    motifs: ['^setInterval\(\s*sendGetRequest\s*,\s*1000\s*\)\s*;?$']
+    solution: 'setInterval(sendGetRequest, 1000);'
+    explication: "On passe le NOM de la fonction, sans parenthèses : c'est setInterval qui l'appellera. Le délai est en millisecondes."
+
+  - id: t-saisie-masque
+    type: saisie
+    theme: masques
+    question: "Écris l'expression qui vaut true si le capteur haut est actif, en comparant à 0 avec !=."
+    placeholder: '(E1 …) != 0'
+    casse: true
+    reponses: ['(E1 & 0x20) != 0', '(E1 & 32) != 0', '(E1 & 0x20) !== 0', '(E1 & 32) !== 0']
+    motifs: ['^\(\s*E1\s*&\s*(0x20|32)\s*\)\s*!==?\s*0\s*;?$']
+    solution: '(E1 & 0x20) != 0'
+    explication: "Le capteur haut est b5 de E1, masque 0x20. Les parenthèses sont obligatoires : sans elles, != passe avant & et le test est faux."
+
+  - id: t-saisie-securite
+    type: saisie
+    theme: commandes
+    question: "Dans fermerBarriere, écris la condition du if qui interdit la fermeture (variables globales ouverte et voiture)."
+    placeholder: 'if (…)'
+    casse: true
+    reponses: ['ouverte && voiture', 'voiture && ouverte', '(ouverte && voiture)', 'if (ouverte && voiture)', 'if (voiture && ouverte)']
+    motifs: ['^(if\s*)?\(?\s*(ouverte\s*&&\s*voiture|voiture\s*&&\s*ouverte)\s*\)?\s*\{?$']
+    solution: 'if (ouverte && voiture)'
+    explication: "On refuse FB si la barrière est ouverte ET qu'une voiture est présente : alert(...) puis return, sans envoyer la commande."

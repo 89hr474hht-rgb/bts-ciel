@@ -1,0 +1,801 @@
+---
+titre: "Le CSS : la forme de la page"
+matiere: Informatique
+prof: de-cecco
+chapitre: 2
+date: 2026-10-02
+duree: 35 min
+resume: Relier une feuille de style à la page météo, viser les bons éléments, les placer avec la bonne unité, écrire les couleurs et ajouter des effets au survol.
+objectifs:
+  - Relier un fichier CSS à une page HTML avec la balise link et un chemin relatif
+  - Viser un élément avec un sélecteur de balise, de classe ou d'identifiant
+  - Placer un élément avec position, top et left, en choisissant la bonne unité (px, %, vw, vh…)
+  - Écrire une couleur par son nom, en hexadécimal, en rgb() et en rgba()
+  - Savoir quelle règle gagne quand deux règles se contredisent
+  - Ajouter des effets au survol avec hover, transition et transform
+tags: [css, web, côté client]
+tp: [2]
+fichiers:
+  - nom: Cours complet — original (PDF)
+    chemin: cours/de-cecco/02-css-cours.pdf
+    role: complet
+  - nom: Fiche de révision — original (PDF)
+    chemin: cours/de-cecco/02-css-fiche.pdf
+    role: resume
+---
+
+<Complet>
+
+Au TP1, tu as écrit le **fond** de la page météo de Chelles en HTML : un titre, une liste de grandeurs mesurées, trois images, une date et un commentaire. Au TP2, on ne touche presque plus au HTML : on écrit le **CSS**, la **forme**, c'est-à-dire les couleurs, les tailles et surtout les positions.
+
+C'est la deuxième marche du fil rouge (TP1 HTML, TP2 CSS, TP3 JavaScript, TP4 regex, mini-projet barrière en AJAX, TP6 PHP), et c'est cette page que le JavaScript rendra vivante au TP3. À la fin, tu sauras relier une feuille de style à une page, viser l'élément voulu, le placer avec la bonne unité, écrire une couleur en hexadécimal et ajouter des effets au passage de la souris.
+
+## Relier le CSS au HTML
+
+Le CSS est rangé dans un fichier à part, `meteo.css`. C'est le HTML qui indique au navigateur où le trouver, avec la balise `<link>` placée dans le `<head>`. L'attribut **`rel="stylesheet"`** dit « c'est une feuille de style » et l'attribut **`href`** donne le **chemin**. L'ordre des attributs n'a pas d'importance.
+
+Dans le dossier `www`, `meteo.html` est à la racine et le CSS dans `static/css/`. Un **chemin relatif** part du dossier du fichier HTML : `./static/css/meteo.css` (le `./` veut dire « ici », on peut l'omettre ; `../` remonte d'un dossier).
+
+Le sujet propose un chemin qui commence par `/` : c'est un **chemin absolu** depuis la racine du site. Il marche si un serveur web sert le dossier `www`, mais si tu ouvres la page par un double-clic (adresse en `file://`), `/` désigne la racine du disque et le CSS n'est pas trouvé. Le relatif marche dans les deux cas.
+
+La balise `<title>` donne le **titre de l'onglet** (et des favoris), pas un texte de la page. `<meta charset="UTF-8">` indique l'**encodage** du fichier : sans elle, les « é » et « à » peuvent s'afficher en caractères bizarres. Le `<head>` peut contenir bien d'autres choses, comme `<meta name="description" content="...">` ou `<script src="...">` (TP3). Enfin, `<HEAD>` vaut `<head>` : le HTML ignore la casse des balises.
+
+```html
+<head>
+    <title>LPO G. BACHELARD</title>
+    <meta charset="UTF-8">
+    <link href="./static/css/meteo.css" rel="stylesheet">
+</head>
+```
+
+Attention, un chemin écrit **dans** le CSS (une image de fond par exemple) part du fichier CSS. Depuis `static/css/meteo.css`, l'image de fond est donc en `../images/fond.jpg` :
+
+```css
+body {
+    background-image: url("../images/fond.jpg");
+}
+```
+
+L'aperçu ci-dessous charge le vrai `meteo.css` du TP2. Remplace `href` par `src`, ou écris un mauvais chemin (`static/meteo.css`) : le style disparaît, sans aucun message d'erreur.
+
+<Apercu titre="La page relie le vrai meteo.css du TP" dossier="tp/TP2/www" hauteur={240} code={`<link rel="stylesheet" href="./static/css/meteo.css">
+
+<h1>RELEVES SUR CHELLES</h1>
+<ul class="grandeurs-mesurees">
+  <li>TEMPERATURE : 30 °C</li>
+  <li>HYGROMETRIE : 50 %</li>
+  <li>PRESSION : 1009 mB</li>
+</ul>`} />
+
+<Retenir>
+`<link rel="stylesheet" href="chemin">` dans le `<head>`, avec un chemin **relatif** au fichier HTML. Dans le CSS, un `url()` part du fichier CSS.
+</Retenir>
+
+<Verifie question="Quel attribut de la balise link donne le chemin du fichier CSS ?">`href`.</Verifie>
+
+<Verifie question="Où l'utilisateur voit-il le texte de la balise title ?">Dans l'onglet (et les favoris), pas dans la page.</Verifie>
+
+<Verifie question="Pourquoi un chemin qui commence par « / » peut-il échouer quand on ouvre la page par un double-clic ?">En `file://`, `/` désigne la racine du disque, pas le dossier `www`.</Verifie>
+
+## La règle CSS et les sélecteurs
+
+Un fichier CSS est une suite de **règles**. Chaque règle commence par un **sélecteur**, qui dit quels éléments sont visés, puis des accolades contenant des **déclarations** : une **propriété**, deux-points, une **valeur**, un point-virgule. Les retraits ne servent qu'à te relire, et les commentaires s'écrivent entre `/*` et `*/`.
+
+Le `;` de la dernière déclaration est facultatif (un `text-align:center` sans `;` en fin de règle marche), mais mets-le toujours : le jour où tu ajoutes une ligne, l'oubli casse les deux.
+
+Il y a trois sélecteurs à connaître :
+
+- le sélecteur de **balise**, `h1`, vise toutes les balises de ce type ;
+- le sélecteur de **classe**, `.image2`, vise les éléments qui ont `class="image2"` ;
+- le sélecteur d'**identifiant**, `#titre`, vise l'élément qui a `id="titre"`.
+
+Une **classe** est réutilisable : plusieurs éléments peuvent la porter, et un élément peut en avoir plusieurs (`class="image zoom"`). Un **id** est **unique** dans la page (au TP3, `getElementById` s'en sert). Le sujet titre sa partie II.2 « Par identifiant » mais utilise `class` : en CSS, l'identifiant au sens strict, c'est l'`id`.
+
+Les noms de propriétés ne sont pas sensibles à la casse (le `Background-color` du sujet fonctionne, mais on écrit en minuscules). Les **noms de classes**, eux, le sont : `.Image2` ne trouve pas `class="image2"`.
+
+```css
+h1 {                          /* toutes les balises h1 */
+    background-color: #4682B4;
+}
+
+.grandeurs-mesurees {         /* les éléments qui ont class="grandeurs-mesurees" */
+    font-size: 20px;
+}
+```
+
+Essaie : enlève le point devant `.grandeurs-mesurees`, écris `.Grandeurs-mesurees` avec une majuscule, ou donne la classe au paragraphe du bas.
+
+<Apercu titre="Balise, classe, identifiant" hauteur={280} code={`<style>
+h1 {                    /* toutes les balises h1 */
+  color: white;
+  background-color: #4682B4;
+}
+
+.grandeurs-mesurees {   /* class="grandeurs-mesurees" */
+  font-size: 20px;
+}
+
+#titre {                /* id="titre" : un seul élément */
+  text-align: center;
+}
+</style>
+
+<h1 id="titre">RELEVES SUR CHELLES</h1>
+<h1>Un autre h1, sans id</h1>
+<ul class="grandeurs-mesurees">
+  <li>TEMPERATURE : 30 °C</li>
+  <li>HYGROMETRIE : 50 %</li>
+</ul>
+<p>Un paragraphe sans classe.</p>`} />
+
+<Verifie question="Comment s'écrit le sélecteur des éléments qui ont la classe « time » ?">`.time`.</Verifie>
+
+<Verifie question="Peut-on donner le même id à deux images ?">Non, un `id` est unique ; on utilise une classe.</Verifie>
+
+<Verifie question="Le navigateur accepte-t-il FONT-SIZE: 20px; ?">Oui, les noms de propriétés ignorent la casse (mais on écrit en minuscules).</Verifie>
+
+## Les propriétés du TP
+
+- **`color`** change la couleur du texte.
+- **`background-color`** change le fond de toute la boîte de l'élément, pas seulement derrière les lettres : un `<h1>` prend toute la largeur, d'où le bandeau bleu d'un bord à l'autre.
+- **`text-align`** (`left`, `center`, `right`) aligne le contenu à l'intérieur de l'élément ; il centre le texte du titre, il ne déplace pas le bandeau.
+- **`font-size`** fixe la taille des caractères.
+- **`width`** et **`height`** fixent la largeur et la hauteur. Avec `auto` (la valeur par défaut), le navigateur décide ; une image dont on ne donne que `width` garde ses proportions.
+- **`top`**, **`left`**, **`right`** et **`bottom`** donnent un décalage depuis un bord, mais ils n'ont **aucun effet** tant que l'élément est en `position: static`, la valeur par défaut.
+
+```css
+.grandeurs-mesurees {
+    position: relative;   /* sans cette ligne, top et left seraient ignorés */
+    top: 10vh;
+    left: 20vw;
+    font-size: 20px;
+}
+```
+
+<Retenir type="attention">
+`top`, `left`, `right` et `bottom` sont **ignorés** sans `position` (ou avec `position: static`).
+</Retenir>
+
+<Verifie question="Quelle propriété change la couleur des lettres, et laquelle change le fond ?">`color` pour les lettres, `background-color` pour le fond.</Verifie>
+
+<Verifie question="Que fait top: 50px; sur un élément sans position ?">Rien : en `static`, `top` est ignoré.</Verifie>
+
+## Le positionnement
+
+La propriété **`position`** dit comment l'élément est placé, donc par rapport à quoi `top` et `left` sont mesurés. Le sujet dit « par rapport à l'écran », ce qui n'est vrai que pour `fixed`.
+
+- Avec **`static`**, la valeur par défaut, l'élément suit le **flux normal** : les blocs s'empilent dans l'ordre du HTML et `top`/`left` sont ignorés.
+- Avec **`relative`**, l'élément est décalé par rapport à **sa propre place normale**, et cette place reste réservée : les voisins ne bougent pas. Le sujet écrit « relative aux autres », il faut plutôt dire « relative à lui-même ».
+- Avec **`absolute`**, l'élément **sort du flux** : les autres font comme s'il n'existait plus et prennent sa place. Il est placé par rapport au **premier parent positionné** (le plus proche ancêtre dont la `position` n'est pas `static`), ou par rapport à la page s'il n'y en a aucun, comme pour les images du TP. Dans le CSS de départ, `.image1` est en `absolute` sans `top` ni `left` : il reste où il était, mais ne prend plus de place, et ce qui suit peut se retrouver caché dessous.
+- Avec **`fixed`**, l'élément est placé par rapport à la **fenêtre** et ne bouge pas quand on fait défiler la page.
+- Avec **`sticky`**, il se comporte comme `relative` puis se **colle** quand il atteint le seuil donné (par exemple `top: 0`) ; sans seuil, il ne fait rien de spécial.
+
+| Valeur | Placé par rapport à | Garde sa place ? |
+|---|---|---|
+| `static` | flux normal, `top`/`left` ignorés | oui |
+| `relative` | sa propre place normale | oui |
+| `absolute` | premier parent positionné (sinon la page) | non |
+| `fixed` | la fenêtre, ne défile pas | non |
+| `sticky` | relative, puis collé au seuil | oui |
+
+Le sujet n'utilise qu'`absolute`, le plus simple : chaque élément est placé indépendamment des autres.
+
+```css
+.image3 {
+    position: absolute;
+    top: 60vh;
+    left: 70vw;
+}
+```
+
+Dans l'aperçu, passe `.rel` en `absolute` : la boîte 3 remonte et se glisse dessous. Enlève la ligne `position` de `.rel` : `top` et `left` n'ont plus d'effet.
+
+<Apercu titre="static, relative, absolute" hauteur={260} code={`<style>
+.boite {
+  width: 150px;
+  padding: 6px;
+  margin: 4px 0;
+  color: white;
+  background-color: #4682B4;
+}
+.rel {
+  position: relative;   /* décalée de sa place, qui reste réservée */
+  top: 15px;
+  left: 60px;
+  background-color: #e5484d;
+}
+.abs {
+  position: absolute;   /* hors du flux, placée par rapport à la page */
+  top: 10px;
+  right: 10px;
+  background-color: #30a46c;
+}
+</style>
+
+<div class="boite">1. static</div>
+<div class="boite rel">2. relative</div>
+<div class="boite">3. voisine</div>
+<div class="boite abs">4. absolute</div>
+<div class="boite">5. voisine</div>`} />
+
+Pour `fixed` et `sticky`, il faut faire défiler. Fais défiler le rendu ci-dessous, puis remplace `sticky` par `fixed`, puis par `static`.
+
+<Apercu titre="fixed et sticky : fais défiler le rendu" hauteur={240} code={`<style>
+h1 {
+  position: sticky;   /* essaie fixed, puis static */
+  top: 0;
+  margin: 0;
+  color: white;
+  background-color: #4682B4;
+  text-align: center;
+}
+p {
+  margin: 0;
+  padding: 18px 0;
+  border-bottom: 1px solid #ccc;
+}
+</style>
+
+<p>Un paragraphe avant le titre</p>
+<h1>RELEVES SUR CHELLES</h1>
+<p>TEMPERATURE : 30 °C</p>
+<p>HYGROMETRIE : 50 %</p>
+<p>PRESSION : 1009 mB</p>
+<p>QUALITE AIR : bonne</p>
+<p>Mesures effectuées le lundi 6 septembre 2022</p>
+<p>Fin de la page</p>`} />
+
+<Retenir>
+`relative` et `sticky` **gardent** leur place dans le flux ; `absolute` et `fixed` la **libèrent** (les voisins prennent leur place).
+</Retenir>
+
+<Verifie question="Quelle valeur garde l'élément visible pendant le défilement ?">`fixed` (ou `sticky` une fois collé).</Verifie>
+
+<Verifie question="Un élément absolute est dans une div en position: relative. Par rapport à quoi est-il placé ?">Par rapport à cette `<div>`, premier parent positionné.</Verifie>
+
+<Verifie question="Avec relative, la place d'origine reste-t-elle occupée ?">Oui, elle reste réservée.</Verifie>
+
+## Les unités
+
+- Le **`px`** est une unité **fixe**, quelle que soit la fenêtre.
+- Le **`%`** dépend du bloc qui contient l'élément, en général son parent : `width: 50%` fait la moitié de la largeur du parent.
+- **`vw`** et **`vh`** valent 1 % de la largeur et de la hauteur de la **fenêtre** ; **`vmin`** et **`vmax`** valent 1 % de la plus petite et de la plus grande des deux. Ce sont elles qui **s'adaptent** quand tu redimensionnes Firefox, d'où leur usage sur la page météo.
+- **`em`** et **`rem`** dépendent de la police. Pour `font-size`, `1.5em` vaut 1,5 fois la police du parent ; pour les autres propriétés (`width`...), `em` se calcule avec la police de l'élément lui-même. **`rem`** se calcule toujours avec la police de `<html>`, 16 px par défaut.
+
+| Unité | Vaut | S'adapte à la fenêtre ? |
+|---|---|---|
+| `px` | un pixel, taille fixe | non |
+| `%` | pourcentage du bloc parent | si le parent s'adapte |
+| `vw`, `vh` | 1 % de la largeur, de la hauteur de la fenêtre | oui |
+| `vmin`, `vmax` | 1 % de la plus petite, plus grande dimension | oui |
+| `em` | police du parent (ou de l'élément) | non |
+| `rem` | police de `<html>` | non |
+
+Pour la liste du TP, dans une fenêtre de 1200 × 800 px, `top: 10vh` donne 80 px et `left: 20vw` donne 240 px ; à 600 px de large, `left` tombe à 120 px.
+
+Dans l'aperçu, la « fenêtre » est le cadre du rendu : redimensionne la fenêtre du navigateur et regarde quelles largeurs changent. Change aussi les valeurs (`30vw`, `20vmax`, `5rem`…).
+
+<Apercu titre="px, %, vw, vmin, rem" hauteur={300} code={`<style>
+.b {
+  box-sizing: border-box;
+  margin: 6px 0;
+  padding: 2px 8px;
+  white-space: nowrap;
+  color: white;
+  background-color: #4682B4;
+}
+.parent { width: 300px; outline: 2px dashed #4682B4; }
+.px   { width: 200px; }
+.pc   { width: 50%; }      /* 50 % du parent (300px) */
+.vw   { width: 50vw; }
+.vmin { width: 50vmin; }
+.rem  { width: 10rem; }
+</style>
+
+<p id="taille"></p>
+<div class="b px" data-r="200px"></div>
+<div class="parent"><div class="b pc" data-r="50%"></div></div>
+<div class="b vw" data-r="50vw"></div>
+<div class="b vmin" data-r="50vmin"></div>
+<div class="b rem" data-r="10rem"></div>
+
+<script>
+function maj() {
+  document.getElementById('taille').textContent =
+    'Fenêtre : ' + innerWidth + ' × ' + innerHeight + ' px';
+  document.querySelectorAll('.b').forEach(function (b) {
+    b.textContent = b.dataset.r + ' = ' + Math.round(b.getBoundingClientRect().width) + ' px';
+  });
+}
+addEventListener('resize', maj);
+maj();
+</script>`} />
+
+<Verifie question="Fenêtre de 1000 × 500 px : combien valent 30vw, 30vh et 30vmin ?">300 px, 150 px et 150 px (30 % de 500, la plus petite dimension).</Verifie>
+
+<Verifie question="La police de html est à 16 px : combien vaut 2rem ?">32 px.</Verifie>
+
+## Les couleurs
+
+La première écriture est le **nom**, en **anglais** : `white`, `red`, `blue` (le « bleu » du sujet n'existe pas en CSS). Il n'y en a qu'environ 140 ; le bleu acier du sujet s'appelle `steelblue`.
+
+La deuxième est le code **hexadécimal** `#RRGGBB` : une paire pour le rouge, une pour le vert, une pour le bleu. Une paire va de `00` à `FF`, soit de 0 à 255 : un **octet**. Trois octets donnent 256 × 256 × 256 = 16 777 216 couleurs.
+
+Pour convertir une paire, on fait premier chiffre × 16 + second chiffre, avec A=10 jusqu'à F=15. Pour `#4682B4` :
+
+| Paire | Calcul | Décimal |
+|---|---|---|
+| `46` (rouge) | 4 × 16 + 6 | 70 |
+| `82` (vert) | 8 × 16 + 2 | 130 |
+| `B4` (bleu) | 11 × 16 + 4 | 180 |
+
+La forme courte `#fff` vaut `#ffffff`.
+
+La troisième est **`rgb()`** avec les composantes en décimal : `rgb(70, 130, 180)` est exactement `#4682B4`. **`rgba()`** ajoute l'**alpha**, la **transparence**, de 0 (invisible) à 1 (opaque) : `rgba(0, 255, 0, 0.5)` est un vert à travers lequel on voit à moitié le fond. La propriété `opacity`, elle, rend transparent tout l'élément, texte compris.
+
+```css
+h1 {
+    color: white;                  /* nom */
+    background-color: #4682B4;     /* = rgb(70, 130, 180) */
+}
+```
+
+Les quatre premières cases ont la même couleur écrite de quatre façons. Compare `rgba` (seul le fond est transparent) et `opacity` (le texte aussi), puis choisis une couleur pour voir sa conversion.
+
+<Apercu titre="Nom, hexa, rgb, rgba" dossier="tp/TP2/www" hauteur={320} code={`<style>
+body { background-image: url("static/images/fond.jpg"); }
+.c {
+  display: inline-block;
+  width: 45%;
+  margin: 3px 1%;
+  padding: 8px;
+  color: white;
+  font-family: monospace;
+}
+.nom  { background-color: steelblue; }
+.hexa { background-color: #4682B4; }
+.rgb  { background-color: rgb(70, 130, 180); }
+.court { background-color: #f80; }
+.rgba { background-color: rgba(70, 130, 180, 0.5); }
+.opa  { background-color: #4682B4; opacity: 0.5; }
+.conv { background-color: white; padding: 6px; }
+</style>
+
+<div class="c nom">steelblue</div>
+<div class="c hexa">#4682B4</div>
+<div class="c rgb">rgb(70, 130, 180)</div>
+<div class="c court">#f80 = #ff8800</div>
+<div class="c rgba">rgba(..., 0.5)</div>
+<div class="c opa">opacity: 0.5</div>
+
+<p class="conv">
+  Choisis une couleur : <input type="color" id="choix" value="#4682b4">
+  <b id="res"></b>
+</p>
+
+<script>
+var choix = document.getElementById('choix');
+function conv() {
+  var h = choix.value;   // ex. #4682b4
+  var r = parseInt(h.slice(1, 3), 16);
+  var g = parseInt(h.slice(3, 5), 16);
+  var b = parseInt(h.slice(5, 7), 16);
+  document.getElementById('res').textContent =
+    h.toUpperCase() + ' = rgb(' + r + ', ' + g + ', ' + b + ')';
+}
+choix.addEventListener('input', conv);
+conv();
+</script>`} />
+
+<Retenir>
+`#RRGGBB` : trois octets (rouge, vert, bleu) de `00` à `FF`, soit 0 à 255. Paire → décimal : premier chiffre × 16 + second (A=10 … F=15). Dans `rgba()`, le `a` va de 0 (transparent) à 1 (opaque).
+</Retenir>
+
+<Verifie question="Convertis #FF8000 en rgb().">FF = 255, 80 = 128, 00 = 0 : `rgb(255, 128, 0)`, un orange.</Verifie>
+
+<Verifie question="Que donne rgba(0, 0, 0, 0) ?">Une couleur totalement transparente (alpha à 0).</Verifie>
+
+## La cascade
+
+Quand deux règles donnent des valeurs différentes à la même propriété d'un même élément, le navigateur regarde d'abord la **spécificité** : un **id** bat une **classe**, qui bat une **balise**. Une pseudo-classe comme `:hover` compte comme une classe, donc `h1:hover` bat `h1`. À spécificité égale, la **dernière règle écrite** gagne. Les propriétés qui ne sont pas en conflit s'additionnent.
+
+```css
+#mairie { width: 300px; }          /* id : le plus fort, même écrit en premier */
+.image2 { width: 200px; }          /* classe */
+img     { width: 100px; }          /* balise : le plus faible */
+```
+
+Avec `<img class="image2" id="mairie">`, l'image fait 300 px de large. Dans l'aperçu, la première image a l'id et la classe, la deuxième seulement la classe, la troisième rien. Change l'ordre des règles : le résultat ne bouge pas, la spécificité passe avant l'ordre.
+
+<Apercu titre="Qui gagne ?" dossier="tp/TP2/www" hauteur={260} code={`<style>
+#mairie { width: 300px; }   /* id */
+.image2 { width: 200px; }   /* classe */
+img     { width: 100px; }   /* balise */
+</style>
+
+<img class="image2" id="mairie" src="static/images/mairie_chelles.png" alt="Mairie (id + classe)">
+<img class="image2" src="static/images/mairie_chelles.png" alt="Mairie (classe)">
+<img src="static/images/mairie_chelles.png" alt="Mairie (balise)">`} />
+
+<Retenir>
+**id > classe (et `:hover`) > balise.** À spécificité égale, la **dernière** règle écrite gagne.
+</Retenir>
+
+<Verifie question="p { color: red; } puis, plus bas, p { color: green; } : quelle couleur ?">Vert : même spécificité, la dernière gagne.</Verifie>
+
+<Verifie question="Pourquoi h1:hover l'emporte-t-il sur h1, même écrit avant ?">`:hover` compte comme une classe, et la spécificité passe avant l'ordre.</Verifie>
+
+## Les effets au survol de la souris
+
+### La pseudo-classe hover
+
+La **pseudo-classe** `:hover` s'applique seulement pendant que la souris est sur l'élément. Dans la règle `:hover`, on écrit uniquement ce qui **change** ; le reste vient de la règle normale.
+
+Le sujet demande un titre blanc sur bleu acier, et l'**inverse** au survol. Une erreur fréquente : écrire dans `h1:hover` exactement les couleurs de `h1`, en comprenant « inversement » comme « inchangé ». Le survol ne change alors rien : un `:hover` qui répète les mêmes valeurs ne sert à rien. Autre erreur : si `text-align: center` n'est que dans le `:hover`, le titre saute au centre au survol. Le centrage va dans la règle normale.
+
+```css
+h1 {
+    color: white;
+    background-color: #4682B4;
+    text-align: center;
+}
+
+h1:hover {
+    color: #4682B4;
+    background-color: white;
+}
+```
+
+<Verifie question="Faut-il recopier dans :hover toutes les propriétés de la règle normale ?">Non, seulement ce qui change.</Verifie>
+
+<Verifie question="Quelles valeurs échange-t-on pour inverser le titre ?">Les valeurs de `color` et de `background-color`.</Verifie>
+
+### Transition et transform
+
+**`transition`** fait passer en douceur de l'ancienne valeur à la nouvelle. On lui donne la **propriété** à animer, une **durée**, et si on veut une courbe de vitesse (`ease-out` ralentit à la fin). Petite précision sur le sujet : sans propriété, la transition s'applique à tout (`all`) ; seule la durée est indispensable. La transition va dans la **règle normale** pour jouer dans les deux sens ; placée dans `:hover`, le zoom est doux à l'aller mais l'image revient d'un coup.
+
+**`transform`** déforme l'élément sans pousser ses voisins :
+
+- `scale(1.2)` agrandit de 20 % ;
+- `rotate(45deg)` fait tourner ;
+- `translate(20px, 10px)` déplace.
+
+Pour combiner, on écrit tout dans une seule déclaration (`transform: scale(1.2) rotate(5deg);`), car une deuxième déclaration `transform` remplace la première.
+
+```css
+.image2 {
+    position: absolute;
+    top: 10vh;
+    transition: transform 0.5s ease-out;   /* quoi, combien de temps, comment */
+}
+
+.image2:hover {
+    transform: scale(1.2);                 /* zoom de 20 % */
+}
+```
+
+Passe la souris sur le titre et sur les deux images. La mairie a sa `transition` dans la règle normale ; la carte de France ne l'a que dans `:hover` : compare les retours. Essaie aussi `rotate(10deg)`, ou `scale(1.2) rotate(10deg)`.
+
+<Apercu titre="Survol, transition et transform" dossier="tp/TP2/www" hauteur={300} code={`<style>
+h1 {
+  color: white;
+  background-color: #4682B4;
+  text-align: center;
+}
+h1:hover {                 /* seulement ce qui change */
+  color: #4682B4;
+  background-color: white;
+}
+
+.image2 {
+  margin: 20px;
+  transition: transform 0.5s ease-out;   /* dans la règle normale */
+}
+.image2:hover {
+  transform: scale(1.2);
+}
+
+.image3 {
+  margin: 20px;
+}
+.image3:hover {
+  transition: transform 0.5s ease-out;   /* piège : seulement dans :hover */
+  transform: scale(1.2);
+}
+</style>
+
+<h1>RELEVES SUR CHELLES</h1>
+<img class="image2" src="static/images/mairie_chelles.png" alt="Mairie de Chelles">
+<img class="image3" src="static/images/france.jpg" alt="France">`} />
+
+<Retenir>
+Le `:hover` ne contient que ce qui **change**. La `transition` va dans la règle **normale**. Plusieurs transformations s'écrivent dans **une seule** déclaration `transform`.
+</Retenir>
+
+<Verifie question="Dans quelle règle place-t-on transition, et pourquoi ?">Dans la règle normale, pour qu'elle joue aussi au retour.</Verifie>
+
+<Verifie question="Quelle fonction de transform fait tourner une image ?">`rotate()`.</Verifie>
+
+## Plus loin, les animations
+
+Une transition a besoin d'un déclencheur et va d'un état A à un état B. Une **animation**, vue au TP3, démarre seule au chargement et peut avoir plusieurs étapes. On décrit les étapes dans un bloc **`@keyframes`** nommé, avec `from`, `to` ou des pourcentages, puis on relie l'élément avec **`animation-name`** (le même nom, sinon rien ne se passe) et **`animation-duration`**. `animation-iteration-count: infinite;` la fait tourner en boucle.
+
+```css
+@keyframes arrivee {
+    from { left: -20vw; }
+    to   { left: 70vw; }
+}
+
+.image1 {
+    position: absolute;          /* indispensable pour que left agisse */
+    top: 10vh;
+    left: 70vw;                  /* position finale, gardée après l'animation */
+    animation-name: arrivee;
+    animation-duration: 2s;
+}
+```
+
+Modifie le code pour relancer l'animation. Enlève les `/*` et `*/` autour de la dernière ligne pour la faire tourner en boucle, ou change le nom dans `animation-name` : plus rien ne bouge.
+
+<Apercu titre="Le logo arrive de la gauche" dossier="tp/TP2/www" hauteur={220} code={`<style>
+@keyframes arrivee {
+  from { left: -20vw; }
+  to   { left: 70vw; }
+}
+
+.image1 {
+  position: absolute;   /* indispensable pour que left agisse */
+  top: 10vh;
+  left: 70vw;           /* position finale */
+  width: 25vw;
+  animation-name: arrivee;
+  animation-duration: 2s;
+  /* animation-iteration-count: infinite; */
+}
+</style>
+
+<img class="image1" src="static/images/logo.gif" alt="logo">`} />
+
+<Verifie question="Quelle différence principale entre une transition et une animation ?">La transition attend un déclencheur et va de A à B ; l'animation démarre seule, peut avoir plusieurs étapes et se répéter.</Verifie>
+
+<Verifie question="Quel mot doit être identique dans @keyframes et animation-name ?">Le nom de l'animation.</Verifie>
+
+## Le TP question par question
+
+**I.1 : Ajouter la balise de lien avec le CSS, avec le chemin exact.**
+Dans le `<head>` : `<link rel="stylesheet" href="./static/css/meteo.css">`, chemin relatif à `meteo.html`.
+
+**I.2 : Rôle de `<title>` ?**
+Elle donne le titre affiché dans l'onglet, les favoris et les résultats de recherche, pas dans la page.
+
+**I.2 : Rôle de `<meta charset="UTF-8">` ?**
+Elle indique que le fichier est encodé en UTF-8, pour que les accents s'affichent correctement.
+
+**I.2 : Les autres éléments de l'en-tête.**
+Exemples : `<meta name="description">`, `<meta name="viewport">`, `<link rel="icon">`, `<script>`, `<style>`. Attention, `href` n'est pas un élément mais un **attribut** de `<link>`, et la description se fait avec `<meta name="description" content="...">`, pas avec `meta charset`.
+
+**II.3 : Ajouter les classes et observer.**
+`class="image1"` à `"image3"` sur les images, `class="grandeurs-mesurees"` sur le `<ul>`, `class="time"` sur la date (le HTML du TP utilise `date`, ce qui marche si le CSS utilise le même nom). Les éléments en `absolute` sortent du flux et se superposent, d'où le texte qui semble disparaître.
+
+**II.4 : Positionner les éléments.**
+Pour chaque classe : `position: absolute`, puis `top` et `left` en `vh` et `vw` pour suivre la taille de la fenêtre. Sans oublier `.image3`, la date et le commentaire, qui ont aussi besoin de leur règle.
+
+**II.4 : Possibilités pour `position` ?**
+`static` (flux normal), `relative` (décalé de sa place normale, qui reste réservée), `absolute` (hors flux, par rapport au premier parent positionné), `fixed` (par rapport à la fenêtre), `sticky` (relative puis collé à un seuil).
+
+**III.1 : Les trois écritures d'une couleur, et le titre.**
+Un nom anglais ; `#RRGGBB` où chaque paire hexa code une composante de 0 à 255 ; `rgb(r, g, b)` en décimal, et `rgba` avec une transparence (l'alpha) de 0 à 1. Titre : `color: white; background-color: #4682B4;`.
+
+**III.2.1 : Titre inversé au survol.**
+`h1:hover { color: #4682B4; background-color: white; }`, et surtout pas les mêmes couleurs que `h1`.
+
+**III.2.2 : Zoom sur la mairie.**
+`transition: transform 0.5s;` dans `.image2` et `transform: scale(1.2);` dans `.image2:hover`.
+
+Voici la page météo du TP avec une feuille de style complète (une solution possible pour les positions de la date et du commentaire). Redimensionne la fenêtre : tout se replace, grâce aux `vw` et `vh`.
+
+<Apercu titre="La page météo du TP2, stylée" dossier="tp/TP2/www" hauteur={440} code={`<style>
+h1 {
+  color: white;
+  background-color: #4682B4;
+  text-align: center;
+}
+h1:hover {
+  color: #4682B4;
+  background-color: white;
+}
+.grandeurs-mesurees {
+  position: relative;
+  top: 10vh;
+  left: 20vw;
+  font-size: 20px;
+}
+.image1 {
+  position: absolute;
+  top: 10vh;
+  left: 70vw;
+  width: 25vw;
+}
+.image2 {
+  position: absolute;
+  top: 10vh;
+  transition: transform 0.5s ease-out;
+}
+.image2:hover {
+  transform: scale(1.2);
+}
+.image3 {
+  position: absolute;
+  top: 60vh;
+  left: 70vw;
+}
+.date {
+  position: absolute;
+  top: 70vh;
+  left: 5vw;
+}
+.commentaire {
+  position: absolute;
+  top: 90vh;
+  left: 5vw;
+}
+</style>
+
+<body background="./static/images/fond.jpg">
+  <h1>RELEVES SUR CHELLES</h1>
+  <ul class="grandeurs-mesurees">
+    <li>TEMPERATURE : 30 °C</li>
+    <li>HYGROMETRIE : 50 %</li>
+    <li>PRESSION : 1009 mB</li>
+    <li>QUALITE AIR : <progress value="60" max="100"></progress></li>
+  </ul>
+  <img class="image1" src="./static/images/logo.gif" alt="logo">
+  <a href="https://www.chelles.fr/" target="_blank"><img class="image2" src="./static/images/mairie_chelles.png" alt="Mairie de Chelles"></a>
+  <a href="https://meteofrance.com/" target="_blank"><img class="image3" src="./static/images/france.jpg" alt="France"></a>
+  <div class="date">
+    <p>Mesures effectuées le :</p>
+    <p>lundi 6 septembre 2022 à 13h05</p>
+  </div>
+  <div class="commentaire">
+    <p><i>LPO G. BACHELARD - CHELLES - FRANCE</i></p>
+  </div>
+</body>`} />
+
+## Les pièges
+
+<Retenir type="attention" titre="Le point oublié">
+
+```css
+image2 { position: absolute; }
+```
+
+Sans le point, le navigateur cherche une balise `<image2>`. Pour une classe : `.image2`.
+
+</Retenir>
+
+<Retenir type="attention" titre="Un survol qui ne change rien">
+
+```css
+h1:hover { color: white; background-color: #4682B4; }   /* mêmes valeurs que h1 */
+```
+
+Le survol ne change rien. Pour inverser : `h1:hover { color: #4682B4; background-color: white; }`.
+
+</Retenir>
+
+<Retenir type="attention" titre="top et left sans position">
+
+```css
+.commentaire { top: 90vh; left: 5vw; }
+```
+
+Sans `position`, l'élément est `static` et `top`/`left` sont ignorés : ajoute `position: absolute;`.
+
+</Retenir>
+
+<Retenir type="attention" titre="La transition dans le hover">
+
+```css
+.image2:hover { transition: transform 0.5s; transform: scale(1.2); }
+```
+
+Le zoom est doux à l'aller mais brutal au retour : la `transition` va dans `.image2`.
+
+</Retenir>
+
+<Retenir type="attention" titre="Deux transform">
+
+```css
+.image2:hover { transform: scale(1.2); transform: rotate(10deg); }
+```
+
+La seconde remplace la première, l'image ne grossit pas : `transform: scale(1.2) rotate(10deg);`.
+
+</Retenir>
+
+<Retenir type="attention" titre="Couleur invalide">
+
+```css
+h1 { color: bleu; background-color: #4682B; }
+```
+
+Les noms sont en anglais (`blue`) et un code hexa a 3 ou 6 chiffres (`#4682B4`). Une valeur invalide est ignorée sans message : l'inspecteur du navigateur (F12) signale les déclarations rejetées.
+
+</Retenir>
+
+</Complet>
+
+<Resume>
+
+Le HTML décrit le **fond** de la page, le CSS décrit la **forme** : couleurs, tailles, positions. Une règle CSS vise des éléments avec un **sélecteur** et leur applique des **déclarations** `propriété: valeur;`. Tout le TP consiste à viser le bon élément, le placer avec la bonne unité et ajouter des effets au survol.
+
+## Lier le CSS
+
+Dans le `<head>`, avec un chemin **relatif** au fichier HTML. Un chemin qui commence par `/` part de la racine du site (ou du disque en `file://`). Dans un fichier CSS, un `url()` part du fichier CSS.
+
+```html
+<title>LPO G. BACHELARD</title>          <!-- titre de l'onglet -->
+<meta charset="UTF-8">                   <!-- encodage : accents corrects -->
+<link rel="stylesheet" href="./static/css/meteo.css">
+```
+
+## Sélecteurs et priorité
+
+- `h1` vise une balise, `.image2` une classe (`class="image2"`, réutilisable), `#titre` un id (`id="titre"`, **unique** dans la page). Les noms de classes sont sensibles à la casse.
+- **Priorité (cascade)** : id > classe (et `:hover`) > balise. À égalité, la **dernière** règle écrite gagne.
+
+## Position
+
+`top`, `left`, `right`, `bottom` ne marchent que si `position` n'est pas `static`.
+
+| Valeur | Placé par rapport à | Garde sa place ? |
+|---|---|---|
+| `static` (défaut) | flux normal, `top`/`left` ignorés | oui |
+| `relative` | sa propre place normale | oui |
+| `absolute` | premier parent positionné, sinon la page | non |
+| `fixed` | la fenêtre, ne défile pas | non |
+| `sticky` | relative, puis collé au seuil (`top: 0`) | oui |
+
+## Unités
+
+- `px` fixe. `%` du parent.
+- `vw`/`vh` : 1 % de la largeur/hauteur de la **fenêtre** ; `vmin`/`vmax` : 1 % de la plus petite/grande dimension. Ce sont elles qui **s'adaptent** au redimensionnement.
+- `em` : police du parent (pour `font-size`) ; `rem` : police de `<html>` (16 px par défaut).
+
+## Couleurs
+
+- Nom anglais (`white`, `blue`, `steelblue`).
+- Hexa `#RRGGBB` : chaque paire = un octet de 0 à 255 (premier chiffre × 16 + second, A=10 ... F=15). `#4682B4` = `rgb(70, 130, 180)`.
+- `rgba(r, g, b, a)` : `a` de 0 (transparent) à 1 (opaque).
+
+## Survol, transition, transform
+
+Le `:hover` ne contient que ce qui change. La `transition` (propriété + durée) va dans la règle **normale** pour jouer dans les deux sens. `transform` : `scale(1.2)`, `rotate(45deg)`, `translate(20px, 10px)`, à combiner dans une seule déclaration.
+
+```css
+h1       { color: white; background-color: #4682B4; text-align: center; }
+h1:hover { color: #4682B4; background-color: white; }   /* inversion */
+
+.image2       { position: absolute; top: 10vh; transition: transform 0.5s; }
+.image2:hover { transform: scale(1.2); }                 /* zoom 20 % */
+```
+
+## Animation (TP3)
+
+Démarre seule, plusieurs étapes possibles. Même nom dans `@keyframes` et `animation-name`.
+
+```css
+@keyframes arrivee { from { left: -20vw; } to { left: 70vw; } }
+.image1 { position: absolute; left: 70vw; animation-name: arrivee; animation-duration: 2s; }
+```
+
+## Les pièges
+
+- Ne pas écrire `image2 { }` pour une classe : écrire `.image2 { }`.
+- Ne pas recopier les mêmes couleurs dans `h1:hover` : échanger `color` et `background-color`.
+- Ne pas mettre `top`/`left` sans `position` : ajouter `position: absolute;`.
+- Ne pas mettre la `transition` seulement dans `:hover` : la mettre dans la règle normale.
+- Ne pas écrire `color: bleu;` ni `#4682B` : écrire `blue` et 3 ou 6 chiffres hexa.
+- Ne pas oublier le `;` après `position: absolute` (la ligne suivante serait perdue aussi) : finir chaque déclaration par `;`.
+
+</Resume>

@@ -1,0 +1,332 @@
+# Quiz du cours « PHP : traiter un formulaire » (de-cecco-06-php-formulaires)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des réponses à taper
+cours: de-cecco-06-php-formulaires
+
+themes:
+  serveur: { titre: Pourquoi un serveur web, ancre: pourquoi-un-serveur-web }
+  syntaxe: { titre: La syntaxe PHP de base, ancre: la-syntaxe-php-de-base }
+  formulaire: { titre: Le formulaire HTML et valider(), ancre: le-formulaire-html }
+  get-post: { titre: Les méthodes GET et POST, ancre: les-méthodes-get-et-post }
+  login: { titre: Vérifier le login (login.php et header), ancre: vérifier-le-login-ligne-par-ligne }
+  compte: { titre: Créer un compte, ancre: créer-un-compte }
+  securite: { titre: Sessions et sécurité, ancre: la-sécurité }
+
+quiz:
+  - id: q-serveur
+    type: qcm
+    theme: serveur
+    question: "Où s'exécute le code PHP d'une page ?"
+    choix:
+      - Dans le navigateur du visiteur
+      - Sur le serveur, qui n'envoie que le résultat (du HTML)
+      - Dans le navigateur, mais seulement après le HTML
+      - Sur le serveur, qui envoie le code PHP au navigateur
+    reponse: 1
+    explication: "Le serveur exécute ce qui est entre <?php et ?> et n'envoie que le résultat. Le client ne voit jamais le code PHP, même avec Ctrl+U."
+
+  - id: q-defaut
+    type: qcm
+    theme: serveur
+    question: "On tape localhost:8888 sans nom de fichier. Quelle page le serveur envoie-t-il ?"
+    choix: [meteo.php, login.php, index.php, logins.txt]
+    reponse: 2
+    explication: "Quand on demande un dossier, le serveur envoie sa page par défaut, index.php. C'est pour ça que la page de connexion s'appelle index.php."
+
+  - id: q-apostrophes
+    type: qcm
+    theme: syntaxe
+    question: "Avec $nom = \"Jean\";, qu'affiche echo 'Bonjour $nom'; ?"
+    choix: ['Bonjour Jean', 'Bonjour $nom', 'Bonjour', 'Une erreur']
+    reponse: 1
+    explication: "Entre apostrophes, PHP ne remplace rien : '$nom' reste le texte $nom. Il faut des guillemets doubles pour obtenir Bonjour Jean."
+
+  - id: q-name
+    type: qcm
+    theme: formulaire
+    question: "Quel attribut d'un <input> donne la clé de la case dans $_POST ?"
+    choix: [id, name, value, for]
+    reponse: 1
+    explication: "C'est name qui compte pour PHP : name=\"login\" donne $_POST[\"login\"]. L'id sert au CSS, au JavaScript et au label."
+
+  - id: q-post-chiffre
+    type: qcm
+    theme: get-post
+    question: "Avec la méthode POST, le mot de passe est…"
+    choix:
+      - Chiffré, donc illisible sur le réseau
+      - Dans l'adresse, après le ?
+      - Dans le corps de la requête, mais pas chiffré
+      - Stocké dans un cookie
+    reponse: 2
+    explication: "POST met les données dans le corps de la requête : elles ne sont ni dans l'adresse ni dans l'historique, mais pas chiffrées. Seul HTTPS chiffre."
+
+  - id: q-get-adresse
+    type: qcm
+    theme: get-post
+    question: "Le formulaire (login, pwd) est envoyé en GET vers login.php. Quelle adresse voit-on ?"
+    choix:
+      - 'login.php?login=Jean&pwd=123'
+      - 'login.php&login=Jean?pwd=123'
+      - 'login.php/login/Jean/pwd/123'
+      - 'login.php (les données ne sont pas dans l''adresse)'
+    reponse: 0
+    explication: "Avec GET, le ? ouvre les paramètres et & les sépare, en nom=valeur. Le mot de passe est donc visible."
+
+  - id: q-strcmp
+    type: qcm
+    theme: login
+    question: "Que renvoie strcmp(\"abc\", \"abc\") ?"
+    choix: ['true', '1', '0', '-1']
+    reponse: 2
+    explication: "strcmp renvoie 0 quand les deux chaînes sont identiques. D'où le test strcmp(...) == 0."
+
+  - id: q-trim
+    type: qcm
+    theme: login
+    question: "Pourquoi login.php applique-t-il trim sur $logs[1] ?"
+    choix:
+      - Pour mettre le mot de passe en minuscules
+      - Pour enlever le retour à la ligne \n collé au mot de passe
+      - Pour couper la ligne à l'espace
+      - Pour chiffrer le mot de passe
+    reponse: 1
+    explication: "file() garde le \\n de chaque ligne : explode donne \"123\\n\". Sans trim, \"123\\n\" ne serait jamais égal à la saisie \"123\"."
+
+  - id: q-mode-a
+    type: qcm
+    theme: compte
+    question: "Pour ajouter un compte à la fin de logins.txt sans effacer les autres, quel mode de fopen faut-il ?"
+    choix: ['"r"', '"w"', '"a"', '"x"']
+    reponse: 2
+    explication: "\"a\" ajoute à la fin. \"w\" vide d'abord le fichier : tous les comptes disparaîtraient. \"r\" est en lecture seule."
+
+  - id: q-xss
+    type: qcm
+    theme: securite
+    question: "meteo.php affiche $_GET[\"user\"] tel quel. Quelle fonction évite la faille XSS ?"
+    choix: [htmlspecialchars, trim, strcmp, password_hash]
+    reponse: 0
+    explication: "htmlspecialchars transforme <, >, & et les guillemets en codes HTML (&lt;…) : le texte s'affiche sans s'exécuter."
+
+test:
+  - id: t-serveur
+    type: saisie
+    theme: serveur
+    question: "Tu es dans le dossier www. Tape la commande qui lance le mini serveur PHP sur le port 8888 de ton ordinateur."
+    placeholder: 'php …'
+    casse: true
+    reponses: ['php -S localhost:8888', 'php -S 127.0.0.1:8888']
+    motifs:
+      - '^php\s+-S\s+(localhost|127\.0\.0\.1):8888$'
+    solution: 'php -S localhost:8888'
+    explication: "-S (S majuscule) lance le mini serveur intégré. localhost veut dire « mon ordinateur », 8888 est le port. Ctrl+C l'arrête."
+
+  - id: t-post-login
+    type: saisie
+    theme: get-post
+    question: "Le champ <input name=\"login\" id=\"identifiant\"> est envoyé en POST. Écris la case PHP qui contient ce qui a été tapé."
+    placeholder: '$_…'
+    casse: true
+    reponses: ['$_POST["login"]', '$_POST["login"];']
+    motifs:
+      - '^\$_POST\[\s*["'']login["'']\s*\]\s*;?$'
+    solution: '$_POST["login"]'
+    explication: "Données en POST : superglobale $_POST (en majuscules). La clé est la valeur de name, pas de l'id."
+
+  - id: t-form
+    type: saisie
+    theme: formulaire
+    question: "Écris la balise ouvrante <form> qui envoie les données en POST au fichier login.php."
+    placeholder: '<form …>'
+    reponses:
+      - '<form method="POST" action="login.php">'
+      - '<form action="login.php" method="POST">'
+    motifs:
+      - '^<form\s+(?=[^>]*\bmethod\s*=\s*["'']?post["'']?[\s>])(?=[^>]*\baction\s*=\s*["'']?(\./)?login\.php["'']?[\s>])[^>]*>$'
+    solution: '<form method="POST" action="login.php">'
+    explication: "action donne le fichier qui traite les données, method la façon de les envoyer. L'ordre des attributs n'a pas d'importance."
+
+  - id: t-header
+    type: saisie
+    theme: login
+    question: "Écris la ligne PHP qui redirige le navigateur vers meteo.php."
+    placeholder: 'header(…);'
+    reponses:
+      - "header('location: meteo.php');"
+      - "header('Location: meteo.php');"
+      - "header('location: meteo.php')"
+    motifs:
+      - '^header\s*\(\s*["'']location\s*:\s*meteo\.php["'']\s*\)\s*;?$'
+    solution: "header('location: meteo.php');"
+    explication: "header ajoute à la réponse l'en-tête HTTP Location, qui dit au navigateur d'aller sur meteo.php. Le nom de l'en-tête ignore les majuscules."
+
+  - id: t-explode
+    type: saisie
+    theme: login
+    question: "Écris la ligne qui coupe la ligne $d à chaque espace et range le résultat dans $logs."
+    placeholder: '$logs = …;'
+    reponses:
+      - '$logs = explode(" ", $d);'
+      - '$logs = explode(" ",$d);'
+    motifs:
+      - '^\$logs\s*=\s*explode\s*\(\s*["''] ["'']\s*,\s*\$d\s*\)\s*;?$'
+    solution: '$logs = explode(" ", $d);'
+    explication: "explode(séparateur, chaîne) coupe la chaîne, comme split en JS : \"Jean 123\\n\" devient [\"Jean\", \"123\\n\"]."
+
+  - id: t-fopen
+    type: saisie
+    theme: compte
+    question: "Écris la ligne qui ouvre logins.txt pour AJOUTER un compte à la fin, et range la poignée dans $fich."
+    placeholder: '$fich = …;'
+    reponses:
+      - '$fich = fopen("logins.txt", "a");'
+      - '$fich = fopen("logins.txt","a");'
+    motifs:
+      - '^\$fich\s*=\s*fopen\s*\(\s*["'']logins\.txt["'']\s*,\s*["'']a["'']\s*\)\s*;?$'
+    solution: '$fich = fopen("logins.txt", "a");'
+    explication: "Le mode \"a\" écrit à la fin sans rien effacer (et crée le fichier s'il manque). Avec \"w\", le fichier serait vidé."
+
+  - id: t-explode-trim
+    type: qcm
+    theme: login
+    question: "Que vaut $logs[1] après ces deux lignes ?"
+    code: |-
+      $d = "Jacques 456\n";
+      $logs = explode(" ", $d);
+    choix: ['"Jacques"', '"456"', '"456\n" (avec le retour à la ligne)', '" 456"']
+    reponse: 2
+    explication: "explode coupe à l'espace sans rien nettoyer : le \\n reste collé au mot de passe. C'est pour ça que login.php fait ensuite trim($logs[1])."
+
+  - id: t-strlen
+    type: qcm
+    theme: syntaxe
+    question: "Qu'affiche ce code ?"
+    code: |-
+      <?php
+      $x = "Paul 789\n";
+      $t = explode(" ", $x);
+      echo strlen($t[1]);
+      $t[1] = trim($t[1]);
+      echo strlen($t[1]);
+      ?>
+    choix: ['33', '43', '44', '34']
+    reponse: 1
+    explication: "Avant trim, \"789\\n\" fait 4 caractères ; après, \"789\" en fait 3. Les deux echo se suivent : 43."
+
+  - id: t-ordre-header
+    type: qcm
+    theme: login
+    question: "On envoie Paul / 789 au login.php du site (logins.txt contient Jean, Jacques puis Paul). Où arrive le navigateur ?"
+    code: |-
+      foreach($data as $d) {
+          $logs = explode(" ",$d);
+          $logs[1] = trim($logs[1]);
+          if(strcmp($logs[0], $_POST["login"]) == 0 and strcmp($logs[1], $_POST["pwd"]) == 0) {
+              header('location: meteo.php');
+              break;
+          }
+          else {
+              header('location: index.php');
+          }
+      }
+    choix:
+      - Sur index.php, car le premier header appelé gagne
+      - Sur meteo.php, car le dernier header remplace les précédents
+      - Nulle part, PHP affiche une erreur car header est appelé trois fois
+      - Sur index.php, car la boucle continue après break
+    reponse: 1
+    explication: "header ne redirige pas sur le champ : index.php (ligne Jean), index.php (ligne Jacques), puis meteo.php (ligne Paul) et break. Le dernier header gagne."
+
+  - id: t-creation-bug
+    type: qcm
+    theme: compte
+    question: "Avec le creation_compte.php du site, on crée le compte Jean / abcd (Jean existe déjà). Que se passe-t-il ?"
+    code: |-
+      if($logExist == 1) {
+          header('location: login_deja_utilise.php');
+      }
+      else { /* fopen, fwrite, fclose */ }
+      // ...
+      header('location: info_compte_cree.php');
+    choix:
+      - login_deja_utilise.php s'affiche, logins.txt ne change pas
+      - info_compte_cree.php s'affiche, et une 2e ligne Jean est ajoutée
+      - info_compte_cree.php s'affiche, mais logins.txt ne change pas
+      - PHP affiche une erreur
+    reponse: 2
+    explication: "$logExist vaut 1, donc rien n'est écrit. Mais le dernier header, hors des if et sans exit avant, remplace login_deja_utilise.php : on voit « COMPTE CREE » à tort."
+
+  - id: t-name-manquant
+    type: qcm
+    theme: formulaire
+    question: "Trouve l'erreur : le login n'arrive jamais dans $_POST."
+    code: |-
+      <form action="login.php" method="POST">
+          <input type="text" id="login" required>
+          <input type="password" id="pwd" name="pwd" required>
+          <input type="submit" value="Soumettre">
+      </form>
+    choix:
+      - Il manque name="login" sur le premier champ
+      - Il faut method="GET" pour un login
+      - required empêche l'envoi du login
+      - L'id doit s'écrire en majuscules
+    reponse: 0
+    explication: "Un champ sans name n'est pas envoyé. L'id ne compte pas pour PHP : il faut name=\"login\" pour avoir $_POST[\"login\"]."
+
+  - id: t-html-avant-header
+    type: qcm
+    theme: login
+    question: "Trouve les DEUX problèmes de ce code. (plusieurs réponses)"
+    code: |-
+      <h1>Connexion</h1>
+      <?php
+      if ($ok == 0) {
+          header('Location: index.php');
+      }
+      echo "Bienvenue";
+      ?>
+    choix:
+      - Le <h1> est envoyé avant header, la redirection échoue
+      - Sans exit après header, le echo "Bienvenue" s'exécute quand même
+      - header doit s'écrire Header avec une majuscule
+      - Il faut des apostrophes autour de Bienvenue
+    reponse: [0, 1]
+    explication: "Les en-têtes partent avant le corps : après du HTML, c'est trop tard (headers already sent). Et header n'arrête pas le script : il faut exit; juste après."
+
+  - id: t-antislash
+    type: qcm
+    theme: syntaxe
+    question: "Après deux créations de compte, logins.txt contient une seule ligne bizarre. Pourquoi ?"
+    code: |-
+      $f = fopen("logins.txt", "a");
+      fwrite($f, $_POST["login"] . " " . $_POST["pwd"] . '\n');
+      fclose($f);
+    choix:
+      - Le mode "a" écrase le fichier
+      - Entre apostrophes, '\n' écrit un antislash et un n, pas un retour à la ligne
+      - Il manque un deuxième fclose
+      - fwrite n'accepte pas le point pour coller les chaînes
+    reponse: 1
+    explication: "Seuls les guillemets doubles comprennent \"\\n\" comme un retour à la ligne. Avec '\\n', tous les comptes se suivent sur la même ligne."
+
+  - id: t-regex
+    type: qcm
+    theme: formulaire
+    question: "Lesquelles de ces saisies passent la regex /^[a-zA-Z0-9_]+$/ de valider() ? (plusieurs réponses)"
+    choix: ['jean_77', 'Jean-Paul', 'Paul 789', 'ABC', 'Éric']
+    reponse: [0, 3]
+    explication: "Seuls lettres non accentuées, chiffres et _ sont permis, du début ^ à la fin $. Le tiret, l'espace et le É ne sont pas dans la liste."
+
+  - id: t-securite
+    type: qcm
+    theme: securite
+    question: "Lesquelles de ces affirmations sont vraies ? (plusieurs réponses)"
+    choix:
+      - Grâce à valider(), le serveur ne recevra jamais un login avec un espace
+      - $_SESSION est rangé sur le serveur ; le client n'a que l'identifiant, dans un cookie
+      - Les mots de passe de logins.txt sont protégés car le fichier est sur le serveur
+      - session_start() se place tout en haut, avant tout affichage
+    reponse: [1, 3]
+    explication: "valider() tourne chez le client et se contourne : il faut revérifier côté serveur (preg_match). Les mots de passe sont en clair (un vrai site utilise password_hash). session_start, comme header, doit précéder tout affichage."

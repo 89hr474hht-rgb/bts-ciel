@@ -1,0 +1,103 @@
+---
+/**
+ * Testeur de regex en direct (moteur JavaScript du navigateur).
+ * - `motif` : la regex de départ, sans les / (ex. « ^\d+$ »)
+ * - `drapeaux` : ex. « g », « i »
+ * - `exemples` : chaînes testées (une par ligne dans l'interface, modifiables)
+ */
+import { Regex as IconeRegex, RotateCcw } from '@lucide/astro';
+
+interface Props { motif: string; drapeaux?: string; exemples?: string[]; titre?: string }
+const { motif, drapeaux = '', exemples = [], titre = 'Teste la regex' } = Astro.props;
+---
+
+<figure class="rx" data-regex data-motif={motif} data-drapeaux={drapeaux} data-exemples={JSON.stringify(exemples)}>
+  <figcaption class="live-bar">
+    <span class="live-title"><IconeRegex size={14} stroke-width={2} />{titre}</span>
+    <span class="live-hint">Modifie la regex ou les textes : le résultat se met à jour.</span>
+    <button type="button" class="term-reset" data-reset title="Revenir au départ" aria-label="Revenir au départ">
+      <RotateCcw size={14} stroke-width={2} />
+    </button>
+  </figcaption>
+  <div class="rx-body">
+    <label class="rx-motif">
+      <span class="rx-slash">/</span>
+      <input type="text" data-motif-in spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Regex" />
+      <span class="rx-slash">/</span>
+      <input type="text" class="rx-flags" data-flags-in spellcheck="false" autocomplete="off" aria-label="Drapeaux" />
+    </label>
+    <p class="rx-err" data-err hidden></p>
+    <ul class="rx-tests" data-tests></ul>
+    <label class="rx-ajout">
+      <input type="text" data-ajout placeholder="Ajoute un texte à tester puis Entrée" spellcheck="false" autocomplete="off" autocapitalize="off" />
+    </label>
+  </div>
+</figure>
+
+<script>
+  function esc(s: string) {
+    return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  }
+
+  function initRegex(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const inMotif = root.querySelector<HTMLInputElement>('[data-motif-in]')!;
+    const inFlags = root.querySelector<HTMLInputElement>('[data-flags-in]')!;
+    const liste = root.querySelector<HTMLElement>('[data-tests]')!;
+    const err = root.querySelector<HTMLElement>('[data-err]')!;
+    const ajout = root.querySelector<HTMLInputElement>('[data-ajout]')!;
+    const depart = { motif: root.dataset.motif ?? '', flags: root.dataset.drapeaux ?? '', exemples: JSON.parse(root.dataset.exemples || '[]') as string[] };
+    let textes = [...depart.exemples];
+
+    function rendre() {
+      let re: RegExp | null = null;
+      try {
+        re = new RegExp(inMotif.value, inFlags.value.replace(/[^dgimsuyv]/g, ''));
+        err.hidden = true;
+      } catch (e) {
+        err.hidden = false;
+        err.textContent = `Regex invalide : ${(e as Error).message}`;
+      }
+      liste.innerHTML = '';
+      textes.forEach((t, i) => {
+        const li = document.createElement('li');
+        let ok = false;
+        let surligne = esc(t) || '<span class="rx-vide">(texte vide)</span>';
+        if (re) {
+          const global = new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g');
+          ok = new RegExp(re.source, re.flags.replace('g', '')).test(t);
+          let html = '', dernier = 0, n = 0;
+          for (const m of t.matchAll(global)) {
+            if (m[0] === '' ) { if (++n > 200) break; continue; }
+            html += esc(t.slice(dernier, m.index)) + `<mark>${esc(m[0])}</mark>`;
+            dernier = m.index! + m[0].length;
+          }
+          if (html) surligne = html + esc(t.slice(dernier));
+        }
+        li.className = re ? (ok ? 'ok' : 'ko') : '';
+        li.innerHTML = `<span class="rx-res">${re ? (ok ? 'true' : 'false') : '—'}</span><code>${surligne}</code><button type="button" aria-label="Retirer">×</button>`;
+        li.querySelector('button')!.addEventListener('click', () => { textes.splice(i, 1); rendre(); });
+        liste.appendChild(li);
+      });
+    }
+    function reset() {
+      inMotif.value = depart.motif;
+      inFlags.value = depart.flags;
+      textes = [...depart.exemples];
+      rendre();
+    }
+    inMotif.addEventListener('input', rendre);
+    inFlags.addEventListener('input', rendre);
+    ajout.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      textes.push(ajout.value);
+      ajout.value = '';
+      rendre();
+    });
+    root.querySelector('[data-reset]')!.addEventListener('click', reset);
+    reset();
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-regex]').forEach(initRegex));
+</script>

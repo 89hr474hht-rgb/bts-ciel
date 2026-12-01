@@ -1,0 +1,313 @@
+# Quiz du cours « Le CSS : la forme de la page » (de-cecco-02-css)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des réponses à taper
+cours: de-cecco-02-css
+
+themes:
+  liaison: { titre: Relier le CSS au HTML, ancre: relier-le-css-au-html }
+  selecteurs: { titre: La règle CSS et les sélecteurs, ancre: la-règle-css-et-les-sélecteurs }
+  position: { titre: Le positionnement, ancre: le-positionnement }
+  unites: { titre: Les unités, ancre: les-unités }
+  couleurs: { titre: Les couleurs, ancre: les-couleurs }
+  cascade: { titre: La cascade, ancre: la-cascade }
+  effets: { titre: Les effets au survol de la souris, ancre: les-effets-au-survol-de-la-souris }
+
+quiz:
+  - id: q-href
+    type: qcm
+    theme: liaison
+    question: "Dans la balise <link> qui relie le CSS, quel attribut donne le chemin du fichier ?"
+    choix: [src, href, rel, path]
+    reponse: 1
+    explication: "href donne le chemin ; rel=\"stylesheet\" dit que c'est une feuille de style. src sert à <img> et <script>, pas à <link>."
+
+  - id: q-classe
+    type: qcm
+    theme: selecteurs
+    question: "Quel sélecteur vise les éléments qui ont class=\"image2\" ?"
+    choix: ['image2', '#image2', '.image2', '<image2>']
+    reponse: 2
+    explication: "Le point désigne une classe. Sans le point, le navigateur cherche une balise <image2> ; le # désigne un id."
+
+  - id: q-id
+    type: qcm
+    theme: selecteurs
+    question: "Quelle affirmation sur class et id est juste ?"
+    choix:
+      - Un id peut être donné à plusieurs éléments
+      - Une classe est unique dans la page
+      - Un id est unique dans la page, une classe est réutilisable
+      - "On vise un id en CSS avec un point : .titre"
+    reponse: 2
+    explication: "Un id est unique (#titre en CSS) ; une classe peut être portée par plusieurs éléments (.nom en CSS), et un élément peut avoir plusieurs classes."
+
+  - id: q-top-static
+    type: qcm
+    theme: position
+    question: "On écrit top: 50px; sur un élément sans aucune propriété position. Que se passe-t-il ?"
+    choix:
+      - L'élément descend de 50 px
+      - L'élément se place à 50 px du haut de la fenêtre
+      - Rien, top est ignoré
+      - La page affiche une erreur
+    reponse: 2
+    explication: "Sans position, l'élément est en static (la valeur par défaut) : top, left, right et bottom sont ignorés."
+
+  - id: q-absolute
+    type: qcm
+    theme: position
+    question: "Par rapport à quoi est placé un élément en position: absolute ?"
+    choix:
+      - Par rapport à sa propre place normale
+      - Par rapport au premier ancêtre positionné, sinon la page
+      - Toujours par rapport à la fenêtre, même au défilement
+      - Par rapport à l'élément qui le précède
+    reponse: 1
+    explication: "absolute sort l'élément du flux et le place par rapport au premier ancêtre dont la position n'est pas static (sinon la page). « Sa propre place », c'est relative ; « la fenêtre », c'est fixed."
+
+  - id: q-vw
+    type: qcm
+    theme: unites
+    question: "Que vaut 1vw ?"
+    choix:
+      - 1 % de la largeur du parent
+      - 1 % de la largeur de la fenêtre
+      - 1 pixel
+      - 1 % de la hauteur de la fenêtre
+    reponse: 1
+    explication: "vw = 1 % de la largeur de la fenêtre (viewport width), vh = 1 % de sa hauteur. Le % se rapporte au parent."
+
+  - id: q-hexa
+    type: qcm
+    theme: couleurs
+    question: "À quoi correspond #4682B4 en rgb() ?"
+    choix: ['rgb(46, 82, 180)', 'rgb(70, 130, 180)', 'rgb(70, 130, 164)', 'rgb(64, 128, 176)']
+    reponse: 1
+    explication: "46 = 4×16+6 = 70, 82 = 8×16+2 = 130, B4 = 11×16+4 = 180."
+
+  - id: q-alpha
+    type: qcm
+    theme: couleurs
+    question: "Dans rgba(0, 255, 0, 0.5), que représente 0.5 ?"
+    choix:
+      - La luminosité, de 0 à 255
+      - L'alpha (la transparence), de 0 invisible à 1 opaque
+      - La quantité de bleu
+      - L'opacité du texte seulement
+    reponse: 1
+    explication: "Le a de rgba est l'alpha : 0 = totalement transparent, 1 = opaque. Ici, un vert à travers lequel on voit à moitié le fond."
+
+  - id: q-priorite
+    type: qcm
+    theme: cascade
+    question: "Range les sélecteurs du plus faible au plus fort."
+    choix: ['id, classe, balise', 'balise, classe, id', 'classe, balise, id', 'balise, id, classe']
+    reponse: 1
+    explication: "Balise < classe (et :hover) < id. À spécificité égale, c'est la dernière règle écrite qui gagne."
+
+  - id: q-transition
+    type: qcm
+    theme: effets
+    question: "Pour que le zoom de la mairie soit doux à l'aller ET au retour, où met-on transition ?"
+    choix:
+      - Dans .image2:hover
+      - Dans .image2 (la règle normale)
+      - Dans la balise <img>
+      - Dans les deux règles, obligatoirement
+    reponse: 1
+    explication: "Dans la règle normale, la transition joue dans les deux sens. Placée seulement dans :hover, l'image revient d'un coup."
+
+test:
+  - id: t-link
+    type: saisie
+    theme: liaison
+    question: "meteo.html est à la racine du dossier www et la feuille de style dans static/css/meteo.css. Écris la balise qui relie le CSS, avec un chemin relatif."
+    placeholder: '<link …>'
+    reponses:
+      - '<link rel="stylesheet" href="./static/css/meteo.css">'
+      - '<link rel="stylesheet" href="static/css/meteo.css">'
+      - '<link href="./static/css/meteo.css" rel="stylesheet">'
+      - '<link href="static/css/meteo.css" rel="stylesheet">'
+    motifs:
+      - '^<\s*link\s+(?=[^>]*\brel\s*=\s*[\x22\x27]stylesheet[\x22\x27])(?=[^>]*\bhref\s*=\s*[\x22\x27](\./)?static/css/meteo\.css[\x22\x27])[^>]*>$'
+    solution: '<link rel="stylesheet" href="./static/css/meteo.css">'
+    explication: "La balise <link> se place dans le <head>. rel=\"stylesheet\" dit que c'est une feuille de style, href donne le chemin, relatif au fichier HTML (le ./ est facultatif). L'ordre des attributs n'a pas d'importance."
+
+  - id: t-src
+    type: qcm
+    theme: liaison
+    question: "Trouve l'erreur : la feuille de style n'est jamais appliquée."
+    code: '<link rel="stylesheet" src="./static/css/meteo.css">'
+    choix:
+      - Le chemin doit commencer par /
+      - Il faut href au lieu de src
+      - Il manque type="text/css"
+      - rel doit valoir "css"
+    reponse: 1
+    explication: "<link> utilise href. src est réservé à <img>, <script>… Un attribut inconnu est ignoré sans message, donc le CSS n'est jamais chargé."
+
+  - id: t-class-id
+    type: qcm
+    theme: selecteurs
+    question: "Trouve l'erreur : le logo ne bouge pas."
+    code: |
+      <img class="image1" src="./static/images/logo.gif" alt="logo">
+
+      #image1 { position: absolute; top: 10vh; left: 70vw; }
+    choix:
+      - Il manque width
+      - Le HTML utilise une classe, le CSS vise un id ; il faut .image1
+      - absolute ne marche pas sur une image
+      - vh et vw ne marchent pas avec top et left
+    reponse: 1
+    explication: "class=\"image1\" se vise avec .image1. #image1 cherche un élément qui a id=\"image1\", et il n'y en a pas."
+
+  - id: t-point-virgule
+    type: qcm
+    theme: selecteurs
+    question: "Trouve l'erreur : l'image ne se place pas à 10vh du haut. Que lit le navigateur ?"
+    code: |
+      .image2 {
+          position: absolute
+          top: 10vh;
+      }
+    choix:
+      - "position: absolute est appliqué, seul top est perdu"
+      - "top est appliqué, seul position est perdu"
+      - "Il lit la valeur « absolute top: 10vh », invalide : les deux déclarations sont perdues"
+      - "Tout marche, le ; est facultatif"
+    reponse: 2
+    explication: "Sans le ; après absolute, la valeur continue jusqu'au ; suivant. Elle est invalide, donc ignorée : ni position ni top ne s'appliquent. D'où la règle : finir chaque déclaration par ;."
+
+  - id: t-cascade
+    type: qcm
+    theme: cascade
+    question: "De quelle couleur est le mot « Attention » ?"
+    code: |
+      <p class="info" id="alerte">Attention</p>
+
+      #alerte { color: blue; }
+      .info   { color: green; }
+      p       { color: red; }
+    choix: [Bleu, Vert, Rouge, Noir]
+    reponse: 0
+    explication: "L'id est le plus spécifique. Sans id=\"alerte\", il serait vert : la classe bat la balise, quel que soit l'ordre des règles."
+
+  - id: t-ordre
+    type: qcm
+    theme: cascade
+    question: "Le <h1> a id=\"titre\". Quelle est la couleur du titre ?"
+    code: |
+      #titre { color: white; }
+      h1     { color: black; }
+    choix:
+      - Noir, car la dernière règle gagne
+      - Blanc, car l'id est plus spécifique que la balise
+      - Le navigateur ne choisit pas, la couleur par défaut s'applique
+      - Gris, mélange des deux
+    reponse: 1
+    explication: "La spécificité passe avant l'ordre. « La dernière gagne » ne départage que des règles de même spécificité."
+
+  - id: t-em
+    type: qcm
+    theme: unites
+    question: "Quelle est la largeur d'un <li> de la liste ?"
+    code: |
+      body                { font-size: 20px; }
+      .grandeurs-mesurees { font-size: 1.5em; }
+      li                  { font-size: 1em; width: 10em; }
+    choix: ['200 px', '150 px', '300 px', '450 px']
+    reponse: 2
+    explication: "La liste : 1,5 × 20 = 30 px. Le <li> : 1em du parent = 30 px. Pour width, em se calcule avec la police de l'élément lui-même : 10 × 30 = 300 px."
+
+  - id: t-vmin
+    type: qcm
+    theme: unites
+    question: "Fenêtre de 1000 × 600 px. Où est placée l'image et quelle est sa largeur ?"
+    code: '.image3 { position: absolute; top: 50vh; left: 10vw; width: 20vmin; }'
+    choix:
+      - top 300 px, left 100 px, largeur 120 px
+      - top 500 px, left 60 px, largeur 200 px
+      - top 300 px, left 100 px, largeur 200 px
+      - top 50 px, left 10 px, largeur 20 px
+    reponse: 0
+    explication: "50vh = 50 % de 600 = 300 px ; 10vw = 10 % de 1000 = 100 px ; 20vmin = 20 % de la plus petite dimension (600) = 120 px."
+
+  - id: t-hors-flux
+    type: qcm
+    theme: position
+    question: "Avec quelles valeurs de position l'élément libère-t-il sa place, les voisins venant la prendre ? (plusieurs réponses)"
+    choix: [static, relative, absolute, fixed, sticky]
+    reponse: [2, 3]
+    explication: "absolute et fixed sortent l'élément du flux. static, relative et sticky gardent sa place réservée."
+
+  - id: t-sticky
+    type: saisie
+    theme: position
+    question: "Écris les deux déclarations (sans sélecteur ni accolades) qui laissent le titre à sa place, puis le collent en haut de la fenêtre quand on fait défiler."
+    placeholder: 'position: …; top: …;'
+    reponses:
+      - 'position: sticky; top: 0;'
+      - 'position: sticky; top: 0'
+      - 'position: sticky; top: 0px;'
+      - 'top: 0; position: sticky;'
+    motifs:
+      - '^position\s*:\s*sticky\s*;\s*top\s*:\s*0(px)?\s*;?$'
+      - '^top\s*:\s*0(px)?\s*;\s*position\s*:\s*sticky\s*;?$'
+    solution: 'position: sticky; top: 0;'
+    explication: "sticky se comporte comme relative, puis se colle quand il atteint le seuil (top: 0). Sans seuil, il ne fait rien de spécial. fixed, lui, collerait le titre en haut dès le départ et le sortirait du flux."
+
+  - id: t-commentaire
+    type: saisie
+    theme: position
+    question: "Écris la règle complète qui place le commentaire (class=\"commentaire\") à 90 % de la hauteur et 5 % de la largeur de la fenêtre."
+    placeholder: '.commentaire { … }'
+    reponses:
+      - '.commentaire { position: absolute; top: 90vh; left: 5vw; }'
+    motifs:
+      - '^\.commentaire\s*\{(?=[^}]*position\s*:\s*absolute)(?=[^}]*top\s*:\s*90vh)(?=[^}]*left\s*:\s*5vw)\s*(?:(?:position\s*:\s*absolute|top\s*:\s*90vh|left\s*:\s*5vw)\s*;\s*){2}(?:position\s*:\s*absolute|top\s*:\s*90vh|left\s*:\s*5vw)\s*;?\s*\}$'
+    solution: '.commentaire { position: absolute; top: 90vh; left: 5vw; }'
+    explication: "Une classe se vise avec un point. Sans position: absolute, top et left seraient ignorés. vh et vw suivent la taille de la fenêtre."
+
+  - id: t-rgb-hexa
+    type: saisie
+    theme: couleurs
+    question: "Convertis rgb(255, 165, 0) en code hexadécimal #RRGGBB."
+    placeholder: '#……'
+    reponses: ['#FFA500']
+    solution: '#FFA500'
+    explication: "255 = FF ; 165 = 10×16 + 5 = A5 ; 0 = 00. Donc #FFA500 (un orange)."
+
+  - id: t-rouge
+    type: qcm
+    theme: couleurs
+    question: "Lesquelles de ces valeurs donnent un rouge pur, opaque ? (plusieurs réponses)"
+    choix: ['red', 'rouge', '#F00', 'rgb(255, 0, 0)', '#FF00', 'rgba(255, 0, 0, 0)']
+    reponse: [0, 2, 3]
+    explication: "Les noms sont en anglais (rouge n'existe pas). Un code hexa a 3 ou 6 chiffres (#F00 = #FF0000). Avec un alpha à 0, la couleur est totalement transparente."
+
+  - id: t-hover
+    type: saisie
+    theme: effets
+    question: "Le titre est blanc sur fond #4682B4. Écris la règle qui inverse ses couleurs au survol de la souris."
+    placeholder: 'h1:hover { … }'
+    reponses:
+      - 'h1:hover { color: #4682B4; background-color: white; }'
+      - 'h1:hover { background-color: white; color: #4682B4; }'
+    motifs:
+      - '^h1:hover\s*\{\s*(?:color\s*:\s*(?:#4682b4|steelblue|rgb\(\s*70\s*,\s*130\s*,\s*180\s*\))\s*;\s*background-color\s*:\s*(?:white|#fff|#ffffff|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))|background-color\s*:\s*(?:white|#fff|#ffffff|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\))\s*;\s*color\s*:\s*(?:#4682b4|steelblue|rgb\(\s*70\s*,\s*130\s*,\s*180\s*\)))\s*;?\s*\}$'
+    solution: 'h1:hover { color: #4682B4; background-color: white; }'
+    explication: "On échange color et background-color. Le :hover ne contient que ce qui change : recopier les mêmes couleurs que h1 ne produirait aucun effet."
+
+  - id: t-transform
+    type: saisie
+    theme: effets
+    question: "Écris la déclaration qui agrandit l'image de 20 % ET la fait tourner de 10 degrés."
+    placeholder: 'transform: …;'
+    reponses:
+      - 'transform: scale(1.2) rotate(10deg);'
+      - 'transform: rotate(10deg) scale(1.2);'
+    motifs:
+      - '^transform\s*:\s*(?:scale\(\s*1\.2\s*\)\s+rotate\(\s*10deg\s*\)|rotate\(\s*10deg\s*\)\s+scale\(\s*1\.2\s*\))\s*;?$'
+    solution: 'transform: scale(1.2) rotate(10deg);'
+    explication: "Les transformations se combinent dans UNE seule déclaration. Avec deux déclarations transform, la seconde remplace la première."

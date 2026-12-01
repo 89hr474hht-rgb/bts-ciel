@@ -1,0 +1,650 @@
+---
+titre: "Le HTML : le fond de la page"
+matiere: Informatique
+prof: de-cecco
+chapitre: 1
+date: 2026-09-30
+duree: 35 min
+resume: Écrire une page HTML complète (balises, attributs, chemins, images, liens, listes) en complétant la page météo de Chelles du TP1.
+objectifs:
+  - Faire la différence entre le fond (HTML) et la forme (CSS), et entre un fichier lu sur le disque et une page servie
+  - Lire et écrire des balises ouvrantes, fermantes et orphelines, avec leurs attributs
+  - Écrire des chemins relatifs et absolus qui marchent, par double-clic comme sur un serveur
+  - Expliquer chaque ligne du squelette d'une page (doctype, head, meta charset, title, body)
+  - Insérer des listes, une barre de progression, des images et des liens (images cliquables, nouvel onglet)
+  - Distinguer éléments bloc et en ligne, et préparer le CSS avec class et id
+tags: [html, web, chemins, côté client]
+tp: [1]
+fichiers:
+  - nom: Cours complet — original (PDF)
+    chemin: cours/de-cecco/01-html-cours.pdf
+    role: complet
+  - nom: Fiche de révision — original (PDF)
+    chemin: cours/de-cecco/01-html-fiche.pdf
+    role: resume
+---
+
+<Complet>
+
+Ce TP pose la première pierre du fil rouge de l'année, la page météo de Chelles : tu pars d'un fichier `meteo.html` à moitié rempli et tu le complètes avec des balises HTML (titre, liste des mesures, images, liens, date). On ne s'occupe que du **fond** ; la **forme** viendra au TP2 avec le CSS, puis le TP3 rendra la page dynamique en JavaScript, le TP4 contrôlera des saisies avec des regex, le mini-projet pilotera une barrière en AJAX et le TP6 fera générer la page par un serveur en PHP.
+
+À la fin de ce cours, tu sauras écrire une page HTML complète, avec des chemins qui marchent, et expliquer le rôle de chacune de ses lignes.
+
+## Le fond et la forme
+
+Une page web, c'est deux choses séparées. Le **HTML** décrit le contenu et son sens : « ceci est un titre », « ceci est une liste », « ceci est une image ». Le **CSS** dit comment l'afficher : couleur, taille, position.
+
+<Retenir>
+HTML = **le fond**, CSS = **la forme**.
+</Retenir>
+
+HTML veut dire HyperText Markup Language, **langage de balisage**. Il n'a ni variables, ni conditions, ni boucles : ce n'est pas un langage de programmation mais un langage de **description**, que le navigateur **interprète** pour dessiner la page.
+
+Le fichier `static/css/meteo.css` existe déjà, mais il n'est pas encore relié à la page (la ligne 6 est vide) : la page est complète mais pas agencée. Le premier bout de code ci-dessous dit qu'il y a un titre (HTML), le second qu'il devient rose au survol (CSS).
+
+```html
+<h1>RELEVES SUR CHELLES</h1>
+```
+
+```css
+h1:hover {
+	background-color:#ff00ff;
+	text-align:center
+}
+```
+
+<Verifie question="1) Le fond rose du titre au survol, c'est du HTML ou du CSS ? 2) Pourquoi dit-on que HTML n'est pas un langage de programmation ?">
+1) Du **CSS** (la règle `h1:hover` dans `meteo.css`).
+2) Il n'a ni variables, ni conditions, ni boucles : il **décrit**, il ne calcule pas.
+</Verifie>
+
+## Fichier ouvert depuis le disque ou page servie
+
+On travaille avec deux logiciels. L'**éditeur** (Geany) modifie le fichier `meteo.html` sur le disque. Le **navigateur** (Firefox) lit ce fichier sur le disque et l'affiche. Firefox ne voit jamais la fenêtre de Geany, seulement ce qui est **enregistré** : le réflexe est donc `Ctrl+S` dans l'éditeur, puis `F5` dans le navigateur.
+
+Quand tu ouvres le fichier par double-clic, l'adresse commence par `file://` : il n'y a aucun serveur, Firefox lit un fichier comme un lecteur PDF. La page n'est pas **servie**, on n'est pas dans un contexte client/serveur. Quand l'adresse commence par `http://` ou `https://`, le navigateur (le **client**) envoie une requête à un programme **serveur** (Apache par exemple), qui lui renvoie la page.
+
+```text
+file:///home/moi/www/meteo.html   -> lu sur le disque, pas de serveur
+http://localhost/meteo.html       -> servi par un serveur web sur ta machine
+https://meteofrance.com/          -> servi par un serveur distant
+```
+
+La différence compte : le PHP du TP6 ne s'exécute que si la page est servie, et le `/` au début d'un chemin change de sens (voir la partie sur les chemins).
+
+<Retenir>
+`file://` = lu sur le disque, **pas servi**. `http://` ou `https://` = **servi** par un serveur. Firefox lit ce qui est enregistré : `Ctrl+S` puis `F5`.
+</Retenir>
+
+<Verifie question="1) Tu modifies meteo.html, tu recharges Firefox et rien ne change : quelle est la cause la plus probable ? 2) Comment savoir, avec la barre d'adresse, si une page est servie ?">
+1) Le fichier n'a pas été **enregistré** (`Ctrl+S`).
+2) `file://` = lu sur le disque ; `http://` ou `https://` = servi.
+</Verifie>
+
+## Les balises et les attributs
+
+Une **balise** s'écrit entre chevrons. La balise **ouvrante** `<h1>` marque le début, la **fermante** `</h1>` (avec une barre oblique) marque la fin ; entre les deux, le **contenu** ; l'ensemble forme un **élément**.
+
+Certaines balises n'ont pas de contenu, donc pas de fermante : ce sont les **orphelines**. Le fichier `meteo.html` en contient quatre sortes : `<meta>`, `<link>`, `<br>` et `<img>`. La barre finale de `<br />` est facultative en HTML5.
+
+Les **attributs** se placent dans la balise ouvrante, sous la forme `nom="valeur"`, séparés par des espaces. Les guillemets sont obligatoires si la valeur contient une espace et conseillés tout le temps (`value=60` marche, `value="60"` est plus propre).
+
+Les éléments s'**imbriquent** comme des parenthèses : le dernier ouvert est le premier fermé. HTML ignore la casse des balises (`</html>` ferme bien `<HTML>`), mais l'usage est d'écrire en minuscules. Les tabulations ne servent qu'à la lisibilité.
+
+À la ligne 22 du fichier de départ, un `<a>` s'ouvre, contient un `<img>` orphelin à quatre attributs, puis se ferme :
+
+```html
+<a href="" target=""><img class="image2" src="" alt="Chelles" title="site Meteo France Mayotte"></a>
+```
+
+<Retenir>
+Balise ouvrante `<p>`, fermante `</p>`, orphelines `<img>`, `<br>`, `<meta>`, `<link>`. Les attributs vont **dans la balise ouvrante** : `nom="valeur"`. On ferme **dans l'ordre inverse** de l'ouverture.
+</Retenir>
+
+<Verifie question={'1) Cite trois balises orphelines de meteo.html. 2) Dans <progress value=60 max="100"></progress>, quels sont les attributs et leurs valeurs ?'}>
+1) Trois parmi `<meta>`, `<link>`, `<br>`, `<img>`.
+2) `value` vaut 60, `max` vaut 100.
+</Verifie>
+
+## Les chemins
+
+Un **chemin** indique où se trouve un fichier.
+
+| Système | Exemple | Particularités |
+|---|---|---|
+| Windows | `C:\dossier1\dossier2\mon_fichier.html` | lettre du disque, antislashs `\` |
+| \*nix (Linux, macOS) | `/home/moi/dossier1/mon_fichier.html` | pas de lettre, une seule **racine** `/`, slashs |
+| Web | `https://meteofrance.com/` | toujours des slashs `/` |
+
+Sur un serveur, le `/` d'une adresse désigne la **racine du site**, un dossier du disque du serveur, par exemple `/home/moi/www` (Apache sous Debian utilise `/var/www/html`). Ainsi `http://localhost/static/images/fond.jpg` correspond au fichier `/home/moi/www/static/images/fond.jpg`.
+
+### Absolu ou relatif
+
+Un chemin **absolu** part de la racine (`C:\`, `/`, ou une URL complète `https://...`). Un chemin **relatif** part du dossier du fichier qui contient ce chemin, ici `www` pour `meteo.html`. `./` veut dire **dossier courant**, `../` veut dire **dossier parent**. `./static/images/fond.jpg` et `static/images/fond.jpg` sont équivalents.
+
+```text
+www/
+├── meteo.html
+└── static/
+    ├── css/
+    │   └── meteo.css
+    └── images/
+        ├── fond.jpg
+        ├── logo.gif
+        ├── mairie_chelles.png
+        └── france.png  (et france.jpg, bouton.png)
+```
+
+| Écrit dans | Chemin vers fond.jpg | Type |
+|---|---|---|
+| `meteo.html` | `./static/images/fond.jpg` | relatif au dossier www |
+| `meteo.html` | `/static/images/fond.jpg` | absolu, depuis la racine du site |
+| `static/css/meteo.css` | `../images/fond.jpg` | relatif au dossier css |
+
+Le dossier du TP est reproduit ci-dessous. Le terminal démarre dans `www`, comme `meteo.html`. Essaie les commandes proposées : `ls static/images` (relatif), `cd static/css` puis `ls ../images` (on remonte avec `..`), et surtout `ls /static` : sans serveur, `/` est la racine du **disque**, où il n'y a pas de dossier `static`.
+
+<Terminal
+  titre="Le dossier www du TP1"
+  user="moi"
+  cwd="/home/moi/www"
+  fs={{
+    home: {
+      moi: {
+        www: {
+          'meteo.html': '<!doctype html>\n<HTML lang="fr">\n\t<HEAD>\n\t\t<TITLE>LPO G.</TITLE>\n\t\t<meta charset="UTF-8">\n\t\t<link href="">\n\t</HEAD>\n\t<body>\n\t\t<h1>RELEVES SUR CHELLES</h1>\n\t\t...\n\t</body>\n</html>',
+          static: {
+            css: { 'meteo.css': 'h1:hover {\n\tbackground-color:#ff00ff;\n\ttext-align:center\n}\n\n.grandeurs-mesurees {\n\tposition: absolute;\n}\n\n.image1 {\n\tposition: absolute;\n}' },
+            images: {
+              'fond.jpg': '(image JPEG 1600 x 1000)',
+              'logo.gif': '(image GIF)',
+              'mairie_chelles.png': '(image PNG)',
+              'france.png': '(image PNG, fond transparent)',
+              'france.jpg': '(image JPEG)',
+              'bouton.png': '(image PNG)',
+            },
+          },
+        },
+      },
+    },
+  }}
+  suggestions={['pwd', 'ls', 'ls static/images', 'ls ./static/images', 'cd static/css', 'ls ../images', 'cd ../..', 'ls /static', 'ls /home/moi/www/static/images']}
+/>
+
+### Le slash du début
+
+Le sujet du TP appelle `/static/images/` un chemin « relatif » : c'est vrai par rapport au disque du serveur, mais en HTML, un chemin qui commence par `/` est absolu.
+
+<Retenir>
+Règle simple : le chemin **commence par `/`**, on part de la **racine** (du site si la page est servie, du disque en `file://`) ; **sinon**, on part du **dossier du fichier** qui écrit le chemin.
+</Retenir>
+
+Par double-clic, il n'y a pas de site, donc `/` redevient la racine du disque : le navigateur cherche `file:///static/images/fond.jpg`, qui n'existe pas. Une page qui utilise `/static/images/fond.jpg` affiche bien le fond quand elle est servie, mais le perd par double-clic. `./static/...` marche dans les deux cas.
+
+<Retenir type="attention">
+Linux distingue `fond.jpg` et `Fond.jpg`, pas Windows ni macOS (par défaut) : un chemin peut marcher sur ta machine et casser sur le serveur.
+</Retenir>
+
+<Verifie question="1) Depuis static/css/meteo.css, quel chemin relatif mène à logo.gif ? 2) Pourquoi /static/images/fond.jpg ne marche pas par double-clic ?">
+1) `../images/logo.gif` : on remonte dans `static`, puis on descend dans `images`.
+2) Sans serveur, `/` est la racine du disque, où il n'y a pas de dossier `static`.
+</Verifie>
+
+## La structure d'une page
+
+Toutes les pages ont le même squelette. Dans `meteo.html`, il occupe les lignes 1 à 8, 31 et 32 (les lignes 9 à 30 sont remplacées par des points).
+
+```html
+<!doctype html>
+<HTML lang="fr">
+	<HEAD>
+		<TITLE>LPO G.</TITLE>
+		<meta charset="UTF-8">
+		<link href="">
+	</HEAD>
+	<body>
+		...
+	</body>
+</html>
+```
+
+| Ligne | Rôle |
+|---|---|
+| 1 | Déclare un document HTML5 |
+| 2 | Ouvre l'élément racine, langue : français |
+| 3 | Ouvre l'en-tête : informations non affichées |
+| 4 | Titre affiché dans l'onglet et les favoris |
+| 5 | Encodage des caractères UTF-8 |
+| 6 | Lien vers une ressource externe (vide ici) |
+| 7 | Ferme l'en-tête |
+| 8 | Ouvre le corps : tout ce qui s'affiche |
+| 31 et 32 | Ferment le corps puis l'élément racine |
+
+Le **doctype** est une déclaration, pas une balise ; sans lui, le navigateur passe en « mode quirks » (compatibilité avec les vieilles pages). `lang="fr"` sert aux lecteurs d'écran, aux traducteurs et aux moteurs de recherche.
+
+`<meta charset="UTF-8">` annonce l'**encodage** qui permet d'afficher `é`, `à`, `°`. Le fichier doit aussi être enregistré en UTF-8 par l'éditeur, sinon tu verras `Ã©` à la place de `é`.
+
+La ligne 6 est un `<link>` vide, sans effet ; au TP2, elle deviendra `<link rel="stylesheet" href="./static/css/meteo.css">`, où `rel` dit qu'il s'agit d'une feuille de style.
+
+<Retenir>
+`<head>` = les **informations** sur la page (rien ne s'y affiche dans la page) : `<title>`, `<meta charset>`, `<link>`. `<body>` = **tout ce qui s'affiche**.
+</Retenir>
+
+<Verifie question="1) Où apparaît le texte de la balise title ? 2) Que risque d'afficher « effectuées » si l'encodage annoncé ne correspond pas à celui du fichier ?">
+1) Dans l'**onglet** du navigateur (et dans les favoris), pas dans la page.
+2) Des caractères bizarres, par exemple `effectuÃ©es`.
+</Verifie>
+
+## Les titres et l'image de fond
+
+Les balises `<h1>` à `<h6>` sont des **titres** de niveau 1 à 6, organisés comme les chapitres d'un livre : un seul `<h1>` (titre principal), puis `<h2>` pour les parties, `<h3>` pour les sous-parties. Leur taille par défaut décroît, mais elle se règle en CSS : on choisit un niveau pour sa **place dans le plan**, jamais pour sa taille. Moteurs de recherche et lecteurs d'écran s'en servent.
+
+Pour le fond, le dossier `images` contient `fond.jpg`, un paysage enneigé de 1600 × 1000 pixels. On l'indique avec l'attribut `background` du `body` :
+
+```html
+<body background="./static/images/fond.jpg">
+```
+
+Cet attribut est **obsolète** en HTML5 : les navigateurs l'acceptent encore, mais c'est de la forme. Au TP2, on écrira dans `meteo.css` `background-image: url("../images/fond.jpg");`, avec un chemin relatif au fichier CSS.
+
+Ajouter `style="background-repeat: no-repeat; background-size: cover;"` au `body` pour éviter la répétition est un bon réflexe, mais l'attribut `style` contient déjà du CSS.
+
+<Verifie question="1) Un titre principal et deux sous-parties : quelles balises ? 2) Pourquoi l'attribut background est-il déconseillé ?">
+1) Un `<h1>`, puis deux `<h2>`.
+2) C'est de la forme, qui appartient au CSS, et l'attribut est obsolète en HTML5.
+</Verifie>
+
+## Les listes et la barre de progression
+
+Le navigateur remplace les retours à la ligne et les espaces multiples du code source par **une seule espace**. Pour aller à la ligne, il faut `<br>` (break, orpheline) ou des éléments qui se placent d'eux-mêmes sur une nouvelle ligne.
+
+`<ul>` (unordered list) crée une **liste non ordonnée**, à puces ; `<ol>` (ordered list) une **liste ordonnée**, numérotée. Chaque élément est entouré de `<li>` (list item) et `</li>`, et n'existe qu'à l'intérieur d'un `<ul>` ou d'un `<ol>`.
+
+Chaque `<li>` étant déjà sur sa ligne, le `<br>` que le prof place entre eux ajoute une ligne vide. En rigueur, un `<ul>` ne doit contenir que des `<li>` : le validateur W3C signale ces `<br>`, même si les navigateurs les tolèrent ; on espace plutôt avec une marge CSS.
+
+`<progress>` affiche une **barre de progression** : `max` est la valeur pleine, `value` la valeur actuelle, donc `value=60 max="100"` remplit la barre à 60 %. Elle a une balise fermante. Pour une mesure comme la qualité de l'air, HTML propose aussi `<meter>`, mais on garde `<progress>` comme le sujet.
+
+```html
+<ul class="grandeurs-mesurees">
+	<li>TEMPERATURE : 30 °C</li>
+	<br>
+	<li>HYGROMETRIE : 50 %</li>
+	<br>
+	<li>PRESSION : 1009 mB</li>
+	<br>
+	<li>QUALITE AIR : <progress value=60 max="100"></progress></li>
+</ul>
+```
+
+Écrire `1009 hPa` au lieu de `1009 mB`, c'est pareil : un millibar vaut un hectopascal.
+
+Dans l'éditeur ci-dessous : remplace `ul` par `ol` (aux deux endroits), retire les `<br>`, change `value` de la barre, et regarde le premier paragraphe, écrit sur plusieurs lignes avec plein d'espaces.
+
+<Apercu
+  titre="Liste, sauts de ligne et barre de progression"
+  hauteur={340}
+  code={`<p>RELEVES
+      SUR
+          CHELLES</p>
+
+<ul class="grandeurs-mesurees">
+  <li>TEMPERATURE : 30 °C</li>
+  <br>
+  <li>HYGROMETRIE : 50 %</li>
+  <br>
+  <li>PRESSION : 1009 mB</li>
+  <br>
+  <li>QUALITE AIR : <progress value=60 max="100"></progress></li>
+</ul>`}
+/>
+
+<Verifie question={'1) Quelle balise pour une liste numérotée ? 2) À combien est remplie <progress value="30" max="60"></progress> ?'}>
+1) `<ol>`.
+2) À **50 %**, car 30 est la moitié de 60.
+</Verifie>
+
+## Les images
+
+`<img>` insère une image et **ne se ferme jamais**.
+
+| Attribut | Rôle |
+|---|---|
+| `src` | le chemin du fichier image |
+| `alt` | texte qui remplace l'image si elle ne s'affiche pas, lu par les lecteurs d'écran aux personnes aveugles : **obligatoire** selon la norme, il doit décrire l'image |
+| `title` | facultatif : l'infobulle au survol |
+
+Dans le code de départ, la France a `alt="Chelles"` et `title="site Meteo France Mayotte"`, des textes à corriger. Oublier `alt`, c'est l'erreur la plus courante.
+
+`<img>` est un élément **en ligne** : elle se place à côté de la précédente, comme un mot dans une phrase. D'où la mairie et la France côte à côte, et le `<br>` de la ligne 21 pour passer à la ligne après le logo. Comme sur la page modèle, on met `logo.gif` sous la liste (le TP2 le placera derrière), puis la mairie et la France. Préfère `france.png` : son fond transparent rend mieux sur la neige.
+
+```html
+<img class="image1" src="./static/images/logo.gif" alt="Coucher de soleil sur la mer">
+<br>
+```
+
+Les images ci-dessous viennent du vrai dossier du TP. Essaie : retire le `<br>` (le logo se met à côté des autres), puis écris `franse.png` au lieu de `france.png` (le texte de `alt` prend la place de l'image), et survole la mairie pour voir le `title`.
+
+<Apercu
+  titre="Les images du TP1"
+  dossier="tp/TP1/www"
+  hauteur={340}
+  code={`<img class="image1" src="./static/images/logo.gif" alt="Coucher de soleil sur la mer">
+<br>
+<img class="image2" src="./static/images/mairie_chelles.png" alt="Mairie de Chelles" title="Site de la ville de Chelles">
+<img class="image3" src="./static/images/france.png" alt="Carte de France" title="Site de Météo France">`}
+/>
+
+<Verifie question="1) Quand le texte de alt apparaît-il à l'écran ? 2) Pourquoi la mairie et la France s'affichent-elles côte à côte ?">
+1) Quand l'image ne peut pas s'afficher (chemin faux, fichier absent).
+2) `<img>` et `<a>` sont des éléments **en ligne**.
+</Verifie>
+
+## Les liens et les images cliquables
+
+`<a>` (anchor) crée un **hyperlien** ; `href` donne la cible. Pour un autre site, l'URL doit être **complète**, avec `https://` : sinon `href="www.chelles.fr"` est un chemin relatif, et le navigateur cherche un fichier `www.chelles.fr` dans ton dossier.
+
+Pour une image **cliquable**, on met le `<img>` **à l'intérieur** du `<a>` : tout ce qui est entre `<a>` et `</a>` devient cliquable.
+
+`target` dit où ouvrir la cible. `_blank`, avec un tiret bas, ouvre un **nouvel onglet** à chaque clic. Le sujet écrit `target="blank"` : sans tiret bas, ce n'est pas le mot-clé mais un **nom d'onglet**. Le premier clic ouvre un onglet nommé « blank », puis tous les liens `target="blank"` rechargent ce même onglet. Les mots-clés commencent tous par un tiret bas : `_self` (par défaut), `_blank`, `_parent`, `_top`.
+
+```html
+<a href="https://www.chelles.fr/" target="_blank"><img class="image2" src="./static/images/mairie_chelles.png" alt="Mairie de Chelles" title="Site de la ville de Chelles"></a>
+<a href="https://meteofrance.com/" target="_blank"><img class="image3" src="./static/images/france.png" alt="Carte de France" title="Site de Météo France"></a>
+```
+
+<Retenir>
+Image cliquable : `<a href="https://…" target="_blank"><img src="…" alt="…"></a>`. URL externe **complète** (`https://`), `_blank` **avec** le tiret bas.
+</Retenir>
+
+<Verifie question={'1) Tu cliques sur la mairie puis sur la France : combien d’onglets avec _blank ? avec blank ? 2) Pourquoi href="www.chelles.fr" ne mène pas au site de la ville ?'}>
+1) **Deux** onglets avec `_blank` ; **un seul**, nommé « blank » et rechargé, avec `blank`.
+2) Sans `https://`, c'est un chemin relatif vers un fichier local nommé `www.chelles.fr`.
+</Verifie>
+
+## Paragraphes et blocs
+
+Un élément **bloc** commence sur une nouvelle ligne et prend toute la largeur : `<h1>`, `<ul>`, `<li>`, `<p>`, `<div>`. Un élément **en ligne** reste dans le fil du texte : `<a>`, `<img>`, `<progress>`, `<i>`, `<span>`.
+
+`<p>` délimite un **paragraphe**. C'est un bloc, et le navigateur lui donne par défaut une **marge** d'environ une ligne au-dessus et en dessous : d'où l'espace entre « Mesures effectuées le : » et la date, sans `<br>`.
+
+`<div>` est un **conteneur générique**, sans sens ni marge : il regroupe des éléments pour les styler ensemble grâce à une classe. Son équivalent en ligne est `<span>`. La ligne 29 utilise `<font size="-1">`, obsolète depuis HTML5 : la taille du texte se règle en CSS.
+
+```html
+<div class="time">
+	<p>Mesures effectuées le :</p>
+	<p>lundi 6 septembre 2022 à 13h05</p>
+</div>
+```
+
+Dans cet aperçu, la petite règle `<style>` du haut ne sert qu'à dessiner le contour des blocs (pointillés) et des éléments en ligne (fond jaune). Compare l'espace entre les deux `<p>` et entre les deux `<div>`, puis remplace un `<div>` par un `<span>`.
+
+<Apercu
+  titre="Bloc ou en ligne ?"
+  hauteur={360}
+  code={`<style>
+  p, div { outline: 1px dashed #d13415; }
+  span, a, i { background: #ffe066; }
+</style>
+
+<p>Mesures effectuées le :</p>
+<p>lundi 6 septembre 2022 à 13h05</p>
+
+<div>Un div : nouvelle ligne, toute la largeur…</div>
+<div>… mais aucune marge.</div>
+
+<p>Dans un paragraphe, <span>un span</span>, <a href="#">un lien</a>,
+<i>de l'italique</i> et <progress value="60" max="100"></progress>
+restent dans le fil du texte.</p>`}
+/>
+
+<Verifie question="1) Entre p et div, lequel a des marges par défaut ? 2) img est-il bloc ou en ligne ?">
+1) `<p>`.
+2) **En ligne**.
+</Verifie>
+
+## Les classes et les identifiants
+
+`class` et `id` n'ont **aucun effet visible seuls** : ce sont des étiquettes que le CSS (puis le JavaScript) utilise pour viser des éléments.
+
+- Une **classe** peut être partagée par plusieurs éléments, et un élément peut en avoir plusieurs (`class="image1 cadre"`). En CSS, elle se vise avec un **point** : `.image1`.
+- Un **id** est **unique** dans la page. En CSS, il se vise avec un **dièse** : `#date`. Au TP3, tu utiliseras `document.getElementById("date")`.
+
+Le fichier `meteo.css` contient déjà `.grandeurs-mesurees` et `.image1` : voilà pourquoi ces classes sont dans le HTML dès le TP1.
+
+```css
+.grandeurs-mesurees {
+	position: absolute;
+}
+```
+
+<Verifie question={'1) Peut-on mettre id="photo" sur deux images ? 2) Quel sélecteur CSS vise class="time" ?'}>
+1) Non, un id est unique ; on utilise une classe.
+2) `.time`.
+</Verifie>
+
+## Le TP question par question
+
+**Que signifient les lignes 1 à 8 ?**
+
+La ligne 1 déclare un document HTML5, la ligne 2 ouvre l'élément racine en indiquant le français. Les lignes 3 à 7 forment l'en-tête, non affiché : titre de l'onglet, encodage UTF-8, lien vers une ressource externe (la future feuille CSS). La ligne 8 ouvre le corps, qui contient tout ce qui s'affiche.
+
+**Que signifient les lignes 31 et 32 ?**
+
+Elles ferment `body` puis `html`, dans l'ordre inverse de l'ouverture : le document est terminé.
+
+**Qu'est-ce que la balise `<h1>` ?**
+
+Le titre de niveau 1, titre principal de la page. Il existe six niveaux (`<h1>` à `<h6>`) qui forment la hiérarchie des titres.
+
+**Quelle image sert pour le fond ?**
+
+`fond.jpg`, le paysage enneigé.
+
+**Ajouter l'attribut background à body.**
+
+`<body background="./static/images/fond.jpg">`. Après enregistrement et rechargement, le fond apparaît (répété si la fenêtre est plus grande que l'image).
+
+**Signification de `<ul>`, `</ul>`, `<li>`, `</li>` et `<br>`.**
+
+`<ul>` et `</ul>` ouvrent et ferment une liste à puces ; `<li>` et `</li>` ouvrent et ferment un élément de la liste ; `<br>`, orpheline, force un retour à la ligne.
+
+**Compléter le code HTML de la liste.**
+
+On remplit les `<li>` vides (hygrométrie, pression) et on écrit « QUALITE AIR : » devant la barre `<progress>`.
+
+**Placer les images.**
+
+On renseigne `src` et `alt` : `logo.gif` sous la liste, puis la mairie et la France côte à côte.
+
+**Rôle de target="blank" ?**
+
+Il dit où ouvrir la page liée. La bonne valeur est `_blank` : nouvel onglet, la page météo reste ouverte. Sans tiret bas, `blank` est un simple nom d'onglet, réutilisé par tous les liens.
+
+**Rendre les images cliquables.**
+
+Chaque `<img>` va dans un `<a>` dont le `href` est l'URL complète : `https://meteofrance.com/` pour la France, `https://www.chelles.fr/` pour la mairie.
+
+**Rôle de `<p>` ? Pourquoi un saut de ligne sans `<br>` ?**
+
+`<p>` délimite un paragraphe. C'est un élément bloc (il commence sur une nouvelle ligne) avec une marge par défaut au-dessus et en dessous.
+
+**Rôle de `<div>` ?**
+
+Un conteneur générique de type bloc, sans mise en forme propre, qui regroupe des éléments (ici la date) pour les mettre en forme ensemble en CSS grâce à sa classe.
+
+### Le corps attendu en fin de TP
+
+C'est presque le code de départ du TP2. Il s'affiche ci-dessous avec les vraies images du TP, sans CSS (le fond se répète, rien n'est encore positionné).
+
+<Apercu
+  titre="meteo.html en fin de TP1"
+  dossier="tp/TP1/www"
+  hauteur={560}
+  code={`<body background="./static/images/fond.jpg">
+	<h1>RELEVES SUR CHELLES</h1>
+	<ul class="grandeurs-mesurees">
+		<li>TEMPERATURE : 30 °C</li>
+		<br>
+		<li>HYGROMETRIE : 50 %</li>
+		<br>
+		<li>PRESSION : 1009 mB</li>
+		<br>
+		<li>QUALITE AIR : <progress value=60 max="100"></progress></li>
+	</ul>
+
+	<img class="image1" src="./static/images/logo.gif" alt="Coucher de soleil sur la mer">
+	<br>
+	<a href="https://www.chelles.fr/" target="_blank"><img class="image2" src="./static/images/mairie_chelles.png" alt="Mairie de Chelles" title="Site de la ville de Chelles"></a>
+	<a href="https://meteofrance.com/" target="_blank"><img class="image3" src="./static/images/france.png" alt="Carte de France" title="Site de Météo France"></a>
+
+	<div class="time">
+		<p>Mesures effectuées le :</p>
+		<p>lundi 6 septembre 2022 à 13h05</p>
+	</div>
+	<div class="commentaire">
+		<p> <font size="-1"><i>E.  de CECCO - BTS CIEL 1 - LPO G. BACHELARD - CHELLES - FRANCE</i></font></p>
+	</div>
+</body>`}
+/>
+
+## Les pièges
+
+<Retenir type="attention" titre="Piège 1 : le chemin qui part de la racine">
+
+```html
+<body background="/static/images/fond.jpg">
+```
+
+Par double-clic, le navigateur cherche `/static` à la racine du disque et le fond disparaît : écris `./static/images/fond.jpg`.
+</Retenir>
+
+<Retenir type="attention" titre="Piège 2 : le lien sans protocole">
+
+```html
+<a href="www.chelles.fr">Mairie</a>
+```
+
+Sans `https://`, le navigateur cherche un fichier local nommé `www.chelles.fr` : écris `href="https://www.chelles.fr/"`.
+</Retenir>
+
+<Retenir type="attention" titre="Piège 3 : le lien jamais fermé">
+
+```html
+<a href="https://meteofrance.com/"><img src="./static/images/france.png" alt="Carte de France">
+<div class="time">
+```
+
+Sans `</a>`, tout ce qui suit devient cliquable : ferme le lien juste après l'image.
+</Retenir>
+
+<Retenir type="attention" titre="Piège 4 : l'image sans alt">
+
+```html
+<img src="./static/images/mairie_chelles.png" class="image1">
+```
+
+Si le chemin est faux, on ne voit rien, et un lecteur d'écran ne sait pas quoi dire : ajoute `alt="Mairie de Chelles"`.
+</Retenir>
+
+<Retenir type="attention" titre="Piège 5 : le blank sans tiret bas">
+
+```html
+<a href="https://meteofrance.com/" target="blank">
+```
+
+`blank` est un nom d'onglet, pas le mot-clé : écris `target="_blank"`.
+</Retenir>
+
+<Retenir type="attention" titre="Piège 6 : recharger sans enregistrer">
+
+```html
+<!-- onglet meteo.html en rouge dans Geany : modifié, pas enregistré -->
+<body background="./static/images/fond.jpg">
+```
+
+Firefox lit le disque, pas l'éditeur : sans `Ctrl+S`, `F5` réaffiche l'ancienne version.
+</Retenir>
+
+</Complet>
+
+<Resume>
+
+Le HTML décrit le **fond** de la page (ce qu'il y a dessus et ce que ça veut dire), le CSS en décrit la **forme**. Une page, c'est des **balises** imbriquées, avec des **attributs** qui les précisent. Tout le TP consiste à choisir la bonne balise et à écrire des chemins qui marchent.
+
+## Disque ou serveur
+
+Par double-clic, l'adresse commence par `file://` : Firefox lit le fichier sur le disque, la page n'est pas **servie** (pas de PHP possible). Avec `http://`, un serveur envoie la page. Firefox lit ce qui est **enregistré** : `Ctrl+S` puis `F5`.
+
+## Balises et attributs
+
+- Ouvrante `<p>`, fermante `</p>`.
+- **Orphelines** (sans fermante) : `<img>`, `<br>`, `<meta>`, `<link>`.
+- Attributs dans la balise ouvrante : `nom="valeur"`.
+- On ferme dans l'ordre inverse de l'ouverture.
+
+## Chemins
+
+- Windows : `C:\dossier\fichier`. \*nix : `/home/moi/fichier` (une seule racine `/`). Web : toujours `/`.
+- Un chemin **relatif** part du dossier du fichier qui l'écrit : `./` = dossier courant, `../` = dossier parent.
+- Un chemin qui commence par `/` part de la **racine du site** si la page est servie, de la racine du **disque** en `file://`.
+- Linux distingue majuscules et minuscules.
+
+```text
+depuis www/meteo.html         ./static/images/fond.jpg
+depuis www/static/css/*.css   ../images/fond.jpg
+```
+
+## Squelette d'une page
+
+```html
+<!doctype html>                 <!-- document HTML5 -->
+<html lang="fr">                <!-- racine, langue française -->
+	<head>                      <!-- infos non affichées -->
+		<title>LPO G.</title>   <!-- texte de l'onglet -->
+		<meta charset="UTF-8">  <!-- encodage : accents corrects -->
+		<link rel="stylesheet" href="./static/css/meteo.css">  <!-- CSS (TP2) -->
+	</head>
+	<body>                      <!-- tout ce qui s'affiche -->
+	</body>
+</html>
+```
+
+## Titres et listes
+
+- `<h1>` à `<h6>` : hiérarchie du plan, un seul `<h1>`. On choisit le niveau pour le plan, la taille se règle en CSS.
+- `<ul>` à puces, `<ol>` numérotée, `<li>` pour chaque élément. `<br>` : retour à la ligne.
+- Le navigateur réduit retours à la ligne et espaces du code à une seule espace.
+- `<progress value="60" max="100"></progress>` : barre remplie à 60 %.
+
+## Images et liens
+
+- `src` = chemin, `alt` = texte de remplacement (obligatoire), `title` = infobulle.
+- Image cliquable : le `<img>` dans le `<a>`. URL externe complète avec `https://`.
+- `target="_blank"` (avec tiret bas) ouvre un nouvel onglet ; `"blank"` (sujet) n'est qu'un nom d'onglet réutilisé.
+
+```html
+<body background="./static/images/fond.jpg">   <!-- attribut obsolète, CSS au TP2 -->
+<a href="https://meteofrance.com/" target="_blank"><img src="./static/images/france.png" alt="Carte de France" title="Site de Météo France"></a>
+```
+
+## Bloc ou en ligne
+
+- **Bloc** (nouvelle ligne, toute la largeur) : `<h1>`, `<ul>`, `<li>`, `<p>`, `<div>`.
+- **En ligne** (dans le fil) : `<a>`, `<img>`, `<progress>`, `<span>`.
+- `<p>` = paragraphe, avec marges par défaut (d'où l'espace sans `<br>`). `<div>` = conteneur générique sans marge, pour regrouper et styler.
+
+## class et id
+
+Étiquettes pour le CSS et le JS. Classe réutilisable (`.time` en CSS), id unique (`#date`).
+
+## Les pièges
+
+| Ne pas faire | Faire |
+|---|---|
+| `src="/static/images/fond.jpg"` en double-clic | `src="./static/images/fond.jpg"` |
+| `href="www.chelles.fr"` | `href="https://www.chelles.fr/"` |
+| `target="blank"` | `target="_blank"` |
+| `<img src="...">` sans texte | ajouter `alt="Mairie de Chelles"` |
+| oublier `</a>` après l'image | fermer le lien juste après `<img>` |
+| `F5` sans avoir enregistré | `Ctrl+S` puis `F5` |
+
+</Resume>
