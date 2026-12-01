@@ -845,3 +845,10 @@ details[open] > summary .chev { transform: rotate(90deg); }
 /* Le trombone reste visible même replié : l'élève sait qu'il y a un document */
 .todo li.a-pj:not(.ouvert) .todo-plus [data-lib]::after { content: ' · documents'; }
 .pj-pronote { margin-left: auto; flex: none; font-style: normal; font-family: var(--mono); font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--tile-2); color: var(--muted); }
+/* Ligne matière · prof + étiquettes : passe à la ligne plutôt que de couper */
+.todo li { min-width: 0; }
+.todo .top { flex-wrap: wrap; row-gap: 4px; }
+.todo .subj { flex: 1 1 auto; min-width: 0; }
+.todo .subj-prof { white-space: normal; }
+.todo-pj a { min-width: 0; }
+.todo-pj a span { flex: 1; min-width: 0; }
