@@ -107,8 +107,9 @@ console.log('✓ Connecté à Pronote');
 
 // --- Emploi du temps ----------------------------------------------------------
 const aujourdhui = dateIso(jourParis());
-const lundi = plusJours(aujourdhui, -((aujourdhui.getUTCDay() + 6) % 7));
-const finEdt = plusJours(lundi, 7 * options.semaines - 1);
+const lundiActuel = plusJours(aujourdhui, -((aujourdhui.getUTCDay() + 6) % 7));
+const lundi = plusJours(lundiActuel, -7 * (options.semainesAvant ?? 0));
+const finEdt = plusJours(lundiActuel, 7 * options.semaines - 1);
 
 const tt = await pronote.timetableFromIntervals(session, lundi, finEdt);
 pronote.parseTimetable(session, tt, {

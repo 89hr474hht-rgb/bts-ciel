@@ -1,6 +1,7 @@
 {
-  "afficherProfs": false,
-  "semaines": 2,
+  "afficherProfs": true,
+  "semainesAvant": 1,
+  "semaines": 4,
   "joursDevoirsAvant": 3,
   "joursDevoirsApres": 28
 }
