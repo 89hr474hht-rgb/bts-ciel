@@ -1,6 +1,7 @@
 ---
 titre: "TP1 — HTML : le fond (site météo)"
 matiere: Informatique
+prof: de-cecco
 date: 2026-09-30
 numero: 1
 version: original

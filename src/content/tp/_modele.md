@@ -2,6 +2,7 @@
 # Modèle (ignoré par le site car le nom commence par "_")
 titre: "TP4 — Mise en place de VLAN"
 matiere: Réseaux
+prof: leroy                # clé du prof (voir PROFS dans src/site.config.ts)
 date: 2026-11-20
 numero: 4
 version: original        # ou "v2 — mise à jour", etc.

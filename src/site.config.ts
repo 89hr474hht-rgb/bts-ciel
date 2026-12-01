@@ -43,6 +43,21 @@ export type SectionKey = keyof typeof SECTIONS;
 export const SECTION_KEYS = Object.keys(SECTIONS) as SectionKey[];
 
 /**
+ * Profs : chacun sa couleur (palette Radix) et son icône (Lucide).
+ * `pronote` = le nom tel qu'il arrive de Pronote. `cle` = la valeur à mettre
+ * dans `prof:` en tête des fichiers .md (cours, TP, CR, notes).
+ * L'ordre ici = l'ordre des sections sur le site.
+ */
+export const PROFS = [
+  { cle: 'de-cecco', nom: 'E. De Cecco', pronote: 'DE CECCO E.', matiere: 'Informatique — programmation web', couleur: 'grass', icone: 'code' },
+  { cle: 'leroy', nom: 'J. Leroy', pronote: 'LEROY J.', matiere: 'Informatique & réseaux', couleur: 'cyan', icone: 'reseau' },
+  { cle: 'el-handouz', nom: 'M. El Handouz', pronote: 'EL HANDOUZ M.', matiere: 'Mathématiques', couleur: 'blue', icone: 'maths' },
+  { cle: 'salamat', nom: 'A. Salamat', pronote: 'SALAMAT A.', matiere: 'Physique-chimie', couleur: 'amber', icone: 'physique' },
+  { cle: 'kyte', nom: 'R. Kyte', pronote: 'KYTE R.', matiere: 'Anglais', couleur: 'tomato', icone: 'langues' },
+  { cle: 'inocencio', nom: 'A. Inocencio', pronote: 'INOCENCIO A.', matiere: 'Culture générale et expression', couleur: 'violet', icone: 'plume' },
+] as const;
+
+/**
  * Matières : nom affiché + couleur (palette Radix).
  * `alias` = les noms tels qu'ils arrivent de Pronote ou des fichiers .md
  * (comparés sans accents, ni casse, ni ponctuation).
@@ -52,7 +67,7 @@ export const MATIERES = [
     alias: ['INFORMATIQUE&RESEAUX', 'Informatique', 'Réseaux', 'Informatique et réseaux'] },
   { cle: 'maths', nom: 'Mathématiques', court: 'Maths', couleur: 'blue',
     alias: ['MATHEMATIQUES', 'Maths'] },
-  { cle: 'physique', nom: 'Physique-chimie', court: 'Physique', couleur: 'cyan',
+  { cle: 'physique', nom: 'Physique-chimie', court: 'Physique', couleur: 'amber',
     alias: ['PHYSIQUE-CHIMIE', 'Physique'] },
   { cle: 'anglais', nom: 'Anglais', court: 'Anglais', couleur: 'tomato',
     alias: ['ANGLAIS LV1', 'Anglais'] },
@@ -60,6 +75,6 @@ export const MATIERES = [
     alias: ['ENS.SPEC. EN ANGLAIS'] },
   { cle: 'cge', nom: 'Culture générale', court: 'Culture G.', couleur: 'violet',
     alias: ['CULTURE GENE.ET EXPR', 'Culture générale et expression'] },
-  { cle: 'ap', nom: 'Accompagnement perso.', court: 'AP', couleur: 'amber',
+  { cle: 'ap', nom: 'Accompagnement perso.', court: 'AP', couleur: 'jade',
     alias: ['ACCOMPAGNEMT. PERSO.', 'Accompagnement personnalisé'] },
 ] as const;

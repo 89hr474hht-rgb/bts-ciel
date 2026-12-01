@@ -11,6 +11,8 @@ const fichier = z.object({
 const commun = z.object({
   titre: z.string(),
   matiere: z.string(),
+  /** Clé du prof (voir PROFS dans src/site.config.ts), ex. « de-cecco » */
+  prof: z.string().optional(),
   date: z.coerce.date(),
   resume: z.string().optional(),
   tags: z.array(z.string()).default([]),

@@ -78,7 +78,6 @@ const libelles = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel', in
     });
     root.querySelector<HTMLElement>('[data-vide]')!.hidden = n > 0;
     root.querySelector('[data-compte]')!.textContent = String(n);
-    document.querySelectorAll('[data-stat-afaire]').forEach((e) => (e.textContent = String(n)));
   }
   document.addEventListener('astro:page-load', init);
 </script>

@@ -1,6 +1,7 @@
 ---
 titre: "TP3 — JavaScript : dynamiser le site météo"
 matiere: Informatique
+prof: de-cecco
 date: 2026-10-06
 numero: 3
 version: original

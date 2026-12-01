@@ -1,6 +1,7 @@
 ---
 titre: "TP6 — PHP : les formulaires"
 matiere: Informatique
+prof: de-cecco
 date: 2026-11-20
 numero: 6
 version: original

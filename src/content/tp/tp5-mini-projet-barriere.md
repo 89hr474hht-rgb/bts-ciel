@@ -1,6 +1,7 @@
 ---
 titre: "TP5 — Mini-projet : interface web d'une barrière"
 matiere: Informatique
+prof: de-cecco
 date: 2026-10-09
 numero: 5
 version: original

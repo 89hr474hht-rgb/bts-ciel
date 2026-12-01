@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
 import { statSync } from 'node:fs';
-import { SITE, SECTIONS, MATIERES, type SectionKey } from '../site.config';
+import { SITE, SECTIONS, MATIERES, PROFS, type SectionKey } from '../site.config';
 
 const TZ = SITE.fuseau;
 
@@ -89,10 +89,39 @@ export function matiere(nom = ''): Matiere {
   return { cle: normaliser(nom) || 'autre', nom: propre || 'Autre', court: propre || 'Autre', couleur: 'sand' };
 }
 
+/** Variables CSS d'une couleur Radix (--m3… alpha, --s3… pleines). */
+export function styleCouleur(c: string): string {
+  return [
+    `--m3:var(--${c}-a3)`, `--m4:var(--${c}-a4)`, `--m6:var(--${c}-a6)`, `--m9:var(--${c}-9)`, `--m11:var(--${c}-11)`,
+    `--s3:var(--${c}-3)`, `--s4:var(--${c}-4)`, `--s6:var(--${c}-6)`, `--s7:var(--${c}-7)`, `--s12:var(--${c}-12)`,
+  ].join(';');
+}
+
 /** Variables CSS pour colorer un élément selon sa matière. */
 export function styleMatiere(nom = ''): string {
-  const c = matiere(nom).couleur;
-  return `--m3:var(--${c}-a3);--m4:var(--${c}-a4);--m6:var(--${c}-a6);--m9:var(--${c}-9);--m11:var(--${c}-11)`;
+  return styleCouleur(matiere(nom).couleur);
+}
+
+// --- Profs ---------------------------------------------------------------------
+export type Prof = (typeof PROFS)[number];
+
+/** Retrouve un prof par sa clé (« de-cecco ») ou son nom Pronote (« DE CECCO E. »). */
+export function prof(valeur = ''): Prof | undefined {
+  const v = normaliser(valeur);
+  return PROFS.find((p) => p.cle === valeur || normaliser(p.pronote) === v || normaliser(p.nom) === v);
+}
+
+/** Premier prof connu dans une liste Pronote (« LEROY J., KYTE R. »). */
+export function profDeListe(liste = ''): Prof | undefined {
+  for (const nom of liste.split(',')) {
+    const p = prof(nom.trim());
+    if (p) return p;
+  }
+}
+
+/** Couleur d'un cours de l'EDT : celle du prof si connu, sinon celle de la matière. */
+export function couleurCours(nomMatiere: string, profs?: string): string {
+  return profDeListe(profs)?.couleur ?? matiere(nomMatiere).couleur;
 }
 
 // --- Contenus ------------------------------------------------------------------

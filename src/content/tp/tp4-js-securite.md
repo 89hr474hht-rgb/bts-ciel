@@ -1,6 +1,7 @@
 ---
 titre: "TP4 — JavaScript et sécurité (expressions régulières)"
 matiere: Informatique
+prof: de-cecco
 date: 2026-09-25
 numero: 4
 version: original

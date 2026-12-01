@@ -11,7 +11,7 @@ import '../styles/colors.css';
 import '../styles/global.css';
 
 import { ClientRouter } from 'astro:transitions';
-import { House, BookOpen, FlaskConical, FileText, NotebookPen, Download, Sun, Moon } from '@lucide/astro';
+import { House, BookOpen, FlaskConical, FileText, NotebookPen, Sun, Moon } from '@lucide/astro';
 import { SITE, SECTIONS, SECTION_KEYS } from '../site.config';
 import { url, fmt } from '../lib/utils';
 import edt from '../data/edt.json';
@@ -74,10 +74,6 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'sho
           }
         </nav>
         <div class="top-actions">
-          <a class="btn btn-ink btn-sm" href={url('fichiers/tp/TP1-a-TP6.zip')} download="TP1-a-TP6.zip" data-astro-reload>
-            <Download size={15} stroke-width={2.2} />
-            Télécharger les TP
-          </a>
           <button class="icon-btn theme-toggle" type="button" aria-label="Changer de thème" title="Thème clair / sombre">
             <Sun class="sun" size={18} stroke-width={1.8} />
             <Moon class="moon" size={18} stroke-width={1.8} />

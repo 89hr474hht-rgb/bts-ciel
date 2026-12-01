@@ -1,8 +1,9 @@
 ---
-import { Search, Download, FileText, Archive, Inbox, FolderDown } from '@lucide/astro';
+import { Search, FileText, Archive, Inbox } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
-import { SECTIONS, SECTION_KEYS, MATIERES, type SectionKey } from '../../site.config';
-import { entrees, lienEntree, matiere, styleMatiere, fmt, fichierUrl, extension, url } from '../../lib/utils';
+import ProfIcone from '../../components/ProfIcone.astro';
+import { SECTIONS, SECTION_KEYS, PROFS, type SectionKey } from '../../site.config';
+import { entrees, lienEntree, matiere, prof, styleCouleur, fmt, fichierUrl, extension } from '../../lib/utils';
 
 export function getStaticPaths() {
   return SECTION_KEYS.map((section) => ({ params: { section } }));
@@ -14,17 +15,25 @@ const estTp = section === 'tp';
 const liste = await entrees(section);
 if (estTp) liste.sort((a, b) => (a.data.numero ?? 999) - (b.data.numero ?? 999));
 
-// Regroupement par matière, dans l'ordre de la config
-const ordre = (cle: string) => {
-  const i = MATIERES.findIndex((m) => m.cle === cle);
+// Une section par prof (ordre de PROFS) ; sans prof → rangé par matière à la fin
+type Groupe = { cle: string; titre: string; sous: string; couleur: string; icone?: string; items: any[] };
+const groupes = new Map<string, Groupe>();
+for (const e of liste) {
+  const p = prof(e.data.prof);
+  const m = matiere(e.data.matiere);
+  const cle = p ? p.cle : `matiere-${m.cle}`;
+  if (!groupes.has(cle)) {
+    groupes.set(cle, p
+      ? { cle, titre: p.nom, sous: p.matiere, couleur: p.couleur, icone: p.icone, items: [] }
+      : { cle, titre: m.nom, sous: 'Prof non renseigné', couleur: m.couleur, items: [] });
+  }
+  groupes.get(cle)!.items.push(e);
+}
+const rang = (cle: string) => {
+  const i = PROFS.findIndex((p) => p.cle === cle);
   return i === -1 ? 99 : i;
 };
-const groupes = [...new Set(liste.map((e) => matiere(e.data.matiere).cle))]
-  .sort((a, b) => ordre(a) - ordre(b))
-  .map((cle) => {
-    const items = liste.filter((e) => matiere(e.data.matiere).cle === cle);
-    return { cle, m: matiere(items[0].data.matiere), brut: items[0].data.matiere, items };
-  });
+const sections = [...groupes.values()].sort((a, b) => rang(a.cle) - rang(b.cle));
 
 const sujet = (e: any) => e.data.fichiers.find((f: any) => extension(f.chemin) === 'pdf');
 const archive = (e: any) => e.data.fichiers.find((f: any) => extension(f.chemin) === 'zip');
@@ -41,21 +50,6 @@ const total = liste.length;
   </header>
 
   {
-    estTp && total > 0 && (
-      <a class="tile tile-link banner reveal" style="--i:1" href={url('fichiers/tp/TP1-a-TP6.zip')} download="TP1-a-TP6.zip" data-astro-reload>
-        <div class="banner-l">
-          <span class="sect-ico"><FolderDown size={19} stroke-width={1.8} /></span>
-          <div>
-            <h2>Tout télécharger</h2>
-            <p>Les TP 1 à 6 dans une seule archive, un dossier par TP.</p>
-          </div>
-        </div>
-        <span class="btn btn-ink"><Download size={16} stroke-width={2.2} />TP1-a-TP6.zip</span>
-      </a>
-    )
-  }
-
-  {
     total === 0 ? (
       <div class="tile empty reveal" style="--i:1;padding:64px 16px">
         <Inbox size={32} stroke-width={1.4} />
@@ -63,39 +57,42 @@ const total = liste.length;
       </div>
     ) : (
       <>
-        <div class="toolbar reveal" style="--i:2" data-filtres>
+        <div class="toolbar reveal" style="--i:1" data-filtres>
           <label class="search">
             <Search size={16} stroke-width={2} />
-            <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Rechercher</span>
-            <input type="search" placeholder={`Rechercher dans ${infos.titre.toLowerCase()}…`} data-q />
+            <input type="search" aria-label="Rechercher" placeholder={`Rechercher dans ${infos.titre.toLowerCase()}…`} data-q />
             <kbd>/</kbd>
           </label>
-          {groupes.length > 1 && (
-            <div class="chips" role="group" aria-label="Matière">
-              <button type="button" aria-pressed="true" data-m="">Toutes</button>
-              {groupes.map((g) => (
-                <button type="button" aria-pressed="false" data-m={g.cle} style={styleMatiere(g.brut)}>
+          {sections.length > 1 && (
+            <div class="chips" role="group" aria-label="Prof">
+              <button type="button" aria-pressed="true" data-g="">Tous</button>
+              {sections.map((g) => (
+                <button type="button" aria-pressed="false" data-g={g.cle} style={styleCouleur(g.couleur)}>
                   <span class="dot" />
-                  {g.m.court}
+                  {g.titre}
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        {groupes.map((g, gi) => (
-          <section class="group" data-groupe={g.cle} style={styleMatiere(g.brut)}>
-            <div class="group-head">
-              <h2>{g.m.nom}</h2>
-              <span class="mono">{String(g.items.length).padStart(2, '0')}</span>
+        {sections.map((g, gi) => (
+          <section class="group" id={g.cle} data-groupe={g.cle} style={styleCouleur(g.couleur)}>
+            <div class="prof-head reveal" style={`--i:${2 + gi}`}>
+              <span class="prof-ico"><ProfIcone icone={g.icone} size={20} /></span>
+              <div>
+                <h2>{g.titre}</h2>
+                <p>{g.sous}</p>
+              </div>
+              <span class="mono prof-count">{String(g.items.length).padStart(2, '0')}</span>
             </div>
             <div class="cards">
               {g.items.map((e, i) => (
                 <article
                   class="tile card tile-link reveal"
                   style={`--i:${3 + gi * 2 + i}`}
-                  data-m={g.cle}
-                  data-texte={[e.data.titre, g.m.nom, e.data.resume, ...e.data.tags, e.data.numero && `tp${e.data.numero}`].filter(Boolean).join(' ').toLowerCase()}
+                  data-g={g.cle}
+                  data-texte={[e.data.titre, g.titre, g.sous, matiere(e.data.matiere).nom, e.data.resume, ...e.data.tags, e.data.numero && `tp${e.data.numero}`].filter(Boolean).join(' ').toLowerCase()}
                 >
                   {estTp && e.data.numero != null ? (
                     <div class="tp-top">
@@ -103,7 +100,7 @@ const total = liste.length;
                       {e.data.version && e.data.version !== 'original' && <span class="tag">{e.data.version}</span>}
                     </div>
                   ) : (
-                    <span class="subj">{g.m.nom}</span>
+                    <span class="subj">{matiere(e.data.matiere).nom}</span>
                   )}
                   <h3>
                     <a class="stretch" href={lienEntree(section, e.id)}>
@@ -147,33 +144,34 @@ const total = liste.length;
     if (!zone) return;
     const input = zone.querySelector<HTMLInputElement>('[data-q]')!;
     const chips = [...zone.querySelectorAll<HTMLButtonElement>('.chips button')];
-    const cartes = [...document.querySelectorAll<HTMLElement>('.card[data-m]')];
+    const cartes = [...document.querySelectorAll<HTMLElement>('.card[data-g]')];
     const groupes = [...document.querySelectorAll<HTMLElement>('[data-groupe]')];
-    let m = '';
+    let g = '';
 
     function filtrer() {
       const q = input.value.trim().toLowerCase();
       let n = 0;
       cartes.forEach((c) => {
-        const ok = (!m || c.dataset.m === m) && (!q || c.dataset.texte!.includes(q));
+        const ok = (!g || c.dataset.g === g) && (!q || c.dataset.texte!.includes(q));
         c.hidden = !ok;
         if (ok) n++;
       });
-      groupes.forEach((g) => (g.hidden = !g.querySelector('.card:not([hidden])')));
+      groupes.forEach((x) => (x.hidden = !x.querySelector('.card:not([hidden])')));
       document.querySelector<HTMLElement>('[data-aucun]')!.hidden = n > 0;
     }
+    function choisir(cle: string) {
+      g = cle;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.g === cle)));
+      filtrer();
+    }
     input.addEventListener('input', filtrer);
-    chips.forEach((b) =>
-      b.addEventListener('click', () => {
-        m = b.dataset.m!;
-        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
-        filtrer();
-      }),
-    );
+    chips.forEach((b) => b.addEventListener('click', () => choisir(b.dataset.g!)));
+    // Lien direct vers un prof : /cours/#leroy
+    const ancre = decodeURIComponent(location.hash.slice(1));
+    if (ancre && chips.some((c) => c.dataset.g === ancre)) choisir(ancre);
   }
   document.addEventListener('astro:page-load', init);
 
-  // « / » pour aller dans la recherche
   document.addEventListener('keydown', (e) => {
     const input = document.querySelector<HTMLInputElement>('[data-q]');
     if (e.key === '/' && input && document.activeElement !== input && !(e.target as HTMLElement).closest('input, textarea')) {

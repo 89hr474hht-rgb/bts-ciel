@@ -8,7 +8,8 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - Le site est **général, pour la classe** : jamais de données personnelles.
   - Pas de notes/moyennes, pas d'absences, pas de noms d'élèves, pas de contacts.
   - Pas d'infos sur l'élève qui maintient le site (devoir fait / pas fait, dispenses…).
-  - Noms des profs : seulement si `afficherProfs` est activé dans `src/data/pronote-options.json`.
+  - Noms des profs : affichés (choix de la classe). Les sections Cours/TP/CR/Notes sont rangées
+    par prof : mettre `prof: <clé>` (voir `PROFS` dans `src/site.config.ts`) dans chaque fichier.
 - Ne jamais committer `.pronote/` (contient le jeton Pronote).
 - Tout en français.
 
@@ -23,9 +24,8 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 | Ce qu'un prof a dit (hors Pronote) | `src/content/notes-profs/<date>-<sujet>.md` |
 | Fichiers joints (PDF, docx, pkt, zip…) | `public/fichiers/<section>/` puis référencés dans `fichiers:` |
 
-- TP : un dossier par TP `public/fichiers/tp/TPn/` (sujet PDF + `www/`). Les zips `TPn.zip` et
-  `TP1-a-TP6.zip` (bouton « Télécharger les TP » du menu) sont générés par `scripts/zip-tp.mjs`
-  à chaque build : ne pas les committer. Toujours retirer le nom de l'élève des fichiers (ex. `pied.php`).
+- TP : un dossier par TP `public/fichiers/tp/TPn/` (sujet PDF + `www/`). Les `TPn.zip` sont
+  générés par `scripts/zip-tp.mjs` à chaque build : ne pas les committer. Toujours retirer le nom de l'élève des fichiers (ex. `pied.php`).
 - Les modèles de frontmatter sont dans chaque dossier : `_modele.md` (ignorés par le site).
 - Fichiers : `chemin` est relatif à `public/fichiers/` (ex. `tp/tp4-vlan-original.pdf`).
 - TP mis à jour : garder l'original dans `fichiers:` et ajouter la nouvelle version ;

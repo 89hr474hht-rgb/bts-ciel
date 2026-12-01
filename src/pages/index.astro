@@ -1,12 +1,12 @@
 ---
-import { BookOpen, FlaskConical, FileText, NotebookPen, ArrowDown, Clock } from '@lucide/astro';
+import { BookOpen, FlaskConical, FileText, NotebookPen, Clock, Users, ArrowUpRight } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import Maintenant from '../components/Maintenant.astro';
 import Edt from '../components/Edt.astro';
 import AFaire from '../components/AFaire.astro';
-import { SECTIONS, SECTION_KEYS } from '../site.config';
-import { entrees, lienEntree, matiere, styleMatiere, fmt, url } from '../lib/utils';
-import devoirs from '../data/devoirs.json';
+import ProfIcone from '../components/ProfIcone.astro';
+import { SECTIONS, SECTION_KEYS, PROFS } from '../site.config';
+import { entrees, lienEntree, matiere, styleMatiere, styleCouleur, fmt, url } from '../lib/utils';
 
 const parSection = Object.fromEntries(await Promise.all(SECTION_KEYS.map(async (s) => [s, await entrees(s)])));
 const tout = SECTION_KEYS.flatMap((s) => parSection[s].map((e: any) => ({ s, e })));
@@ -19,11 +19,19 @@ const sousTitres = {
   cr: (n: number) => (n ? `${n} compte${pl(n)} rendu${pl(n)}` : 'Bientôt'),
   notes: (n: number) => (n ? `${n} note${pl(n)}` : 'Hors Pronote'),
 };
+// Nombre de documents par prof (toutes rubriques)
+const docsProf = (cle: string) => tout.filter(({ e }) => e.data.prof === cle).length;
+// Lien d'un prof : la rubrique où il a le plus de documents (cours par défaut)
+const lienProf = (cle: string) => {
+  const n = (s: string) => parSection[s].filter((e: any) => e.data.prof === cle).length;
+  const s = [...SECTION_KEYS].sort((a, b) => n(b) - n(a))[0];
+  return url(`${docsProf(cle) ? s : 'cours'}/#${cle}`);
+};
 ---
 
 <Base>
   <div class="bento">
-    <Maintenant aFaire={devoirs.devoirs.length} nbTp={parSection.tp.length} nbDocs={tout.length} />
+    <Maintenant nbTp={parSection.tp.length} nbDocs={tout.length} />
     <AFaire />
     <Edt />
 
@@ -46,7 +54,7 @@ const sousTitres = {
       })
     }
 
-    <section class="tile span-8 reveal" style="--i:7">
+    <section class="tile span-7 reveal" style="--i:7">
       <div class="tile-head">
         <h2 class="tile-title"><Clock size={17} stroke-width={1.9} />Derniers ajouts</h2>
       </div>
@@ -74,16 +82,27 @@ const sousTitres = {
       }
     </section>
 
-    <a class="tile dl-tile span-4 reveal" style="--i:8" href={url('fichiers/tp/TP1-a-TP6.zip')} download="TP1-a-TP6.zip" data-astro-reload>
-      <span class="eyebrow">Archive .zip</span>
-      <div>
-        <h3>Tous les TP,<br />d'un coup.</h3>
-        <p style="margin-top:8px">Sujets et fichiers des TP 1 à 6, rangés par dossier.</p>
+    <section class="tile span-5 reveal" style="--i:8">
+      <div class="tile-head">
+        <h2 class="tile-title"><Users size={17} stroke-width={1.9} />Les profs</h2>
       </div>
-      <div class="dl-ico">
-        <span><ArrowDown size={20} stroke-width={2} /></span>
-        TP1-a-TP6.zip
-      </div>
-    </a>
+      <ul class="profs">
+        {
+          PROFS.map((p) => (
+            <li style={styleCouleur(p.couleur)}>
+              <a href={lienProf(p.cle)}>
+                <span class="prof-ico sm"><ProfIcone icone={p.icone} size={16} /></span>
+                <span class="prof-txt">
+                  <b>{p.nom}</b>
+                  <span>{p.matiere}</span>
+                </span>
+                <span class="mono prof-n">{docsProf(p.cle) || '–'}</span>
+                <ArrowUpRight class="prof-go" size={15} stroke-width={2} />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
   </div>
 </Base>

@@ -1,8 +1,8 @@
 ---
-import { CalendarDays } from '@lucide/astro';
+import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/astro';
 import edt from '../data/edt.json';
 import {
-  isoJour, lundiDe, ajouterJours, libelleJour, minutesParis, heure, matiere, styleMatiere,
+  isoJour, lundiDe, ajouterJours, libelleJour, minutesParis, heure, matiere, styleCouleur, couleurCours, profDeListe,
 } from '../lib/utils';
 
 type Cours = {
@@ -10,7 +10,10 @@ type Cours = {
   profs?: string; annule?: boolean; statut?: string; controle?: boolean;
 };
 
-const cours = (edt.cours as Cours[]).map((c) => ({ ...c, d: new Date(c.debut), f: new Date(c.fin), m: matiere(c.matiere) }));
+const cours = (edt.cours as Cours[]).map((c) => ({
+  ...c, d: new Date(c.debut), f: new Date(c.fin), m: matiere(c.matiere),
+  couleur: couleurCours(c.matiere, c.profs), prof: profDeListe(c.profs),
+}));
 
 const semaines = new Map<string, typeof cours>();
 for (const c of cours) {
@@ -20,6 +23,7 @@ for (const c of cours) {
 }
 const lundis = [...semaines.keys()].sort();
 
+// Plage horaire : 8h → 18h minimum
 let hMin = 8 * 60, hMax = 18 * 60;
 for (const c of cours) {
   hMin = Math.min(hMin, Math.floor(minutesParis(c.d) / 60) * 60);
@@ -29,11 +33,13 @@ const span = hMax - hMin;
 const heures = Array.from({ length: span / 60 + 1 }, (_, i) => hMin + i * 60);
 const pct = (min: number) => ((min - hMin) / span) * 100;
 const groupe = (g?: string) => g?.replace(/^\[|\]$/g, '').replace(/^CIEL1\s*/i, '');
+const nomProf = (c: (typeof cours)[number]) => c.prof?.nom ?? c.profs?.split(',')[0]?.trim();
 
 const vues = lundis.map((lundi) => {
   const liste = semaines.get(lundi)!;
   const samedi = liste.some((c) => isoJour(c.d) === ajouterJours(lundi, 5));
-  const jours = Array.from({ length: samedi ? 6 : 5 }, (_, i) => {
+  const nb = samedi ? 6 : 5;
+  const jours = Array.from({ length: nb }, (_, i) => {
     const iso = ajouterJours(lundi, i);
     return {
       iso,
@@ -42,21 +48,27 @@ const vues = lundis.map((lundi) => {
       cours: liste.filter((c) => isoJour(c.d) === iso).sort((a, b) => a.d.valueOf() - b.d.valueOf()),
     };
   });
-  return { lundi, jours };
+  const fin = ajouterJours(lundi, nb - 1);
+  return { lundi, jours, titre: `${libelleJour(lundi, { day: 'numeric', month: 'short' })} – ${libelleJour(fin, { day: 'numeric', month: 'short' })}` };
 });
 ---
 
 <section class="tile span-8 reveal" style="--i:2" id="edt" data-edt data-hmin={hMin} data-span={span}>
-  <div class="tile-head">
+  <div class="tile-head edt-head">
     <h2 class="tile-title"><CalendarDays size={17} stroke-width={1.9} />Emploi du temps</h2>
     {
-      vues.length > 1 && (
-        <div class="seg" role="tablist" aria-label="Semaine">
-          {vues.map((v, i) => (
-            <button role="tab" data-semaine={v.lundi} aria-selected={i === 0 ? 'true' : 'false'}>
-              {i === 0 ? 'Cette semaine' : i === 1 ? 'Semaine pro.' : `Sem. du ${libelleJour(v.lundi, { day: 'numeric', month: 'short' })}`}
+      vues.length > 0 && (
+        <div class="weeknav">
+          <span class="week-label" data-label>{vues[0].titre}</span>
+          <div class="weeknav-btns">
+            <button type="button" class="icon-btn sq" data-prec aria-label="Semaine précédente" title="Semaine précédente">
+              <ChevronLeft size={18} stroke-width={2} />
             </button>
-          ))}
+            <button type="button" class="btn btn-ghost btn-sm" data-auj>Aujourd'hui</button>
+            <button type="button" class="icon-btn sq" data-suiv aria-label="Semaine suivante" title="Semaine suivante">
+              <ChevronRight size={18} stroke-width={2} />
+            </button>
+          </div>
         </div>
       )
     }
@@ -70,7 +82,7 @@ const vues = lundis.map((lundi) => {
       </div>
     ) : (
       vues.map((v, i) => (
-        <div class="week" data-semaine={v.lundi} hidden={i !== 0} style={`--jours:${v.jours.length}`}>
+        <div class="week" data-semaine={v.lundi} data-titre={v.titre} hidden={i !== 0} style={`--jours:${v.jours.length}`}>
           <div class="daypick" role="group" aria-label="Jour">
             {v.jours.map((j) => (
               <button type="button" data-jour={j.iso} aria-pressed="false">
@@ -93,20 +105,21 @@ const vues = lundis.map((lundi) => {
                   {j.cours.map((c) => {
                     const top = pct(minutesParis(c.d));
                     const haut = pct(minutesParis(c.f)) - top;
+                    const court = haut < 9;
                     return (
                       <div
-                        class:list={['ev', { off: c.annule }]}
-                        style={`${styleMatiere(c.matiere)};top:${top}%;height:${haut}%`}
-                        title={[c.m.nom, `${heure(c.d)} – ${heure(c.f)}`, c.salle && `Salle ${c.salle}`, groupe(c.groupe), c.profs, c.statut].filter(Boolean).join('\n')}
+                        class:list={['ev', { off: c.annule, court }]}
+                        style={`${styleCouleur(c.couleur)};top:${top}%;height:${haut}%`}
+                        title={[c.m.nom, `${heure(c.d)} – ${heure(c.f)}`, c.salle && `Salle ${c.salle}`, nomProf(c), groupe(c.groupe), c.statut].filter(Boolean).join('\n')}
                       >
-                        <b>{c.m.nom}</b>
-                        <span class="t">
-                          <span class="hm">{heure(c.d)}–{heure(c.f)}{c.salle && ' · '}</span>
-                          {c.salle && `Salle ${c.salle}`}
+                        <b>{c.m.court}</b>
+                        <span class="ev-time">{heure(c.d)} – {heure(c.f)}</span>
+                        <span class="ev-meta">
+                          {c.salle && <span class="ev-room">{c.salle}</span>}
+                          {nomProf(c) && <span class="ev-prof">{nomProf(c)}</span>}
                         </span>
-                        {(c.statut || c.groupe) && <span class="t">{[c.statut, groupe(c.groupe)].filter(Boolean).join(' · ')}</span>}
+                        {(c.statut || c.groupe) && <span class="ev-note">{[c.statut, groupe(c.groupe)].filter(Boolean).join(' · ')}</span>}
                         {c.controle && <span class="tag danger">Contrôle</span>}
-                        <span class="when">{heure(c.d)}<br />{heure(c.f)}</span>
                       </div>
                     );
                   })}
@@ -135,7 +148,11 @@ const vues = lundis.map((lundi) => {
     if (!root) return;
     const auj = isoJour(new Date());
     const semaines = [...root.querySelectorAll<HTMLElement>('.week')];
-    const onglets = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    if (!semaines.length) return;
+    const prec = root.querySelector<HTMLButtonElement>('[data-prec]')!;
+    const suiv = root.querySelector<HTMLButtonElement>('[data-suiv]')!;
+    const label = root.querySelector<HTMLElement>('[data-label]')!;
+    let index = 0;
 
     function choisirJour(semaine: HTMLElement, iso: string) {
       semaine.querySelectorAll<HTMLButtonElement>('.daypick button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.jour === iso)));
@@ -145,32 +162,41 @@ const vues = lundis.map((lundi) => {
         d.querySelector('.day-empty')?.classList.toggle('shown', ok && !d.querySelector('.ev'));
       });
     }
-    function montrer(lundi: string) {
-      semaines.forEach((s) => (s.hidden = s.dataset.semaine !== lundi));
-      onglets.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.semaine === lundi)));
-      const s = semaines.find((x) => x.dataset.semaine === lundi);
-      if (!s) return;
+    function montrer(i: number, sens = 0) {
+      index = Math.max(0, Math.min(semaines.length - 1, i));
+      semaines.forEach((s, k) => {
+        s.hidden = k !== index;
+        s.classList.remove('slide-l', 'slide-r');
+      });
+      const s = semaines[index];
+      if (sens) { void s.offsetWidth; s.classList.add(sens > 0 ? 'slide-l' : 'slide-r'); }
+      label.textContent = s.dataset.titre!;
+      prec.disabled = index === 0;
+      suiv.disabled = index === semaines.length - 1;
       const jours = [...s.querySelectorAll<HTMLElement>('.cal-day')].map((d) => d.dataset.jour!);
       choisirJour(s, jours.includes(auj) ? auj : jours.find((j) => j >= auj) ?? jours[0]);
     }
+    const semaineDuJour = () => {
+      const lundi = lundiDe(auj);
+      const i = semaines.findIndex((s) => s.dataset.semaine! >= lundi);
+      return i === -1 ? semaines.length - 1 : i;
+    };
 
+    prec.addEventListener('click', () => montrer(index - 1, -1));
+    suiv.addEventListener('click', () => montrer(index + 1, 1));
+    root.querySelector('[data-auj]')!.addEventListener('click', () => montrer(semaineDuJour()));
     semaines.forEach((s) =>
       s.querySelectorAll<HTMLButtonElement>('.daypick button').forEach((b) => b.addEventListener('click', () => choisirJour(s, b.dataset.jour!))),
     );
-    onglets.forEach((b) => b.addEventListener('click', () => montrer(b.dataset.semaine!)));
 
-    // Semaine en cours (ou la suivante le week-end), jour du jour mis en avant
-    const lundi = lundiDe(auj);
-    const futur = semaines.map((s) => s.dataset.semaine!).filter((l) => l >= lundi);
-    onglets.forEach((b) => { if (b.dataset.semaine! < lundi && futur.length) b.hidden = true; });
-    montrer(futur[0] ?? semaines[0]?.dataset.semaine ?? '');
+    montrer(semaineDuJour());
     root.querySelectorAll(`[data-jour="${auj}"]`).forEach((e) => e.classList.add('today'));
 
     // Ligne « maintenant »
     const col = root.querySelector<HTMLElement>(`.cal-day[data-jour="${auj}"] .cal-col`);
     if (col) {
-      const hm = new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':').map(Number);
-      const p = ((hm[0] * 60 + hm[1] - Number(root.dataset.hmin)) / Number(root.dataset.span)) * 100;
+      const [h, m] = new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':').map(Number);
+      const p = ((h * 60 + m - Number(root.dataset.hmin)) / Number(root.dataset.span)) * 100;
       if (p >= 0 && p <= 100) {
         const ligne = document.createElement('div');
         ligne.className = 'now-line';

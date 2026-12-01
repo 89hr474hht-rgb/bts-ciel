@@ -2,9 +2,10 @@
 import { render } from 'astro:content';
 import { ChevronRight, ChevronLeft, Download, Paperclip, Info } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
+import ProfIcone from '../../components/ProfIcone.astro';
 import { SECTIONS, SECTION_KEYS, type SectionKey } from '../../site.config';
 import {
-  entrees, lienEntree, matiere, styleMatiere, fichierUrl, tailleFichier, extension, fmt, url,
+  entrees, lienEntree, matiere, styleMatiere, styleCouleur, prof, fichierUrl, tailleFichier, extension, fmt, url,
 } from '../../lib/utils';
 
 export async function getStaticPaths() {
@@ -26,6 +27,7 @@ const section = Astro.params.section as SectionKey;
 const { entree, prec, suiv } = Astro.props as { entree: any; prec: any; suiv: any };
 const d = entree.data;
 const m = matiere(d.matiere);
+const p = prof(d.prof);
 const { Content } = await render(entree);
 const aDuTexte = Boolean(entree.body?.trim());
 const titreCourt = (e: any) => e.data.titre;
@@ -41,7 +43,16 @@ const titreCourt = (e: any) => e.data.titre;
   </nav>
 
   <header class="doc-head reveal" style={styleMatiere(d.matiere)}>
-    <span class="subj">{m.nom}</span>
+    {
+      p ? (
+        <a class="doc-prof" href={url(`${section}/#${p.cle}`)} style={styleCouleur(p.couleur)}>
+          <span class="prof-ico sm"><ProfIcone icone={p.icone} size={15} /></span>
+          <span><b>{p.nom}</b><span>{m.nom}</span></span>
+        </a>
+      ) : (
+        <span class="subj">{m.nom}</span>
+      )
+    }
     <h1>{d.titre}</h1>
     {d.resume && <p class="lead">{d.resume}</p>}
     <div class="doc-meta">
@@ -116,6 +127,7 @@ const titreCourt = (e: any) => e.data.titre;
           <h2 class="tile-title"><Info size={16} stroke-width={1.9} />Infos</h2>
         </div>
         <dl class="facts">
+          {p && (<><dt>Prof</dt><dd>{p.nom}</dd></>)}
           <dt>Matière</dt><dd>{m.nom}</dd>
           <dt>Rubrique</dt><dd>{SECTIONS[section].titre}</dd>
           {d.numero != null && (<><dt>Numéro</dt><dd>TP {d.numero}</dd></>)}

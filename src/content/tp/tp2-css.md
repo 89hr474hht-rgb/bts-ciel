@@ -1,6 +1,7 @@
 ---
 titre: "TP2 — CSS : la forme (site météo)"
 matiere: Informatique
+prof: de-cecco
 date: 2026-10-02
 numero: 2
 version: original

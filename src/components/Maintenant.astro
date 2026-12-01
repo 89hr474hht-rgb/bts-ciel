@@ -1,95 +1,98 @@
 ---
-// Tuile d'accueil : date du jour + cours en cours / prochain cours (calculé dans le navigateur)
+// Tuile d'accueil : date du jour + prochains contrôles et devoirs (avec « quand ») + stats
+import { getCollection } from 'astro:content';
 import edt from '../data/edt.json';
-import { matiere } from '../lib/utils';
+import devoirs from '../data/devoirs.json';
+import { isoJour, matiere, styleMatiere, libelleJour } from '../lib/utils';
 
-interface Props { aFaire: number; nbTp: number; nbDocs: number }
-const { aFaire, nbTp, nbDocs } = Astro.props;
+interface Props { nbTp: number; nbDocs: number }
+const { nbTp, nbDocs } = Astro.props;
 
-// Données compactes pour le script
-const cours = (edt.cours as any[])
-  .filter((c) => !c.annule)
-  .map((c) => {
-    const m = matiere(c.matiere);
-    return { d: c.debut, f: c.fin, m: m.nom, c: m.couleur, s: c.salle ?? '', st: c.statut ?? '' };
-  });
+type Echeance = { jour: string; type: 'controle' | 'devoir' | 'rappel'; matiere?: string; texte: string };
+const echeances: Echeance[] = [];
+for (const d of devoirs.devoirs as any[]) {
+  echeances.push({ jour: isoJour(new Date(d.pour)), type: 'devoir', matiere: d.matiere, texte: d.description });
+}
+for (const c of edt.cours as any[]) {
+  if (c.controle && !c.annule) echeances.push({ jour: isoJour(new Date(c.debut)), type: 'controle', matiere: c.matiere, texte: 'Contrôle en cours' });
+}
+for (const m of await getCollection('manuel')) {
+  if (m.data.type === 'info') continue;
+  echeances.push({ jour: isoJour(m.data.date), type: m.data.type as Echeance['type'], matiere: m.data.matiere, texte: m.data.titre });
+}
+const ordre = { controle: 0, devoir: 1, rappel: 2 };
+echeances.sort((a, b) => a.jour.localeCompare(b.jour) || ordre[a.type] - ordre[b.type]);
+const libelle = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel' };
 ---
 
-<section class="tile hero span-8 reveal" style="--i:0" data-maintenant>
-  <script type="application/json" data-cours set:html={JSON.stringify(cours)} />
-  <div>
-    <p class="eyebrow" data-salut>Bonjour</p>
-    <h1 class="hero-date" style="margin-top:12px">
-      <b data-jour>&nbsp;</b>
-      <span data-date>&nbsp;</span>
-    </h1>
-  </div>
-
-  <div class="now-card" data-now hidden>
-    <span class="now-bar"></span>
+<section class="tile hero span-8 reveal" style="--i:0" data-avenir>
+  <div class="hero-top">
     <div>
-      <div class="now-label"><span class="live-dot" data-dot hidden></span><span class="eyebrow" data-etat></span></div>
-      <div class="now-title" data-titre></div>
-      <div class="now-meta" data-meta></div>
-      <div class="progress" data-prog hidden><i></i></div>
+      <p class="eyebrow" data-salut>Bonjour</p>
+      <h1 class="hero-date">
+        <b data-jour>&nbsp;</b>
+        <span data-date>&nbsp;</span>
+      </h1>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-stat-afaire>{echeances.length}</b><span>à faire</span></div>
+      <div class="stat"><b>{nbTp}</b><span>TP</span></div>
+      <div class="stat"><b>{nbDocs}</b><span>documents</span></div>
     </div>
   </div>
 
-  <div class="stats">
-    <div class="stat"><b data-stat-afaire>{aFaire}</b><span>à faire</span></div>
-    <div class="stat"><b>{nbTp}</b><span>TP en ligne</span></div>
-    <div class="stat"><b>{nbDocs}</b><span>documents</span></div>
+  <div>
+    <p class="eyebrow" style="margin-bottom:10px">À venir</p>
+    <ul class="due">
+      {
+        echeances.map((e) => (
+          <li data-jour={e.jour} style={e.matiere ? styleMatiere(e.matiere) : undefined} class:list={[e.type]}>
+            <span class="due-when" data-quand>{libelleJour(e.jour, { day: 'numeric', month: 'short' })}</span>
+            <div class="due-body">
+              <div class="due-top">
+                <span class:list={['tag', { danger: e.type === 'controle', now: e.type === 'rappel' }]}>{libelle[e.type]}</span>
+                <span class="subj">{e.matiere ? matiere(e.matiere).nom : 'Classe'}</span>
+              </div>
+              <p>{e.texte}</p>
+            </div>
+            <span class="due-date mono">{libelleJour(e.jour, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="due-empty" data-vide hidden>Aucun contrôle ni devoir à venir.</p>
   </div>
 </section>
 
 <script>
   const TZ = 'Europe/Paris';
-  const jourIso = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
-  const h = (d: Date) => new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(d).replace(':', 'h');
+  const iso = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
   const fr = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, ...o }).format(d);
+  const MAX = 4;
 
-  function maj() {
-    const el = document.querySelector<HTMLElement>('[data-maintenant]');
+  function init() {
+    const el = document.querySelector<HTMLElement>('[data-avenir]');
     if (!el) return;
     const now = new Date();
-    const heureParis = Number(fr(now, { hour: 'numeric', hourCycle: 'h23' }));
-    el.querySelector('[data-salut]')!.textContent = heureParis < 18 ? 'Bonjour' : 'Bonsoir';
+    el.querySelector('[data-salut]')!.textContent = Number(fr(now, { hour: 'numeric', hourCycle: 'h23' })) < 18 ? 'Bonjour' : 'Bonsoir';
     el.querySelector('[data-jour]')!.textContent = fr(now, { weekday: 'long' });
     el.querySelector('[data-date]')!.textContent = fr(now, { day: 'numeric', month: 'long' });
 
-    const cours = JSON.parse(el.querySelector('[data-cours]')!.textContent || '[]') as any[];
-    const liste = cours.map((c) => ({ ...c, d: new Date(c.d), f: new Date(c.f) }));
-    const enCours = liste.find((c) => c.d <= now && now < c.f);
-    const prochain = liste.find((c) => c.d > now);
-    const carte = el.querySelector<HTMLElement>('[data-now]')!;
-    const c = enCours ?? prochain;
-    if (!c) { carte.hidden = true; return; }
-
-    carte.hidden = false;
-    carte.style.setProperty('--m9', `var(--${c.c}-9)`);
-    el.querySelector<HTMLElement>('[data-dot]')!.hidden = !enCours;
-    const aujourdhui = jourIso(now) === jourIso(c.d);
-    const demain = jourIso(new Date(now.valueOf() + 864e5)) === jourIso(c.d);
-    const quand = aujourdhui ? `à ${h(c.d)}` : demain ? `demain à ${h(c.d)}` : `${fr(c.d, { weekday: 'long' })} à ${h(c.d)}`;
-    el.querySelector('[data-etat]')!.textContent = enCours ? 'En cours' : `Prochain cours ${quand}`;
-    el.querySelector('[data-titre]')!.textContent = c.m;
-    el.querySelector('[data-meta]')!.textContent = [
-      enCours ? `jusqu'à ${h(c.f)}` : `${h(c.d)} – ${h(c.f)}`,
-      c.s && `salle ${c.s}`,
-      c.st,
-    ].filter(Boolean).join(' · ');
-    const prog = el.querySelector<HTMLElement>('[data-prog]')!;
-    prog.hidden = !enCours;
-    if (enCours) {
-      const p = ((now.valueOf() - c.d.valueOf()) / (c.f.valueOf() - c.d.valueOf())) * 100;
-      requestAnimationFrame(() => (prog.querySelector('i')!.style.width = `${Math.round(p)}%`));
-    }
+    const auj = iso(now);
+    const jours = (j: string) => Math.round((Date.parse(j + 'T12:00:00Z') - Date.parse(auj + 'T12:00:00Z')) / 864e5);
+    let affiches = 0, aVenir = 0;
+    el.querySelectorAll<HTMLElement>('.due li').forEach((li) => {
+      const n = jours(li.dataset.jour!);
+      if (n < 0) { li.hidden = true; return; }
+      aVenir++;
+      li.hidden = affiches >= MAX;
+      if (!li.hidden) affiches++;
+      const q = li.querySelector('[data-quand]')!;
+      q.textContent = n === 0 ? "Aujourd'hui" : n === 1 ? 'Demain' : `Dans ${n} j`;
+      li.classList.toggle('soon', n <= 1);
+    });
+    el.querySelector<HTMLElement>('[data-vide]')!.hidden = affiches > 0;
+    el.querySelectorAll('[data-stat-afaire]').forEach((s) => (s.textContent = String(aVenir)));
   }
-
-  let timer: number | undefined;
-  document.addEventListener('astro:page-load', () => {
-    maj();
-    clearInterval(timer);
-    if (document.querySelector('[data-maintenant]')) timer = window.setInterval(maj, 30_000);
-  });
+  document.addEventListener('astro:page-load', init);
 </script>
