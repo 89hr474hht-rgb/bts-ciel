@@ -11,6 +11,8 @@
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import * as pronote from '@blockshub/pawnote-lts';
 
 const RACINE = new URL('..', import.meta.url);
@@ -28,6 +30,23 @@ async function lireSession() {
 async function sauverSession(s) {
   await mkdir(new URL('.pronote/', RACINE), { recursive: true });
   await writeFile(FICHIER_SESSION, JSON.stringify(s, null, 2) + '\n', { mode: 0o600 });
+
+  // Pronote invalide l'ancien jeton à chaque connexion. En local, on recopie donc
+  // aussitôt le nouveau dans le secret GitHub, sinon la synchro en ligne échoue.
+  // (Sur GitHub Actions, c'est le workflow qui s'en charge.)
+  if (!process.env.GITHUB_ACTIONS) {
+    try {
+      execFileSync('gh', ['secret', 'set', 'PRONOTE_SESSION'], {
+        input: JSON.stringify(s),
+        cwd: fileURLToPath(RACINE),
+        stdio: ['pipe', 'ignore', 'pipe'],
+      });
+      console.log('✓ Nouveau jeton recopié dans le secret GitHub PRONOTE_SESSION');
+    } catch {
+      console.warn('! Secret GitHub non mis à jour : lance « gh secret set PRONOTE_SESSION < .pronote/session.json »');
+      console.warn('  sinon la synchro en ligne échouera.');
+    }
+  }
 }
 
 /** Jour ISO à Paris → Date (midi UTC) */
