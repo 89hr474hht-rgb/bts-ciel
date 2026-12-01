@@ -14,7 +14,7 @@ import { randomUUID } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
 import { execFileSync } from 'node:child_process';
 import { stdin, stdout } from 'node:process';
-import * as pronote from 'pawnote';
+import * as pronote from '@blockshub/pawnote-lts';
 
 const rl = createInterface({ input: stdin, output: stdout });
 const RACINE = new URL('..', import.meta.url);

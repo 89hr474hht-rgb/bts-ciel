@@ -12,8 +12,8 @@
     "pronote:setup": "node scripts/pronote-setup.mjs"
   },
   "dependencies": {
-    "astro": "^7.4.13",
-    "pawnote": "^1.6.2"
+    "@blockshub/pawnote-lts": "^1.6.4",
+    "astro": "^7.4.13"
   },
   "devDependencies": {
     "jsqr": "^1.4.0",

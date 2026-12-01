@@ -24,7 +24,7 @@ src/data/manuel.yaml          → ajouts manuels (devoirs, contrôles, infos)
 src/data/edt.json             → généré par la synchro Pronote
 src/data/devoirs.json         → généré par la synchro Pronote
 src/data/pronote-options.json → options de synchro (afficher les profs, nb de semaines…)
-scripts/                      → connexion et synchro Pronote (pawnote, la lib de Papillon)
+scripts/                      → connexion/synchro Pronote (pawnote-lts, la lib de Papillon) + zips des TP
 ```
 
 ## Mise en ligne (GitHub Pages)
@@ -35,7 +35,8 @@ scripts/                      → connexion et synchro Pronote (pawnote, la lib 
 
 ## Synchro Pronote
 
-La synchro utilise **pawnote**, la bibliothèque open source sur laquelle repose Papillon.
+La synchro utilise **@blockshub/pawnote-lts**, la version maintenue de pawnote utilisée par Papillon
+(compatible Pronote 2026).
 Elle lit seulement l'emploi du temps et les devoirs.
 
 ### 1. Connexion (une seule fois, sur ton Mac)

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Récupère l'emploi du temps et les devoirs depuis Pronote (via pawnote,
-// la bibliothèque utilisée par Papillon) et les écrit dans src/data/.
+// Récupère l'emploi du temps et les devoirs depuis Pronote (via pawnote-lts,
+// la version de pawnote utilisée par Papillon) et les écrit dans src/data/.
 //
 // LECTURE SEULE : on ne lit que l'EDT et les devoirs. Pas de notes, pas de
 // messagerie, pas de vie scolaire. Les données écrites sont « de classe » :
@@ -11,7 +11,7 @@
 
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import * as pronote from 'pawnote';
+import * as pronote from '@blockshub/pawnote-lts';
 
 const RACINE = new URL('..', import.meta.url);
 const FICHIER_SESSION = new URL('.pronote/session.json', RACINE);
