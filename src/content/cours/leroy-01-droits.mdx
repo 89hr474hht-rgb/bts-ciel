@@ -1,0 +1,594 @@
+---
+titre: Les droits sur les fichiers
+matiere: Informatique
+prof: leroy
+chapitre: 1
+date: 2026-09-18
+duree: 35 min
+resume: "Comprendre qui peut lire, modifier ou exécuter un fichier sous Linux, et régler ces droits avec chmod, chown et umask."
+objectifs:
+  - Trouver quelle catégorie (u, g ou o) s'applique à un utilisateur
+  - Distinguer l'effet de r, w et x sur un fichier et sur un répertoire
+  - Lire une ligne de ls -l et la traduire en octal
+  - Modifier les droits avec chmod, en lettres, en chiffres et en récursif
+  - Changer le propriétaire et le groupe, et savoir qui en a le droit
+  - Calculer l'effet d'un umask et reconnaître setuid, setgid et sticky
+tags: [linux, bash, droits, chmod, chown, umask]
+tp: [2]
+fichiers:
+  - nom: Cours original du prof (PDF)
+    chemin: cours/leroy/01-droits-complet.pdf
+    role: complet
+    origine: prof
+  - nom: Résumé de la page (PDF)
+    chemin: cours/leroy/01-droits-resume.pdf
+    role: resume
+    origine: refait
+---
+
+<Complet>
+
+Linux est **multi-utilisateurs** : plusieurs personnes et plusieurs services utilisent la même machine. Il faut donc un **système de permissions** qui contrôle ce que chacun peut faire sur chaque fichier et chaque répertoire.
+
+Ce système couvre toutes les ressources, y compris le matériel : sur un système Unix, tout périphérique est représenté par un fichier (`/dev/sda` pour un disque, `/dev/tty1` pour une console). Protéger les fichiers, c'est donc protéger toute la machine.
+
+Ce chapitre sert directement au TP2, partie « Permissions sur les dossiers et fichiers ».
+
+## Les trois catégories d'utilisateurs
+
+Chaque fichier ou répertoire a **un propriétaire** et **un groupe propriétaire**. Ses droits sont définis séparément pour trois catégories :
+
+| Lettre | Catégorie | Qui ? |
+|---|---|---|
+| **u** (*user*) | le propriétaire | l'utilisateur à qui appartient le fichier |
+| **g** (*group*) | le groupe propriétaire | tous les membres de ce groupe |
+| **o** (*others*) | les autres | tous ceux qui ne sont ni l'un ni l'autre |
+| **a** (*all*) | tout le monde | u, g et o en même temps |
+
+<Retenir type="attention" titre="Le faux ami">
+`u` veut dire *user*, mais désigne le **propriétaire** (*owner* en anglais). La lettre `o` était déjà prise par *others*. Donc `o` = **les autres**, jamais « owner ».
+</Retenir>
+
+### Une seule catégorie s'applique
+
+Quand quelqu'un accède à un fichier, Linux pose les questions dans cet ordre :
+
+1. C'est le **propriétaire** ? On applique **uniquement** les droits `u`.
+2. Sinon, il est **membre du groupe** propriétaire ? On applique **uniquement** les droits `g`.
+3. Sinon, c'est un **autre** : on applique les droits `o`.
+
+Les droits ne s'additionnent jamais. Prenons ce fichier :
+
+```text
+----rwxrwx 1 toto users 120 nov. 28 13:17 fic
+```
+
+toto est le propriétaire, donc ses droits sont `---` : il ne peut pas lire son propre fichier, alors que les autres ont `rwx`. Il pourra quand même se rendre des droits avec `chmod`, comme on le verra plus loin.
+
+**root**, le super-utilisateur, échappe à `r` et `w` : il peut tout lire et tout modifier. Pour **exécuter** un fichier, il faut seulement qu'au moins un `x` soit présent.
+
+<Retenir>
+Propriétaire, sinon groupe, sinon autres : **une seule** des trois catégories compte, la première qui correspond.
+</Retenir>
+
+<Verifie question="Fichier -r--rw-rw- de propriétaire toto et de groupe users. toto est aussi membre de users. Peut-il modifier le fichier ?">
+Non. Il est le propriétaire, donc seuls les droits `u` (`r--`) comptent, même si son groupe a `rw-`. Il peut par contre faire `chmod u+w fic`, puis le modifier.
+</Verifie>
+
+## Les droits r, w et x
+
+Trois types de droits se combinent. **Attention : ils n'ont pas le même sens sur un fichier et sur un répertoire.**
+
+| Droit | Sur un **fichier** | Sur un **répertoire** |
+|---|---|---|
+| **r** (*read*) | lire le contenu, donc aussi le copier | lister les noms de ses entrées (`ls`) |
+| **w** (*write*) | modifier le contenu | créer, supprimer, renommer des entrées (avec `x`) |
+| **x** (*execute*) | tenter de l'exécuter (utile si c'est un programme) | le traverser : y entrer avec `cd`, atteindre ce qu'il contient |
+
+Un programme compilé n'a besoin que de `x`. Un **script** lancé par `./script.sh` a besoin de `r` **et** `x`, car l'interpréteur doit pouvoir lire le texte.
+
+### Les cas à connaître sur un répertoire
+
+- **`x` sans `r`** : impossible de lister, mais on accède à une entrée dont on connaît le **nom exact**. `ls rep` est refusé, `cat rep/secret.txt` marche (si le fichier est lisible).
+- **`r` sans `x`** : on voit les noms, mais on ne peut ni entrer (`cd`) ni lire les fichiers. `ls -l` affiche alors des `?` et « Permission non accordée ».
+- **`w` sans `x`** : inutile, on ne peut rien créer ni supprimer. Il faut `w` **et** `x`.
+- Pour atteindre `/home/toto/docs/`, il faut `x` sur **chaque** répertoire du chemin : `/`, `/home`, `/home/toto` et `docs`.
+
+<Retenir type="attention" titre="Supprimer dépend du dossier">
+Supprimer ou renommer un fichier dépend des droits du **répertoire** qui le contient (`w` + `x`), pas des droits du fichier. On peut donc supprimer un fichier en lecture seule qu'on n'a pas le droit de modifier : `rm` demande juste une confirmation.
+</Retenir>
+
+<Terminal
+  bash
+  titre="r, w et x sur un répertoire"
+  intro="Tu es eleve, donc dans la catégorie « autres » : tout ici appartient à root. Compare liste (r sans x), coffre (x sans r) et bac (rwx)."
+  cwd="/srv"
+  user="eleve"
+  fs={{ srv: { liste: { 'a.txt': 'A\n', 'b.txt': 'B\n' }, coffre: { 'secret.txt': 'Tu connaissais mon nom exact.\n' }, bac: { 'lecture.txt': 'En lecture seule.\n' } } }}
+  droits={{ '/srv/liste': '754 root:root', '/srv/coffre': '711 root:root', '/srv/bac': '777 root:root', '/srv/bac/lecture.txt': '444 root:root' }}
+  suggestions={['ls -l', 'ls liste', 'cd liste', 'ls coffre', 'cat coffre/secret.txt', 'ls -l bac', 'echo test >> bac/lecture.txt', 'rm -f bac/lecture.txt', 'ls -l bac']}
+/>
+
+<Verifie question="Un répertoire rep est en drwx--x--x et appartient à bob. Il contient lisezmoi.txt en -rw-r--r--. Pour alice, qui n'est pas dans le groupe, que donnent ls rep et cat rep/lisezmoi.txt ?">
+`ls rep` est refusé (pas de `r`). `cat rep/lisezmoi.txt` marche : alice a `x` sur `rep`, elle connaît le nom, et le fichier est lisible par les autres.
+</Verifie>
+
+<Verifie question="Dans un répertoire en drwxrwxr-x (groupe users) se trouve un fichier -r--r--r-- de tata. titi, membre de users, peut-il le supprimer ?">
+Oui. Le groupe a `w` et `x` sur le répertoire, c'est ce qui compte. Les droits du fichier ne jouent pas.
+</Verifie>
+
+## Lire les droits avec ls -l
+
+```bash
+ls -l rep        # les entrées de rep, avec leurs droits
+ls -ld rep       # le répertoire rep lui-même
+stat -c '%A %a %U:%G %n' fic    # droits en lettres et en octal, propriétaire, groupe
+```
+
+Voici comment se lit une ligne :
+
+```text
+-rw-r--r-- 1 toto users 1024 nov. 28 13:17 notes.txt
+```
+
+| Morceau | Signification |
+|---|---|
+| `-` | type : fichier classique |
+| `rw-` | droits du propriétaire (u) |
+| `r--` | droits du groupe (g) |
+| `r--` | droits des autres (o) |
+| `1` | nombre de liens physiques |
+| `toto` puis `users` | propriétaire, puis groupe propriétaire |
+| `1024` | taille en octets |
+| `nov. 28 13:17` | date de dernière modification |
+| `notes.txt` | nom |
+
+Le **premier symbole** donne la nature du fichier : `-` fichier classique, `d` répertoire, `l` lien symbolique. Tu croiseras aussi `c` et `b` pour les périphériques, dans `/dev`.
+
+Viennent ensuite **3 groupes de 3 symboles**, toujours dans l'ordre propriétaire, groupe, autres. Une lettre = droit accordé. Un `-` = droit refusé. Exemple avec `drwxr-xr-x` :
+
+| type | u | g | o |
+|---|---|---|---|
+| `d` | `rwx` | `r-x` | `r-x` |
+
+Un lien symbolique s'affiche `lrwxrwxrwx` : ce sont les droits de sa **cible** qui comptent.
+
+### La méthode pour raisonner sur un cas
+
+alice est membre du groupe `compta`. Que peut-elle faire de `bilan.txt` ?
+
+```text
+drwxr-x--x 2 bob compta 4096 nov. 28 13:17 rapports
+-rw-rw-r-- 1 bob compta  512 nov. 28 13:17 rapports/bilan.txt
+```
+
+1. **Quelle catégorie ?** Elle n'est pas bob, mais elle est dans `compta` : catégorie **groupe**.
+2. **Quels droits sur le répertoire ?** `r-x` : elle peut lister et entrer, mais pas créer ni supprimer.
+3. **Quels droits sur le fichier ?** `rw-` : elle peut lire et modifier le contenu.
+
+Conclusion : alice peut **modifier** `bilan.txt`, mais ni le **supprimer** ni le **renommer**.
+
+<Verifie question="Avec les mêmes droits, que peut faire titi, qui n'est pas dans compta ?">
+Il est dans « autres ». Sur `rapports`, il a `--x` : pas de liste, mais il peut traverser. Sur `bilan.txt`, il a `r--` : il peut le lire s'il connaît son nom, rien de plus.
+</Verifie>
+
+<Verifie question="Quelle commande affiche les droits du répertoire rep lui-même, et pas de ce qu'il contient ?">
+`ls -ld rep`. Sans `d`, `ls -l rep` montre le contenu du répertoire.
+</Verifie>
+
+## Modifier les droits avec chmod
+
+### La forme symbolique (lettres)
+
+La forme générale est « utilisateurs, opération, permissions », le tout **attaché** :
+
+```text
+chmod [ugoa…][-+=][rwxXst…][,…] fichier
+```
+
+| Opérateur | Effet |
+|---|---|
+| `+` | ajoute des droits |
+| `-` | retire des droits |
+| `=` | fixe exactement les droits de la catégorie |
+
+Plusieurs blocs se séparent par une **virgule**, sans espace. Ainsi `chmod u=rwx,g+rw,o-r fichier` :
+
+- donne au propriétaire lecture, écriture et exécution ;
+- **ajoute** au groupe la lecture et l'écriture ;
+- **retire** la lecture aux autres ;
+- laisse **inchangés** les droits non concernés par un ajout ou un retrait.
+
+| Commande | Effet |
+|---|---|
+| `chmod u+x script.sh` | rend le script exécutable par son propriétaire |
+| `chmod a=rx prog` | lecture et exécution pour tous, pas d'écriture |
+| `chmod go= fic` | enlève tout au groupe et aux autres, comme `chmod go-rwx fic` |
+| `chmod ug=rw,o=r fic` | donne `rw-rw-r--` |
+
+Sans lettre de catégorie, `chmod +w fic` agit comme `a`, mais n'ajoute pas les droits bloqués par l'umask. Écris `a+w` si tu veux vraiment tout le monde.
+
+### La forme octale (chiffres)
+
+Chaque droit a une valeur : **r = 4, w = 2, x = 1**. On additionne pour chaque catégorie, puis on met les trois chiffres bout à bout dans l'ordre **u, g, o**.
+
+| Chiffre | Calcul | Droits | Chiffre | Calcul | Droits |
+|---|---|---|---|---|---|
+| 0 | aucun | `---` | 4 | 4 | `r--` |
+| 1 | 1 | `--x` | 5 | 4+1 | `r-x` |
+| 2 | 2 | `-w-` | 6 | 4+2 | `rw-` |
+| 3 | 2+1 | `-wx` | 7 | 4+2+1 | `rwx` |
+
+`chmod 754 fichier` donne donc `rwx` au propriétaire (7 = 4+2+1), `r-x` au groupe (5 = 4+1) et `r--` aux autres (4) : `-rwxr-xr--`. De même, `chmod 600 fichier` laisse lecture et écriture au propriétaire, et rien aux autres.
+
+| Octal | Lettres | Usage |
+|---|---|---|
+| **755** | `rwxr-xr-x` | exécutables et répertoires |
+| **644** | `rw-r--r--` | fichiers de données |
+| **700** | `rwx------` | répertoire privé |
+| **600** | `rw-------` | fichier privé |
+| **640** | `rw-r-----` | fichier lisible par le groupe |
+| **777** | `rwxrwxrwx` | tout pour tous : à éviter |
+
+<Retenir>
+La forme symbolique (`+` et `-`) ne change que ce que tu cites. La forme octale remplace **en bloc** tous les droits `rwx` du fichier.
+</Retenir>
+
+<Terminal
+  bash
+  titre="chmod en lettres et en chiffres"
+  intro="Rends le script exécutable, change les droits de notes.txt, puis vérifie la règle « une seule catégorie » avec 046."
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { 'notes.txt': 'Mes notes de cours\n', 'script.sh': '#!/bin/bash\necho Bonjour depuis le script\n' } } }}
+  droits={{ '/home/eleve/notes.txt': '644 eleve:eleve', '/home/eleve/script.sh': '644 eleve:eleve' }}
+  suggestions={['ls -l', './script.sh', 'chmod u+x script.sh', './script.sh', 'chmod g+w,o= notes.txt', 'ls -l', 'chmod 046 notes.txt', 'cat notes.txt', 'chmod 640 notes.txt']}
+/>
+
+<Verifie question="Écris -rwxr-x--- en octal. Que donne chmod u=rwx,g=rx,o= rep en octal ?">
+Les deux valent **750** : 7 (4+2+1), 5 (4+1), 0.
+</Verifie>
+
+<Verifie question="Un fichier est en 644. Que vaut-il après chmod g+w,o-r ?">
+Départ `rw-r--r--`. On ajoute `w` au groupe et on retire `r` aux autres : `rw-rw----`, soit **660**.
+</Verifie>
+
+## Appliquer les droits en récursif
+
+`chmod`, `chown` et `chgrp` ont l'option **`-R`** : la commande s'applique au répertoire et à **toute l'arborescence** qu'il contient.
+
+<Retenir type="attention">
+Un `chmod -R` mal employé peut rendre le système **inutilisable**. Relis le chemin avant de valider, surtout en root.
+</Retenir>
+
+Le problème : fichiers et répertoires n'ont pas besoin des mêmes droits.
+
+- Un **répertoire** a absolument besoin de `x` pour être ouvert.
+- Un **fichier de données** (txt, html…) n'en a pas besoin. C'est même gênant : le gestionnaire de fichiers peut demander à chaque fois s'il faut l'ouvrir ou le lancer.
+
+Le droit `x` est donc à réserver aux répertoires et aux vrais exécutables.
+
+### Le X majuscule
+
+`X` ajoute le droit d'exécution **seulement** :
+
+- à **tous** les répertoires ;
+- aux fichiers qui ont **déjà** au moins un `x` (pour u, g ou o).
+
+Ainsi `chmod -R a+X rep` rend tous les sous-répertoires traversables par tout le monde, sans rendre exécutables les simples fichiers de données.
+
+### Application 1 : ouvrir une arborescence au groupe
+
+`monrep` contient des répertoires en 700 et des fichiers en 600. On veut respectivement 770 et 660.
+
+| Commande | Résultat | Verdict |
+|---|---|---|
+| `chmod -R 770 monrep` | les fichiers deviennent exécutables | mauvais |
+| `chmod -R 660 monrep` | les répertoires perdent `x` | catastrophique |
+| `chmod -R g+rwx monrep` | les fichiers reçoivent `x` | mauvais |
+| `chmod -R g+rwX monrep` | `x` ajouté aux répertoires et aux fichiers déjà exécutables | **bon** |
+
+### Application 2 : réparer après un chmod -R 770
+
+Tout est en 770, même les fichiers. On veut garder 770 pour les répertoires et passer les fichiers en 660. Il faut **enlever `x`, puis ajouter `X`**.
+
+`chmod -R u-x+X,g-x+X monrep` n'a **aucun effet**. Sur un fichier, `u-x` donne `-rw-rwx---`, puis `+X` voit qu'il reste un `x`, celui du groupe, et remet aussitôt celui du propriétaire. Même histoire ensuite pour le groupe.
+
+Il faut d'abord enlever **tous** les `x`, puis les remettre. Cette fois, seuls les répertoires les récupèrent :
+
+```bash
+chmod -R u-x,g-x,u+X,g+X monrep
+chmod -R ug-x,ug+X monrep          # la même chose, en plus court
+```
+
+<Terminal
+  bash
+  titre="Le X majuscule sur monrep"
+  intro="Les répertoires sont en 700, les fichiers en 600. Suis les applications 1 et 2 et regarde qui gagne ou perd le x."
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { monrep: { 'a.txt': 'A\n', docs: { 'b.txt': 'B\n' } } } } }}
+  droits={{ '/home/eleve/monrep': '700 eleve:eleve', '/home/eleve/monrep/a.txt': '600 eleve:eleve', '/home/eleve/monrep/docs': '700 eleve:eleve', '/home/eleve/monrep/docs/b.txt': '600 eleve:eleve' }}
+  suggestions={['ls -lR monrep', 'chmod -R g+rwX monrep', 'ls -lR monrep', 'chmod -R 770 monrep', 'chmod -R u-x+X,g-x+X monrep', 'ls -lR monrep', 'chmod -R u-x,g-x,u+X,g+X monrep', 'ls -lR monrep']}
+/>
+
+<Verifie question="Un dossier contient un fichier en 600, un script en 700 et un sous-dossier en 700. Que deviennent-ils après chmod -R g+rwX ?">
+Fichier : **660** (aucun `x` au départ). Script : **770** (déjà exécutable). Sous-dossier : **770** (répertoire).
+</Verifie>
+
+## Changer le propriétaire et le groupe
+
+### chown et chgrp
+
+`chown` change le propriétaire et/ou le groupe. `chgrp` ne change que le groupe ; le cours conseille de lui **préférer `chown`**.
+
+| Commande | Effet |
+|---|---|
+| `chown toto:audio fic1` | propriétaire toto, groupe audio |
+| `chown toto fic1` | propriétaire toto, groupe inchangé |
+| `chown :audio fic1` | groupe audio seulement, comme `chgrp audio fic1` |
+| `chown toto: fic1` | propriétaire toto et **groupe principal de toto** |
+| `chown -R toto:audio /home/toto/rep1` | le répertoire et tout son contenu |
+| `chgrp -R audio /home/toto/rep1` | le groupe du répertoire et de tout son contenu |
+
+Précision : `chown toto: fic1` équivaut à `chown toto:toto fic1` quand le groupe principal de toto porte son nom, ce qui est le cas par défaut sous Debian. Sans les deux-points, le groupe ne change pas.
+
+### Qui a le droit de changer quoi ?
+
+| Action | Qui peut la faire ? |
+|---|---|
+| Changer les **permissions** (`chmod`) | le propriétaire, ou root |
+| Changer le **groupe** (`chgrp`, `chown :groupe`) | root, ou le propriétaire vers un groupe dont il est membre |
+| Changer le **propriétaire** (`chown toto`) | root seulement |
+
+Un membre du groupe propriétaire **ne peut pas** faire `chmod`. Si tu n'es pas le propriétaire, il faut passer administrateur avec `su` ou `sudo`, si tu y es autorisé.
+
+Le droit `w` du fichier **ne compte pas** ici : être propriétaire suffit pour `chmod`, même sur un fichier en lecture seule.
+
+```bash
+chmod 000 note.txt     # plus aucun droit, même pour toi
+cat note.txt           # Permission non accordée
+chmod 600 note.txt     # marche : tu es le propriétaire
+chown bob note.txt     # Opération non permise : il faut être root
+```
+
+<Terminal
+  bash
+  titre="Qui peut changer quoi ?"
+  intro="eleve possède rapport.txt. Essaie de le donner à toto sans, puis avec les droits d'administration."
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { 'rapport.txt': 'Compte rendu\n' } } }}
+  droits={{ '/home/eleve': '755 eleve:eleve', '/home/eleve/rapport.txt': '444 eleve:eleve' }}
+  comptes={{ toto: ['toto', 'users'] }}
+  suggestions={['ls -l', 'chmod 640 rapport.txt', 'chown toto rapport.txt', 'sudo chown toto: rapport.txt', 'ls -l', 'chmod 644 rapport.txt', 'sudo chown eleve:users rapport.txt', 'ls -l']}
+/>
+
+<Verifie question="bob possède notes.txt en -r--------. Peut-il faire chmod 644 notes.txt ? Et chown alice notes.txt ?">
+`chmod` : oui, il est propriétaire. `chown alice` : non, seul root peut changer le propriétaire.
+</Verifie>
+
+<Verifie question="Quelle est la différence entre chown toto fic1 et chown :toto fic1 ?">
+Le premier change le **propriétaire**. Le second, avec les deux-points devant, change seulement le **groupe**.
+</Verifie>
+
+## Les droits à la création
+
+### mkdir -m
+
+L'option `-m` de `mkdir` fixe les droits d'un dossier dès sa création, en octal ou en lettres. Ces trois commandes donnent `drwxr-xr-x` :
+
+```bash
+mkdir -m 755 dir1
+mkdir -m 0755 dir2
+mkdir -m u=rwx,go=rx dir3
+```
+
+### Le masque umask
+
+Quand une application crée un fichier, elle propose des permissions, et le système en **retire** automatiquement certaines : celles du **masque**.
+
+- Un nouveau **répertoire** part de **777**.
+- Un nouveau **fichier** part de **666** : il est considéré comme un fichier de données, donc sans `x`.
+
+```bash
+umask          # affiche le masque, ex. 0002
+umask -S       # les droits conservés, en lettres : u=rwx,g=rwx,o=rx
+umask 0027     # change le masque du terminal en cours
+```
+
+Le premier `0` concerne les droits spéciaux, on l'ignore ici. Selon le cours, le masque par défaut est **0002** depuis Debian 13, et **0022** avant. Vérifie toujours avec `umask` : la valeur dépend de la configuration et du compte.
+
+| umask | Nouveau fichier | Nouveau répertoire |
+|---|---|---|
+| **0002** | 664 `rw-rw-r--` | 775 `rwxrwxr-x` |
+| **0022** | 644 `rw-r--r--` | 755 `rwxr-xr-x` |
+| **0027** | 640 `rw-r-----` | 750 `rwxr-x---` |
+| **0077** | 600 `rw-------` | 700 `rwx------` |
+
+### Le bon calcul
+
+Avec 002, la soustraction tombe juste : 777 - 002 = 775 et 666 - 002 = 664. Mais ce n'est pas une vraie soustraction. Le système fait un **ET logique avec le complément du masque** : `777 & ~umask` ou `666 & ~umask`. Autrement dit, il garde les droits qui ne sont **pas** dans le masque.
+
+Méthode sûre : écris les droits en lettres et barre ceux du masque. Avec `umask 027` sur un fichier :
+
+| | u | g | o |
+|---|---|---|---|
+| départ 666 | `rw-` | `rw-` | `rw-` |
+| 027 retire | rien | `w` | `rwx` |
+| résultat **640** | `rw-` | `r--` | `---` |
+
+<Retenir type="attention">
+Avec 027, « 666 - 027 » donnerait 637, ce qui est faux. On **retire** des droits, on ne soustrait pas. Un droit absent au départ ne peut pas être retiré, et un umask n'ajoute jamais rien.
+</Retenir>
+
+Le masque ne touche pas aux fichiers **déjà créés**. Et une copie faite avec `cp` sans option reçoit les droits de la source, moins ceux du masque.
+
+### Garder le masque
+
+`umask 0027` ne vaut que pour le terminal en cours et les programmes qu'il lance. Pour l'appliquer à chaque session, on place la commande dans un fichier d'initialisation, par exemple `~/.bash_profile`. Précision pour Debian : c'est `~/.profile` qui existe par défaut. Si `~/.bash_profile` existe, bash le lit à la place de `~/.profile` à la connexion. Un terminal ouvert dans le bureau, lui, lit en général `~/.bashrc`.
+
+<Terminal
+  bash
+  titre="L'effet de umask"
+  intro="Crée un fichier et un dossier avec deux masques différents, puis un dossier avec mkdir -m."
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: {} } }}
+  suggestions={['umask 002', 'touch f1 ; mkdir d1', 'umask 077', 'touch f2 ; mkdir d2', 'umask 027', 'touch f3 ; mkdir d3', 'ls -ld f1 d1 f2 d2 f3 d3', 'mkdir -m 755 d4', 'ls -ld d4']}
+/>
+
+<Verifie question="Quelle différence entre un masque 077 et un masque 066 pour les nouveaux fichiers et les nouveaux répertoires ?">
+Fichiers : aucune, **600** dans les deux cas (pas de `x` au départ). Répertoires : **700** avec 077, **711** avec 066, car le `x` du groupe et des autres n'est pas retiré.
+</Verifie>
+
+## Les droits spéciaux
+
+On voit parfois les droits écrits avec **4 chiffres**, comme `file_mode=0777` lors d'un montage. Le **premier chiffre** règle trois bits spéciaux :
+
+| Valeur | Bit | En lettres | Exemple |
+|---|---|---|---|
+| **4** | setuid | `u+s` | `chmod 4754 fichier` |
+| **2** | setgid | `g+s` | `chmod 2770 rep` |
+| **1** | sticky | `o+t` | `chmod 1777 rep` |
+
+`chmod 4754 fichier` met donc les droits 754 **plus** le bit setuid.
+
+### Ce que fait chaque bit
+
+| Bit | Sur un fichier exécutable | Sur un répertoire |
+|---|---|---|
+| **setuid** (4) | s'exécute avec les droits du **propriétaire** (l'UID est remplacé) | sans effet sous Linux ; certains autres systèmes font hériter du propriétaire |
+| **setgid** (2) | s'exécute avec les droits du **groupe** (le GID est remplacé) | les nouveaux fichiers **héritent du groupe** du répertoire ; les nouveaux sous-dossiers reçoivent aussi le setgid |
+| **sticky** (1) | sans effet sous Linux | on ne peut supprimer ou renommer une entrée que si on est propriétaire de cette entrée ou du répertoire (root peut toujours) |
+
+Grâce au setuid, `sudo` permet de lancer des commandes en root, et `passwd` de changer son mot de passe. Le sticky sert aux répertoires partagés comme `/tmp`. Linux **ignore** setuid et setgid sur les scripts.
+
+Pour un dossier commun au groupe `gdev`, on utilise le setgid :
+
+```bash
+# en root, le groupe gdev existe déjà
+mkdir /srv/dev
+chown :gdev /srv/dev
+chmod 2770 /srv/dev      # drwxrws---
+```
+
+Les fichiers créés dedans appartiendront à `gdev`. Pour que les collègues puissent aussi les **modifier**, il faut un umask comme 002, qui laisse `w` au groupe. Le setgid ne change pas les fichiers déjà présents.
+
+### Les reconnaître dans ls -l
+
+Le bit spécial s'affiche **à la place du `x`** : `s` dans la colonne u (setuid) ou g (setgid), `t` dans la colonne o (sticky). La casse dit si le `x` est présent dessous.
+
+| Bit | Avec `x` (minuscule) | Sans `x` (majuscule) |
+|---|---|---|
+| setuid | `s` : `-rwsr-xr-x` (4755) | `S` : `-rwSr--r--` (4644) |
+| setgid | `s` : `drwxrws---` (2770) | `S` : `drwxrwS---` (2760) |
+| sticky | `t` : `drwxrwxrwt` (1777) | `T` : `drwxrwx--T` (1770) |
+
+Exemples, qui peuvent varier d'une version à l'autre :
+
+```text
+-rwsr-xr-x 1 root root 155008 févr. 10  2014 sudo        setuid root
+-rwxr-sr-x 1 root ssh  284784 mai   12  2014 ssh-agent   setgid ssh
+drwxrwxrwt 2 root root   4096 nov.  28 13:17 tmp/        sticky
+```
+
+<Retenir>
+Minuscule (`s`, `t`) = bit spécial **avec** `x`. Majuscule (`S`, `T`) = bit spécial **sans** `x`. Ne confonds pas avec le `X` de `chmod`, que `ls` n'affiche jamais.
+</Retenir>
+
+<Verifie question="Que signifie le s dans -rwsr-xr-x 1 root root /usr/bin/passwd ? Quel est le mode en octal ?">
+C'est le **setuid**, avec `x` : le programme s'exécute avec les droits de son propriétaire, root. Mode **4755**.
+</Verifie>
+
+<Verifie question="Qu'affiche ls -ld après chmod 2750 rep1 ? Et après chmod 1770 rep2 ?">
+`rep1` : `drwxr-s---` (`s` car le groupe a `x`). `rep2` : `drwxrwx--T` (`T` car les autres n'ont pas `x`).
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+Linux est **multi-utilisateurs** : chaque fichier ou répertoire a un propriétaire, un groupe propriétaire et des droits.
+
+## Qui a quels droits
+
+| Lettre | Catégorie |
+|---|---|
+| `u` | le propriétaire |
+| `g` | les membres du groupe propriétaire |
+| `o` | les autres (pas « owner » !) |
+| `a` | tout le monde |
+
+**Une seule catégorie s'applique** : propriétaire, sinon groupe, sinon autres. Les droits ne s'additionnent pas. root lit et modifie tout.
+
+## r, w, x
+
+| Droit | Valeur | Fichier | Répertoire |
+|---|---|---|---|
+| `r` | 4 | lire, copier | lister les noms |
+| `w` | 2 | modifier | créer, supprimer, renommer (avec `x`) |
+| `x` | 1 | exécuter | traverser (`cd`, accéder au contenu) |
+
+- **Supprimer** un fichier dépend du **répertoire** (`w` + `x`), pas du fichier.
+- Répertoire avec `x` sans `r` : accès si on connaît le nom exact, pas de liste.
+- Répertoire avec `r` sans `x` : les noms seulement, pas d'accès.
+- Il faut `x` sur **chaque** répertoire du chemin.
+
+## Lire ls -l
+
+`-rw-r--r-- 1 toto users 1024 … notes.txt` : type, droits u, droits g, droits o, liens, propriétaire, groupe, taille, date, nom. Type : `-` fichier, `d` répertoire, `l` lien. `ls -ld rep` montre le répertoire lui-même.
+
+Méthode : 1) quelle catégorie ? 2) quels droits sur le répertoire ? 3) quels droits sur le fichier ?
+
+## chmod
+
+| Commande | Effet |
+|---|---|
+| `chmod u+x f` | ajoute `x` au propriétaire |
+| `chmod u=rwx,g+rw,o-r f` | `=` fixe, `+` ajoute, `-` retire |
+| `chmod go= f` | enlève tout à g et o (comme `go-rwx`) |
+| `chmod 754 f` | `rwxr-xr--`, tous les droits **en bloc** |
+| `chmod -R g+rwX rep` | récursif, `X` = `x` pour les répertoires et les fichiers déjà exécutables |
+| `chmod -R u-x,g-x,u+X,g+X rep` | retire `x` aux fichiers, le laisse aux répertoires |
+
+Courants : **755** exécutables et répertoires, **644** données, **700** et **600** privés. `chmod -R 770` rend les fichiers exécutables, `chmod -R 660` bloque les répertoires.
+
+## Propriétaire et groupe
+
+| Commande | Effet |
+|---|---|
+| `chown toto:audio f` | propriétaire et groupe |
+| `chown toto f` | propriétaire seul |
+| `chown :audio f` ou `chgrp audio f` | groupe seul |
+| `chown toto: f` | toto et son groupe principal |
+| `chown -R toto:audio rep` | récursif |
+
+- `chmod` : propriétaire ou root. Le `w` du fichier ne compte pas, être membre du groupe ne suffit pas.
+- Changer le **propriétaire** : root seulement.
+- Changer le **groupe** : root, ou le propriétaire vers un de ses groupes.
+
+## À la création
+
+`mkdir -m 755 rep` fixe les droits tout de suite. Sinon, départ **666** (fichier) ou **777** (répertoire), dont on **retire** les droits du masque (`& ~umask`, pas une soustraction).
+
+| umask | Fichier | Répertoire |
+|---|---|---|
+| 0002 | 664 | 775 |
+| 0022 | 644 | 755 |
+| 0027 | 640 | 750 |
+| 0077 | 600 | 700 |
+
+`umask` affiche, `umask 0027` change pour le terminal en cours. Pour toutes les sessions : fichier d'initialisation (`~/.bash_profile`, ou `~/.profile` sous Debian). Les fichiers existants ne changent pas.
+
+## Droits spéciaux
+
+| Bit | Valeur | Effet | `ls -l` |
+|---|---|---|---|
+| setuid | 4 (`u+s`) | programme exécuté avec les droits du propriétaire (`sudo`, `passwd`) | `s` colonne u |
+| setgid | 2 (`g+s`) | programme : droits du groupe ; répertoire : les nouveaux fichiers héritent de son groupe | `s` colonne g |
+| sticky | 1 (`o+t`) | répertoire : on ne supprime que ses propres fichiers (`/tmp`) | `t` colonne o |
+
+Minuscule `s` `t` = **avec** `x`. Majuscule `S` `T` = **sans** `x`. Exemple : `chmod 4754 f` = 754 + setuid.
+
+</Resume>

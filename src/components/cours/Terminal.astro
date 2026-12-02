@@ -7,7 +7,10 @@
  *   (ex. { "ping -c 1 8.8.8.8": "64 bytes from 8.8.8.8: ..." }).
  * - `suggestions` : commandes proposées en un clic.
  *
- * Commandes gérées : help, pwd, ls, cd, cat, echo, whoami, hostname, clear,
+ * - `bash` : vrai mini-bash (src/lib/shell.ts) : droits, comptes, redirections, tubes, scripts…
+ *   avec `droits` ({ chemin: 'octal propriétaire:groupe' }) et `comptes` ({ login: [groupes] }).
+ *
+ * Sans `bash`, commandes gérées : help, pwd, ls, cd, cat, echo, whoami, hostname, clear,
  * plus toutes celles de `sorties`.
  */
 import { SquareTerminal, RotateCcw } from '@lucide/astro';
@@ -22,18 +25,24 @@ interface Props {
   sorties?: Record<string, string>;
   suggestions?: string[];
   intro?: string;
+  bash?: boolean;
+  droits?: Record<string, string>;
+  comptes?: Record<string, string[]>;
 }
 const {
   titre = 'Terminal',
   fs = {},
-  cwd = '/',
+  bash = false,
+  droits,
+  comptes,
+  cwd = bash ? '/home/eleve' : '/',
   user = 'eleve',
-  host = 'ciel',
+  host = bash ? 'debian' : 'ciel',
   sorties = {},
   suggestions = [],
-  intro = 'Terminal simulé — tape « help » pour voir les commandes.',
+  intro = 'Terminal simulé : tape « help » pour voir les commandes.',
 } = Astro.props;
-const config = jsonSur({ fs, cwd, user, host, sorties, intro });
+const config = jsonSur({ fs, cwd, user, host, sorties, intro, bash, droits, comptes });
 ---
 
 <figure class="term" data-terminal>
@@ -52,6 +61,7 @@ const config = jsonSur({ fs, cwd, user, host, sorties, intro });
       <input type="text" data-in spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Commande" />
     </label>
   </div>
+  {bash && <button type="button" class="term-eof" data-eof hidden>Terminer la saisie (Ctrl+D)</button>}
   {
     suggestions.length > 0 && (
       <div class="term-sugg">
@@ -69,6 +79,7 @@ const config = jsonSur({ fs, cwd, user, host, sorties, intro });
     if (root.dataset.pret) return;
     root.dataset.pret = '1';
     const cfg = JSON.parse(root.querySelector('[data-config]')!.textContent || '{}');
+    if (cfg.bash) return initBash(root, cfg);
     const out = root.querySelector<HTMLElement>('[data-out]')!;
     const input = root.querySelector<HTMLInputElement>('[data-in]')!;
     const prompt = root.querySelector<HTMLElement>('[data-prompt]')!;
@@ -182,6 +193,85 @@ const config = jsonSur({ fs, cwd, user, host, sorties, intro });
         screen.scrollTop = screen.scrollHeight;
         input.focus({ preventScroll: true });
       }),
+    );
+    reset();
+  }
+
+  /** Terminal relié au mini-bash : sorties, saisie au clavier (read, cat >), Ctrl+C / Ctrl+D. */
+  function initBash(root: HTMLElement, cfg: any) {
+    const out = root.querySelector<HTMLElement>('[data-out]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-in]')!;
+    const prompt = root.querySelector<HTMLElement>('[data-prompt]')!;
+    const screen = root.querySelector<HTMLElement>('[data-screen]')!;
+    const eof = root.querySelector<HTMLButtonElement>('[data-eof]')!;
+    let sh: any = null, pret: Promise<void> | null = null;
+    let hIndex = 0, enCours = '', saisie: string[] = [], bloc: HTMLElement | null = null;
+
+    const ecrire = (t: string, classe = '', dans: HTMLElement = out) => {
+      const p = document.createElement('pre');
+      p.className = classe;
+      p.textContent = t.replace(/\n$/, '');
+      dans.appendChild(p);
+    };
+    const majPrompt = () => {
+      prompt.textContent = sh?.attente ? '' : sh ? sh.invite : `${cfg.user}@${cfg.host}:${cfg.cwd.replace(new RegExp('^/home/' + cfg.user), '~')}${cfg.user === 'root' ? '#' : '$'}`;
+      input.classList.toggle('secret', Boolean(sh?.attente?.secret));
+      eof.hidden = !sh?.attente;
+    };
+    // Le moteur n'est chargé qu'à la première commande
+    const charger = () => (pret ??= import('../../lib/shell').then(({ Shell }) => { sh = new Shell(cfg); }));
+    function lancer() {
+      const r = sh.exec(enCours, saisie);
+      if (sh.effacer) { out.replaceChildren(); bloc = null; } else {
+        bloc!.replaceChildren();
+        const p = document.createElement('pre');
+        r.forEach((m: any, i: number) => {
+          const s = document.createElement('span');
+          if (m.e) s.className = 'err';
+          s.textContent = i === r.length - 1 ? m.t.replace(/\n$/, '') : m.t;
+          p.appendChild(s);
+        });
+        if (r.length) bloc!.appendChild(p);
+      }
+      majPrompt();
+      screen.scrollTop = screen.scrollHeight;
+    }
+    async function executer(ligne: string) {
+      await charger();
+      if (sh.attente) { saisie.push(ligne === '^D' ? '\x04' : ligne); return lancer(); }
+      ecrire(`${sh.invite} ${ligne}`, 'cmd');
+      if (!ligne.trim()) { screen.scrollTop = screen.scrollHeight; return; }
+      enCours = ligne; saisie = [];
+      bloc = document.createElement('div');
+      out.appendChild(bloc);
+      lancer();
+      hIndex = sh.historique.length;
+    }
+    function annuler() {
+      if (!sh?.attente) return;
+      sh.attente = null;
+      ecrire('^C', 'muted');
+      majPrompt();
+    }
+    async function reset() {
+      out.replaceChildren();
+      sh = null; pret = null;
+      ecrire(cfg.intro, 'muted');
+      majPrompt();
+    }
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { const l = input.value; input.value = ''; executer(l); }
+      else if (e.ctrlKey && e.key === 'd' && sh?.attente) { e.preventDefault(); executer('^D'); }
+      else if (e.ctrlKey && e.key === 'c' && input.selectionStart === input.selectionEnd) { input.value = ''; annuler(); }
+      else if (e.ctrlKey && e.key === 'l') { e.preventDefault(); out.replaceChildren(); }
+      else if (e.key === 'ArrowUp' && sh && !sh.attente && hIndex > 0) { input.value = sh.historique[--hIndex]; e.preventDefault(); }
+      else if (e.key === 'ArrowDown' && sh && !sh.attente) { hIndex = Math.min(sh.historique.length, hIndex + 1); input.value = sh.historique[hIndex] ?? ''; }
+    });
+    eof.addEventListener('click', () => { executer('^D'); input.focus({ preventScroll: true }); });
+    screen.addEventListener('click', () => { if (!getSelection()?.toString()) input.focus({ preventScroll: true }); });
+    root.querySelector('[data-reset]')!.addEventListener('click', reset);
+    root.querySelectorAll<HTMLButtonElement>('[data-cmd]').forEach((b) =>
+      b.addEventListener('click', async () => { annuler(); await executer(b.dataset.cmd!); if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true }); }),
     );
     reset();
   }

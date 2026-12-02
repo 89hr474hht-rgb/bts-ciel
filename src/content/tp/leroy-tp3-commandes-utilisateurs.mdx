@@ -1,0 +1,52 @@
+---
+titre: "TP3 — Commandes bash et utilisateurs"
+matiere: Informatique
+prof: leroy
+date: 2026-09-18
+numero: 3
+version: original
+resume: "Comprendre ce que bash fait d'une ligne de commande (TP3a), puis créer les comptes, les groupes et les dossiers partagés d'une entreprise (TP3b)."
+tags: [linux, bash, utilisateurs, groupes]
+fichiers:
+  - nom: "Sujet TP3a : commandes bash (PDF)"
+    chemin: tp/leroy/TP3/TP3a_Commandes-bash.pdf
+    origine: prof
+  - nom: "Sujet TP3b : gestion des utilisateurs (PDF)"
+    chemin: tp/leroy/TP3/TP3b_Gestion-des-utilisateurs.pdf
+    origine: prof
+  - nom: TP3 complet, les deux sujets (zip)
+    chemin: tp/leroy/TP3.zip
+    origine: prof
+  - nom: TP3 à faire + corrigé (PDF)
+    chemin: cours/leroy/refaits/tp3-a-faire-corrige.pdf
+    origine: refait
+  - nom: Cours du TP3 (PDF)
+    chemin: cours/leroy/refaits/tp3-cours.pdf
+    origine: refait
+  - nom: Résumé du TP3 (PDF)
+    chemin: cours/leroy/refaits/tp3-resume.pdf
+    origine: refait
+  - nom: "Script qui prépare la VM (tp3_vm.sh)"
+    chemin: cours/leroy/refaits/tp3_vm.sh
+    origine: refait
+---
+
+| Feuille | Au programme |
+|---|---|
+| **TP3a** | découpage en mots, quotes et backslash, `type`, `help`, `man`, tilde, jokers, synthèse sur les permissions |
+| **TP3b** | `adduser`, `deluser`, groupes, `/etc/passwd`, `/etc/shadow`, `/etc/group`, verrouillage, dossiers partagés |
+
+L'entreprise du TP3b a trois services : **direction** (gates_b), **secrétariat** (martin_c, lefevre_a) et **développement** (ritchie_d, thomson_k).
+
+<Verifie question="Avant de commencer : combien d'arguments reçoit echo dans echo Je fais partie ?">
+Trois : `Je`, `fais` et `partie`. Les espaces séparent les mots, quel que soit leur nombre.
+</Verifie>
+
+<Terminal
+  bash
+  titre="Comptes et groupes sans risque"
+  intro="Ici, sudo marche sans mot de passe. Crée un groupe, un compte, puis vérifie."
+  suggestions={['sudo addgroup gsec', 'sudo adduser martin_c', 'sudo adduser martin_c gsec', 'groups martin_c', 'tail -n 2 /etc/passwd', 'sudo passwd -l martin_c', 'sudo passwd -S martin_c', 'sudo deluser --remove-home martin_c', 'id martin_c']}
+/>
+
+Le document **« à faire + corrigé »** est une version réécrite du TP, avec le corrigé sur une page à part : cherche d'abord, corrige ensuite.

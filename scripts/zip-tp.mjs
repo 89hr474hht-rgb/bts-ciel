@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Crée un zip par TP (lancé automatiquement avant `dev` et `build`) :
-//   public/fichiers/tp/TPn.zip  → sujet + fichiers du TP n
+//   public/fichiers/tp/TPn.zip          → sujet + fichiers du TP n (De Cecco)
+//   public/fichiers/tp/<prof>/TPn.zip   → idem pour les autres profs
 // Les .zip sont générés, pas commités (voir .gitignore).
 
 import { execFileSync } from 'node:child_process';
@@ -14,11 +15,14 @@ const zip = (cwd, sortie, ...entrees) => {
   rmSync(sortie, { force: true });
   execFileSync('zip', ['-rq9X', sortie, ...entrees, '-x', '*.DS_Store'], { cwd });
 };
+const dossiers = (d) => (existsSync(d) ? readdirSync(d, { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => x.name) : []);
 
-const presents = existsSync(DOSSIER)
-  ? readdirSync(DOSSIER, { withFileTypes: true }).filter((d) => d.isDirectory() && /^TP\d+$/.test(d.name)).map((d) => d.name)
-  : [];
-for (const tp of presents) zip(DOSSIER, join(DOSSIER, `${tp}.zip`), tp);
-
-rmSync(join(DOSSIER, 'TP1-a-TP6.zip'), { force: true }); // ancienne archive globale
-console.log(`✓ Archives TP : ${presents.join(', ')}`);
+const faits = [];
+for (const base of ['', ...dossiers(DOSSIER).filter((n) => !/^TP\d+$/.test(n))]) {
+  const dir = join(DOSSIER, base);
+  for (const tp of dossiers(dir).filter((n) => /^TP\d+$/.test(n))) {
+    zip(dir, join(dir, `${tp}.zip`), tp);
+    faits.push(join(base, tp));
+  }
+}
+console.log(`✓ Archives TP : ${faits.join(', ')}`);

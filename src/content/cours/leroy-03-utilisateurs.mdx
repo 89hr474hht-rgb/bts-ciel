@@ -1,0 +1,553 @@
+---
+titre: Les utilisateurs et les groupes
+matiere: Informatique
+prof: leroy
+chapitre: 3
+date: 2026-10-09
+duree: 35 min
+resume: "Créer, modifier et supprimer des comptes et des groupes sous Debian, lire /etc/passwd, /etc/shadow et /etc/group, et monter un dossier partagé entre les membres d'un groupe."
+objectifs:
+  - Distinguer root d'un utilisateur normal et choisir entre su, su - et sudo
+  - Lire champ par champ une ligne de /etc/passwd, /etc/shadow et /etc/group
+  - Créer et supprimer un compte avec adduser et deluser, et savoir ce que useradd ne fait pas
+  - Gérer les groupes primaire et secondaires d'un utilisateur sans lui en faire perdre
+  - Changer, faire expirer ou verrouiller un mot de passe
+  - Mettre en place un dossier partagé (groupe, 770, g+s, umask 002)
+tags: [linux, debian, utilisateurs, groupes, administration]
+tp: [3]
+fichiers:
+  - nom: Cours original du prof (PDF)
+    chemin: cours/leroy/03-utilisateurs-complet.pdf
+    role: complet
+    origine: prof
+  - nom: Résumé de la page (PDF)
+    chemin: cours/leroy/03-utilisateurs-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Cours refait du TP3 (PDF)
+    chemin: cours/leroy/refaits/tp3-cours.pdf
+    origine: refait
+---
+
+<Complet>
+
+Le chapitre 2 expliquait les droits d'un fichier : ils se donnent à un **utilisateur** et à un **groupe**. Ce chapitre montre d'où viennent ces utilisateurs et ces groupes, dans quels fichiers le système les range, et avec quelles commandes on les gère. Le TP3 met tout cela en pratique dans une petite entreprise qui compte trois services : direction, secrétariat et développement.
+
+## Utilisateurs, groupes et numéros
+
+- Un **utilisateur** est un **compte** déclaré sur le système, qu'il soit connecté ou non. La liste est dans `/etc/passwd`.
+- Un **groupe** rassemble des utilisateurs. La liste est dans `/etc/group`.
+- Chaque utilisateur a **un groupe primaire** (ou principal). Sous Debian, ce groupe est créé en même temps que le compte et porte le même nom.
+- Il peut avoir en plus des **groupes secondaires**, autant qu'on veut.
+
+Si tu donnes des droits à un groupe sur un dossier, tous ses membres ont ces droits. Rappel des lettres utilisées par `chmod` :
+
+| Lettre | Nom | Qui ? |
+|---|---|---|
+| `u` | user | le propriétaire du fichier |
+| `g` | group | les membres du groupe propriétaire |
+| `o` | other | ni le propriétaire, ni un membre du groupe |
+| `a` | all | tous : `u` + `g` + `o` |
+
+### UID et GID
+
+Un humain utilise des noms. Le système, lui, ne connaît que des **numéros** : l'**UID** (user id) pour un utilisateur, le **GID** (group id) pour un groupe. Un fichier garde l'UID et le GID de ses propriétaires, et `ls -l` les traduit en noms. Si le compte a été supprimé, `ls -l` affiche le numéro seul.
+
+| UID / GID | Pour qui, sous Debian |
+|---|---|
+| `0` | **root**, l'administrateur |
+| 1 à 99 | comptes système fixes (`daemon`, `bin`, `sys`…) |
+| 100 à 999 | comptes et groupes **système** créés à la demande |
+| 1000 et plus | **utilisateurs normaux** (1000 = le premier compte créé à l'installation) |
+
+Les processus aussi sont des numéros : le **PID** (0 pour le noyau).
+
+### Les comptes et groupes système
+
+Personne ne se connecte avec un compte système. Il est fictif et sert à faire tourner un service (un *daemon*), par exemple `www-data` pour un serveur web : si le service est piraté, il reste limité aux droits de ce compte. Les groupes système donnent accès à des périphériques : `audio`, `video`, `cdrom`, `scanner`…
+
+<Retenir>
+**UID 0 = root, 100 à 999 = système, 1000 et plus = utilisateurs normaux.** Un groupe primaire (un seul, obligatoire) et des groupes secondaires (zéro, un ou plusieurs).
+</Retenir>
+
+<Verifie question="1) Quel est l'UID de root, et celui du premier compte créé à l'installation ? 2) Un utilisateur peut-il avoir deux groupes primaires ?">
+1) `0` pour root, `1000` pour le premier compte.
+2) Non : un seul groupe primaire. Les autres groupes sont secondaires.
+</Verifie>
+
+## root, su et sudo
+
+**root** est le super-utilisateur : il a tous les droits. Créer un compte, un groupe, changer le mot de passe d'un autre : tout cela se fait en root. Le **prompt** (l'invite) dit qui tu es :
+
+- `$` : un utilisateur normal ;
+- `#` : root.
+
+Dans le cours et le TP, une ligne qui commence par `#` se tape donc en root. Ce symbole ne se tape pas.
+
+| Commande | Effet | Mot de passe demandé |
+|---|---|---|
+| `su` | devenir root en **gardant** l'environnement et le dossier courant de départ | celui de **root** |
+| `su -` | devenir root avec **l'environnement de root**, dans `/root` | celui de **root** |
+| `su toto` / `su - toto` | devenir toto | celui de **toto** |
+| `sudo commande` | lancer **une** commande en root | **le tien** |
+| `exit` | revenir au compte précédent | |
+
+Pour utiliser `sudo`, il faut y être autorisé dans `/etc/sudoers`. Sous Debian, le plus simple est d'être dans le groupe `sudo`. À l'installation, `sudo` n'est mis en place que si le mot de passe de root est laissé vide ; sinon, il faut l'installer.
+
+<Retenir type="attention">
+Après un simple `su`, `adduser` répond « commande introuvable » : le `PATH` est resté celui de l'utilisateur, sans `/usr/sbin`. Trois solutions : `su -`, taper `/usr/sbin/adduser`, ou faire `PATH=/usr/sbin:$PATH`.
+</Retenir>
+
+`whoami` affiche le compte actuel, `id` ses numéros et ses groupes, `groups` ses groupes. Pour savoir qui est **connecté** : `who -a -H` (détaillé, avec les en-têtes) ou `users` (juste les noms). Pour les comptes **déclarés**, connectés ou non, c'est `getent passwd`.
+
+<Terminal
+  bash
+  titre="su, su - et sudo"
+  intro="Compare le dossier courant après su et après su -. Ici, aucun mot de passe n'est demandé. Regarde aussi le prompt changer."
+  cwd="/home/eleve"
+  user="eleve"
+  suggestions={['cd /tmp', 'su', 'pwd', 'exit', 'su -', 'pwd', 'exit', 'sudo whoami', 'whoami']}
+/>
+
+<Verifie question="1) Quel mot de passe demande su - ? Et sudo ? 2) Après su, adduser est introuvable. Pourquoi ?">
+1) `su -` demande celui de root ; `sudo` demande le tien.
+2) `su` garde le `PATH` de départ, qui ne contient pas `/usr/sbin`. Il faut `su -`.
+</Verifie>
+
+## Les fichiers passwd, shadow et group
+
+| Fichier | Contenu | Lisible par | Manuel |
+|---|---|---|---|
+| `/etc/passwd` | les comptes | tous | `man 5 passwd` |
+| `/etc/shadow` | mots de passe et expiration | root et le groupe `shadow` | `man 5 shadow` |
+| `/etc/group` | les groupes et leurs membres | tous | `man 5 group` |
+| `/etc/gshadow` | informations cachées des groupes | root et le groupe `shadow` | `man 5 gshadow` |
+| `/etc/sudoers` | qui peut lancer quoi avec `sudo` | root | `man 5 sudoers` |
+| `/home/*` | les répertoires personnels | selon les droits | |
+
+La section 5 du manuel décrit les formats de fichiers : `man passwd` parle de la commande, `man 5 passwd` du fichier.
+
+### /etc/passwd : 7 champs
+
+Une ligne par compte, des champs séparés par `:`.
+
+```text
+alice:x:1003:1003:Alice,123,01 02 03 04 05,,Chef de projet:/home/alice:/bin/bash
+  1   2   3    4                     5                           6         7
+```
+
+| N° | Champ | À savoir |
+|---|---|---|
+| 1 | **login** | nom de connexion, unique |
+| 2 | **mot de passe** | `x` = voir `/etc/shadow` (la ligne doit y exister, sinon le compte est invalide). Vide = pas de mot de passe |
+| 3 | **UID** | numéro de l'utilisateur |
+| 4 | **GID** | numéro du groupe **primaire** |
+| 5 | **GECOS** | nom complet, bureau, téléphones… séparés par des virgules (`chfn` pour modifier) |
+| 6 | **home** | répertoire personnel |
+| 7 | **shell** | programme lancé à la connexion. Vide = `/bin/sh` (`chsh` pour modifier) |
+
+La plupart des lignes sont des comptes de service.
+
+### /etc/shadow : 9 champs
+
+```text
+alice:$y$j9T$…:20787:0:99999:7:::
+```
+
+| N° | Champ | À savoir |
+|---|---|---|
+| 1 | **login** | |
+| 2 | **mot de passe haché** | `!` au début = **verrouillé**. Vide = pas de mot de passe (certaines applications refusent alors l'accès) |
+| 3 | **dernier changement** | en jours depuis le 1er janvier 1970 |
+| 4 | **âge minimum** | jours à attendre avant de pouvoir le changer. `0` = pas d'attente |
+| 5 | **âge maximum** | jours après lesquels il doit être changé. Vide = pas de limite |
+| 6 | **avertissement** | jours de préavis. `0` ou vide = aucun |
+| 7 | **inactivité** | jours après la fin de validité avant désactivation. Vide = pas de période d'inactivité appliquée |
+| 8 | **expiration du compte** | en jours depuis le 1er janvier 1970. Vide = n'expire jamais |
+| 9 | **réservé** | inutilisé |
+
+Aucun mot de passe n'est stocké en clair : on garde une **empreinte** (un hachage) calculée par `crypt()`, qui est une fonction (`man 3 crypt`) et pas une commande. Le début de l'empreinte indique l'algorithme : `$1$` pour MD5 (ancien), `$6$` pour SHA-512, `$y$` pour yescrypt, le choix par défaut depuis Debian 11.
+
+La commande `chage` gère les expirations : `chage -l alice` les affiche.
+
+### /etc/group : 4 champs
+
+```text
+gdev:x:1005:ritchie_d,thomson_k
+```
+
+| N° | Champ | À savoir |
+|---|---|---|
+| 1 | **nom** du groupe | |
+| 2 | **mot de passe** du groupe | `x` = voir `/etc/gshadow`. Vide = aucun |
+| 3 | **GID** | |
+| 4 | **membres** | des logins, séparés par des virgules, **sans espace** |
+
+<Retenir type="attention">
+La liste des membres ne contient que les membres **secondaires**. Pour le groupe personnel d'alice, la ligne `alice:x:1003:` est normale : son appartenance est écrite dans `/etc/passwd`, champ 4.
+</Retenir>
+
+`/etc/gshadow` a aussi 4 champs : le nom du groupe, son mot de passe haché (il remplace celui de `/etc/group` ; il permet à un non-membre d'obtenir les droits du groupe ; vide = réservé aux membres ; `!` = bloqué), ses **administrateurs**, ses membres.
+
+### Lire et vérifier ces fichiers
+
+- `getent passwd alice` et `getent group gdev` affichent **la** ligne exacte. `grep bob /etc/passwd` affiche toutes les lignes qui contiennent « bob », donc aussi `bobby`.
+- `pwck` et `grpck` vérifient et peuvent corriger les entrées invalides. À lancer après une modification à la main, et avant toute conversion.
+- `pwconv`, `pwunconv`, `grpconv`, `grpunconv` convertissent vers ou depuis les fichiers cachés (`shadow`, `gshadow`). Sous Debian, ces fichiers sont déjà actifs.
+- On n'écrit jamais un mot de passe dans ces fichiers : on passe par `passwd` (compte) ou `gpasswd` (groupe).
+
+<Terminal
+  bash
+  titre="Lire passwd, group et shadow"
+  intro="thomson_k existe déjà. Essaie de lire shadow sans être root, puis observe le champ 2 quand le compte est verrouillé."
+  cwd="/home/eleve"
+  user="eleve"
+  comptes={{ thomson_k: ['thomson_k', 'users'] }}
+  suggestions={['ls -l /etc/passwd /etc/shadow', 'getent passwd thomson_k', 'id thomson_k', 'cat /etc/shadow', 'sudo grep thomson_k /etc/shadow', 'sudo passwd -l thomson_k', 'sudo grep thomson_k /etc/shadow', 'sudo passwd -u thomson_k', 'sudo passwd -S thomson_k']}
+/>
+
+<Verifie question="Ligne titi:x:1004:1006::/home/titi:/bin/sh. Donne son UID, le numéro de son groupe primaire, son shell et le contenu du GECOS.">
+UID `1004`, groupe primaire `1006`, shell `/bin/sh`, GECOS vide (rien entre les deux `:`).
+</Verifie>
+
+<Verifie question="Dans /etc/shadow, que signifie le ! dans toto:!$y$j9T$…:20787:0:99999:7::: ?">
+Le compte est verrouillé : le `!` placé devant l'empreinte empêche tout mot de passe de correspondre.
+</Verifie>
+
+## Créer un compte
+
+Il existe deux familles de commandes. Les « anciennes », de bas niveau, sont présentes sur tous les Linux et **finissent** par leur rôle. Les « nouvelles », propres à Debian, **commencent** par leur rôle : ce sont des scripts qui utilisent les anciennes.
+
+| Bas niveau | Debian (à préférer) | Rôle |
+|---|---|---|
+| `useradd` | `adduser` | créer un utilisateur |
+| `userdel` | `deluser` | supprimer un utilisateur |
+| `groupadd` | `addgroup` | créer un groupe |
+| `groupdel` | `delgroup` | supprimer un groupe |
+
+Root pourrait aussi ajouter les lignes à la main dans les fichiers. Les commandes ne font que remplir les champs.
+
+### useradd : le strict minimum
+
+```text
+# useradd bob
+# grep bob /etc/passwd
+bob:x:1002:1002::/home/bob:/bin/sh
+# grep bob /etc/shadow
+bob:!:20787:0:99999:7:::
+# grep bob /etc/group
+bob:x:1002:
+# ls -al /home/bob
+ls: impossible d'accéder à '/home/bob': Aucun fichier ou dossier de ce type
+```
+
+Le compte est inutilisable : pas de mot de passe (`!`), GECOS vide, shell `/bin/sh`, et le home est écrit dans `/etc/passwd` mais **pas créé**. Il faut des options, puis `passwd bob` :
+
+```bash
+useradd -m -G groupe1,groupe2 -s /bin/bash bob
+```
+
+### adduser : tout en une fois
+
+`adduser alice` est interactif. Dans l'ordre : il crée le groupe `alice`, l'utilisateur avec ce groupe primaire et `/home/alice`, y copie `/etc/skel`, demande deux fois le mot de passe, puis le nom complet, le bureau et les téléphones (GECOS), et une confirmation.
+
+```text
+# ls -al /home/alice
+drwx------ 2 alice alice 4096 … .
+drwxr-xr-x 6 root  root  4096 … ..
+-rw-r--r-- 1 alice alice  220 … .bash_logout
+-rw-r--r-- 1 alice alice 3526 … .bashrc
+-rw-r--r-- 1 alice alice  807 … .profile
+```
+
+Depuis Debian 12, le home est créé en `700`. Avant, il était en `755`.
+
+| Besoin | `adduser` | `useradd` |
+|---|---|---|
+| Choisir le shell | `--shell /bin/bash` | `-s /bin/bash` (défaut `/bin/sh`) |
+| Choisir le home | `--home /chemin/complet` | `-d /chemin/complet` ou `-b /dossier/parent` |
+| Créer le home | automatique | `-m` |
+| Ne pas créer le home | `--no-create-home` | sans `-m` |
+| Choisir le groupe primaire | `--ingroup groupe` | `-g groupe` |
+| Groupes secondaires | ensuite : `adduser toto groupe` | `-G groupe1,groupe2` |
+| Compte système | `--system` | `-r` |
+| Mot de passe | demandé | ensuite : `passwd toto` |
+| Réglages par défaut | `/etc/adduser.conf` | `/etc/default/useradd` |
+
+<Retenir type="attention">
+`adduser --home` veut le chemin **complet** : `adduser --home /home/secretariat/martin_c martin_c`. Avec `--home /home/secretariat`, c'est tout le dossier du service qui deviendrait son home. Avec `useradd -b /home/secretariat -m martin_c`, au contraire, `-b` désigne le dossier parent.
+</Retenir>
+
+### /etc/skel et les réglages par défaut
+
+`/etc/skel` est le **squelette** : son contenu est copié dans le home de chaque **nouveau** compte (par `adduser`, ou par `useradd -m`). Par défaut, il contient trois fichiers cachés : `.bashrc`, `.profile` et `.bash_logout`. Les comptes déjà créés ne sont pas touchés.
+
+| `/etc/adduser.conf` | Sens |
+|---|---|
+| `DSHELL=/bin/bash` | shell par défaut |
+| `DHOME=/home` | dossier qui contient les homes |
+| `GROUPHOMES=no` | `yes` : `/home/groupe/utilisateur` |
+| `LETTERHOMES=no` | `yes` : `/home/u/utilisateur` (première lettre) |
+| `SKEL=/etc/skel` | le squelette |
+| `FIRST_SYSTEM_UID=100`, `LAST_SYSTEM_UID=999` | plage des comptes système |
+| `FIRST_UID=1000`, `LAST_UID=29999` | plage des comptes normaux (la fin peut varier selon la version) |
+| `USERGROUPS=yes` | un groupe personnel par utilisateur. `no` : tous dans le groupe `USERS_GID` |
+
+`/etc/default/useradd` contient `SHELL=/bin/sh`, `GROUP=100` (le groupe `users`), `HOME=/home`, `INACTIVE=-1`, `EXPIRE=` (vide), `SKEL=/etc/skel` et `CREATE_MAIL_SPOOL=yes` (boîte aux lettres). Une ligne commentée garde la valeur par défaut du système. `useradd -D` affiche les valeurs appliquées.
+
+<Terminal
+  bash
+  titre="useradd, adduser et /etc/skel"
+  intro="Tu es root. Compare un compte créé par useradd et un compte créé par adduser, puis supprime-les et regarde quel home reste."
+  cwd="/root"
+  user="root"
+  suggestions={['useradd bob', 'ls -al /home/bob', 'echo Bonjour > /etc/skel/Bienvenue.txt', 'adduser thomson_k', 'ls -A /home/thomson_k', 'grep -E "bob|thomson_k" /etc/passwd', 'deluser thomson_k', 'ls /home', 'userdel bob']}
+/>
+
+<Verifie question="1) Après useradd bob, que manque-t-il pour que bob puisse travailler ? 2) Tu ajoutes un fichier dans /etc/skel. Qui le reçoit ?">
+1) Un mot de passe (`passwd bob`), un home (`-m`) et un vrai shell (`-s /bin/bash`).
+2) Seulement les comptes créés **ensuite** avec `adduser` ou `useradd -m`.
+</Verifie>
+
+## Modifier, verrouiller, supprimer
+
+### usermod, chsh et chfn
+
+| Commande | Effet |
+|---|---|
+| `usermod -aG g1,g2 toto` | **ajouter** toto aux groupes secondaires `g1` et `g2` |
+| `usermod -g groupe toto` | changer le groupe primaire |
+| `usermod -l nouveau toto` | changer le login |
+| `usermod -d /home/nouveau -m toto` | changer le home et y **déplacer** le contenu |
+| `chsh -s /bin/bash toto` | changer le shell (champ 7) |
+| `chfn toto` | changer le GECOS (champ 5) |
+
+`usermod -l` ne renomme ni le home, ni le groupe du même nom. Pour tout faire d'un coup côté compte : `usermod -m -d /home/nouveau -l nouveau toto`.
+
+### passwd
+
+`passwd` seul change **ton** mot de passe. `passwd toto` change celui de toto et demande d'être root. Options réservées à root :
+
+| Commande | Effet |
+|---|---|
+| `passwd -l toto` | **verrouiller** : ajoute `!` devant l'empreinte |
+| `passwd -u toto` | **déverrouiller** : retire le `!` |
+| `passwd -e toto` | faire expirer : nouveau mot de passe demandé à la prochaine connexion |
+| `passwd -d toto` | supprimer le mot de passe |
+| `passwd -S toto` | état : `P` (mot de passe), `L` (verrouillé), `NP` (aucun) |
+
+Précision : `su` lancé par root ne demande aucun mot de passe. Pour tester un verrouillage, fais `su toto` depuis un compte **normal**.
+
+### Supprimer un compte
+
+| Besoin | `deluser` | `userdel` |
+|---|---|---|
+| Le compte seulement, le home **reste** | `deluser toto` | `userdel toto` |
+| Le compte et son home | `deluser --remove-home toto` | `userdel -r toto` (et sa boîte aux lettres) |
+| Tous ses fichiers sur le système | `deluser --remove-all-files toto` | |
+| Archiver le home avant | `--backup` (dans le dossier courant) ou `--backup-to REP` | |
+
+`--remove-all-files` implique `--remove-home`. Les valeurs par défaut sont dans `/etc/deluser.conf` : `REMOVE_HOME`, `REMOVE_ALL_FILES` et `BACKUP` valent `0`, `BACKUP_TO="."`. `ONLY_IF_EMPTY=0` autorise à supprimer un groupe qui a encore des membres, et `EXCLUDE_FSTYPES` liste les systèmes de fichiers à ignorer pendant la recherche. `BACKUP` n'agit que si on supprime le home ou tous les fichiers.
+
+<Verifie question="1) Quelle commande Debian supprime toto et son home ? 2) Comment vois-tu dans /etc/shadow qu'un compte est verrouillé ?">
+1) `deluser --remove-home toto` (bas niveau : `userdel -r toto`).
+2) Le champ 2 commence par `!`.
+</Verifie>
+
+## Gérer les groupes
+
+| But | Commande |
+|---|---|
+| Créer un groupe | `addgroup compta` (ou `groupadd compta`) |
+| Créer un groupe système | `addgroup --system compta` (ou `groupadd -r compta`) |
+| Supprimer un groupe | `delgroup compta` (ou `groupdel compta`) |
+| Renommer `groupe1` en `groupe2` | `groupmod -n groupe2 groupe1` |
+| Changer le GID | `groupmod -g 4713 scanner` |
+| Changer le mot de passe du groupe | `gpasswd compta` |
+
+`addgroup` est en fait un lien vers `adduser`, et `delgroup` un lien vers `deluser` : `ls -l /usr/sbin/addgroup` le montre. `groupadd` ne gère pas le mot de passe de groupe, c'est le rôle de `gpasswd`. On ne peut pas supprimer un groupe qui est le groupe primaire d'un compte existant.
+
+### gpasswd
+
+Root peut nommer des **administrateurs** de groupe. Ils ajoutent et retirent ensuite des membres, et changent le mot de passe du groupe, sans être root.
+
+| Commande | Effet |
+|---|---|
+| `gpasswd -A alice compta` | nommer alice **administratrice** du groupe |
+| `gpasswd -M alice,bob compta` | fixer **toute** la liste des membres |
+| `gpasswd -a bob compta` | ajouter un **membre** |
+| `gpasswd -d bob compta` | retirer un membre |
+| `gpasswd -r compta` | supprimer le mot de passe du groupe |
+
+<Retenir type="attention">
+`-a` minuscule = membre, `-A` majuscule = administrateur.
+</Retenir>
+
+<Verifie question="Renomme le groupe compta en finances, puis nomme alice administratrice de ce groupe.">
+`groupmod -n finances compta` (le **nouveau** nom d'abord), puis `gpasswd -A alice finances`.
+</Verifie>
+
+## Mettre un utilisateur dans un groupe
+
+| Action | Commandes possibles |
+|---|---|
+| Ajouter toto à `gdev` | `adduser toto gdev` |
+| | `usermod -aG gdev toto` (plusieurs groupes possibles) |
+| | `gpasswd -a toto gdev` |
+| Retirer toto de `gdev` | `deluser toto gdev` |
+| | `gpasswd -d toto gdev` |
+
+Attention à l'ordre : `adduser`, `deluser` et `gpasswd` prennent l'utilisateur puis le groupe. `usermod` prend les groupes puis l'utilisateur.
+
+<Retenir type="attention">
+`usermod -G gdev toto` sans `-a` **remplace** la liste : toto perd tous ses autres groupes secondaires (par exemple `sudo`). Écris toujours `-aG`.
+</Retenir>
+
+On vérifie avec `groups toto` ou `id toto`. Un nouveau groupe n'est pris en compte qu'à la **prochaine connexion** : il faut fermer la session et la rouvrir. `groups toto` (avec le nom) lit les fichiers et montre tout de suite le groupe ; `groups` sans nom montre ceux de la session en cours, donc pas encore le nouveau.
+
+<Terminal
+  bash
+  titre="Ajouter, retirer, et le piège de -G"
+  intro="Tu es root. martin_c a déjà deux groupes secondaires, audio et video. Regarde ce qu'ils deviennent."
+  cwd="/root"
+  user="root"
+  comptes={{ martin_c: ['martin_c', 'audio', 'video'], lefevre_a: ['lefevre_a'], gates_b: ['gates_b'] }}
+  suggestions={['addgroup gsec', 'adduser lefevre_a gsec', 'groups martin_c', 'usermod -aG gsec martin_c', 'groups martin_c', 'getent group gsec', 'deluser lefevre_a gsec', 'usermod -G gsec martin_c', 'groups martin_c']}
+/>
+
+<Verifie question="Tu viens d'être ajouté à audio, mais groups n'affiche pas audio dans ton terminal. Pourquoi ?">
+Les groupes d'une session sont fixés à la connexion. Il faut se déconnecter puis se reconnecter.
+</Verifie>
+
+## Un dossier partagé pour un groupe
+
+Créer un compte ne crée que son dossier personnel. Pour travailler à plusieurs, on monte un dossier où chaque membre d'un groupe peut tout faire. Exemple avec le secrétariat du TP, une fois `/home/secretariat` créé :
+
+```bash
+addgroup gsec                                          # 1. le groupe
+adduser martin_c gsec                                  # 2. ses membres
+adduser lefevre_a gsec
+mkdir /home/secretariat/partage_secretariat            # 3. le dossier (à root)
+chown :gsec /home/secretariat/partage_secretariat      # 4. le groupe propriétaire
+chmod 770 /home/secretariat/partage_secretariat        # 5. tout pour root et gsec, rien pour les autres
+chmod g+s /home/secretariat/partage_secretariat        # 6. le setgid
+```
+
+Dans `chown :gsec`, rien n'est écrit avant les deux-points : le propriétaire ne change pas, seul le groupe change. `ls -ld` montre alors `drwxrws---`.
+
+| Réglage | Sans lui |
+|---|---|
+| `chown :gsec` | le dossier est au groupe `root`, les membres n'ont aucun droit |
+| `770` | les autres entrent, ou le groupe ne peut pas écrire |
+| `g+s` | un nouveau fichier prend le groupe primaire de son créateur, pas `gsec` |
+| `umask 002` | un nouveau fichier est en `644` : les collègues le lisent mais ne le modifient pas |
+
+Avec le `umask 022` habituel, un fichier naît en `644` ; avec `002`, il naît en `664`. La ligne `umask 002` s'ajoute à la fin du fichier `.profile` de **chaque** membre. Comme `.profile` est lu à la connexion, il faut se reconnecter.
+
+<Terminal
+  bash
+  titre="Le dossier partagé du secrétariat"
+  intro="Tu es root. Monte le partage, écris dedans en tant que martin_c, puis essaie d'y entrer avec gates_b, qui est à la direction."
+  cwd="/home/secretariat"
+  user="root"
+  fs={{ home: { secretariat: {} } }}
+  comptes={{ martin_c: ['martin_c', 'gsec'], lefevre_a: ['lefevre_a', 'gsec'], gates_b: ['gates_b', 'gdir'] }}
+  suggestions={['mkdir partage_secretariat && chown :gsec partage_secretariat', 'chmod 770 partage_secretariat && chmod g+s partage_secretariat', 'ls -ld partage_secretariat', 'su martin_c', 'umask 002; echo Bonjour > partage_secretariat/cr.txt', 'ls -l partage_secretariat', 'exit', 'su gates_b', 'ls partage_secretariat']}
+/>
+
+<Retenir>
+Dossier partagé = un **groupe**, `chown :groupe`, `chmod 770`, `chmod g+s`, et `umask 002` chez chaque membre. `g+s` règle le **groupe** des nouveaux fichiers, `umask` règle leurs **droits**.
+</Retenir>
+
+<Verifie question="1) Le dossier est en drwxrwx--- et non drwxrws---. Que se passe-t-il quand martin_c y crée un fichier ? 2) Comment ouvrir partage_tous aux trois services ?">
+1) Le fichier prend le groupe primaire `martin_c`. lefevre_a n'est pas dans ce groupe : elle n'a que les droits des autres (`o`).
+2) Un dossier n'a qu'un seul groupe propriétaire : on crée un groupe commun, on y ajoute tout le monde, puis on refait la même recette avec ce groupe.
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+Un **utilisateur** est un compte (`/etc/passwd`), un **groupe** rassemble des comptes (`/etc/group`). Chaque compte a **un groupe primaire** (même nom que lui sous Debian) et des **groupes secondaires**. Le système ne connaît que des numéros : **UID 0 = root**, 100 à 999 = système, **1000 et plus = utilisateurs normaux**.
+
+## root, su, sudo
+
+Prompt `$` = utilisateur normal, `#` = root.
+
+| Commande | Effet | Mot de passe |
+|---|---|---|
+| `su` | root, en gardant l'environnement (`PATH` sans `/usr/sbin`) | de root |
+| `su -` | root, avec l'environnement de root, dans `/root` | de root |
+| `su toto` | devenir toto | de toto |
+| `sudo commande` | une seule commande en root | le tien |
+| `exit` | revenir en arrière | |
+
+`whoami`, `id`, `groups` : qui suis-je. `who`, `users` : qui est **connecté**. `getent passwd` : les comptes **déclarés**.
+
+## Les trois fichiers
+
+```text
+passwd  (7)  login:x:UID:GID:GECOS:home:shell
+shadow  (9)  login:empreinte:dernier changement:min:max:avertissement:inactivité:expiration:réservé
+group   (4)  nom:x:GID:membre1,membre2
+```
+
+- `x` dans `passwd` = mot de passe dans `/etc/shadow`, lisible seulement par root et le groupe `shadow`.
+- `!` au début du champ 2 de `shadow` = **verrouillé**. `$y$` = empreinte yescrypt.
+- `group` ne liste que les membres **secondaires**. Le groupe primaire est le champ 4 de `passwd`.
+- `/etc/gshadow` : nom, mot de passe, administrateurs, membres.
+- `getent passwd toto` donne la ligne exacte ; `pwck` et `grpck` vérifient les fichiers.
+
+## Comptes
+
+| But | Debian | Bas niveau |
+|---|---|---|
+| Créer | `adduser toto` | `useradd -m -s /bin/bash toto` puis `passwd toto` |
+| Home choisi | `adduser --home /home/dev/toto toto` | `useradd -m -b /home/dev toto` |
+| Supprimer, garder le home | `deluser toto` | `userdel toto` |
+| Supprimer avec le home | `deluser --remove-home toto` | `userdel -r toto` |
+| Réglages | `/etc/adduser.conf`, `/etc/deluser.conf` | `/etc/default/useradd` (`useradd -D`) |
+
+`useradd` sans option : **pas de home, pas de mot de passe, shell `/bin/sh`**. `/etc/skel` est copié dans le home de chaque **nouveau** compte.
+
+| Modifier | Commande |
+|---|---|
+| Login | `usermod -l nouveau toto` |
+| Home | `usermod -d /home/nouveau -m toto` |
+| Shell / GECOS | `chsh -s /bin/bash toto` / `chfn toto` |
+| Mot de passe | `passwd` (le tien), `passwd toto` (root) |
+| Verrouiller / déverrouiller | `passwd -l toto` / `passwd -u toto` |
+| Faire expirer / état | `passwd -e toto` / `passwd -S toto` |
+| Expirations | `chage -l toto` |
+
+## Groupes
+
+| But | Commande |
+|---|---|
+| Créer / supprimer | `addgroup gdev` / `delgroup gdev` |
+| Renommer / changer le GID | `groupmod -n nouveau ancien` / `groupmod -g 4713 scanner` |
+| Ajouter un membre | `adduser toto gdev`, `usermod -aG gdev toto`, `gpasswd -a toto gdev` |
+| Retirer un membre | `deluser toto gdev`, `gpasswd -d toto gdev` |
+| Nommer un administrateur | `gpasswd -A alice gdev` |
+| Vérifier | `groups toto`, `id toto`, `getent group gdev` |
+
+- `usermod -G` **sans `-a`** remplace la liste : les autres groupes secondaires sont perdus.
+- Un nouveau groupe n'est actif qu'à la **prochaine connexion**.
+
+## Dossier partagé
+
+```bash
+addgroup bureau && adduser toto bureau
+mkdir /home/partage_bureau
+chown :bureau /home/partage_bureau     # groupe propriétaire
+chmod 770 /home/partage_bureau         # rien pour les autres
+chmod g+s /home/partage_bureau         # les nouveaux fichiers prennent le groupe bureau
+```
+
+Puis `umask 002` à la fin du `.profile` de chaque membre : les fichiers naissent en `664` au lieu de `644`. Résultat attendu : `drwxrws---`.
+
+<Retenir>
+`g+s` règle le **groupe** des nouveaux fichiers, `umask 002` règle leurs **droits**. Il faut les deux.
+</Retenir>
+
+</Resume>

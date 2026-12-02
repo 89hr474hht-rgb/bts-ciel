@@ -1,0 +1,290 @@
+# Quiz du cours « Les caractères spéciaux de bash »
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des motifs et des commandes à écrire
+cours: leroy-04-caracteres-speciaux
+
+themes:
+  decoupage: { titre: Le découpage en mots, ancre: bash-découpe-la-ligne-en-mots }
+  speciaux: { titre: Les caractères spéciaux et le backslash, ancre: les-caractères-spéciaux-et-le-backslash }
+  ordre: { titre: "L'ordre des transformations", ancre: lordre-des-transformations }
+  tilde: { titre: Le tilde, ancre: le-tilde }
+  motifs: { titre: Les motifs de noms de fichiers, ancre: les-motifs-de-noms-de-fichiers }
+  pieges: { titre: Les pièges des motifs, ancre: les-pièges-des-motifs }
+  accolades: { titre: Les accolades, ancre: les-accolades }
+  protections: { titre: Apostrophes et guillemets, ancre: apostrophes-et-guillemets }
+
+quiz:
+  - id: q-arguments
+    type: qcm
+    theme: decoupage
+    question: "Combien d'arguments la commande cp reçoit-elle ?"
+    code: 'cp un fichier.txt fic'
+    choix: ['Deux', 'Un seul', 'Trois', 'Quatre']
+    reponse: 2
+    explication: "L'espace n'est pas protégé : cp reçoit « un », « fichier.txt » et « fic ». Pour un nom avec un espace : cp un\\ fichier.txt fic."
+
+  - id: q-blancs
+    type: qcm
+    theme: decoupage
+    question: "Parmi ces méta-caractères, lequel sert uniquement à séparer les mots ?"
+    choix: ["L'espace", 'Le point-virgule', 'Le tube', "L'esperluette"]
+    reponse: 0
+    explication: "Les blancs (espace et tabulation) ne font que séparer. Les autres méta-caractères ont aussi un rôle : séparer les commandes, les relier, les lancer en arrière-plan…"
+
+  - id: q-backslash
+    type: qcm
+    theme: speciaux
+    question: "Que protège le backslash hors de toute chaîne ?"
+    choix:
+      - Toute la fin de la ligne
+      - Le mot entier qui le suit
+      - Le caractère qui le précède
+      - Le seul caractère qui le suit
+    reponse: 3
+    explication: "Le backslash protège un seul caractère, celui qui le suit. Bash le retire ensuite : la commande ne le voit pas."
+
+  - id: q-premier
+    type: qcm
+    theme: ordre
+    question: "Quelle expansion bash fait-il en premier dans la liste du cours ?"
+    choix:
+      - Les chemins de fichiers
+      - Les accolades
+      - Le tilde
+      - Les variables
+    reponse: 1
+    explication: "L'ordre est : accolades, tilde, variables, commandes, calculs, décomposition en mots, chemins de fichiers."
+
+  - id: q-tilde
+    type: qcm
+    theme: tilde
+    question: "L'utilisateur toto est connecté et bob existe. Que désigne ~bob/fic ?"
+    choix:
+      - Le fichier fic du répertoire bob situé chez toto
+      - Le fichier fic du répertoire de travail, appartenant à bob
+      - "Le fichier fic du répertoire d'accueil de bob"
+      - Un fichier nommé ~bob dans le répertoire fic
+    reponse: 2
+    explication: "Le tilde-préfixe s'arrête au premier slash : ~bob est remplacé par le répertoire d'accueil de bob, par exemple /home/bob."
+
+  - id: q-interrogation
+    type: qcm
+    theme: motifs
+    question: "Lequel de ces fichiers ne correspond PAS au motif fic?.txt ?"
+    choix: ['fic1.txt', 'ficA.txt', 'fic_.txt', 'fic12.txt']
+    reponse: 3
+    explication: "Le point d'interrogation représente exactement un caractère. « 12 » en fait deux."
+
+  - id: q-complement
+    type: qcm
+    theme: motifs
+    question: "Quel motif désigne les fichiers qui ne commencent ni par a ni par b ?"
+    choix: ['[!ab]*', '![ab]*', '[ab^]*', '^[ab]*']
+    reponse: 0
+    explication: "Le complément s'écrit avec ! ou ^ juste après le crochet ouvrant : [!ab]* ou [^ab]*. Ailleurs, ces caractères n'ont pas ce sens."
+
+  - id: q-caches
+    type: qcm
+    theme: pieges
+    question: "Pourquoi echo * n'affiche-t-il pas .bashrc ?"
+    choix:
+      - "Parce que * ne représente que des lettres et des chiffres"
+      - "Parce que * ne représente jamais le point initial d'un nom"
+      - "Parce que * demande au moins deux caractères"
+      - "Parce que echo refuse les fichiers cachés"
+    reponse: 1
+    explication: "C'est bash, pas echo, qui développe l'étoile : il laisse de côté le point qui commence un nom. Pour les cachés : .* ou l'option dotglob."
+
+  - id: q-accolades
+    type: qcm
+    theme: accolades
+    question: "Le répertoire de travail est vide. Qu'affiche cette commande ?"
+    code: 'echo fic{1,2}.txt'
+    choix:
+      - 'fic{1,2}.txt'
+      - Une ligne vide
+      - 'fic1.txt fic2.txt'
+      - "Une erreur : aucun fichier de ce type"
+    reponse: 2
+    explication: "Les accolades fabriquent des mots sans regarder les fichiers existants."
+
+  - id: q-guillemets
+    type: qcm
+    theme: protections
+    question: "Entre guillemets, quels caractères restent actifs ?"
+    choix:
+      - "Le dollar, l'apostrophe inversée et le point d'exclamation"
+      - "L'étoile, le point d'interrogation et les crochets"
+      - "Le tilde, les accolades et le dollar"
+      - Aucun
+    reponse: 0
+    explication: "Entre guillemets, $, l'apostrophe inversée et ! (historique, en interactif) sont encore traités. Entre apostrophes, plus rien ne l'est."
+
+test:
+  - id: t-cp-espace
+    type: saisie
+    theme: decoupage
+    question: "Écris la commande qui copie le fichier « un fichier.txt » (avec l'espace) sous le nom fic, dans le répertoire de travail."
+    placeholder: "cp …"
+    casse: true
+    reponses:
+      - 'cp un\ fichier.txt fic'
+      - 'cp "un fichier.txt" fic'
+      - 'cp un" "fichier.txt fic'
+    motifs:
+      - '^cp\s+(\./)?(un\\ fichier\.txt|["'']un fichier\.txt["'']|un["''] ["'']fichier\.txt)\s+(\./)?["'']?fic["'']?$'
+    solution: 'cp un\ fichier.txt fic'
+    explication: "L'espace doit être protégé, par un backslash ou par des apostrophes ou guillemets autour du nom. cp reçoit alors deux arguments."
+
+  - id: t-ordre
+    type: qcm
+    theme: ordre
+    question: "L'utilisateur toto existe. Qu'affichent ces deux commandes, dans l'ordre ?"
+    code: |-
+      echo ~{root,toto}
+      T="~root" ; echo $T
+    choix:
+      - '/root /home/toto puis /root'
+      - '/root /home/toto puis ~root'
+      - '~{root,toto} puis ~root'
+      - '~root ~toto puis /root'
+    reponse: 1
+    explication: "Les accolades passent avant le tilde, donc la première ligne est bien développée. Dans la seconde, la variable est remplacée après l'étape du tilde : ~root reste tel quel."
+
+  - id: t-tilde-protege
+    type: qcm
+    theme: tilde
+    question: "bob existe. Que cherche à copier cette commande ?"
+    code: 'cp ~b\ob/fic .'
+    choix:
+      - "Le fichier fic du répertoire d'accueil de bob"
+      - 'Le fichier fic du répertoire nommé ~b\ob du répertoire de travail'
+      - "Rien : le backslash provoque une erreur de bash"
+      - "Le fichier fic du répertoire nommé ~bob du répertoire de travail"
+    reponse: 3
+    explication: "Un caractère du tilde-préfixe est protégé : pas d'expansion. Bash retire ensuite le backslash, il reste le chemin relatif ~bob/fic."
+
+  - id: t-exo1
+    type: qcm
+    theme: motifs
+    question: "Le répertoire d'accueil de toto contient tp, .caché.txt, un_fichier.txt, another.fic.txt, un_outil et prog.ads. Quelle ligne est réellement exécutée pour cp ~toto/*.txt . ?"
+    choix:
+      - 'cp /home/toto/another.fic.txt /home/toto/un_fichier.txt .'
+      - 'cp /home/toto/.caché.txt /home/toto/another.fic.txt /home/toto/un_fichier.txt .'
+      - 'cp another.fic.txt un_fichier.txt .'
+      - 'cp ~toto/another.fic.txt ~toto/un_fichier.txt .'
+    reponse: 0
+    explication: "Le tilde devient /home/toto, le motif devient la liste triée des fichiers en .txt non cachés. cp reçoit 3 arguments."
+
+  - id: t-a-ou-A
+    type: saisie
+    theme: motifs
+    question: "Donne un seul motif, avec des crochets, qui désigne les fichiers du répertoire courant commençant par a ou A."
+    placeholder: "motif"
+    casse: true
+    reponses: ['[aA]*', '[Aa]*', './[aA]*', './[Aa]*', 'echo [aA]*', 'echo [Aa]*', 'ls [aA]*', 'ls [Aa]*', 'ls -d [aA]*', 'ls -d [Aa]*']
+    solution: '[aA]*'
+    explication: "Les crochets désignent un caractère de l'ensemble (a ou A), puis l'étoile représente n'importe quelle suite, même vide."
+
+  - id: t-ada
+    type: saisie
+    theme: motifs
+    question: "Donne le motif des fichiers qui commencent par un caractère quelconque, suivi d'une lettre (minuscule ou majuscule), suivie de n'importe quoi, et qui se terminent par .adb ou .ads. Utilise des crochets pour les deux choix."
+    placeholder: "motif"
+    casse: true
+    reponses: ['?[a-zA-Z]*.ad[bs]', '?[A-Za-z]*.ad[bs]', '?[a-zA-Z]*.ad[sb]', '?[A-Za-z]*.ad[sb]']
+    solution: '?[a-zA-Z]*.ad[bs]'
+    explication: "Le ? prend un caractère, [a-zA-Z] une lettre, * la suite, et [bs] le dernier caractère."
+
+  - id: t-ada-multi
+    type: qcm
+    theme: motifs
+    question: "Quels fichiers correspondent au motif ?[a-zA-Z]*.ad[bs] ? (plusieurs réponses)"
+    choix: ['9.ads', '1b.adb', 'essai.adc', 'xA.ads', '.xb.adb']
+    reponse: [1, 3]
+    explication: "« 9.ads » a un point comme deuxième caractère, « essai.adc » finit par c, et « .xb.adb » est caché : le ? ne représente pas le point initial."
+
+  - id: t-etoile
+    type: saisie
+    theme: protections
+    question: "Donne un motif qui désigne les fichiers du répertoire courant dont le nom contient une étoile."
+    placeholder: "motif"
+    casse: true
+    reponses: ['*[*]*', '*\**', '*"*"*']
+    solution: '*[*]*'
+    explication: "Il faut une étoile littérale entre deux étoiles actives : entre crochets, après un backslash, ou entre apostrophes ou guillemets."
+
+  - id: t-pas-a
+    type: qcm
+    theme: motifs
+    question: "Le répertoire contient exactement aa, bac et zut. Qu'affiche echo *[^a]* ?"
+    choix: ['zut', 'bac zut', 'aa bac zut', 'aa']
+    reponse: 1
+    explication: "Le motif demande au moins un caractère différent de a. « bac » convient grâce au b ou au c ; « aa » n'a que des a."
+
+  - id: t-sans-corresp
+    type: qcm
+    theme: pieges
+    question: "Aucun fichier ne commence par z et les options de bash sont celles par défaut. Que se passe-t-il avec echo z* puis ls z* ?"
+    choix:
+      - "echo affiche z* ; ls affiche une erreur, car le fichier nommé z* n'existe pas"
+      - "bash affiche une erreur dans les deux cas"
+      - "echo affiche une ligne vide ; ls liste tout le répertoire"
+      - "echo affiche z* ; ls n'affiche rien"
+    reponse: 0
+    explication: "Sans correspondance, bash laisse le motif inchangé. echo l'affiche, ls cherche un fichier de ce nom et se plaint. Avec failglob, c'est bash qui donnerait l'erreur."
+
+  - id: t-caches
+    type: saisie
+    theme: pieges
+    question: "Donne le motif (chemin absolu) des fichiers cachés contenus dans les répertoires d'accueil de tous les utilisateurs, situés dans /home."
+    placeholder: "/home/…"
+    casse: true
+    reponses: ['/home/*/.*', '/home/*/.[!.]*', '/home/*/.[^.]*', '/home/*/.??*', '/home/*/.?*']
+    solution: '/home/*/.*'
+    explication: "Le point initial doit être écrit explicitement. L'étoile du milieu représente chaque répertoire d'accueil."
+
+  - id: t-produit
+    type: saisie
+    theme: accolades
+    question: "Le répertoire de travail est vide. Qu'affiche exactement echo {a..c}{1,2} ?"
+    placeholder: "résultat"
+    casse: true
+    reponses: ['a1 a2 b1 b2 c1 c2']
+    solution: 'a1 a2 b1 b2 c1 c2'
+    explication: "Chaque élément de gauche est combiné avec chaque élément de droite, dans l'ordre."
+
+  - id: t-sequence-virgule
+    type: qcm
+    theme: accolades
+    question: "Le répertoire de travail est vide. Qu'affiche cette commande ?"
+    code: 'echo {a..e,fic}*'
+    choix: ['a* b* c* d* e* fic*', '{a..e,fic}*', 'a..e* fic*', 'a..e fic']
+    reponse: 2
+    explication: "À cause de la virgule, a..e n'est pas une séquence : c'est un simple élément. Les deux mots obtenus sont des motifs sans correspondance, laissés tels quels. Pour la séquence : {{a..e},fic}*."
+
+  - id: t-mkdir
+    type: saisie
+    theme: accolades
+    question: "Écris une seule commande, avec des accolades et l'option -p, qui crée les répertoires projet/src, projet/doc et projet/test (projet n'existe pas encore)."
+    placeholder: "mkdir …"
+    casse: true
+    reponses: ['mkdir -p projet/{src,doc,test}']
+    motifs:
+      - '^mkdir\s+(-p|--parents)\s+(\./)?projet/\{(?=[^}]*\bsrc\b)(?=[^}]*\bdoc\b)(?=[^}]*\btest\b)\w+,\w+,\w+\}/?$'
+      - '^mkdir\s+(-p|--parents)\s+(\./)?\{(?=[^}]*\bprojet/src\b)(?=[^}]*\bprojet/doc\b)(?=[^}]*\bprojet/test\b)[\w/]+,[\w/]+,[\w/]+\}/?$'
+    solution: 'mkdir -p projet/{src,doc,test}'
+    explication: "Bash transforme la ligne en mkdir -p projet/src projet/doc projet/test. L'option -p crée aussi projet. Pas d'espace après les virgules."
+
+  - id: t-equivalents
+    type: qcm
+    theme: protections
+    question: "Quelles écritures désignent exactement le fichier nommé « un nom bizarre* » ? (plusieurs réponses)"
+    choix:
+      - 'un\ nom\ bizarre\*'
+      - '"un nom bizarre\*"'
+      - 'un\ nom bizarre\*'
+      - "'un n'o\"m bizarre*\""
+      - "un' 'nom\\ bizarre\\*"
+    reponse: [0, 3, 4]
+    explication: "Entre guillemets, le backslash placé devant l'étoile reste affiché : le deuxième choix cherche un nom contenant un backslash. Dans le troisième, l'espace après « nom » n'est pas protégé."

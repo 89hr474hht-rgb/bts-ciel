@@ -8,3 +8,5 @@ dist/
 # Archives générées par scripts/zip-tp.mjs
 public/fichiers/tp/*.zip
 .serena/
+
+public/fichiers/tp/*/*.zip

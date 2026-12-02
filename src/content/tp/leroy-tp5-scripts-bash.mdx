@@ -1,0 +1,66 @@
+---
+titre: "TP5 — La programmation bash"
+matiere: Informatique
+prof: leroy
+date: 2026-11-27
+numero: 5
+version: original
+resume: "Écrire des scripts bash en quatre feuilles : les bases, les variables, les décisions et les boucles, avec deux fiches sur les fonctions et les tableaux."
+tags: [linux, bash, script]
+fichiers:
+  - nom: "Feuille 1 : les bases (PDF)"
+    chemin: tp/leroy/TP5/TP5-1_Bash_Les-bases.pdf
+    origine: prof
+  - nom: "Feuille 2 : les variables (PDF)"
+    chemin: tp/leroy/TP5/TP5-2_Bash_Variables.pdf
+    origine: prof
+  - nom: "Feuille 3 : les décisions (PDF)"
+    chemin: tp/leroy/TP5/TP5-3_Bash_Decisions.pdf
+    origine: prof
+  - nom: "Feuille 4 : les boucles (PDF)"
+    chemin: tp/leroy/TP5/TP5-4_Bash_Boucles.pdf
+    origine: prof
+  - nom: "Fiche : les fonctions (PDF)"
+    chemin: tp/leroy/TP5/Fiche_Bash_Les-fonctions.pdf
+    origine: prof
+  - nom: "Fiche : les tableaux (PDF)"
+    chemin: tp/leroy/TP5/Fiche_Bash_Les-tableaux.pdf
+    origine: prof
+  - nom: TP5 complet, feuilles + fiches (zip)
+    chemin: tp/leroy/TP5.zip
+    origine: prof
+  - nom: TP5 à faire + corrigé (PDF)
+    chemin: cours/leroy/refaits/tp5-a-faire-corrige.pdf
+    origine: refait
+  - nom: Cours du TP5 (PDF)
+    chemin: cours/leroy/refaits/tp5-cours.pdf
+    origine: refait
+  - nom: Résumé du TP5 (PDF)
+    chemin: cours/leroy/refaits/tp5-resume.pdf
+    origine: refait
+---
+
+Les feuilles portent les numéros TP1 à TP4 dans leur titre : ce sont les quatre parties de ce **TP5**.
+
+| Feuille | Au programme |
+|---|---|
+| **1. Les bases** | écrire un script, les trois façons de le lancer, l'environnement, les bibliothèques |
+| **2. Les variables** | portée, paramètres, `read`, un script qui écrit un script, sauvegarde dans un fichier |
+| **3. Les décisions** | `[[ ]]`, `(( ))`, `&&`, `\|\|`, `if`, `case` |
+| **4. Les boucles** | `while`, `until`, `for`, `break`, `continue`, tableaux |
+
+<Retenir type="attention">
+Un script écrit sous Windows doit être enregistré avec les fins de ligne **Unix**, et sa première ligne doit être `#!/usr/bin/bash`, avec le point d'exclamation.
+</Retenir>
+
+<Script
+  titre="script1.sh"
+  code={`#!/usr/bin/bash
+
+MonNom=toto
+MaPhrase="Mon nom est \${MonNom}"
+echo \${MaPhrase}
+`}
+/>
+
+Essaie les modifications de la feuille 1 (une espace avant le `=`, des apostrophes simples…) et **prédis le résultat avant de lancer**.

@@ -3,7 +3,7 @@
 // fichiers PDF, entraînement (quiz + test blanc) et sommaire.
 import { render, getEntry, getCollection } from 'astro:content';
 import {
-  ChevronRight, ChevronLeft, Download, Paperclip, ListChecks, Zap, Target, BookOpenText, AlignLeft, Clock,
+  ChevronRight, ChevronLeft, Download, ListChecks, Zap, Target, BookOpenText, AlignLeft, Clock,
   FlaskConical, FileText, Archive, ArrowUpRight,
 } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
@@ -16,8 +16,10 @@ import Apercu from './cours/Apercu.astro';
 import Regex from './cours/Regex.astro';
 import Requete from './cours/Requete.astro';
 import Verifie from './cours/Verifie.astro';
+import Script from './cours/Script.astro';
+import Fichiers from './Fichiers.astro';
 import { SECTIONS } from '../site.config';
-import { lienEntree, matiere, styleCouleur, prof, fichierUrl, tailleFichier, extension, url } from '../lib/utils';
+import { lienEntree, matiere, styleCouleur, prof, fichierUrl, url } from '../lib/utils';
 
 interface Props { entree: any; prec: any; suiv: any }
 const { entree, prec, suiv } = Astro.props;
@@ -45,9 +47,9 @@ const fichiers = [...d.fichiers].sort((a: any, b: any) => (ordre[a.role] ?? 9) -
 const lienEntrainement = url(`cours/${entree.id}/entrainement/`);
 
 // TP liés à ce chapitre (champ `tp:` du cours)
-const tpsLies = (await getCollection('tp', (t: any) => !t.data.brouillon && d.tp.includes(t.data.numero)))
+const tpsLies = (await getCollection('tp', (t: any) => !t.data.brouillon && !t.data.absent && t.data.prof === d.prof && d.tp.includes(t.data.numero)))
   .sort((a: any, b: any) => a.data.numero - b.data.numero);
-const fichierTp = (t: any, ext: string) => t.data.fichiers.find((f: any) => f.chemin.toLowerCase().endsWith('.' + ext));
+const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.origine !== 'refait' && f.chemin.toLowerCase().endsWith('.' + ext));
 ---
 
 <Base titre={`${d.titre} — chapitre ${d.chapitre}`} description={d.resume}>
@@ -97,8 +99,8 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.find((f: any) => f.ch
                   <ArrowUpRight class="prof-go" size={16} stroke-width={2} />
                 </a>
                 <div class="tp-lien-dl">
-                  {fichierTp(t, 'pdf') && <a class="btn btn-ghost btn-sm" href={fichierUrl(fichierTp(t, 'pdf').chemin)} download data-astro-reload><FileText size={14} stroke-width={2} />Sujet</a>}
-                  {fichierTp(t, 'zip') && <a class="btn btn-ghost btn-sm" href={fichierUrl(fichierTp(t, 'zip').chemin)} download data-astro-reload><Archive size={14} stroke-width={2} />Fichiers</a>}
+                  {fichierTp(t, 'pdf').length === 1 && <a class="btn btn-ghost btn-sm" href={fichierUrl(fichierTp(t, 'pdf')[0].chemin)} download data-astro-reload><FileText size={14} stroke-width={2} />Sujet</a>}
+                  {fichierTp(t, 'zip').slice(0, 1).map((f: any) => <a class="btn btn-ghost btn-sm" href={fichierUrl(f.chemin)} download data-astro-reload><Archive size={14} stroke-width={2} />{fichierTp(t, 'pdf').length > 1 ? 'Sujets + fichiers' : 'Fichiers'}</a>)}
                 </div>
               </div>
             ))}
@@ -144,7 +146,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.find((f: any) => f.ch
             <details data-outil>
               <summary><Download size={15} stroke-width={2} />Les PDF<ChevronRight class="chev-o" size={15} stroke-width={2} /></summary>
               <ul class="toc-m">
-                {fichiers.map((f: any) => <li><a href={fichierUrl(f.chemin)} download data-astro-reload>{f.nom}</a></li>)}
+                {fichiers.map((f: any) => <li><a href={fichierUrl(f.chemin)} download data-astro-reload>{f.nom}{f.origine === 'refait' ? '' : ' (original)'}</a></li>)}
               </ul>
             </details>
           )}
@@ -152,7 +154,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.find((f: any) => f.ch
         </div>
 
         <article class="tile prose reveal" style="--i:3" data-cours>
-          <Content components={{ Resume, Complet, Retenir, Terminal, Apercu, Regex, Requete, Verifie }} />
+          <Content components={{ Resume, Complet, Retenir, Terminal, Apercu, Regex, Requete, Verifie, Script }} />
         </article>
 
         {quiz && (
@@ -189,33 +191,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.find((f: any) => f.ch
       </div>
 
       <aside class="doc-aside">
-        {
-          fichiers.length > 0 && (
-            <section class="tile reveal aside-files" style="--i:2">
-              <div class="tile-head" style="margin-bottom:12px">
-                <h2 class="tile-title"><Paperclip size={16} stroke-width={1.9} />PDF d'origine</h2>
-              </div>
-              <ul class="files">
-                {fichiers.map((f: any) => {
-                  const ext = extension(f.chemin);
-                  const taille = tailleFichier(f.chemin);
-                  return (
-                    <li>
-                      <a class:list={['file', { main: f.role === 'complet' }]} href={fichierUrl(f.chemin)} download data-astro-reload>
-                        <span class:list={['ft', ext]}>{ext.slice(0, 4)}</span>
-                        <span>
-                          <span class="fn">{f.nom}</span>
-                          {taille && <span class="fs" style="display:block">{taille}</span>}
-                        </span>
-                        <Download class="go" size={17} stroke-width={2} />
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )
-        }
+        <Fichiers fichiers={fichiers} style="--i:2" />
 
         {
           quiz && (

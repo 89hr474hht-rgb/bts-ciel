@@ -1,0 +1,52 @@
+---
+titre: "TP4 — Entrées-sorties, redirections et tubes"
+matiere: Informatique
+prof: leroy
+date: 2026-09-18
+numero: 4
+version: original
+resume: "Lire des fichiers avec cat et less (TP4a), rediriger les entrées-sorties (TP4b), puis enchaîner les commandes avec des tubes et des filtres (TP4c)."
+tags: [linux, bash, redirections, tubes]
+fichiers:
+  - nom: "Sujet TP4a : gestion des entrées-sorties (PDF)"
+    chemin: tp/leroy/TP4/TP4a_Gestion-des-entrees-sorties.pdf
+    origine: prof
+  - nom: "Sujet TP4b : redirections (PDF)"
+    chemin: tp/leroy/TP4/TP4b_Redirections.pdf
+    origine: prof
+  - nom: "Sujet TP4c : utilisation des tubes (PDF)"
+    chemin: tp/leroy/TP4/TP4c_Tubes.pdf
+    origine: prof
+  - nom: TP4 complet, sujets + fichiers (zip)
+    chemin: tp/leroy/TP4.zip
+    origine: prof
+  - nom: TP4 à faire + corrigé (PDF)
+    chemin: cours/leroy/refaits/tp4-a-faire-corrige.pdf
+    origine: refait
+  - nom: Cours du TP4 (PDF)
+    chemin: cours/leroy/refaits/tp4-cours.pdf
+    origine: refait
+  - nom: Résumé du TP4 (PDF)
+    chemin: cours/leroy/refaits/tp4-resume.pdf
+    origine: refait
+---
+
+| Feuille | Au programme |
+|---|---|
+| **TP4a** | `cat`, concaténation, consoles tty, `less` |
+| **TP4b** | `>`, `>>`, `<`, `2>`, `2>&1`, `/dev/null` |
+| **TP4c** | `\|`, `wc`, `head`, `tail`, `cut`, `tr`, `sort`, `uniq`, communication entre terminaux |
+
+**Fichiers fournis :** `annuaire.txt`, `cigale.txt`, `debut.txt`, `fin.txt`, l'exécutable `sorties` et le modèle de schéma `tp4_modele.drawio`. Le source `sorties.cxx` a été **reconstitué** à partir de l'exécutable : il sert à le recompiler si la VM n'est pas en x86 (`g++ sorties.cxx -o sorties`).
+
+<Terminal
+  bash
+  titre="Les deux sorties d'une commande"
+  intro="sorties écrit deux lignes normales et deux lignes d'erreur. Où vont-elles ?"
+  cwd="/home/eleve/tp"
+  fs={{ home: { eleve: { tp: { sorties: '#!/bin/bash\necho "Cette ligne a été écrite sur la sortie standard"\necho "Cette ligne a été écrite sur la sortie d\'erreur" >&2\necho "Cette ligne a été écrite sur la sortie standard"\necho "Cette ligne a été écrite sur la sortie d\'erreur" >&2\n', 'debut.txt': '1ère ligne de debut.txt\n1 2 3 4 5\n', 'fin.txt': '6 7 8 9 10\nDernière ligne de fin.txt\n' } } } }}
+  droits={{ '/home/eleve/tp/sorties': '755 eleve:eleve' }}
+  suggestions={['./sorties', './sorties > f1', 'cat f1', './sorties 2> /dev/null', './sorties > f2 2>&1', 'wc -l f1 f2', './sorties 2>&1 | grep -c erreur', 'cat debut.txt fin.txt | wc -l']}
+/>
+
+Le document **« à faire + corrigé »** est une version réécrite du TP, avec le corrigé sur une page à part : cherche d'abord, corrige ensuite.

@@ -1,0 +1,319 @@
+# Quiz du cours « Les utilisateurs et les groupes » (leroy-03-utilisateurs)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des commandes à écrire
+cours: leroy-03-utilisateurs
+
+themes:
+  bases: { titre: "Utilisateurs, groupes, UID et GID", ancre: utilisateurs-groupes-et-numéros }
+  root: { titre: "root, su et sudo", ancre: root-su-et-sudo }
+  fichiers: { titre: "passwd, shadow et group", ancre: les-fichiers-passwd-shadow-et-group }
+  creer: { titre: Créer un compte, ancre: créer-un-compte }
+  modifier: { titre: "Modifier, verrouiller, supprimer", ancre: modifier-verrouiller-supprimer }
+  groupes: { titre: Gérer les groupes, ancre: gérer-les-groupes }
+  membres: { titre: Mettre un utilisateur dans un groupe, ancre: mettre-un-utilisateur-dans-un-groupe }
+  partage: { titre: Le dossier partagé, ancre: un-dossier-partagé-pour-un-groupe }
+
+quiz:
+  - id: q-uid
+    type: qcm
+    theme: bases
+    question: "Sous Debian, quel est l'UID du premier compte normal créé à l'installation ?"
+    choix: ["0", "100", "999", "1000"]
+    reponse: 3
+    explication: "0 est root, 100 à 999 sont des comptes système, et les utilisateurs normaux commencent à 1000."
+
+  - id: q-prompt
+    type: qcm
+    theme: root
+    question: "Que signale une invite de commande qui se termine par # ?"
+    choix:
+      - Une ligne de commentaire à ne pas exécuter
+      - La commande est tapée par root
+      - Le compte est verrouillé
+      - La commande est tapée par un utilisateur normal
+    reponse: 1
+    explication: "# est l'invite de root, $ celle d'un utilisateur normal. Dans les exemples, ce symbole ne se tape pas."
+
+  - id: q-su-tiret
+    type: qcm
+    theme: root
+    question: "Que fait su - de plus que su ?"
+    choix:
+      - Il charge l'environnement de root (PATH avec /usr/sbin, dossier /root)
+      - Il ne demande pas de mot de passe
+      - Il ne lance qu'une seule commande puis revient
+      - Il demande ton mot de passe au lieu de celui de root
+    reponse: 0
+    explication: "su seul garde l'environnement de départ : adduser reste alors introuvable. su - donne l'environnement complet de root."
+
+  - id: q-x
+    type: qcm
+    theme: fichiers
+    question: "Dans /etc/passwd, que veut dire le x du deuxième champ ?"
+    choix:
+      - Le compte est verrouillé
+      - Le compte n'a pas de mot de passe
+      - Le mot de passe haché est dans /etc/shadow
+      - Le fichier est exécutable
+    reponse: 2
+    explication: "x renvoie à /etc/shadow, où une ligne pour ce compte est obligatoire. Un compte verrouillé se voit dans shadow, avec un !."
+
+  - id: q-shadow
+    type: qcm
+    theme: fichiers
+    question: "Qui peut lire /etc/shadow ?"
+    choix:
+      - Tout le monde
+      - root et les membres du groupe shadow
+      - Chaque utilisateur, mais seulement sa propre ligne
+      - Les utilisateurs dont l'UID est supérieur à 1000
+    reponse: 1
+    explication: "Le fichier contient les empreintes des mots de passe. /etc/passwd, lui, est lisible par tous."
+
+  - id: q-useradd
+    type: qcm
+    theme: creer
+    question: "Après « useradd bob » sans option, quelle affirmation est vraie ?"
+    choix:
+      - Le home existe, mais il est vide
+      - Le mot de passe de bob est bob
+      - Le compte a bash comme shell
+      - Le home est déclaré dans /etc/passwd, mais il n'est pas créé
+    reponse: 3
+    explication: "Sans -m, le home n'est pas créé. Il n'y a pas non plus de mot de passe (! dans shadow), et le shell est /bin/sh."
+
+  - id: q-skel
+    type: qcm
+    theme: creer
+    question: "Tu copies un fichier dans /etc/skel. Qui le recevra dans son home ?"
+    choix:
+      - Les comptes créés ensuite
+      - Tous les comptes, anciens et nouveaux
+      - Seulement root
+      - Les comptes du groupe skel
+    reponse: 0
+    explication: "/etc/skel est copié au moment de la création du compte. Les comptes existants ne sont pas touchés."
+
+  - id: q-deluser
+    type: qcm
+    theme: modifier
+    question: "Que devient /home/toto après « deluser toto » (réglages par défaut) ?"
+    choix:
+      - Il est supprimé
+      - Il est archivé dans toto.tar
+      - Il reste sur le disque
+      - Il est donné à root
+    reponse: 2
+    explication: "Sans option, seul le compte est supprimé. Il faut --remove-home pour effacer aussi le home."
+
+  - id: q-ag
+    type: qcm
+    theme: membres
+    question: "Pourquoi écrire usermod -aG plutôt que usermod -G ?"
+    choix:
+      - -a crée le groupe s'il n'existe pas
+      - -a nomme l'utilisateur administrateur du groupe
+      - Sans -a, la commande est refusée
+      - Sans -a, les autres groupes secondaires sont perdus
+    reponse: 3
+    explication: "-G seul fixe la liste complète des groupes secondaires. -a (append) ajoute à la liste existante."
+
+  - id: q-setgid
+    type: qcm
+    theme: partage
+    question: "À quoi sert chmod g+s sur un dossier partagé ?"
+    choix:
+      - Les nouveaux fichiers prennent le groupe du dossier
+      - Les nouveaux fichiers sont créés en 770
+      - Seul le propriétaire d'un fichier peut le supprimer
+      - Les membres du groupe deviennent propriétaires du dossier
+    reponse: 0
+    explication: "g+s (setgid) règle le groupe des nouveaux fichiers. Les droits dépendent du umask. La protection contre la suppression, c'est le sticky bit."
+
+test:
+  - id: t-ligne-passwd
+    type: qcm
+    theme: fichiers
+    question: "Quelles affirmations sont vraies pour cette ligne de /etc/passwd ? (plusieurs réponses)"
+    code: "titi:x:1004:1006::/home/titi:/bin/sh"
+    choix:
+      - Son groupe primaire a le GID 1006
+      - Son GECOS est vide
+      - Son UID est 1006
+      - Le compte est forcément sans mot de passe
+      - Son shell est /bin/sh
+    reponse: [0, 1, 4]
+    explication: "Ordre : login, x, UID (1004), GID (1006), GECOS (vide entre les deux :), home, shell. Le x renvoie à /etc/shadow, il ne dit pas s'il y a un mot de passe."
+
+  - id: t-membres-vides
+    type: qcm
+    theme: fichiers
+    question: "La commande getent group alice affiche la ligne ci-dessous. Que peut-on en dire ?"
+    code: "alice:x:1003:"
+    choix:
+      - alice n'appartient à aucun groupe
+      - Rien d'anormal, car un groupe primaire n'est pas répété dans la liste des membres
+      - Le groupe est verrouillé
+      - Il manque le compte alice dans /etc/passwd
+    reponse: 1
+    explication: "/etc/group ne liste que les membres secondaires. L'appartenance au groupe primaire est dans le champ 4 de /etc/passwd."
+
+  - id: t-shadow-lock
+    type: qcm
+    theme: modifier
+    question: "Quelle commande a fait passer le compte de la première ligne à la deuxième ?"
+    code: |-
+      toto:$y$j9T$abc:20787:0:99999:7:::
+      toto:!$y$j9T$abc:20787:0:99999:7:::
+    choix: ["passwd -d toto", "passwd -e toto", "passwd -l toto", "passwd -u toto"]
+    reponse: 2
+    explication: "-l (lock) ajoute ! devant l'empreinte. -u le retire, -d supprime le mot de passe, -e le fait expirer."
+
+  - id: t-su-introuvable
+    type: qcm
+    theme: root
+    question: "Après su (et le bon mot de passe), adduser toto répond « commande introuvable ». Pourquoi ?"
+    choix:
+      - "Il faut taper useradd, car adduser n'existe pas sous Debian"
+      - su n'a pas donné les droits de root
+      - toto existe déjà
+      - Le PATH est resté celui de l'utilisateur, sans /usr/sbin
+    reponse: 3
+    explication: "su garde l'environnement de départ. Solutions : su -, /usr/sbin/adduser, ou PATH=/usr/sbin:$PATH."
+
+  - id: t-usermod-g
+    type: qcm
+    theme: membres
+    question: "martin_c est dans audio et video (groupes secondaires). Que donne groups martin_c après cette commande ?"
+    code: "usermod -G gsec martin_c"
+    choix:
+      - "martin_c gsec"
+      - "martin_c audio video gsec"
+      - "gsec"
+      - "martin_c audio video"
+    reponse: 0
+    explication: "Sans -a, la liste des groupes secondaires est remplacée par gsec. Le groupe primaire martin_c, lui, ne change pas."
+
+  - id: t-groups-session
+    type: qcm
+    theme: membres
+    question: "alice est connectée. Root lance adduser alice gdev. Dans le terminal déjà ouvert d'alice, que se passe-t-il ?"
+    choix:
+      - "groups et groups alice affichent tous les deux gdev"
+      - "groups alice affiche gdev, mais groups seul ne l'affiche pas encore"
+      - "groups seul affiche gdev, mais pas groups alice"
+      - "Aucun des deux n'affiche gdev tant que la machine n'a pas redémarré"
+    reponse: 1
+    explication: "Avec un nom, groups lit les fichiers. Sans nom, il montre les groupes de la session, fixés à la connexion. Il faut se reconnecter, pas redémarrer."
+
+  - id: t-partage-umask
+    type: qcm
+    theme: partage
+    question: "Dans un partage en drwxrws--- (root:gsec), martin_c crée cr.txt avec un umask 022. Que montre ls -l ?"
+    choix:
+      - "-rw-rw-r-- martin_c gsec"
+      - "-rw-r--r-- martin_c martin_c"
+      - "-rw-r--r-- martin_c gsec"
+      - "-rwxrws--- root gsec"
+    reponse: 2
+    explication: "g+s donne le groupe gsec ; umask 022 donne 644. Le groupe ne peut que lire : il faut umask 002 pour obtenir 664."
+
+  - id: t-useradd-groupes
+    type: qcm
+    theme: creer
+    question: "Quelles lignes donnent à martin_c le home /home/secretariat/martin_c ? (plusieurs réponses)"
+    choix:
+      - "adduser --home /home/secretariat martin_c"
+      - "adduser --home /home/secretariat/martin_c martin_c"
+      - "useradd -b /home/secretariat -m martin_c"
+      - "useradd -d /home/secretariat -m martin_c"
+    reponse: [1, 2]
+    explication: "--home et -d attendent le chemin complet du home. -b attend le dossier parent et y ajoute le login."
+
+  - id: t-s-adduser-groupe
+    type: saisie
+    theme: membres
+    question: "En root, ajoute l'utilisateur thomson_k au groupe gdev, sans qu'il perde ses autres groupes."
+    placeholder: "commande"
+    casse: true
+    reponses: ["adduser thomson_k gdev", "usermod -aG gdev thomson_k", "gpasswd -a thomson_k gdev"]
+    motifs:
+      - '^(sudo\s+)?(/usr/sbin/|/sbin/)?adduser\s+thomson_k\s+gdev$'
+      - '^(sudo\s+)?(/usr/sbin/)?usermod\s+(-aG\s+gdev|-a\s+-G\s+gdev|-G\s+gdev\s+-a)\s+thomson_k$'
+      - '^(sudo\s+)?(/usr/sbin/)?usermod\s+(--append\s+--groups|-a\s+--groups)\s+gdev\s+thomson_k$'
+      - '^(sudo\s+)?gpasswd\s+(-a|--add)\s+thomson_k\s+gdev$'
+    solution: "adduser thomson_k gdev"
+    explication: "Trois façons : adduser thomson_k gdev, usermod -aG gdev thomson_k (groupe d'abord), gpasswd -a thomson_k gdev."
+
+  - id: t-s-suppr
+    type: saisie
+    theme: modifier
+    question: "Écris la commande Debian (famille deluser) qui supprime gates_b et son répertoire personnel, sans chercher ses autres fichiers."
+    placeholder: "deluser …"
+    casse: true
+    reponses: ["deluser --remove-home gates_b", "deluser gates_b --remove-home"]
+    motifs:
+      - '^(sudo\s+)?(/usr/sbin/|/sbin/)?deluser\s+(--remove-home\s+gates_b|gates_b\s+--remove-home)$'
+    solution: "deluser --remove-home gates_b"
+    explication: "--remove-home efface le home. --remove-all-files irait plus loin, en retirant tous ses fichiers du système. En bas niveau : userdel -r gates_b."
+
+  - id: t-s-lock
+    type: saisie
+    theme: modifier
+    question: "En root, verrouille le mot de passe du compte thomson_k avec passwd."
+    placeholder: "passwd …"
+    casse: true
+    reponses: ["passwd -l thomson_k", "passwd --lock thomson_k", "passwd thomson_k -l"]
+    motifs:
+      - '^(sudo\s+)?(passwd\s+(-l|--lock)\s+thomson_k|passwd\s+thomson_k\s+(-l|--lock))$'
+    solution: "passwd -l thomson_k"
+    explication: "-l (lock) place un ! devant l'empreinte dans /etc/shadow. passwd -u thomson_k déverrouille."
+
+  - id: t-s-useradd
+    type: saisie
+    theme: creer
+    question: "Avec useradd, crée bob avec son home (/home/bob) et le shell /bin/bash, sans autre réglage."
+    placeholder: "useradd …"
+    casse: true
+    reponses: ["useradd -m -s /bin/bash bob", "useradd -s /bin/bash -m bob"]
+    motifs:
+      - '^(sudo\s+)?(/usr/sbin/|/sbin/)?useradd\s+((-m|--create-home)\s+(-s\s*|--shell[\s=])/bin/bash\s+bob|(-s\s*|--shell[\s=])/bin/bash\s+(-m|--create-home)\s+bob|-ms\s*/bin/bash\s+bob)$'
+      - '^(sudo\s+)?(/usr/sbin/|/sbin/)?useradd\s+(bob\s+-m\s+-s\s+/bin/bash|bob\s+-s\s+/bin/bash\s+-m|-m\s+bob\s+-s\s+/bin/bash|-s\s+/bin/bash\s+bob\s+-m)$'
+    solution: "useradd -m -s /bin/bash bob"
+    explication: "-m crée le home, -s fixe le shell (sinon /bin/sh). Il reste à lancer passwd bob : useradd ne demande pas de mot de passe."
+
+  - id: t-s-chown
+    type: saisie
+    theme: partage
+    question: "Dans /home/secretariat, donne le dossier partage_secretariat au groupe gsec, sans changer son propriétaire. Utilise chown et le nom relatif."
+    placeholder: "chown …"
+    casse: true
+    reponses: ["chown :gsec partage_secretariat", "chown :gsec partage_secretariat/", "chown :gsec ./partage_secretariat"]
+    motifs:
+      - '^(sudo\s+)?chown\s+:gsec\s+(\./)?partage_secretariat/?$'
+    solution: "chown :gsec partage_secretariat"
+    explication: "Rien avant les deux-points : le propriétaire ne change pas. chgrp gsec partage_secretariat ferait la même chose."
+
+  - id: t-s-chmod
+    type: saisie
+    theme: partage
+    question: "Écris en une seule commande, en octal à 4 chiffres, les droits drwxrws--- pour le dossier partage."
+    placeholder: "chmod …"
+    reponses: ["chmod 2770 partage", "chmod 2770 partage/"]
+    motifs:
+      - '^(sudo\s+)?chmod\s+2770\s+(\./)?partage/?$'
+    solution: "chmod 2770 partage"
+    explication: "Le premier chiffre 2 est le setgid (g+s), puis 770 : rwx pour le propriétaire et le groupe, rien pour les autres."
+
+  - id: t-s-groupmod
+    type: saisie
+    theme: groupes
+    question: "En root, renomme le groupe compta en finances."
+    placeholder: "commande"
+    casse: true
+    reponses: ["groupmod -n finances compta", "groupmod --new-name finances compta"]
+    motifs:
+      - '^(sudo\s+)?(/usr/sbin/|/sbin/)?groupmod\s+(-n\s*|--new-name[\s=])finances\s+compta$'
+      - '^(sudo\s+)?(/usr/sbin/|/sbin/)?groupmod\s+compta\s+(-n\s*|--new-name[\s=])finances$'
+    solution: "groupmod -n finances compta"
+    explication: "Le nouveau nom suit -n, l'ancien vient à la fin. Le GID ne change pas, donc les fichiers du groupe non plus."

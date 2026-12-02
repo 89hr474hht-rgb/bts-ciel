@@ -1,0 +1,293 @@
+# Quiz du cours « Les droits sur les fichiers » (leroy-01-droits)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des commandes et des droits à écrire
+cours: leroy-01-droits
+
+themes:
+  categories: { titre: Les trois catégories d'utilisateurs, ancre: les-trois-catégories-dutilisateurs }
+  rwx: { titre: "Les droits r, w et x", ancre: les-droits-r-w-et-x }
+  lecture: { titre: Lire les droits avec ls -l, ancre: lire-les-droits-avec-ls--l }
+  chmod: { titre: Modifier les droits avec chmod, ancre: modifier-les-droits-avec-chmod }
+  recursif: { titre: Le récursif et le X majuscule, ancre: appliquer-les-droits-en-récursif }
+  proprio: { titre: Le propriétaire et le groupe, ancre: changer-le-propriétaire-et-le-groupe }
+  umask: { titre: Les droits à la création, ancre: les-droits-à-la-création }
+  speciaux: { titre: Les droits spéciaux, ancre: les-droits-spéciaux }
+
+quiz:
+  - id: q-u
+    type: qcm
+    theme: categories
+    question: "Dans chmod, que désigne la lettre u ?"
+    choix:
+      - Tous les utilisateurs
+      - Le propriétaire du fichier
+      - Les membres du groupe
+      - Les autres utilisateurs
+    reponse: 1
+    explication: "u comme user, mais c'est le propriétaire. La lettre o désigne les autres (others) et a tout le monde (all)."
+
+  - id: q-une-categorie
+    type: qcm
+    theme: categories
+    question: "toto est propriétaire d'un fichier et aussi membre de son groupe. Quels droits s'appliquent à lui ?"
+    choix:
+      - Ceux de u et de g additionnés
+      - Les plus larges entre u et g
+      - Ceux de g uniquement
+      - Ceux de u uniquement
+    reponse: 3
+    explication: "Une seule catégorie s'applique : propriétaire, sinon groupe, sinon autres. toto est propriétaire, donc seuls les droits u comptent."
+
+  - id: q-x-rep
+    type: qcm
+    theme: rwx
+    question: "Sur un répertoire, à quoi sert le droit x ?"
+    choix:
+      - À le traverser, par exemple avec cd
+      - À lister les noms de ses entrées
+      - À exécuter tous les programmes qu'il contient
+      - À supprimer les fichiers qu'il contient
+    reponse: 0
+    explication: "x permet de traverser le répertoire et d'atteindre ce qu'il contient. Lister, c'est r ; créer et supprimer, c'est w (avec x)."
+
+  - id: q-supprimer
+    type: qcm
+    theme: rwx
+    question: "De quoi a-t-on besoin pour supprimer rep/fic (sans sticky bit) ?"
+    choix:
+      - Du droit w sur fic
+      - D'être propriétaire de fic
+      - Des droits w et x sur rep
+      - Des droits r et w sur rep
+    reponse: 2
+    explication: "Supprimer modifie le répertoire, pas le fichier : il faut w et x sur rep. Les droits de fic ne comptent pas."
+
+  - id: q-ls
+    type: qcm
+    theme: lecture
+    question: "Dans drwxr-x---, quels sont les droits du groupe ?"
+    choix: ['rwx', 'r-x', '---', 'd']
+    reponse: 1
+    explication: "Le d est le type (répertoire). Viennent ensuite u : rwx, g : r-x, o : ---."
+
+  - id: q-754
+    type: qcm
+    theme: chmod
+    question: "Que donne chmod 754 fichier ?"
+    choix: ['rwxr-xr-x', 'rwxr--r-x', 'rw-r-xr--', 'rwxr-xr--']
+    reponse: 3
+    explication: "7 = 4+2+1 (rwx), 5 = 4+1 (r-x), 4 = r--, dans l'ordre propriétaire, groupe, autres."
+
+  - id: q-go
+    type: qcm
+    theme: chmod
+    question: "Que fait chmod go= fic ?"
+    choix:
+      - Il enlève tous les droits au groupe et aux autres
+      - Il donne tous les droits au groupe et aux autres
+      - Il copie les droits du groupe vers les autres
+      - Il provoque une erreur, car il manque des droits après le =
+    reponse: 0
+    explication: "= fixe exactement les droits. Rien après le = signifie aucun droit : c'est l'équivalent de chmod go-rwx fic."
+
+  - id: q-grand-x
+    type: qcm
+    theme: recursif
+    question: "Avec chmod -R g+rwX monrep, que reçoit un fichier texte en 600 ?"
+    choix:
+      - r, w et x pour le groupe
+      - Rien, seuls les répertoires changent
+      - r et w pour le groupe, mais pas x
+      - x pour le groupe seulement
+    reponse: 2
+    explication: "X n'ajoute x qu'aux répertoires et aux fichiers déjà exécutables. Le fichier passe de 600 à 660."
+
+  - id: q-umask
+    type: qcm
+    theme: umask
+    question: "Avec un umask de 0022, quels sont les droits d'un nouveau fichier créé avec touch ?"
+    choix: ['755', '644', '664', '022']
+    reponse: 1
+    explication: "Un fichier part de 666 : on retire w au groupe et aux autres, ce qui donne 644. Un répertoire partirait de 777 et donnerait 755."
+
+  - id: q-sticky
+    type: qcm
+    theme: speciaux
+    question: "À quoi sert le sticky bit de /tmp ?"
+    choix:
+      - À rendre tous les fichiers de /tmp exécutables
+      - À faire hériter les fichiers du groupe de /tmp
+      - À exécuter les programmes en root
+      - À empêcher un utilisateur ordinaire de supprimer les fichiers des autres
+    reponse: 3
+    explication: "Dans un répertoire sticky, il faut être propriétaire du fichier ou du répertoire (ou root) pour supprimer ou renommer."
+
+test:
+  - id: t-cas-compta
+    type: qcm
+    theme: lecture
+    question: "alice est membre de compta. Que peut-elle faire ?"
+    code: |-
+      drwxr-x--x 2 bob compta 4096 rapports
+      -rw-rw-r-- 1 bob compta  512 rapports/bilan.txt
+    choix:
+      - Modifier bilan.txt, mais pas le supprimer
+      - Modifier et supprimer bilan.txt
+      - Lire bilan.txt seulement
+      - Rien, car elle n'est pas propriétaire
+    reponse: 0
+    explication: "Catégorie groupe. Sur rapports : r-x, donc ni création ni suppression. Sur bilan.txt : rw-, donc lecture et modification."
+
+  - id: t-x-sans-r
+    type: qcm
+    theme: rwx
+    question: "Le répertoire coffre est en drwx--x--x et appartient à root. Pour eleve, qu'est-ce qui marche ? (plusieurs réponses)"
+    choix:
+      - 'ls coffre'
+      - 'cd coffre'
+      - 'cat coffre/secret.txt (fichier en 644)'
+      - 'touch coffre/nouveau.txt'
+    reponse: [1, 2]
+    explication: "x sans r : on traverse et on accède aux noms connus, mais on ne liste pas. Sans w, on ne crée rien."
+
+  - id: t-grand-x-aucun-effet
+    type: qcm
+    theme: recursif
+    question: "Tous les fichiers de monrep sont en 770. Pourquoi cette commande ne leur retire-t-elle pas le x ?"
+    code: 'chmod -R u-x+X,g-x+X monrep'
+    choix:
+      - Parce que -R ne s'applique qu'aux répertoires
+      - Parce que X et x sont deux écritures du même droit
+      - Parce qu'il faut être root pour retirer x
+      - Parce qu'après u-x, il reste le x du groupe, donc +X le remet
+    reponse: 3
+    explication: "X remet x dès qu'il reste un x quelque part. Il faut d'abord retirer tous les x : u-x,g-x,u+X,g+X."
+
+  - id: t-chmod-droit
+    type: qcm
+    theme: proprio
+    question: "bob possède notes.txt en -r-------- (et n'est pas root). Quelles commandes réussissent ? (plusieurs réponses)"
+    choix:
+      - 'chmod 644 notes.txt'
+      - 'chown alice notes.txt'
+      - 'cat notes.txt'
+      - 'echo test >> notes.txt (sans chmod avant)'
+    reponse: [0, 2]
+    explication: "Le propriétaire peut toujours faire chmod, même sans w, et il a r. Changer le propriétaire est réservé à root, et sans w il ne peut pas écrire."
+
+  - id: t-umask-027
+    type: qcm
+    theme: umask
+    question: "Avec umask 027, quels droits auront un nouveau fichier et un nouveau répertoire ?"
+    choix:
+      - '637 et 750'
+      - '640 et 640'
+      - '640 et 750'
+      - '750 et 750'
+    reponse: 2
+    explication: "Fichier : 666 sans w pour g et sans rien pour o, soit 640. Répertoire : 750. La soustraction 666 - 027 = 637 est fausse."
+
+  - id: t-setgid-rep
+    type: qcm
+    theme: speciaux
+    question: "Le répertoire /srv/dev est en drwxrws--- root gdev. alice, membre de gdev, y crée un fichier. À qui appartient-il ?"
+    choix:
+      - 'Propriétaire root, groupe gdev'
+      - 'Propriétaire alice, groupe gdev'
+      - 'Propriétaire alice, groupe alice'
+      - 'Propriétaire root, groupe root'
+    reponse: 1
+    explication: "Le setgid d'un répertoire fait hériter du groupe (gdev). Le propriétaire reste la personne qui crée le fichier."
+
+  - id: t-majuscule
+    type: qcm
+    theme: speciaux
+    question: "ls -ld affiche drwxrwx--T. Que signifie le T majuscule ?"
+    choix:
+      - Le sticky bit est posé et les autres n'ont pas x
+      - Le sticky bit est posé et les autres ont x
+      - Le setgid est posé
+      - Le droit X de chmod a été utilisé
+    reponse: 0
+    explication: "Minuscule (t) : bit spécial avec x. Majuscule (T) : bit spécial sans x. Ce répertoire est en 1770."
+
+  - id: t-rep-660
+    type: qcm
+    theme: recursif
+    question: "Pourquoi chmod -R 660 monrep est-il catastrophique pour l'utilisateur ordinaire qui possède monrep ?"
+    choix:
+      - Les fichiers deviennent exécutables
+      - Le propriétaire perd le droit de faire chmod
+      - Les fichiers sont effacés
+      - Les répertoires perdent x et ne sont plus traversables
+    reponse: 3
+    explication: "Sans x, on ne peut plus traverser les répertoires, donc plus atteindre leur contenu. Le propriétaire garde le droit de faire chmod."
+
+  - id: t-octal
+    type: saisie
+    theme: lecture
+    question: "Écris en octal (3 chiffres) les droits -rw-r-x--x."
+    placeholder: '000'
+    reponses: ['651', '0651']
+    solution: '651'
+    explication: "rw- = 4+2 = 6, r-x = 4+1 = 5, --x = 1."
+
+  - id: t-lettres
+    type: saisie
+    theme: chmod
+    question: "Un fichier est en 644. Écris ses 9 symboles (sans le type) après chmod u+x,g+w,o= fic."
+    placeholder: 'rwxrwxrwx'
+    casse: true
+    reponses: ['rwxrw----', '-rwxrw----']
+    solution: 'rwxrw----'
+    explication: "Départ rw-r--r--. u+x donne rwx, g+w donne rw-, o= enlève tout : rwxrw----, soit 760."
+
+  - id: t-chmod-script
+    type: saisie
+    theme: chmod
+    question: "Écris la commande symbolique qui ajoute le droit d'exécution au propriétaire de script.sh, sans toucher aux autres droits."
+    placeholder: 'chmod …'
+    casse: true
+    reponses: ['chmod u+x script.sh', 'chmod u+x ./script.sh', 'chmod -v u+x script.sh']
+    solution: 'chmod u+x script.sh'
+    explication: "u = propriétaire, + = ajouter, x = exécution. La forme octale remplacerait tous les droits en bloc."
+
+  - id: t-chmod-recursif
+    type: saisie
+    theme: recursif
+    question: "Écris la commande symbolique qui ajoute récursivement au groupe r, w et le droit d'exécution réservé aux répertoires (et aux fichiers déjà exécutables), sur monrep."
+    placeholder: 'chmod …'
+    casse: true
+    reponses: ['chmod -R g+rwX monrep']
+    motifs:
+      - '^chmod\s+(-R|--recursive)\s+g\+(rwX|rXw|wrX|wXr|Xrw|Xwr)\s+(\./)?monrep/?$'
+    solution: 'chmod -R g+rwX monrep'
+    explication: "-R (majuscule) pour le récursif, X (majuscule) pour n'ajouter x qu'aux répertoires et aux fichiers déjà exécutables."
+
+  - id: t-chown
+    type: saisie
+    theme: proprio
+    question: "En root, écris la commande qui donne fic1 au propriétaire toto et au groupe audio."
+    placeholder: 'chown …'
+    casse: true
+    reponses: ['chown toto:audio fic1', 'sudo chown toto:audio fic1', 'chown toto:audio ./fic1']
+    solution: 'chown toto:audio fic1'
+    explication: "chown propriétaire:groupe fichier. Changer le propriétaire est réservé à root."
+
+  - id: t-umask-saisie
+    type: saisie
+    theme: umask
+    question: "Quel umask (3 chiffres) donne 600 aux nouveaux fichiers et 700 aux nouveaux répertoires ?"
+    placeholder: '000'
+    reponses: ['077', '0077', 'umask 077', 'umask 0077', '77']
+    solution: '077'
+    explication: "077 ne retire rien au propriétaire et retire rwx au groupe et aux autres. Avec 066, les répertoires seraient en 711."
+
+  - id: t-setuid-octal
+    type: saisie
+    theme: speciaux
+    question: "Écris en octal (4 chiffres) les droits -rwsr-xr--."
+    placeholder: '0000'
+    reponses: ['4754']
+    solution: '4754'
+    explication: "s minuscule dans la colonne u : setuid (4) et x présent, donc rwx = 7. r-x = 5, r-- = 4."

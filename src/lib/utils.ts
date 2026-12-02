@@ -159,8 +159,9 @@ export function couleurCours(nomMatiere: string, profs?: string): string {
 }
 
 // --- Contenus ------------------------------------------------------------------
-export async function entrees(section: SectionKey) {
-  const liste = await getCollection(section as any, (e: any) => !e.data.brouillon);
+/** Entrées d'une rubrique. Les TP « document absent » n'y sont que si on les demande. */
+export async function entrees(section: SectionKey, absents = false) {
+  const liste = await getCollection(section as any, (e: any) => !e.data.brouillon && (absents || !e.data.absent));
   return (liste as any[]).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 

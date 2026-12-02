@@ -1,0 +1,651 @@
+---
+titre: Les commandes et le shell
+matiere: Informatique
+prof: leroy
+chapitre: 2
+date: 2026-09-23
+duree: 30 min
+resume: "Distinguer une commande interne d'une commande externe, savoir où bash va la chercher et trouver seul l'aide dont on a besoin."
+objectifs:
+  - Distinguer une commande interne d'une commande externe
+  - Lire la variable PATH et expliquer dans quel ordre bash cherche une commande
+  - Expliquer comment bash traite le premier mot de la ligne et pourquoi il faut écrire ./programme
+  - Choisir entre type, which et whereis pour identifier ou localiser une commande
+  - Obtenir de l'aide avec help, man, info et l'option --help
+  - Retrouver une page de manuel avec whatis et apropos
+tags: [linux, bash, shell, commandes, path]
+tp: [3]
+fichiers:
+  - nom: Cours original du prof (PDF)
+    chemin: cours/leroy/02-commandes-complet.pdf
+    role: complet
+    origine: prof
+  - nom: Résumé de la page (PDF)
+    chemin: cours/leroy/02-commandes-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Cours refait du TP3 (PDF)
+    chemin: cours/leroy/refaits/tp3-cours.pdf
+    origine: refait
+---
+
+<Complet>
+
+Quand tu tapes une commande, trois questions se posent. **Qui** l'exécute : bash lui-même, ou un programme du disque ? **Où** se trouve ce programme ? **Comment** trouver de l'aide pour s'en servir ? Ce chapitre y répond, avec des exemples tels que tu les verras sur une VM Debian 13 en français. Il te servira surtout pour la partie II du TP3.
+
+<Retenir type="astuce" titre="Les terminaux de ce chapitre">
+Ce sont des simulateurs : rien n'est exécuté pour de vrai, tu ne peux rien casser. Clique sur les commandes proposées, de gauche à droite, et devine le résultat avant de cliquer. Le bouton en haut à droite remet tout à zéro.
+</Retenir>
+
+## Internes ou externes
+
+Il existe deux sortes de commandes.
+
+| | Commande **externe** | Commande **interne** |
+|---|---|---|
+| Autres noms | utilitaire, programme | primitive du shell, *builtin* |
+| Ce que c'est | un **fichier exécutable** installé sur le système | une commande **intégrée à bash** |
+| Qui l'exécute | le système charge le fichier en mémoire | **bash lui-même** |
+| Exemples | `ls`, `cp`, `man`, `bash` | `cd`, `umask`, `type`, `help`, `alias` |
+| Aide | `man commande` ou `commande --help` | `help commande` |
+
+Une commande externe est « globale » : elle existe pour tout le système, quel que soit le shell. Une commande interne est fournie par le shell, et **chaque shell a son propre jeu de commandes internes**. Dans ce chapitre, « interne » veut toujours dire « interne à bash ».
+
+Attention à une confusion fréquente : un **shell** est lui-même une commande externe (le fichier `/bin/bash`). Une application de type **terminal** aussi, par exemple `/usr/bin/gnome-terminal`, ou `/usr/bin/xfce4-terminal` sur un bureau Xfce.
+
+<Retenir>
+Externe = un **fichier exécutable** sur le disque. Interne = une commande **dans bash**, sans fichier à charger.
+</Retenir>
+
+<Verifie question="1) Donne deux commandes internes et deux externes. 2) Le shell bash est-il une commande interne ou externe ?">
+1) Internes : `cd`, `umask` (ou `type`, `help`, `alias`). Externes : `ls`, `cp` (ou `man`, `bash`).
+2) Externe : c'est un fichier exécutable, `/bin/bash`.
+</Verifie>
+
+## Où sont les commandes externes
+
+L'emplacement d'une commande externe n'est pas imposé, mais il existe des répertoires classiques.
+
+| Outils | Répertoires |
+|---|---|
+| utilisateur | `/bin`, `/usr/bin`, `/usr/local/bin` |
+| administration | `/sbin`, `/usr/sbin`, `/usr/local/sbin` |
+
+Depuis **Debian 10 (Buster)**, il n'y a plus de programme rangé directement à la racine : tout est rapatrié sous `/usr`. Pour rester compatible avec les anciens programmes, les anciens répertoires sont remplacés par des **liens** :
+
+| Lien | Vrai répertoire |
+|---|---|
+| `/bin` | `/usr/bin` |
+| `/sbin` | `/usr/sbin` |
+| `/lib`, `/lib64` | `/usr/lib`, `/usr/lib64` |
+
+```bash
+$ ls -ld /bin
+lrwxrwxrwx 1 root root 7 ... /bin -> usr/bin
+```
+
+Le `l` en début de ligne signale le lien. Conséquence : `/bin/ls` et `/usr/bin/ls` désignent **le même fichier**.
+
+**Précision :** ces liens sont appelés à disparaître un jour, mais ils sont toujours présents sur Debian 13 et beaucoup de scripts s'en servent (`#!/bin/bash`).
+
+Pour lancer une commande externe, on peut **toujours** taper la référence absolue (le chemin) de son fichier :
+
+```bash
+$ /bin/ls
+fic1  fic2  fic3  rep
+```
+
+Ça marche, mais ce n'est pas pratique. Le shell permet donc de taper seulement le nom du fichier. Reste à savoir où il le cherche.
+
+<Verifie question="1) Dans quels répertoires trouve-t-on les outils d'administration ? 2) Sur Debian 13, /bin/cp et /usr/bin/cp sont-ils deux programmes différents ?">
+1) `/sbin`, `/usr/sbin` et `/usr/local/sbin`.
+2) Non : `/bin` est un lien vers `/usr/bin`, c'est le même fichier.
+</Verifie>
+
+## La variable PATH
+
+Quand tu tapes juste `ls`, bash cherche le fichier dans une liste précise de répertoires, donnée par la variable d'environnement **`PATH`**. Elle contient au moins des répertoires comme `/bin`, `/usr/bin` et `/usr/local/bin`.
+
+```bash
+$ echo $PATH
+/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
+```
+
+- Les répertoires sont séparés par **`:`** (deux-points). Ici, il y en a 5.
+- Bash les parcourt **de gauche à droite** et s'arrête au **premier** fichier trouvé : **l'ordre compte**.
+
+```bash
+$ ls
+fic1  fic2  fic3  rep
+$ inconnue
+bash: inconnue : commande introuvable
+```
+
+Bash regarde d'abord dans `/usr/local/bin`, ne trouve pas `ls`, passe à `/usr/bin` et le trouve. En revanche, `inconnue` n'existe dans aucun des 5 répertoires.
+
+**Précision :** avec ce PATH, bash rencontre `/usr/bin` avant `/bin`. Le chemin affiché est donc `/usr/bin/ls` ; `/bin/ls` désigne le même fichier.
+
+### Un PATH personnalisable
+
+Le PATH se modifie comme une variable (les variables sont vues au chapitre 4).
+
+```bash
+$ PATH=$PATH:/opt/outils      # ajoute un répertoire à la fin, dans ce terminal seulement
+```
+
+Celui de **root** contient en plus les répertoires d'administration `/sbin`, `/usr/sbin` et `/usr/local/sbin`. C'est pour ça qu'une commande comme `adduser` peut répondre « commande introuvable » à un utilisateur ordinaire, et que pour devenir root on tape **`su -`** avec le tiret : le PATH de root est alors bien chargé.
+
+```bash
+$ su -
+# echo $PATH
+/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+```
+
+<Terminal
+  bash
+  titre="Le PATH"
+  intro="Compare le PATH d'un utilisateur avec celui de root, et lance ls de plusieurs façons."
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { fic1: 'un\n', fic2: 'deux\n', fic3: 'trois\n', rep: {} } } }}
+  suggestions={['echo $PATH', 'ls', '/bin/ls', '/usr/bin/ls', 'inconnue', 'su -', 'echo $PATH', 'exit']}
+/>
+
+<Retenir type="attention">
+Ne mets jamais le répertoire courant (`.`) dans le PATH : un fichier piégé du dossier où tu te trouves pourrait être lancé à la place d'une vraie commande. C'est encore plus dangereux pour root.
+</Retenir>
+
+<Verifie question="Le PATH vaut /usr/local/bin:/usr/bin:/bin. Un fichier exécutable ls existe dans /usr/local/bin et dans /usr/bin. Lequel est lancé si tu tapes ls ?">
+`/usr/local/bin/ls` : la recherche va de gauche à droite et s'arrête au premier trouvé.
+</Verifie>
+
+## Les commandes internes
+
+Pourquoi intégrer des commandes à bash ? Il y a trois cas.
+
+1. **Certaines sont indispensables**, comme `cd` et `umask`. Elles modifient l'état de bash lui-même : son répertoire de travail, son masque. Un programme externe tourne à part : il changerait son propre répertoire puis se terminerait, et bash n'aurait pas bougé. Ces commandes n'auraient pas de sens en externe.
+2. **D'autres règlent des fonctionnalités de bash** : `alias`, `shopt`…
+3. **Quelques-unes doublent une commande externe** d'usage courant (même nom, même fonction) : `echo`, `pwd`, `kill`.
+
+Le troisième cas est une question de **rapidité**. Pour `pwd`, il est bien plus efficace que bash affiche lui-même le répertoire de travail plutôt que de charger le fichier `/bin/pwd` pour si peu. Ces commandes restent peu nombreuses, car elles sont embarquées dans le code de bash et occupent de la place en mémoire.
+
+Comme elles existent pour accélérer les choses, **bash donne la priorité à ses commandes internes**. Si tu tapes `echo`, c'est la version interne qui tourne.
+
+### Forcer la version externe
+
+La version interne et la version externe diffèrent parfois : pas les mêmes options, pas le même comportement par défaut. C'est rarement gênant. Si tu as besoin de l'externe, deux moyens :
+
+```bash
+$ /bin/echo --help     # donner le chemin
+$ enable -n echo       # ou désactiver la commande interne dans ce shell
+$ enable echo          # et la réactiver
+```
+
+La différence se voit bien avec `--help` :
+
+```bash
+$ echo --help          # la version interne affiche simplement son argument
+--help
+```
+
+`/bin/echo --help`, lui, affiche une vraie aide.
+
+<Retenir>
+À nom égal, la commande **interne gagne** sur l'externe. Pour lancer l'externe, donne son **chemin** (`/bin/echo`), ou désactive l'interne avec `enable -n`.
+</Retenir>
+
+<Verifie question="1) Pourquoi cd ne peut-elle pas être une commande externe ? 2) Pourquoi bash a-t-il son propre pwd alors que /bin/pwd existe ?">
+1) Un programme externe ne changerait que son propre répertoire, pas celui de bash.
+2) Pour la rapidité : pas de fichier à charger en mémoire.
+</Verifie>
+
+## Le premier mot de la ligne
+
+Sur une ligne de commandes, le **premier mot** est la commande, les mots suivants sont ses arguments. (La façon dont bash découpe la ligne en mots est au chapitre 4.) Bash raisonne ainsi :
+
+| Étape | Question | Si oui |
+|---|---|---|
+| 1 | Est-ce une **commande interne** ? | bash l'exécute lui-même |
+| 2 | Le mot contient-il un **`/`** ? | c'est un **chemin** : bash exécute ce fichier sans regarder le PATH |
+| 3 | Sinon | bash cherche le fichier dans les répertoires du **PATH** |
+
+À l'étape 2, le chemin peut être absolu ou relatif. Il faut qu'il soit correct **et** que le fichier soit exécutable par toi (droit `x`), sinon bash affiche une erreur.
+
+Le premier mot peut aussi être un alias, un mot-clé ou une fonction : bash les examine avant les commandes internes. On les retrouve plus bas avec `type`.
+
+### Pourquoi écrire ./programme
+
+Le répertoire de travail n'est pas dans le PATH. Donc, même si ton programme est « juste là », taper son nom ne suffit pas. Voici l'exemple du cours : on est dans `rep`, qui contient un fichier exécutable `utilitaire`.
+
+```bash
+rep$ echo $PATH
+/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
+rep$ ls -l utilitaire
+-rwxr--r-- 1 toto toto 28419 20 janv.  2010 utilitaire
+rep$ utilitaire
+bash: utilitaire : commande introuvable
+rep$ ./utilitaire
+... exécution de utilitaire ...
+rep$ ../rep/utilitaire
+... exécution de utilitaire ...
+```
+
+- `utilitaire` : pas de `/`, donc recherche dans le PATH, et `rep` n'y est pas.
+- `./utilitaire` et `../rep/utilitaire` : il y a un `/`, donc ce sont des chemins, sans recherche dans le PATH.
+
+Essaie. La fin de la liste retire le droit `x` : regarde bien le message d'erreur qui change.
+
+<Terminal
+  bash
+  titre="Lancer un programme du répertoire courant"
+  intro="Tu es toto, dans rep. Le fichier utilitaire est exécutable par toi."
+  cwd="/home/toto/rep"
+  user="toto"
+  comptes={{ toto: ['toto', 'users'] }}
+  fs={{ home: { toto: { rep: { utilitaire: '#!/bin/bash\necho "... exécution de utilitaire ..."\n' } } } }}
+  droits={{ '/home/toto/rep/utilitaire': '744 toto:toto' }}
+  suggestions={['ls -l utilitaire', 'utilitaire', './utilitaire', '../rep/utilitaire', '/home/toto/rep/utilitaire', './absent', 'chmod u-x utilitaire', './utilitaire']}
+/>
+
+<Retenir>
+Trois messages à ne pas confondre :
+- **commande introuvable** : pas de `/` dans le mot et rien de ce nom dans le PATH ;
+- **Aucun fichier ou dossier de ce nom** : le chemin donné est faux ;
+- **Permission non accordée** : le fichier existe, mais tu n'as pas le droit de l'exécuter.
+</Retenir>
+
+<Verifie question="Tu es dans un dossier qui contient le script exécutable sauve.sh. Tu tapes sauve.sh : « commande introuvable ». Pourquoi, et que faut-il taper ?">
+Le mot ne contient pas de `/`, donc bash cherche dans le PATH, où ne figure pas le répertoire courant. Il faut taper `./sauve.sh`.
+</Verifie>
+
+## Identifier avec type
+
+La commande interne **`type`** demande à bash comment il va interpréter un mot. C'est **la** commande pour savoir si une commande est interne ou externe.
+
+**Synopsis :** `type [-afptP] mot {mot}`
+
+Dans la notation du cours, `[ ]` veut dire « facultatif » et `{mot}` « zéro, un ou plusieurs autres mots ». Les réponses possibles, dans l'ordre de priorité :
+
+| Ordre | Nature | `type -t` affiche |
+|---|---|---|
+| 1 | un **alias** | `alias` |
+| 2 | un **mot-clé** de bash (`if`, `for`, `function`…) | `keyword` |
+| 3 | une **fonction** | `function` |
+| 4 | une **commande interne** | `builtin` |
+| 5 | une **commande externe** | `file` |
+| 6 | un **mot inconnu** | rien |
+
+| Option | Effet |
+|---|---|
+| (aucune) | la **première** correspondance (pour une fonction, affiche aussi son contenu) |
+| `-a` | **toutes** les correspondances |
+| `-t` | seulement le type, en un mot |
+| `-p` | le chemin du fichier si le mot est **d'abord** une commande externe, rien sinon |
+| `-P` | le chemin de la commande externe, **même si** une interne du même nom existe |
+| `-f` | ne cherche pas parmi les fonctions |
+
+```bash
+$ type help
+help est une primitive du shell
+$ type man
+man est /usr/bin/man
+$ type -a echo
+echo est une primitive du shell
+echo est /usr/bin/echo
+echo est /bin/echo
+$ type -t echo
+builtin
+$ type -p echo
+$ type -P echo
+/usr/bin/echo
+$ type trucmuche
+bash: type: trucmuche : non trouvé
+```
+
+- `help` est interne, `man` est externe.
+- `echo` existe dans les deux versions ; la première ligne est celle qui est exécutée par défaut. Les deux lignes suivantes sont le même fichier, vu par deux répertoires du PATH.
+- `type -p echo` n'affiche **rien**, car `echo` est d'abord interne. `type -P echo` donne le chemin quand même.
+
+Si tu as déjà lancé une commande externe, `type` peut répondre `man est haché (/usr/bin/man)`. Bash a simplement mémorisé son chemin pour aller plus vite : c'est toujours une commande externe.
+
+<Terminal
+  bash
+  titre="La commande type"
+  intro="Avant chaque clic, parie : interne, externe, ou inconnu ?"
+  cwd="/home/eleve"
+  user="eleve"
+  suggestions={['type cd', 'type man', 'type help umask', 'type echo', 'type -a echo', 'type -t echo', 'type -p echo', 'type -P echo', 'type trucmuche']}
+/>
+
+<Retenir type="attention">
+Ne confonds pas `-p` et `-P` : pour une commande qui existe en interne, `-p` n'affiche rien, `-P` affiche le chemin de la version externe.
+</Retenir>
+
+<Verifie question="Que répondent type -t cd, type -t if et type -t man ?">
+`builtin` (interne), `keyword` (mot-clé), `file` (externe).
+</Verifie>
+
+## Localiser avec which et whereis
+
+### which : le chemin dans le PATH
+
+**`which`** affiche le chemin complet d'une commande externe. **Synopsis :** `which [-a] commande {commande}`
+
+- La recherche est la même que celle du shell : les répertoires du PATH, dans l'ordre.
+- Par défaut, `which` n'affiche que la **première** référence trouvée.
+- **`-a`** (*all*) affiche toutes les références.
+
+`which` est **indépendante du shell** et ne connaît que le PATH : elle **ignore** les commandes internes, les alias et les fonctions de bash. Regarde la différence :
+
+```bash
+$ which echo ls kill
+/usr/bin/echo
+/usr/bin/ls
+/usr/bin/kill
+$ type echo ls kill
+echo est une primitive du shell
+ls est un alias vers « ls --color=auto »
+kill est une primitive du shell
+```
+
+`which` répond `/usr/bin/echo`, mais c'est le `echo` interne que bash exécute. Pour savoir ce que le shell fait vraiment, on utilise sa commande interne dédiée : **`type`** pour bash. Dans le shell `csh` ou `tcsh`, cette commande dédiée s'appelle justement `which`.
+
+Le cours montre aussi l'effet de l'ordre du PATH. Ici, un utilisateur a mis son répertoire personnel `bin` **au début** du PATH :
+
+```bash
+$ echo $PATH
+/home/toto/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
+$ which echo
+/usr/bin/echo
+$ cp /bin/echo ~/bin
+$ which echo
+/home/toto/bin/echo
+$ which -a echo
+/home/toto/bin/echo
+/usr/bin/echo
+/bin/echo
+```
+
+Après la copie, c'est `/home/toto/bin/echo` qui est trouvé en premier. Mais `type echo` répond toujours « primitive du shell » : l'interne reste prioritaire.
+
+<Terminal
+  bash
+  titre="Ajouter un répertoire au PATH"
+  intro="Le programme salut est dans /home/eleve/outils, qui n'est pas dans le PATH."
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { outils: { salut: '#!/bin/bash\necho "Salut la classe"\n' } } } }}
+  droits={{ '/home/eleve/outils/salut': '755 eleve:eleve' }}
+  suggestions={['which echo', 'type echo', 'salut', 'outils/salut', 'export PATH=/home/eleve/outils:$PATH', 'echo $PATH', 'salut', 'which salut', 'type -t salut']}
+/>
+
+### whereis : le programme et son manuel
+
+**`whereis`** cherche les **exécutables**, les **sources** et les **pages de manuel** d'une commande.
+
+**Synopsis :** `whereis [-bms] [-BMS répertoire {répertoire} -f] fichier {fichier}`
+
+| Option | Cherche |
+|---|---|
+| (aucune) | les trois : exécutables, manuel et sources |
+| `-b` | les exécutables (*binaries*) |
+| `-m` | les pages de manuel |
+| `-s` | les sources |
+| `-B` `-M` `-S` | idem, mais dans les répertoires qui suivent, terminés par **`-f`** |
+
+```bash
+$ whereis ls
+ls: /usr/bin/ls /usr/share/man/man1/ls.1.gz
+$ whereis -b ls
+ls: /usr/bin/ls
+$ whereis -m ls
+ls: /usr/share/man/man1/ls.1.gz
+$ whereis -s ls
+ls:
+$ whereis -b -B /usr/sbin -f adduser
+adduser: /usr/sbin/adduser
+```
+
+Avec `-s`, la ligne est vide : les sources de `ls` ne sont pas installées. Dans le dernier exemple, `-f` sépare la liste des **répertoires** de celle des **fichiers** cherchés.
+
+La recherche se fait par défaut dans les répertoires standards (`/usr/bin`, `/usr/share/man`, `/usr/src`…) et dans ceux du PATH. L'argument est en général un nom de commande. S'il contient un chemin, seul le nom du fichier est gardé : `whereis /par/ici/ls` donne la même chose que `whereis ls`.
+
+**Précision :** d'anciennes versions retiraient aussi l'extension (`ls.c` devenait `ls`). Le manuel de Debian 13 ne parle plus que du chemin : donne le nom sans extension.
+
+<Retenir>
+Que va **exécuter bash** ? `type`. Quel fichier dans le **PATH** ? `which` (ou `type -P`). Où sont le programme **et son manuel** ? `whereis`.
+</Retenir>
+
+<Verifie question="1) which echo affiche /usr/bin/echo. Peut-on en conclure que bash exécute ce fichier ? 2) Quelle commande affiche seulement l'emplacement de la page de manuel de ls ?">
+1) Non : `which` ignore les commandes internes. Bash exécute son `echo` interne, ce que montre `type echo`.
+2) `whereis -m ls`.
+</Verifie>
+
+## Obtenir de l'aide
+
+Un cours ne décrit que les options les plus utiles, et les commandes évoluent. Il faut donc savoir chercher l'information. Premier réflexe : `type commande`, pour choisir la bonne aide.
+
+### help pour les commandes internes
+
+**Synopsis :** `help [-s] {commande}`
+
+- Sans argument : la liste des commandes internes, avec leurs options.
+- Avec un ou plusieurs noms : la description et le synopsis de chacune.
+- Avec un nom partiel : toutes les commandes internes qui commencent par ce nom. Un motif est possible aussi (chapitre 4).
+- **`-s`** : seulement le synopsis.
+
+```bash
+$ help -s cd
+cd: cd [-L|[-P [-e]] [-@]] [rép]
+$ help help cd       # l'aide complète de help, puis celle de cd
+```
+
+Pour lire un synopsis de `help` ou de `man` : `[x]` est facultatif, `a|b` veut dire « l'un ou l'autre », et `[arg ...]` a le même sens que `{arg}` dans la notation du cours.
+
+### man pour les commandes externes
+
+**`man`** affiche la documentation officielle d'une commande, de plus en plus souvent en français. C'est une mine d'informations. `man man` donne même le manuel de `man`.
+
+**Synopsis :** `man [section] [-k expreg {expreg} | -f mot {mot} | [-t] commande]`
+
+Le manuel est rangé en **sections** :
+
+| Section | Contenu |
+|---|---|
+| **1** | **commandes utilisateur** |
+| 2 | appels système (fonctions du noyau, en langage C) |
+| 3 | fonctions des bibliothèques |
+| 4 | fichiers spéciaux, périphériques (en général dans `/dev`) |
+| **5** | **formats de fichiers** et conventions (comme `/etc/passwd`) |
+| 6 | jeux |
+| 7 | divers |
+| **8** | **commandes d'administration** |
+| 9 | section non standardisée, contenu variable |
+| n | nouveautés (par exemple Tcl/Tk) |
+
+Sans section, `man` cherche dans l'ordre des sections et affiche la **première** page trouvée. Avec une section (1 à 9, ou n), il ne cherche que dans celle-là.
+
+| Commande | Affiche |
+|---|---|
+| `man kill` | la commande externe `/bin/kill`, pas le `kill` interne de bash |
+| `man 2 kill` | la fonction `kill()` du langage C |
+| `man passwd` | la commande `passwd` (section 1) |
+| `man 5 passwd` | le format du fichier `/etc/passwd` |
+
+L'affichage se fait page par page :
+
+| Touche | Action |
+|---|---|
+| **`q`** | quitter |
+| Entrée | une ligne plus bas |
+| **Espace** | page suivante |
+| **`b`** | page précédente |
+| `g` | début de la documentation |
+| `G` | fin de la documentation |
+
+`man -t commande` écrit la page au format **PostScript** (un format d'impression créé par Adobe) : `man -t ls > ls.ps`. Les options `-k` et `-f` sont dans la dernière partie.
+
+### info et --help
+
+**`info`** a été créée pour être plus conviviale que `man` : on navigue dans des **rubriques**. Le cours conseille de l'utiliser quand elle est disponible, car sa documentation est plus détaillée, surtout pour les outils GNU. Si `info` ne trouve rien à son format, elle affiche la page de `man`.
+
+Enfin, presque toutes les commandes externes acceptent **`--help`**, qui affiche un résumé court. Attention au piège de `echo` vu plus haut.
+
+<Terminal
+  bash
+  titre="help, man ou --help ?"
+  intro="type dit quelle aide choisir. Ici, man affiche un résumé ; sur la VM, la page s'ouvre en plein écran et se quitte avec q."
+  cwd="/home/eleve"
+  user="eleve"
+  suggestions={['type umask', 'help umask', 'help -s cd', 'type ls', 'man ls', 'type echo', 'echo --help', 'help echo']}
+/>
+
+### Pour la partie II du TP3
+
+| Dans le TP | Ce qu'il faut utiliser |
+|---|---|
+| Nature de `echo`, existence d'une version externe | `type`, puis `type -a` |
+| Aide de la version interne | `help` |
+| Manuel de la version externe | `man`, et les touches ci-dessus |
+| `--help` de la version externe | taper son **chemin**, sinon c'est l'interne qui répond |
+| Aide sur `umask`, puis sur `bash` | regarder d'abord si c'est interne ou externe |
+
+<Retenir type="attention">
+`man echo` décrit la version **externe**. Pour la version que bash exécute, c'est `help echo`.
+</Retenir>
+
+<Verifie question="1) Pour de l'aide sur umask : man ou help ? 2) Quelle commande affiche la documentation du fichier /etc/passwd ? 3) Dans man, quelles touches pour quitter et revenir d'une page ?">
+1) `help umask`, car `umask` est interne.
+2) `man 5 passwd`.
+3) `q` et `b`.
+</Verifie>
+
+## Chercher une page du manuel
+
+Tu ne connais pas le nom exact de la commande, ou tu hésites sur la section ? Deux commandes cherchent dans le manuel.
+
+**Synopsis :** `whatis mot {mot}` et `apropos expreg {expreg}`
+
+| Commande | Équivalent | Affiche |
+|---|---|---|
+| **`whatis mot`** | `man -f mot` | une ligne par page qui porte ce **nom** |
+| **`apropos expreg`** | `man -k expreg` | les pages dont le nom **ou la description** contient l'expression |
+
+`apropos` accepte une expression régulière (vue plus tard) ; un simple mot convient.
+
+```bash
+$ whatis passwd
+passwd (1)           - change user password
+passwd (5)           - the password file
+$ apropos passwd
+chpasswd (8)         - update passwords in batch mode
+gpasswd (1)          - administer /etc/group and /etc/gshadow
+passwd (1)           - change user password
+passwd (5)           - the password file
+...
+```
+
+Le nombre entre parenthèses est la **section**. Tu sais donc qu'il faut taper `man 5 passwd` pour le fichier. `apropos` trouve plus de choses que `whatis` : `gpasswd` contient la chaîne `passwd`.
+
+### La base de données
+
+Ces deux commandes lisent une base de données. Tant qu'elle n'existe pas, elles répondent « rien d'adéquat » (*nothing appropriate*), même pour une commande documentée : c'est l'exemple du cours avec `lpr`, la commande d'impression. Il faut alors que **root** crée la base.
+
+| Système | Créer ou refaire la base (root) |
+|---|---|
+| Certains Unix et Linux | `makewhatis` |
+| Debian | `mandb` |
+
+**Précision :** sur Debian, `mandb` (paquet man-db) joue le rôle de `makewhatis`, et la base est mise à jour automatiquement.
+
+<Retenir>
+`whatis` = `man -f` : je connais le **nom**. `apropos` = `man -k` : je cherche un **mot quelque part**.
+</Retenir>
+
+<Verifie question="1) Tu cherches une commande qui parle de « password » sans connaître son nom : que tapes-tu ? 2) whatis ls répond « rien d'adéquat » alors que ls existe : quelle est la cause probable ?">
+1) `apropos password` ou `man -k password`.
+2) La base de données du manuel n'a pas été créée : root doit lancer `mandb` sur Debian.
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+Une commande est soit **interne** (dans bash), soit **externe** (un fichier exécutable). Trois questions à savoir traiter : qui l'exécute, où est-elle, comment trouver de l'aide.
+
+## Internes et externes
+
+| | Externe | Interne (primitive, *builtin*) |
+|---|---|---|
+| Nature | fichier exécutable | intégrée à bash |
+| Exemples | `ls`, `cp`, `man`, `bash` | `cd`, `umask`, `type`, `help`, `alias` |
+| Aide | `man`, `--help` | `help` |
+
+- `echo`, `pwd` et `kill` existent dans **les deux versions** ; bash donne la priorité à l'**interne**, plus rapide.
+- `cd` et `umask` sont forcément internes : elles modifient bash lui-même.
+- Forcer l'externe : donner le chemin (`/bin/echo`) ou `enable -n echo`.
+- Outils utilisateur : `/bin`, `/usr/bin`, `/usr/local/bin`. Administration : `/sbin`, `/usr/sbin`, `/usr/local/sbin`.
+- Depuis Debian 10, `/bin` est un **lien** vers `/usr/bin` (pareil pour `/sbin`, `/lib`…).
+
+## Le PATH
+
+```bash
+$ echo $PATH
+/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games
+```
+
+Répertoires séparés par `:`, parcourus **de gauche à droite**, le **premier** fichier trouvé est lancé. Root a en plus les `sbin` (passer root avec `su -`). Ne jamais y mettre `.`.
+
+## Le premier mot
+
+1. Commande interne : bash l'exécute.
+2. Le mot contient un `/` : c'est un chemin, **pas de recherche dans le PATH**.
+3. Sinon : recherche dans le PATH.
+
+Un programme du répertoire courant se lance donc avec **`./programme`**.
+
+| Message | Cause |
+|---|---|
+| commande introuvable | pas de `/`, et rien dans le PATH |
+| Aucun fichier ou dossier de ce nom | chemin faux |
+| Permission non accordée | pas le droit `x` |
+
+## type, which, whereis
+
+Ordre de priorité : alias, mot-clé, fonction, interne, externe.
+
+| Commande | Réponse |
+|---|---|
+| `type mot` | ce que bash exécute vraiment |
+| `type -a mot` | toutes les correspondances |
+| `type -t mot` | `alias`, `keyword`, `function`, `builtin` ou `file` |
+| `type -p mot` | le chemin, ou **rien** si le mot est d'abord une interne |
+| `type -P mot` | le chemin de l'externe, dans tous les cas |
+| `which cmd` | premier fichier du PATH ; **ignore** les internes et les alias |
+| `which -a cmd` | tous les fichiers du PATH |
+| `whereis cmd` | exécutable, manuel et sources |
+| `whereis -b` / `-m` / `-s` | exécutable / manuel / sources seulement |
+| `whereis -b -B rép -f cmd` | dans ce répertoire ; `-f` finit la liste |
+
+## L'aide
+
+| Pour | Commande |
+|---|---|
+| une commande interne | `help cmd`, synopsis seul : `help -s cmd` |
+| une commande externe | `man cmd`, `cmd --help`, `info cmd` |
+| une section précise | `man 5 passwd` |
+| les pages portant ce nom | `whatis mot` = `man -f mot` |
+| un mot dans un nom ou une description | `apropos mot` = `man -k mot` |
+| refaire la base du manuel (root) | `mandb` sur Debian (`makewhatis` ailleurs) |
+
+**Sections de man :** **1** commandes utilisateur, 2 appels système, 3 bibliothèques, 4 périphériques, **5** formats de fichiers, 6 jeux, 7 divers, **8** administration, 9 non standardisée, n nouveautés. Sans section : la première page trouvée.
+
+**Touches :** `q` quitter, Entrée une ligne, Espace page suivante, `b` page précédente, `g` début, `G` fin.
+
+**Synopsis :** `[x]` facultatif, `a|b` l'un ou l'autre, `x ...` (ou `{x}` dans le cours) répétable.
+
+<Retenir type="attention">
+`which echo` affiche un fichier, mais bash exécute son `echo` **interne** : fie-toi à `type`. Et `echo --help` affiche juste `--help` : pour l'aide, c'est `help echo` ou `/bin/echo --help`.
+</Retenir>
+
+</Resume>

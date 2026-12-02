@@ -1,0 +1,511 @@
+---
+titre: "Scripts bash : bases, variables et fonctions"
+matiere: Informatique
+prof: leroy
+chapitre: 6
+date: 2026-11-27
+duree: 35 min
+resume: "Écrire un script bash, le lancer de trois façons en sachant ce que chacune change, manipuler les variables, écrire des fonctions, lire le clavier et produire des fichiers."
+objectifs:
+  - Écrire un script avec un shebang correct et le rendre exécutable
+  - Choisir entre bash script, ./script et source selon le résultat voulu
+  - Déclarer, lire et protéger une variable avec les bons guillemets
+  - Distinguer variable personnelle, variable d'environnement, globale et locale
+  - Écrire une fonction avec des paramètres et récupérer son résultat
+  - Utiliser les paramètres d'un script, le calcul, read et le heredoc
+tags: [linux, bash, script, variables, fonctions]
+tp: [5]
+fichiers:
+  - nom: "Fiche du prof : les fonctions (PDF)"
+    chemin: tp/leroy/TP5/Fiche_Bash_Les-fonctions.pdf
+    role: complet
+    origine: prof
+  - nom: "Feuille 1 du TP5 : les bases (PDF)"
+    chemin: tp/leroy/TP5/TP5-1_Bash_Les-bases.pdf
+    origine: prof
+  - nom: "Feuille 2 du TP5 : les variables (PDF)"
+    chemin: tp/leroy/TP5/TP5-2_Bash_Variables.pdf
+    origine: prof
+  - nom: Résumé de la page (PDF)
+    chemin: cours/leroy/06-scripts-bases-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Cours refait du TP5 (PDF)
+    chemin: cours/leroy/refaits/tp5-cours.pdf
+    origine: refait
+
+---
+
+<Complet>
+
+Jusqu'ici, tu tapais les commandes une par une dans la console. Un **script** les range dans un fichier que Bash exécute à ta place. Une idée revient dans tout le chapitre : **Bash transforme d'abord la ligne (il la coupe en mots, remplace les variables, développe les jokers), puis il exécute**.
+
+Ce chapitre est écrit à partir des feuilles 1 et 2 du TP5 et de la fiche « Les fonctions », car le cours « Les scripts Bash_Base » n'est pas disponible ici. Les tests, les boucles et les tableaux sont au chapitre 7.
+
+## Écrire un script
+
+Un script est un simple fichier texte. Voici celui de la feuille 1 :
+
+```bash
+#!/usr/bin/bash
+
+MonNom=toto
+MaPhrase="Mon nom est ${MonNom}"
+echo ${MaPhrase}
+```
+
+- La première ligne, le **shebang**, commence par **`#!`** et donne le programme qui doit lire le fichier. On rencontre aussi `#!/bin/bash` : depuis Debian 10, les programmes système sont rangés dans `/usr`, et `/bin` n'est plus qu'un lien vers `/usr/bin`. Les deux écritures fonctionnent ; la seconde est peut-être la plus portable.
+- L'extension **`.sh`** est un rappel pour toi. Linux ne s'en sert pas.
+- Un `#` ailleurs commence un **commentaire**.
+- On termine toujours le script par une **ligne vide**.
+
+On peut l'écrire avec l'éditeur Geany. Le TP range tous les scripts dans un dossier `TP` du répertoire d'accueil.
+
+<Retenir type="attention">
+Le shebang commence par `#` **puis** `!`, sur la toute première ligne. `#/usr/bin/bash` (sans `!`) n'est qu'un commentaire et `!#/bin/bash` est à l'envers : dans les deux cas, le système ne sait plus quel programme utiliser.
+</Retenir>
+
+### bash ou sh
+
+**Bash** est le shell par défaut des utilisateurs sur Debian. Il ajoute des fonctions que le shell standard **sh** n'a pas. Un script Bash n'est donc pas « portable » sur un autre Unix, sauf si Bash y est installé. En pratique, toutes les distributions le proposent.
+
+### Les fins de ligne
+
+Dans un script, Bash commence par repérer les lignes. Or Windows ne les termine pas comme Unix : il ajoute un caractère invisible (`\r`), que Bash prend pour un morceau de la commande. Un script doit toujours être au **format Unix**. Sous Notepad++ : menu « Édition > Convertir les sauts de lignes ». Sous Linux, `tr -d '\r' < copie.sh > script.sh` fait le ménage.
+
+<Verifie question="Un script copié depuis Windows refuse de se lancer alors que son texte semble parfait. Que soupçonner ?">
+Les fins de ligne. Le `\r` de Windows se colle à la fin du shebang et de chaque commande. Il faut convertir le fichier au format Unix.
+</Verifie>
+
+## Lancer un script
+
+Il existe trois formes, et elles ne sont pas équivalentes.
+
+| Forme | Exemple | Qui exécute ? | Droit x nécessaire ? |
+|---|---|---|---|
+| 1. autre shell | `bash TP/script1.sh` | un **nouveau bash** lit le fichier | non |
+| 2. auto-exécutable | `TP/script1.sh` ou `./script1.sh` | un **nouveau bash**, désigné par le shebang | **oui** (`chmod +x`) |
+| 3. source | `. TP/script1.sh` ou `source TP/script1.sh` | **ta console** elle-même | non |
+
+Dans la forme 3, le point est une **commande**, séparée de la suite par au moins un espace. C'est l'abrégé de `source`. Ne confonds pas `. script1.sh` (commande point) et `./script1.sh` (chemin).
+
+### Pourquoi ./ ?
+
+Un nom de commande **sans barre oblique** est cherché dans les dossiers du **PATH**, et le dossier courant n'y est pas. Avec un `/` dans le nom, Bash comprend que c'est un **chemin** et y va directement : `./` veut dire « dans le dossier courant ». Un `/` en **première** position part, lui, de la racine du disque.
+
+<Terminal
+  bash
+  titre="Les trois formes de lancement"
+  intro="Le script vient d'être créé : il n'a pas encore le droit x. Prévois chaque résultat."
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { TP: { 'script1.sh': '#!/usr/bin/bash\n\nMonNom=toto\nMaPhrase="Mon nom est ${MonNom}"\necho ${MaPhrase}\n' } } } }}
+  suggestions={['bash TP/script1.sh', 'TP/script1.sh', 'chmod +x TP/script1.sh', 'TP/script1.sh', 'cd TP', 'script1.sh', './script1.sh', 'bash -x script1.sh', 'source script1.sh']}
+/>
+
+### Déboguer avec -x
+
+`bash -x script` affiche chaque commande, précédée d'un `+`, **après** le remplacement des variables :
+
+```bash
+$ bash -x TP/script1.sh
++ MonNom=toto
++ MaPhrase='Mon nom est toto'
++ echo Mon nom est toto
+Mon nom est toto
+```
+
+Tu vois ce que Bash a réellement exécuté. C'est le premier réflexe quand un script fait n'importe quoi.
+
+<Retenir>
+**bash script** : nouveau bash. **./script** : nouveau bash + droit `x`. **source script** (ou `.`) : la console elle-même.
+</Retenir>
+
+<Verifie question="1) Un script n'a pas le droit x. Quelles formes marchent quand même ? 2) Pourquoi script1.sh seul est-il « introuvable » alors qu'il est sous tes yeux ?">
+1) `bash script` et `source script` : le fichier est seulement lu.
+2) Le nom n'a pas de `/` : Bash le cherche dans le PATH, qui ne contient pas le dossier courant.
+</Verifie>
+
+## Les variables et les guillemets
+
+On crée une variable avec `nom=valeur`, **sans espace autour du `=`**. On lit son contenu avec `$nom` ou `${nom}`.
+
+Pourquoi sans espace ? Bash coupe la ligne sur les espaces et prend le **premier mot** pour une commande.
+
+| Écriture | Ce que Bash comprend |
+|---|---|
+| `ville=Paris` | range `Paris` dans `ville` |
+| `ville =Paris` | lance la commande `ville` avec l'argument `=Paris` |
+| `ville= Paris` | lance la commande `Paris`, avec `ville` vide |
+| `ville=Le Havre` | lance la commande `Havre`, avec `ville` valant `Le` |
+| `ville="Le Havre"` | range `Le Havre` dans `ville` |
+
+### Lire une variable
+
+Le `$` est indispensable : sans lui, `ville` n'est qu'un texte. Les accolades délimitent le nom : avec `a=rap`, `${a}port` donne `rapport`, alors que `$aport` lit une variable `aport` (vide). La forme `${ }` ouvre aussi la porte à des fonctions avancées : le sujet la préfère, même si elle est plus longue. Une variable qui n'existe pas est remplacée par **rien**, sans erreur.
+
+### Trois signes, trois effets
+
+| Signe | Effet | `x=toto`, puis… |
+|---|---|---|
+| `"…"` | garde les espaces, **remplace** les variables | `echo "Je suis $x"` affiche `Je suis toto` |
+| `'…'` | garde **tout tel quel** | `echo 'Je suis $x'` affiche `Je suis $x` |
+| `` `…` `` | **exécute** le contenu (accent grave, touche 7) | ``echo `pwd` `` affiche le répertoire courant |
+
+La forme moderne des accents graves est **`$(commande)`**, remplacée par ce que la commande affiche : `echo "Je suis dans $(pwd)"`. Sans guillemets, une variable est **recoupée sur les espaces** : avec `e="un   deux"`, `echo $e` affiche `un deux` et `echo "$e"` garde les trois espaces.
+
+<Script
+  titre="script1.sh"
+  code={`#!/usr/bin/bash\n\nMonNom=toto\nMaPhrase="Mon nom est \${MonNom}"\necho \${MaPhrase}\n`}
+/>
+
+Modifie-le et relance à chaque fois : un espace avant le `=`, puis après, plus de `$`, des apostrophes à la place des guillemets, des accents graves… Explique chaque résultat avant de passer au suivant.
+
+<Retenir type="attention">
+Pas d'espace autour du `=`. Des guillemets dès que la valeur contient un espace. `"` remplace les variables, `'` ne remplace rien, l'accent grave **exécute**.
+</Retenir>
+
+<Verifie question="On a n=3. Qu'affichent echo '$n', puis echo « $nkg » et echo « ${n}kg » entre guillemets doubles ?">
+`$n` tel quel ; une ligne vide, car Bash lit une variable `nkg` qui n'existe pas ; `3kg`.
+</Verifie>
+
+## L'environnement
+
+Une console démarre avec un **environnement** : des **variables globales d'environnement** déjà définies, comme `PATH` (les dossiers où chercher les programmes) ou `HOME` (le répertoire d'accueil). Par convention, leur nom est en **majuscules**. On peut les modifier, mais seulement si on sait exactement ce que l'on fait. `env` les affiche toutes, `echo ${HOME}` en affiche une.
+
+Les **variables personnelles** (`MonNom=toto`) vivent à côté : `echo` les lit, mais `env` ne les montre pas. Pour en faire passer une dans l'environnement :
+
+```bash
+export MonNom          # si elle existe déjà
+export MonNom=toto     # création et export en même temps
+```
+
+Une variable exportée est transmise aux **processus fils**, les programmes lancés ensuite.
+
+### Ce que voit un script
+
+Les formes 1 et 2 démarrent un **bash fils**. Il reçoit une **copie** de l'environnement, sans tes variables personnelles, et tout ce qu'il crée disparaît avec lui. La forme 3 s'exécute dans **ta console** : le script voit tes variables, et les siennes restent après lui.
+
+| Lancement | Voit une variable non exportée de la console | Ses variables restent après |
+|---|---|---|
+| `bash script` | non | non |
+| `./script` | non | non |
+| `. script` | **oui** | **oui** |
+
+`source` se comporte comme le **`#include`** du C/C++ : le texte du script est inséré à cet endroit. Le sujet précise qu'il est **extrêmement important** de retenir ce point.
+
+### Le répertoire courant
+
+Un script s'exécute **là où tu te trouves** quand tu le lances, pas dans le dossier où il est rangé. Lancer `TP/script.sh` ne te déplace donc pas dans `TP`. Si le script contient un `cd`, seule la forme 3 déplace ta console. De même, un `exit` dans un script lancé avec `source` **ferme ta console**.
+
+<Terminal
+  bash
+  titre="Qui voit la variable ?"
+  intro="ville.sh affiche ville et crée couleur. Compare la variable non exportée, source, puis export."
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { TP: { 'ville.sh': '#!/usr/bin/bash\n\necho "Dans le script : ville=${ville}, dossier $(pwd)"\ncouleur=bleu\n' } } } }}
+  droits={{ '/home/eleve/TP/ville.sh': '755 eleve:eleve' }}
+  suggestions={['ville=Paris', 'env | grep ville', 'bash TP/ville.sh', 'echo "couleur=${couleur}"', '. TP/ville.sh', 'echo "couleur=${couleur}"', 'export ville', 'env | grep ville', 'TP/ville.sh']}
+/>
+
+<Retenir>
+Variable personnelle : connue de la console seule. **`export`** : transmise aux fils. Un fils ne modifie **jamais** les variables de son père. **`source`** : aucun fils, tout est partagé.
+</Retenir>
+
+<Verifie question="n vaut 1 et est exportée. Un script lancé par bash fait n=5. Que vaut n dans la console ensuite ?">
+Toujours 1. Le bash fils a reçu une copie de `n` : il modifie sa copie, qui disparaît avec lui.
+</Verifie>
+
+## Les bibliothèques
+
+Une **bibliothèque** est un fichier de code prêt à être réutilisé, pour ne pas le retaper dans chaque script. On y déclare surtout des **fonctions**, rarement des variables. Comme son code est chargé en mémoire, mieux vaut plusieurs petits fichiers spécialisés qu'un seul énorme.
+
+Pour s'en servir, ses fonctions doivent arriver **dans le bash qui exécute ton script**. D'après la section précédente, une seule forme le permet : **`source`** (ou le point). Les deux autres créeraient les fonctions dans un bash fils, qui meurt aussitôt. La bibliothèque n'a donc pas besoin du droit `x`.
+
+```bash
+#!/usr/bin/bash
+
+PATH=~/TP:$PATH        # ajoute TP devant les dossiers déjà connus
+
+. outils.sh            # charge la bibliothèque
+
+saluer "${1}"          # utilise une de ses fonctions
+```
+
+Sans barre oblique, `. outils.sh` cherche dans le **PATH**, puis dans le dossier courant. La ligne `PATH=~/TP:$PATH` permet de trouver la bibliothèque **quel que soit l'endroit** d'où l'on lance le script. N'oublie pas `:$PATH` : sans lui, les commandes habituelles deviennent introuvables.
+
+<Terminal
+  bash
+  titre="Charger une bibliothèque"
+  intro="outils.sh définit la variable Auteur et la fonction saluer. essai.sh s'en sert."
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { TP: { 'outils.sh': '#!/usr/bin/bash\n\nAuteur=toto\n\nsaluer()\n{\n   echo "Bonjour ${1}"\n}\n', 'essai.sh': '#!/usr/bin/bash\n\nPATH=~/TP:$PATH\n\n. outils.sh\n\nsaluer "${1}"\n' } } } }}
+  suggestions={['cat TP/outils.sh', 'bash TP/outils.sh', 'saluer alice', '. TP/outils.sh', 'saluer alice', 'echo ${Auteur}', 'cat TP/essai.sh', 'bash TP/essai.sh bob']}
+/>
+
+<Verifie question="Un script contient la ligne bash outils.sh, puis saluer alice. Pourquoi « commande introuvable » ?">
+`bash outils.sh` définit la fonction dans un bash fils, qui se termine. Le script, lui, ne connaît pas `saluer`. Il faut `. outils.sh`.
+</Verifie>
+
+## Les fonctions
+
+Une **fonction** rassemble sous un nom du code conçu dans un but précis. Plusieurs écritures existent ; on se limite à la forme `nom()`, avec le code entre accolades comme en C/C++.
+
+```bash
+ma_fonction() {
+   var1=${1}        # premier argument
+   var2=${2}        # deuxième argument
+   echo "J'ai reçu ${var1} et ${var2}"
+}
+
+ma_fonction rouge vert     # appel : le nom, sans parenthèses, puis les arguments
+```
+
+- Quand Bash lit la définition, il **l'enregistre sans l'exécuter**. Elle s'exécute à l'appel.
+- Une fonction doit donc être **déclarée avant** d'être utilisée.
+- Les arguments se lisent avec `${1}`, `${2}`…, comme ceux d'un script. Les parenthèses de la déclaration restent **toujours vides**, même avec des paramètres.
+- À l'intérieur, `${1}` est l'argument **de la fonction**, pas celui du script.
+
+### Renvoyer un résultat
+
+**`return n`** termine la fonction et donne un **code de retour**, lu par **`$?`** juste après l'appel. Précision : ce code va de **0 à 255**. `return 300` donne 44 (300 − 256), et un texte est refusé. Pour un grand nombre ou un texte, la fonction l'**affiche** et l'appelant le capture avec `$( )`.
+
+<Script
+  titre="retour.sh"
+  code={`#!/usr/bin/bash\n\nsomme_return() {\n   return $(( \${1} + \${2} ))\n}\n\nsomme_echo() {\n   echo $(( \${1} + \${2} ))\n}\n\nsomme_return 10 20\necho "return, 10 + 20 : $?"\n\nsomme_return 100 200\necho "return, 100 + 200 : $?"\n\nresultat=$(somme_echo 100 200)\necho "echo, 100 + 200 : \${resultat}"\n`}
+/>
+
+À essayer : remplace `100 200` par `128 128` et explique le 0. Pour renvoyer plusieurs valeurs, la fiche propose de remplir un tableau global (chapitre 7).
+
+### Globale ou locale
+
+- Une variable ordinaire est **globale** : visible dans tout le script, fonctions comprises. Une fonction peut la lire et la modifier.
+- Une variable créée dans une fonction **sans `local`** est globale aussi. Elle existe à partir du premier appel.
+- **`local`** crée une variable qui n'existe que dans la fonction. Elle disparaît à la sortie. Si une globale a le même nom, **la locale l'emporte** pendant la fonction, sans modifier la globale.
+- `local` n'est utilisable que dans une fonction.
+
+<Script
+  titre="portee.sh"
+  code={`#!/usr/bin/bash\n\ncompteur=1\nville=Paris\n\nchanger() {\n   local ville=Lyon\n   compteur=2\n   pays=France\n   echo "Dedans : compteur=\${compteur} ville=\${ville} pays=\${pays}"\n}\n\necho "Avant  : compteur=\${compteur} ville=\${ville} pays=\${pays}"\nchanger\necho "Après  : compteur=\${compteur} ville=\${ville} pays=\${pays}"\n`}
+/>
+
+À essayer : enlève `local`, puis place l'appel `changer` avant la définition de la fonction.
+
+<Retenir>
+`return` = un code de 0 à 255, lu avec `$?`. `echo` + `$( )` = n'importe quel résultat. Sans `local`, tout est global.
+</Retenir>
+
+<Verifie question="1) x vaut 5. Une fonction fait local x=9 puis x=12. Que vaut x après l'appel ? 2) Que donne return 260, lu avec $? ?">
+1) 5 : seule la variable locale a changé.
+2) 4, car 260 − 256 = 4.
+</Verifie>
+
+## Les paramètres et le calcul
+
+Les mots tapés après le nom du script sont ses **paramètres** (ou arguments). On les lit avec les **variables spéciales** :
+
+| Variable | Contenu |
+|---|---|
+| `$0` | le nom du script, tel qu'il a été lancé |
+| `${1}`, `${2}`… | le premier argument, le deuxième… |
+| `$#` | le **nombre** d'arguments |
+| `"$@"` | tous les arguments, **chacun séparé** |
+| `"$*"` | tous les arguments, **collés en un seul texte** |
+| `$?` | le **status** de la dernière commande : 0 si tout va bien, autre chose sinon |
+
+Les accolades deviennent obligatoires à partir du dixième : `$10` se lit `${1}` suivi d'un 0. Un argument qui contient un espace doit être entre guillemets : `./script "un deux" trois` reçoit **2** arguments.
+
+`$?` est remplacé par **chaque** nouvelle commande : il faut le lire tout de suite, ou le ranger avec `code=$?`.
+
+### Calculer
+
+`x=2+3` range le **texte** `2+3`. Pour calculer sur des entiers, on utilise **`(( ))`**, ou **`$(( ))`** pour récupérer la valeur :
+
+```bash
+a=7
+b=2
+echo $(( a + b ))        # 9
+echo $(( a * b ))        # 14
+echo $(( a / b ))        # 3 : division entière
+echo $(( a % b ))        # 1 : le reste
+(( a = a + 1 ))          # a vaut 8, rien n'est affiché
+```
+
+À l'intérieur, les noms de variables peuvent s'écrire sans `$`, et `*` est bien une multiplication. Il n'y a pas de nombres à virgule, et une division par zéro est une erreur.
+
+En dehors de `(( ))`, `*` est un **joker** : sur la ligne de commande, il est remplacé par la liste des fichiers **avant** que le script ne démarre. Pour passer une opération en argument, on l'entoure donc de guillemets : elle arrive intacte, en un seul argument.
+
+<Script
+  titre="parametres.sh"
+  args="10 20 trente"
+  code={`#!/usr/bin/bash\n\necho "Nom du script : $0"\necho "Nombre d'arguments : $#"\necho "Premier : \${1}"\necho "Deuxième : \${2}"\necho "Tous : $@"\necho "Somme des deux premiers : $(( \${1} + \${2} ))"\n`}
+/>
+
+À essayer : remplace `+` par `/`, puis échange `${1}` et `${2}` dans la division.
+
+<Verifie question="1) Combien d'arguments reçoit ./s.sh a « b c » d, si b c est entre guillemets ? 2) Qu'affiche echo $(( 9 / 4 )) ?">
+1) 3 : `a`, `b c` et `d`.
+2) 2 : la division est entière (le reste, `9 % 4`, vaut 1).
+</Verifie>
+
+## Lire le clavier et écrire un fichier
+
+### La commande read
+
+**`read`** lit une ligne au clavier et la range dans des variables. Son aide s'obtient avec `help read`, car c'est une commande interne de Bash.
+
+| Écriture | Effet |
+|---|---|
+| `read` | attend Entrée (pratique pour une pause) |
+| `read ans` | range **toute la ligne** dans `ans` |
+| `read a b` | premier mot dans `a`, **tout le reste** dans `b` |
+| `read -p "Question : " ans` | affiche la question, la saisie se fait sur la même ligne |
+| `read -s -p "Mot de passe : " mdp` | **cache** la frappe |
+
+S'il y a moins de mots que de variables, les variables en trop sont **vides**. Sans `-p`, on peut écrire la question avec `echo -n`, qui ne va pas à la ligne. Après `read -s`, la touche Entrée n'est pas affichée non plus : un `echo` vide remet le curseur à la ligne.
+
+<Script
+  titre="saisie.sh"
+  clavier={['cp -r docs sauvegarde', 'secret']}
+  code={`#!/usr/bin/bash\n\nread -p "Une commande : " cmd args\necho "cmd=\${cmd}"\necho "args=\${args}"\n\nread -s -p "Mot de passe : " mdp\necho\necho "Vous avez entré : \${mdp}"\n`}
+/>
+
+À essayer : ajoute une troisième variable au premier `read` et affiche-la. Qui reçoit le reste de la ligne maintenant ?
+
+<Retenir>
+`read a b` : le **dernier** nom reçoit tout ce qui reste. `-p` pose la question, `-s` cache la frappe.
+</Retenir>
+
+### Un script qui écrit un fichier
+
+Il arrive souvent qu'un script doive en installer un autre sur une machine. On utilise le **heredoc** : `cat << EOF > fichier` recopie dans `fichier` toutes les lignes qui suivent, jusqu'à une ligne qui contient **seulement** `EOF`.
+
+Il faut alors faire très attention à la **protection des caractères**. Avec `<< EOF`, Bash remplace `${variable}` et `$(commande)` **au moment où il écrit le fichier**. C'est parfait pour un fichier de configuration, mais gênant quand la variable doit être lue plus tard, par le script créé.
+
+| Écriture | Effet dans le fichier |
+|---|---|
+| `<< EOF` | variables et `$( )` **remplacées** tout de suite |
+| `<< 'EOF'` | **tout est recopié tel quel** |
+| `\${nom}` dans un `<< EOF` | ce `$`-là seulement est protégé |
+
+<Script
+  titre="config.sh"
+  code={`#!/usr/bin/bash\n\nserveur=srv1\n\ncat << EOF > avec.txt\nnom=\${serveur}\nEOF\n\ncat << 'EOF' > sans.txt\nnom=\${serveur}\nEOF\n\necho "--- avec.txt"\ncat avec.txt\necho "--- sans.txt"\ncat sans.txt\n`}
+/>
+
+À essayer : mets un `\` devant le premier `${serveur}`, puis supprime la ligne `serveur=srv1` et relance. Attention aussi : un fichier créé ainsi n'a **pas** le droit `x`. Si c'est un script, il reste un `chmod +x` à faire.
+
+### Sauvegarder des paramètres
+
+Pour mettre en place plusieurs services liés (DHCP et DNS par exemple), on écrit un script principal qui en appelle d'autres, spécialisés. Le script principal demande les données à l'utilisateur et les enregistre dans un fichier, une **base de données simple** au format `paramètre=valeur`. Les autres scripts y retrouvent ce qu'il leur faut.
+
+```bash
+echo "ip=192.168.1.10" >> data      # ajoute une ligne à la fin
+echo "masque=24" >> data            # une deuxième
+cat data                            # vérification
+```
+
+Avec `>` à la place de `>>`, chaque enregistrement effacerait les précédents. Demande-toi ce qui arrive si on enregistre deux fois le même paramètre : le TP pose la question, et le chapitre 7 donne les outils pour y répondre.
+
+<Verifie question="On tape « un deux trois » pour read a b. Que valent a et b ? Et si on tape seulement « un » ?">
+`a=un` et `b=deux trois`. Avec un seul mot : `a=un` et `b` vide.
+</Verifie>
+
+<Verifie question="Dans un heredoc << EOF, la variable jour n'existe pas. Que contient le fichier à la place de ${jour} ? Comment garder ${jour} tel quel ?">
+Rien : une variable inexistante est remplacée par du vide. On écrit `<< 'EOF'`, ou `\${jour}`.
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+Un script est un fichier de commandes lu par Bash. **Bash transforme d'abord la ligne (mots, variables, jokers), puis exécute.** Chapitre écrit à partir des feuilles 1 et 2 du TP5 et de la fiche « Les fonctions ».
+
+## Écrire un script
+
+- Première ligne : `#!/usr/bin/bash` (shebang). `#/usr/bin/bash` n'est qu'un commentaire.
+- `.sh` ne sert que de rappel. Fins de ligne **Unix**. Une ligne vide à la fin.
+- `chmod +x script.sh` pour le rendre exécutable.
+
+## Lancer un script
+
+| Forme | Droit x | Exécuté par | Voit les variables non exportées | Ses variables restent |
+|---|---|---|---|---|
+| `bash script` | non | un bash fils | non | non |
+| `./script` | **oui** | un bash fils | non | non |
+| `. script` / `source script` | non | **la console** | **oui** | **oui** |
+
+- Sans `/`, un nom est cherché dans le **PATH**, qui ne contient pas le dossier courant : d'où `./`.
+- Un script s'exécute là où l'on se trouve, pas là où il est rangé.
+- `bash -x script` : affiche chaque commande après remplacement (débogage).
+
+## Les variables
+
+| Écriture | Effet |
+|---|---|
+| `nom=valeur` | création, **sans espace** autour du `=` |
+| `$nom`, `${nom}` | lecture ; les accolades délimitent le nom |
+| `"…"` | garde les espaces, remplace les variables |
+| `'…'` | garde tout tel quel |
+| `` `cmd` `` ou `$(cmd)` | remplacé par ce que la commande affiche |
+| `export nom` | passe la variable dans l'environnement, donc aux processus fils |
+| `env` | affiche l'environnement |
+
+Une variable personnelle n'apparaît pas dans `env`. Un fils ne modifie jamais les variables de son père.
+
+## Les bibliothèques
+
+Un fichier de fonctions, chargé avec **`. outils.sh`** (comme un `#include`). `PATH=~/TP:$PATH` permet de le trouver de partout.
+
+## Les fonctions
+
+```bash
+addition() {
+   local somme                    # n'existe que dans la fonction
+   somme=$(( ${1} + ${2} ))
+   echo ${somme}
+}
+resultat=$(addition 200 200)      # 400
+```
+
+- Déclarée **avant** d'être utilisée ; enregistrée, pas exécutée, à la lecture.
+- Appel sans parenthèses : `addition 200 200`.
+- `return n` : code de **0 à 255**, lu avec `$?` juste après (`return 300` donne 44). Sinon : `echo` et `$( )`.
+- Sans `local`, une variable est **globale**, même créée dans une fonction (à partir de l'appel). Avec `local`, elle masque la globale sans la modifier.
+
+## Les paramètres et le calcul
+
+| Écriture | Contenu |
+|---|---|
+| `$0` | nom du script |
+| `${1}`, `${2}`, `${10}` | arguments |
+| `$#` | nombre d'arguments |
+| `"$@"` / `"$*"` | tous : séparés / en un seul texte |
+| `$?` | status de la dernière commande (0 = réussi) |
+| `$(( a + b ))` | résultat d'un calcul sur des entiers |
+| `$(( 7 / 2 ))`, `$(( 7 % 2 ))` | 3 (division entière), 1 (reste) |
+
+## Le clavier et les fichiers
+
+| Écriture | Effet |
+|---|---|
+| `read ans` | toute la ligne dans `ans` |
+| `read a b` | premier mot dans `a`, **tout le reste** dans `b` |
+| `read -p "Question : " x` | question sur la même ligne |
+| `read -s x` | frappe cachée |
+| `cat << EOF > f` | écrit les lignes dans f, variables **remplacées** |
+| `cat << 'EOF' > f` | écrit les lignes **telles quelles** |
+| `echo "ip=1" >> data` | ajoute une ligne (`>` écraserait) |
+
+## Les pièges
+
+1. `x = 5` ou `x= 5` : « commande introuvable ».
+2. `x=2+3` range un texte, sans calculer.
+3. `. script` (commande) n'est pas `./script` (chemin).
+4. `exit` dans un script lancé avec `source` ferme la console.
+5. Lire `$?` tout de suite : chaque commande le remplace.
+6. Un fichier créé par heredoc n'est pas exécutable.
+
+</Resume>

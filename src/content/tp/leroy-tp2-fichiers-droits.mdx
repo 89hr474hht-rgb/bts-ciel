@@ -1,0 +1,58 @@
+---
+titre: "TP2 — Répertoires, fichiers et permissions"
+matiere: Informatique
+prof: leroy
+date: 2026-09-09
+numero: 2
+version: original
+resume: "Premiers pas en ligne de commande sous Debian : se déplacer, créer, copier, supprimer (TP2a), puis umask et chmod pour gérer les droits (TP2b)."
+tags: [linux, bash, droits]
+fichiers:
+  - nom: "Sujet TP2a : répertoires et fichiers (PDF)"
+    chemin: tp/leroy/TP2/TP2a_Repertoires-et-fichiers.pdf
+    origine: prof
+  - nom: "Sujet TP2b : permissions (PDF)"
+    chemin: tp/leroy/TP2/TP2b_Permissions.pdf
+    origine: prof
+  - nom: TP2 complet, sujets + cigale.txt (zip)
+    chemin: tp/leroy/TP2.zip
+    origine: prof
+---
+
+Le TP2 se fait dans une machine virtuelle **Debian (Xfce)**, en deux feuilles de 1 h 30.
+
+| Feuille | Au programme |
+|---|---|
+| **TP2a** | créer son compte, se déplacer (`cd`, `pwd`), lister (`ls` et ses options), `mkdir`, `cp`, `mv`, `rm`, `rmdir`, `df`, `du` |
+| **TP2b** | trouver les droits d'un utilisateur, `umask`, `chmod` (octal et symbolique), répertoires public et privé |
+
+**Fichier fourni :** `cigale.txt` (TP2b).
+
+## Aide-mémoire pour le TP2a
+
+Le document « 02_Les fichiers » cité par le sujet n'est pas disponible : voici les commandes utiles.
+
+| But | Commande |
+|---|---|
+| Où suis-je ? | `pwd` |
+| Monter d'un étage, rentrer chez soi | `cd ..`, `cd` |
+| Lister avec les détails, les cachés, par taille, par date | `ls -l`, `ls -a`, `ls -lS`, `ls -lt` (et `-r` pour inverser) |
+| Voir le dossier lui-même, pas son contenu | `ls -ld dossier` |
+| Créer une suite de dossiers d'un coup | `mkdir -p a/b/c` |
+| Copier, renommer ou déplacer | `cp source cible`, `mv source cible` |
+| Supprimer un dossier vide, un dossier plein | `rmdir dossier`, `rm -r dossier` |
+| Place occupée, en lisible | `df -h`, `du -sh dossier` |
+
+Un chemin **absolu** commence par `/` et part de la racine. Un chemin **relatif** part de l'endroit où l'on est.
+
+<Terminal
+  bash
+  titre="Entraîne-toi avant la VM"
+  intro="Refais les gestes du TP2a : crée, renomme, copie, supprime."
+  fs={{ home: { eleve: { Bureau: {}, Public: { 'lisezmoi.txt': 'Bonjour\n' } } } }}
+  suggestions={['pwd', 'mkdir -p tp/rep/rep2/rep21', 'ls -R tp', 'cp /etc/adduser.conf tp', 'ls -l /etc/adduser.conf tp/adduser.conf', 'rmdir tp/rep/rep2', 'rm -r tp/rep', 'ls -l tp']}
+/>
+
+<Retenir type="attention">
+`rm` ne passe pas par une corbeille : ce qui est supprimé est perdu. Avec un joker, vérifie d'abord avec `ls`.
+</Retenir>

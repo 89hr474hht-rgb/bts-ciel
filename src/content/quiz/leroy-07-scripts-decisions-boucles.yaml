@@ -1,0 +1,338 @@
+# Quiz du cours « Scripts bash : décisions, boucles et tableaux » (leroy-07-scripts-decisions-boucles)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des tests et des lignes à écrire
+cours: leroy-07-scripts-decisions-boucles
+
+themes:
+  tests: { titre: Le status et les tests, ancre: le-status-et-les-tests }
+  enchainer: { titre: "Enchaîner et chercher avec grep", ancre: enchaîner-sans-if }
+  decisions: { titre: "Décider avec if et case", ancre: décider-avec-if }
+  while: { titre: "Les boucles while et until", ancre: répéter-avec-while-et-until }
+  for: { titre: La boucle for, ancre: parcourir-avec-for }
+  controle: { titre: "break et continue", ancre: contrôler-avec-break-et-continue }
+  indices: { titre: Les tableaux indicés, ancre: les-tableaux-indicés }
+  associatifs: { titre: Les tableaux associatifs, ancre: les-tableaux-associatifs }
+
+quiz:
+  - id: q-status-vrai
+    type: qcm
+    theme: tests
+    question: "En bash, quel status signifie « vrai » ou « réussi » ?"
+    choix:
+      - "1"
+      - "N'importe quelle valeur sauf 0"
+      - "0"
+      - "true, en toutes lettres"
+    reponse: 2
+    explication: "0 = vrai ou réussi, toute autre valeur = faux ou échoué. C'est l'inverse du C++, où 0 veut dire faux."
+
+  - id: q-nombres
+    type: qcm
+    theme: tests
+    question: "Quel test faut-il écrire pour savoir si le nombre age est plus grand que 9 ?"
+    choix:
+      - "(( age > 9 ))"
+      - "[[ $age > 9 ]]"
+      - "[[ age > 9 ]]"
+      - "{{ age > 9 }}"
+    reponse: 0
+    explication: "Les nombres se comparent dans (( )). Dans [[ ]], > compare dans l'ordre alphabétique : 10 y serait plus petit que 9."
+
+  - id: q-option-z
+    type: qcm
+    theme: tests
+    question: "Que teste [[ -z \"$nom\" ]] ?"
+    choix:
+      - "Que le fichier nom existe"
+      - "Que nom vaut le nombre 0"
+      - "Que nom n'est pas vide"
+      - "Que nom est vide"
+    reponse: 3
+    explication: "-z est vrai si le texte est vide, -n s'il ne l'est pas. Pour un fichier, on utilise -e, -f ou -d."
+
+  - id: q-ou
+    type: qcm
+    theme: enchainer
+    question: "Dans A || B, quand B est-elle exécutée ?"
+    choix:
+      - "Seulement si A a réussi"
+      - "Seulement si A a échoué"
+      - "Toujours, après A"
+      - "En même temps que A"
+    reponse: 1
+    explication: "|| lance B si A renvoie un status différent de 0. C'est && qui lance B si A réussit."
+
+  - id: q-grep-absent
+    type: qcm
+    theme: enchainer
+    question: "Que fait grep quand le mot n'est pas dans le fichier ?"
+    choix:
+      - "Elle n'affiche rien et renvoie le status 1"
+      - "Elle n'affiche rien et renvoie le status 0"
+      - "Elle affiche un message d'erreur et renvoie 0"
+      - "Elle affiche tout le fichier"
+    reponse: 0
+    explication: "Mot trouvé : les lignes s'affichent et le status vaut 0. Mot absent : rien ne s'affiche et le status vaut 1."
+
+  - id: q-case-etoile
+    type: qcm
+    theme: decisions
+    question: "Dans un case, à quoi sert le motif *) ?"
+    choix:
+      - "À la réponse vide (touche Entrée)"
+      - "À terminer un choix"
+      - "À tous les cas qui ne correspondent pas aux motifs précédents"
+      - "À séparer deux motifs par un « ou »"
+    reponse: 2
+    explication: "* attrape tout, donc on le place en dernier. La réponse vide s'écrit '', le « ou » s'écrit | et un choix se termine par ;;."
+
+  - id: q-until
+    type: qcm
+    theme: while
+    question: "Quelle boucle est équivalente à while (( n < 5 )) ?"
+    choix:
+      - "until (( n < 5 ))"
+      - "until (( n > 5 ))"
+      - "until (( n <= 5 ))"
+      - "until (( n >= 5 ))"
+    reponse: 3
+    explication: "until répète jusqu'à ce que le test devienne vrai : on écrit le contraire. Le contraire de n < 5 est n >= 5 (et non n > 5)."
+
+  - id: q-plage
+    type: qcm
+    theme: for
+    question: "Quel en-tête fait prendre à i les valeurs 0, 4, 8, 12, 16 ?"
+    choix:
+      - "for i in {0, 16, 4}"
+      - "for i in {0..16..4}"
+      - "for i in {0..4..16}"
+      - "for i in { 0..16..4 }"
+    reponse: 1
+    explication: "La plage s'écrit {début..fin..pas}, sans aucun espace."
+
+  - id: q-continue
+    type: qcm
+    theme: controle
+    question: "Que fait continue dans une boucle ?"
+    choix:
+      - "Elle abandonne le tour en cours et passe au suivant"
+      - "Elle quitte la boucle"
+      - "Elle recommence le même tour avec la même valeur"
+      - "Elle quitte le script"
+    reponse: 0
+    explication: "continue revient à l'en-tête et l'itérateur prend la valeur suivante. break quitte la boucle, exit quitte le script."
+
+  - id: q-declare
+    type: qcm
+    theme: associatifs
+    question: "Comment déclarer un tableau associatif nommé notes ?"
+    choix:
+      - "declare -a notes"
+      - "declare -A notes"
+      - "notes={}"
+      - "export -A notes"
+    reponse: 1
+    explication: "declare -A (A majuscule) est obligatoire. Avec -a minuscule, le tableau est indicé."
+
+test:
+  - id: t-dossier
+    type: saisie
+    theme: tests
+    question: "Écris, avec les doubles crochets, le test vrai si sauvegarde est un dossier."
+    placeholder: "[[ … ]]"
+    reponses:
+      - "[[ -d sauvegarde ]]"
+      - "[[ -d ./sauvegarde ]]"
+    motifs:
+      - '^\[\[\s+-d\s+["'']?(\./)?sauvegarde/?["'']?\s+\]\]$'
+    casse: true
+    solution: "[[ -d sauvegarde ]]"
+    explication: "-d : dossier, -f : fichier ordinaire, -e : existe. Il faut des espaces après [[ et avant ]]."
+
+  - id: t-alpha
+    type: qcm
+    theme: tests
+    question: "Quelles lignes affichent 0 ? (plusieurs réponses possibles)"
+    code: "A)  [[ 10 < 9 ]] ; echo $?\nB)  (( 10 < 9 )) ; echo $?\nC)  (( 0 )) ; echo $?\nD)  [[ -n \"abc\" ]] ; echo $?"
+    choix: [A, B, C, D]
+    reponse: [0, 3]
+    explication: "A : ordre alphabétique, « 1 » vient avant « 9 », donc vrai. B : 10 n'est pas plus petit que 9, donc 1. C : un calcul qui donne 0 est faux, donc 1. D : le texte n'est pas vide, donc 0."
+
+  - id: t-nombre
+    type: saisie
+    theme: tests
+    question: "Écris, avec les doubles parenthèses, le test vrai si le nombre n est supérieur ou égal à 100."
+    placeholder: "(( … ))"
+    reponses:
+      - "(( n >= 100 ))"
+      - "(( $n >= 100 ))"
+      - "(( ${n} >= 100 ))"
+      - "(( 100 <= n ))"
+      - "(( 100 <= $n ))"
+      - "(( 100 <= ${n} ))"
+      - "(( n > 99 ))"
+      - "(( $n > 99 ))"
+      - "(( ${n} > 99 ))"
+    motifs:
+      - '^\(\(\s*(\$?n|\$\{n\})\s*(>=\s*100|>\s*99)\s*\)\)$'
+      - '^\(\(\s*(100\s*<=|99\s*<)\s*(\$?n|\$\{n\})\s*\)\)$'
+    solution: "(( n >= 100 ))"
+    explication: "Dans (( )), les variables s'écrivent sans $ (le $ est accepté). L'opérateur est >=, jamais =>."
+
+  - id: t-et-ou
+    type: qcm
+    theme: enchainer
+    question: "Qu'affiche cette ligne ?"
+    code: "[[ -f /etc/passwd ]] && false || echo \"absent\""
+    choix:
+      - "Rien : le fichier existe"
+      - "absent"
+      - "false"
+      - "Une erreur de syntaxe"
+    reponse: 1
+    explication: "Le test réussit, donc false s'exécute. Mais false échoue, donc la partie après || s'exécute aussi. A && B || C n'est pas un vrai if/else."
+
+  - id: t-grep-debut
+    type: saisie
+    theme: enchainer
+    question: "Écris la commande grep qui affiche les lignes de data qui commencent par exactement « port= »."
+    placeholder: grep …
+    reponses:
+      - 'grep "^port=" data'
+      - "cat data | grep \"^port=\""
+      - 'grep "^port=" < data'
+    motifs:
+      - '^grep\s+["'']?\^port=["'']?\s+(<\s*)?data$'
+      - '^cat\s+data\s*\|\s*grep\s+["'']?\^port=["'']?$'
+    casse: true
+    solution: 'grep "^port=" data'
+    explication: "^ impose le début de ligne. Le signe égal évite de trouver aussi ports=… ou port2=…."
+
+  - id: t-crochets-grep
+    type: qcm
+    theme: enchainer
+    question: "Que se passe-t-il avec ce test ?"
+    code: "[[ ls data ]] && echo ok"
+    choix:
+      - "ok s'affiche si data existe"
+      - "Le test est toujours vrai"
+      - "Le test est toujours faux"
+      - "Erreur de syntaxe : [[ ]] ne lance pas de commande"
+    reponse: 3
+    explication: "[[ ]] attend un texte ou une comparaison. Pour y utiliser ce qu'une commande affiche, il faut $(commande). Sinon, on lance la commande à part et on teste son status."
+
+  - id: t-elif
+    type: qcm
+    theme: decisions
+    question: "Le script est lancé avec deux arguments : ./s.sh a b. Qu'affiche-t-il ?"
+    code: "if (( $# > 0 )); then\n   echo un\nelif (( $# > 1 )); then\n   echo deux\nelse\n   echo trois\nfi"
+    choix:
+      - "un"
+      - "deux"
+      - "un puis deux"
+      - "trois"
+    reponse: 0
+    explication: "$# vaut 2. Le premier test est vrai, son bloc s'exécute et les autres ne sont pas essayés. Le cas le plus précis doit être testé en premier."
+
+  - id: t-caracteres
+    type: saisie
+    theme: decisions
+    question: "La variable v contient le texte : un deux trois. Que donne echo ${#v} ?"
+    reponses: ["13"]
+    solution: "13"
+    explication: "${#v} compte les caractères, espaces compris : 2 + 1 + 4 + 1 + 5 = 13. Pour les mots, c'est echo $v | wc -w, qui donne 3."
+
+  - id: t-until
+    type: saisie
+    theme: while
+    question: "Réécris cette première ligne avec until."
+    code: "while (( x != 0 )); do"
+    placeholder: "until … do"
+    reponses:
+      - "until (( x == 0 )); do"
+      - "until (( $x == 0 )); do"
+      - "until (( ${x} == 0 )); do"
+      - "until (( x == 0 ))"
+      - "until (( $x == 0 ))"
+    motifs:
+      - '^until\s*\(\(\s*(\$?x|\$\{x\})\s*==\s*0\s*\)\)\s*(;\s*do)?$'
+      - '^until\s*\(\(\s*0\s*==\s*(\$?x|\$\{x\})\s*\)\)\s*(;\s*do)?$'
+      - '^until\s+\[\[\s+"?(\$x|\$\{x\})"?\s+(==|-eq)\s+0\s+\]\]\s*(;\s*do)?$'
+    solution: "until (( x == 0 )); do"
+    explication: "while répète tant que x est différent de 0 ; until répète jusqu'à ce que x soit égal à 0. On inverse le test."
+
+  - id: t-accolades-variable
+    type: qcm
+    theme: for
+    question: "Qu'affiche ce code ?"
+    code: "n=3\nfor i in {1..$n}; do\n   echo $i\ndone"
+    choix:
+      - "1, 2 et 3, sur trois lignes"
+      - "Rien"
+      - "{1..3}"
+      - "{1..$n}"
+    reponse: 2
+    explication: "Bash développe les accolades avant de remplacer les variables : la plage n'est pas reconnue, puis $n devient 3. Il faut for (( i=1; i<=n; i++ ))."
+
+  - id: t-valeur-finale
+    type: saisie
+    theme: for
+    question: "Quelle est la valeur de i après cette boucle ?"
+    code: "for (( i=2; i<=9; i+=3 )); do\n   echo $i\ndone"
+    reponses: ["11"]
+    motifs: ["^i ?= ?11$"]
+    solution: "11"
+    explication: "Les tours se font avec 2, 5 et 8. Ensuite i passe à 11, première valeur qui rend i<=9 faux."
+
+  - id: t-break2
+    type: qcm
+    theme: controle
+    question: "Combien de lignes ce code affiche-t-il ?"
+    code: "for a in 1 2 3; do\n   for b in x y z; do\n      if [[ $b == y ]]; then break; fi\n      echo \"$a $b\"\n   done\ndone"
+    choix:
+      - "1"
+      - "2"
+      - "3"
+      - "6"
+    reponse: 2
+    explication: "break ne quitte que la boucle intérieure : chaque valeur de a affiche une seule ligne (avec x), donc 3 lignes. Avec break 2, il n'y en aurait qu'une."
+
+  - id: t-nombre-elements
+    type: saisie
+    theme: indices
+    question: "Écris la commande echo qui affiche le nombre d'éléments du tableau t."
+    placeholder: echo …
+    reponses:
+      - "echo ${#t[@]}"
+      - "echo ${#t[*]}"
+    motifs:
+      - '^echo\s+"?\$\{#t\[[@*]\]\}"?$'
+    casse: true
+    solution: "echo ${#t[@]}"
+    explication: "# donne la taille, [@] désigne tous les éléments. ${#t} donnerait le nombre de caractères de l'élément 0."
+
+  - id: t-guillemets
+    type: qcm
+    theme: indices
+    question: "Combien de tours font, dans l'ordre, les boucles A, B et C ?"
+    code: "t=( \"La Paz\" Paris \"New York\" )\nA)  for v in ${t[@]}\nB)  for v in \"${t[@]}\"\nC)  for v in \"${t[*]}\""
+    choix:
+      - "5, 3, 1"
+      - "3, 3, 1"
+      - "3, 5, 3"
+      - "5, 1, 3"
+    reponse: 0
+    explication: "Sans guillemets, bash recoupe sur les espaces : La, Paz, Paris, New, York. Avec \"${t[@]}\", chaque élément reste intact. Avec \"${t[*]}\", tout est collé en un seul texte."
+
+  - id: t-cles
+    type: qcm
+    theme: associatifs
+    question: "Dans un script, on oublie le declare -A. Que reste-t-il dans le tableau ?"
+    code: "ages[alice]=20\nages[bob]=25\necho \"${ages[@]}\""
+    choix:
+      - "20 25"
+      - "alice bob"
+      - "Rien : bash refuse ces deux lignes"
+      - "25"
+    reponse: 3
+    explication: "Sans declare -A, le tableau est indicé. alice et bob, variables inexistantes, valent 0 : les deux affectations vont dans la case 0 et la seconde écrase la première."

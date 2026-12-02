@@ -1,26 +1,31 @@
 ---
 import { render, getCollection } from 'astro:content';
-import { ChevronRight, ChevronLeft, Download, Paperclip, Info, BookOpenText, Target, ArrowUpRight } from '@lucide/astro';
+import { ChevronRight, ChevronLeft, Info, BookOpenText, Target, ArrowUpRight } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
 import ProfIcone from '../../components/ProfIcone.astro';
 import PageCours from '../../components/PageCours.astro';
 import Explorateur from '../../components/Explorateur.astro';
+import Fichiers from '../../components/Fichiers.astro';
+import Terminal from '../../components/cours/Terminal.astro';
+import Script from '../../components/cours/Script.astro';
+import Retenir from '../../components/cours/Retenir.astro';
+import Verifie from '../../components/cours/Verifie.astro';
 import { SECTIONS, SECTION_KEYS, type SectionKey } from '../../site.config';
 import {
-  entrees, lienEntree, matiere, styleMatiere, styleCouleur, prof, fichierUrl, tailleFichier, extension, fmt, url,
+  entrees, lienEntree, matiere, styleMatiere, styleCouleur, prof, fmt, url,
 } from '../../lib/utils';
 
 export async function getStaticPaths() {
   const chemins = [];
   for (const section of SECTION_KEYS) {
     const liste = await entrees(section);
-    if (section === 'tp') liste.sort((a, b) => (a.data.numero ?? 999) - (b.data.numero ?? 999));
+    if (section === 'tp') liste.sort((a, b) => (a.data.prof ?? '').localeCompare(b.data.prof ?? '') || (a.data.numero ?? 999) - (b.data.numero ?? 999));
     if (section === 'cours') {
       // Cours : chapitres précédent / suivant chez le même prof
       liste.sort((a, b) => (a.data.prof ?? '').localeCompare(b.data.prof ?? '') || a.data.chapitre - b.data.chapitre);
     }
     liste.forEach((entree, i) => {
-      const meme = (x: any) => x && (section !== 'cours' || x.data.prof === entree.data.prof);
+      const meme = (x: any) => x && (!['cours', 'tp'].includes(section) || x.data.prof === entree.data.prof);
       chemins.push({
         params: { section, id: entree.id },
         props: { entree, prec: meme(liste[i - 1]) ? liste[i - 1] : null, suiv: meme(liste[i + 1]) ? liste[i + 1] : null },
@@ -42,10 +47,10 @@ const titreCourt = (e: any) => e.data.titre;
 // Dossier du TP (ex. « tp/TP6 ») d'après ses fichiers, pour l'explorateur
 // Cours liés à ce TP (champ `tp:` des cours)
 const coursLies = section === 'tp' && d.numero != null
-  ? (await getCollection('cours', (c: any) => !c.data.brouillon && c.data.tp.includes(d.numero)))
+  ? (await getCollection('cours', (c: any) => !c.data.brouillon && c.data.prof === d.prof && c.data.tp.includes(d.numero)))
   : [];
 const dossierTp = section === 'tp'
-  ? d.fichiers.map((f: any) => f.chemin.match(/^(tp\/TP\d+)\//)?.[1]).find(Boolean)
+  ? d.fichiers.map((f: any) => f.chemin.match(/^(tp\/(?:[\w-]+\/)?TP\d+)\//)?.[1]).find(Boolean)
   : undefined;
 ---
 
@@ -86,7 +91,7 @@ const dossierTp = section === 'tp'
       {
         aDuTexte ? (
           <article class="tile prose reveal" style="--i:1">
-            {Content && <Content />}
+            {Content && <Content components={{ Terminal, Script, Retenir, Verifie }} />}
           </article>
         ) : (
           <div class="tile empty reveal" style="--i:1">Tout est dans les fichiers joints.</div>
@@ -115,7 +120,7 @@ const dossierTp = section === 'tp'
 
     <aside class="doc-aside">
       {
-        coursLies.map((c: any) => (
+        [...coursLies].sort((a: any, b: any) => a.data.chapitre - b.data.chapitre).map((c: any) => (
           <section class="tile cours-lien reveal" style="--i:1">
             <p class="eyebrow">Le cours qui va avec</p>
             <a class="cours-lien-main" href={url(`cours/${c.id}/`)}>
@@ -130,34 +135,7 @@ const dossierTp = section === 'tp'
           </section>
         ))
       }
-      {
-        d.fichiers.length > 0 && (
-          <section class="tile reveal aside-files" style="--i:2">
-            <div class="tile-head" style="margin-bottom:12px">
-              <h2 class="tile-title"><Paperclip size={16} stroke-width={1.9} />Fichiers</h2>
-              <span class="tag mono">{d.fichiers.length}</span>
-            </div>
-            <ul class="files">
-              {d.fichiers.map((f: any) => {
-                const ext = extension(f.chemin);
-                const taille = tailleFichier(f.chemin);
-                return (
-                  <li>
-                    <a class="file" href={fichierUrl(f.chemin)} download data-astro-reload>
-                      <span class:list={['ft', ext]}>{ext.slice(0, 4)}</span>
-                      <span>
-                        <span class="fn">{f.nom}</span>
-                        {taille && <span class="fs" style="display:block">{taille}</span>}
-                      </span>
-                      <Download class="go" size={17} stroke-width={2} />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )
-      }
+      <Fichiers fichiers={d.fichiers} style="--i:2" />
       <section class="tile reveal aside-infos" style="--i:3">
         <div class="tile-head" style="margin-bottom:12px">
           <h2 class="tile-title"><Info size={16} stroke-width={1.9} />Infos</h2>

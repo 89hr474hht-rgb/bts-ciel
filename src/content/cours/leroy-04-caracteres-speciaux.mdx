@@ -1,0 +1,601 @@
+---
+titre: Les caractères spéciaux de bash
+matiere: Informatique
+prof: leroy
+chapitre: 4
+date: 2026-09-23
+duree: 35 min
+resume: "Comprendre comment bash découpe et transforme une ligne avant de l'exécuter : tilde, motifs, accolades, et les trois façons de protéger un caractère spécial."
+objectifs:
+  - Compter les arguments qu'une commande reçoit vraiment
+  - Connaître l'ordre des transformations faites par bash
+  - Utiliser le tilde pour désigner un répertoire d'accueil
+  - "Écrire des motifs de noms de fichiers avec l'étoile, le point d'interrogation et les crochets"
+  - Fabriquer des listes de mots avec les accolades
+  - Choisir entre le backslash, les apostrophes et les guillemets
+tags: [linux, bash, shell, motifs, protections]
+tp: [3]
+fichiers:
+  - nom: Cours original du prof (PDF)
+    chemin: cours/leroy/04-caracteres-speciaux-complet.pdf
+    role: complet
+    origine: prof
+  - nom: Résumé de la page (PDF)
+    chemin: cours/leroy/04-caracteres-speciaux-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Cours refait du TP3 (PDF)
+    chemin: cours/leroy/refaits/tp3-cours.pdf
+    origine: refait
+---
+
+<Complet>
+
+Quand tu tapes `cp ~toto/*.txt .`, la commande `cp` ne voit jamais le tilde ni l'étoile. Avant de la lancer, bash **transforme** la ligne : il remplace certains caractères, puis donne à `cp` une simple liste de noms. Le chapitre 2 « Les commandes et le shell » explique ce qu'est une commande, une option, un argument. Ici, on regarde ce que bash fait de la ligne **avant** de lancer la commande, et comment l'en empêcher.
+
+Les parties I, III et IV du TP3 (« Commandes bash ») s'appuient sur ce chapitre.
+
+## Bash découpe la ligne en mots
+
+Bash découpe la ligne de commandes en **mots** : le premier est la commande, les suivants sont ses **paramètres** (options et arguments). Les caractères qui séparent les mots s'appellent des **méta-caractères**.
+
+| Méta-caractère | Nom | Autre rôle |
+|---|---|---|
+| espace, tabulation | les **blancs** | aucun, séparer est leur unique rôle |
+| `;` | point-virgule | sépare les commandes : `cmd1 ; cmd2 ; cmd3` |
+| `\|` | tube (pipe) | relie deux commandes |
+| `&` | esperluette (et-commercial) | lance en arrière-plan |
+| `(` et `)` | parenthèses | groupent des commandes |
+| `<` et `>` | chevrons | redirections |
+
+Le **retour à la ligne** (touche Entrée) demande l'interprétation de la ligne : il sépare donc aussi les commandes, d'une ligne à l'autre.
+
+Plusieurs blancs de suite ne comptent que pour **un** séparateur. C'est pour cela que `echo` semble « manger » les espaces :
+
+```bash
+echo Je fais   partie  des      arguments.     # 5 arguments, affichés avec un seul espace entre eux
+echo "Je fais   partie  des      arguments."   # 1 seul argument, les espaces sont conservés
+```
+
+### Un nom de fichier avec un espace
+
+Le fichier `un fichier.txt` doit être copié sous le nom `fic`.
+
+```bash
+cp un fichier.txt fic     # faux : 3 arguments (un, fichier.txt, fic)
+cp un\ fichier.txt fic    # juste : 2 arguments (« un fichier.txt » et fic)
+```
+
+La première ligne demande de copier **deux** fichiers, `un` et `fichier.txt`, vers `fic`. Dans la seconde, le backslash **protège** l'espace, qui n'est plus un séparateur. Bash retire ensuite ce backslash : `cp` ne le voit jamais.
+
+### La variable IFS
+
+Une fois les variables et les commandes remplacées, bash peut redécouper le résultat en mots. Il utilise alors la variable `IFS`, qui contient par défaut l'espace, la tabulation et le retour à la ligne (`' \t\n'`).
+
+```bash
+W="un   deux"
+echo $W        # 2 arguments : affiche  un deux
+echo "$W"      # 1 argument  : affiche  un   deux
+```
+
+<Terminal
+  bash
+  titre="Compter les arguments"
+  intro="Lance les commandes dans l'ordre et demande-toi à chaque fois combien d'arguments la commande reçoit."
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { 'un fichier.txt': 'Mon nom contient un espace.\n' } } }}
+  suggestions={['ls -1', 'cp un fichier.txt fic', 'cp un\\ fichier.txt fic', 'ls -1', 'cat fic', 'echo Je fais   partie  des      arguments.', 'echo "Je fais   partie  des      arguments."', 'echo premier ; echo second']}
+/>
+
+<Retenir>
+La commande reçoit le **résultat** du travail de bash, jamais la ligne que tu as tapée. Un espace non protégé sépare deux arguments ; un espace protégé fait partie d'un argument.
+</Retenir>
+
+<Verifie question="Combien d'arguments reçoit touch dans : touch mon rapport final.txt ? Comment créer un seul fichier ?">
+Trois : `mon`, `rapport` et `final.txt`. Pour un seul fichier : `touch mon\ rapport\ final.txt` ou `touch 'mon rapport final.txt'`.
+</Verifie>
+
+## Les caractères spéciaux et le backslash
+
+En plus des méta-caractères, bash reconnaît des **caractères spéciaux**. Leur sens dépend de leur **position** sur la ligne.
+
+| Caractère | Nom | Rôle principal |
+|---|---|---|
+| retour à la ligne | Entrée | termine la commande |
+| `\` | backslash, antislash, contre-oblique | protège le caractère suivant |
+| `~` | tilde | répertoire d'accueil |
+| `#` | dièse | en début de mot, ouvre un commentaire |
+| `$` | dollar | variable `$VAR`, commande `$(cmd)`, calcul `$((2+3))` |
+| `'` | apostrophe (quote) | protège toute une chaîne |
+| `` ` `` | apostrophe inversée (backquote) | ancienne écriture de `$(cmd)` |
+| `"` | guillemet (double-quote) | protège une chaîne, sauf quelques caractères |
+| `*` et `?` | étoile, point d'interrogation | motifs de noms de fichiers |
+| `[` et `]` | crochets | motifs : un caractère d'un ensemble |
+| `{` et `}` | accolades | listes et séquences |
+| `!` | point d'exclamation | historique (`!!` = la commande précédente) |
+| blancs, `\|`, `&`, `;`, `(`, `)`, `<`, `>` | méta-caractères | séparent les mots |
+
+L'apostrophe inversée n'est pas l'apostrophe : sur un clavier AZERTY, on l'obtient avec AltGr+7.
+
+Trois remarques du cours :
+
+- des caractères spéciaux redeviennent **normaux** entre certains autres (`*` entre apostrophes) ;
+- quelques caractères normaux deviennent **spéciaux** entre certains autres (`^` juste après `[`, `..` entre accolades) ;
+- certains se **composent** et prennent un nouveau sens : `<<`, `>>`, `&&`, `||`.
+
+### Le backslash
+
+Le **backslash** protège **le seul caractère qui le suit** : ce caractère garde son sens **littéral**. Bash analyse la ligne à partir des caractères spéciaux **non protégés**, puis les **supprime** une fois traités.
+
+```bash
+echo \$V \* \~ \\     # affiche : $V * ~ \
+echo c\'est           # affiche : c'est
+echo \a\b\c           # affiche : abc
+```
+
+Devant un caractère normal, le backslash disparaît simplement. Placé juste avant le retour à la ligne, il permet de continuer la commande sur la ligne suivante.
+
+<Verifie question="Qu'affiche la commande : echo \* \\* ? (le répertoire ne contient aucun fichier dont le nom commence par un backslash)">
+`* \*`. Dans le premier mot, `\*` est une étoile protégée. Dans le second, `\\` donne un backslash littéral et l'étoile reste active : le motif cherche un nom qui commence par `\`, n'en trouve pas, et reste inchangé.
+</Verifie>
+
+## L'ordre des transformations
+
+Avant d'exécuter la ligne, bash la transforme **dans cet ordre** :
+
+| Ordre | Transformation | Exemple |
+|---|---|---|
+| 1 | expansion des **accolades** | `fic{1,2}` devient `fic1 fic2` |
+| 2 | expansion du **tilde** | `~toto` devient `/home/toto` |
+| 3 | paramètres et **variables** | `$HOME` devient `/home/toto` |
+| 4 | substitution de **commandes** | `$(pwd)` devient le résultat de `pwd` |
+| 5 | expressions **arithmétiques** | `$((2+3))` devient `5` |
+| 6 | **décomposition en mots** | selon `IFS` |
+| 7 | expansion des **chemins de fichiers** | `*.txt` devient `a.txt b.txt` |
+
+On dit parfois **substitution** au lieu d'**expansion** : c'est la même idée.
+
+**Précision.** Deux étapes encadrent cette liste. L'historique (`!!`) est remplacé dès la lecture de la ligne, en mode interactif. À la toute fin, bash retire les protections (backslashs, apostrophes, guillemets). De plus, les étapes 2 à 5 se font en réalité ensemble, de gauche à droite.
+
+L'ordre a des conséquences visibles :
+
+- les accolades passent **avant** le tilde : `~{root,toto}` devient `~root ~toto`, puis `/root /home/toto` ;
+- le contenu d'une variable arrive trop tard pour les accolades et le tilde, mais il subit encore les étapes 6 et 7.
+
+```bash
+T="~root" ; echo $T        # affiche : ~root        (trop tard pour le tilde)
+V="{a,b}" ; echo $V        # affiche : {a,b}        (trop tard pour les accolades)
+G="fic?.txt" ; echo $G     # affiche les fichiers   (le motif est développé)
+echo "$G"                  # affiche : fic?.txt     (les guillemets bloquent le motif)
+```
+
+<Retenir>
+Accolades, tilde, variables, commandes, calculs, mots, fichiers. Les **accolades** d'abord, les **motifs de fichiers** en dernier.
+</Retenir>
+
+<Verifie question="Pourquoi echo ~{root,toto} affiche-t-il deux répertoires d'accueil ?">
+Parce que les accolades sont développées en premier. On obtient les mots `~root` et `~toto`, et le tilde est ensuite remplacé dans chacun.
+</Verifie>
+
+## Le tilde
+
+### Les règles
+
+- Un mot qui **commence** par un `~` **non protégé** est concerné.
+- Les caractères qui suivent le tilde, jusqu'au **premier `/` non protégé**, forment le **tilde-préfixe**.
+- Tilde-préfixe **vide** (`~` ou `~/tp`) : le tilde est remplacé par le répertoire d'accueil de l'utilisateur en session, en réalité par le contenu de la variable `HOME`.
+- Sinon, le tilde-préfixe est pris comme un **nom d'utilisateur**. S'il existe, `~nom` est remplacé par le chemin absolu de **son** répertoire d'accueil.
+- Si l'utilisateur **n'existe pas**, ou si un caractère du préfixe est **protégé**, le mot reste **inchangé** (le backslash, lui, est tout de même retiré).
+
+### Les exemples du cours
+
+L'utilisateur en session est toto, bob existe, titi n'existe pas.
+
+| Commande | Ce qui se passe |
+|---|---|
+| `ls ~bob` | liste `/home/bob`, si les droits le permettent |
+| `cp ~bob/fic ~` | le préfixe s'arrête au `/` : copie `/home/bob/fic` dans `/home/toto` |
+| `cp ~b\ob/fic .` | un caractère est protégé, pas d'expansion : copie `fic` du répertoire **nommé `~bob`**, situé dans le répertoire de travail |
+| `cp ~titi/fic .` | titi n'existe pas, pas d'expansion : copie `fic` du répertoire **nommé `~titi`** du répertoire de travail |
+| `echo a~bob` | le mot ne commence pas par `~` : affiche `a~bob` |
+
+Dans le TP, `cd ~/tp` va dans **ton** répertoire `tp`, alors que `ls ~eleve/Public` liste le répertoire `Public` de l'utilisateur **eleve**. `echo ~root` affiche `/root`.
+
+Dans une **affectation**, le tilde est aussi remplacé après le `=` ou après un `:`.
+
+```bash
+a=~/x             # a vaut /home/toto/x
+b=/opt:~/bin      # b vaut /opt:/home/toto/bin
+```
+
+<Terminal
+  bash
+  titre="Le tilde, tilde-préfixe ou pas"
+  intro="Tu es toto, dans ~/rep. Ce répertoire contient un sous-répertoire nommé ~bob : c'est un nom piège. titi n'existe pas."
+  cwd="/home/toto/rep"
+  user="toto"
+  fs={{ home: { toto: { rep: { '~bob': { fic: 'fichier du sous-répertoire nommé ~bob\n' } } }, bob: { fic: 'fichier de bob\n', Public: {} }, alice: { prive: 'x\n' } } }}
+  droits={{ '/home/bob': '755 bob:bob', '/home/alice': '700 alice:alice' }}
+  comptes={{ toto: ['toto'], bob: ['bob'], alice: ['alice'] }}
+  suggestions={['echo ~ ~bob ~root ~titi', 'ls ~bob', 'ls ~alice', 'cp ~bob/fic ~', 'cat ~/fic', 'cat ~b\\ob/fic', 'echo "~bob" a~bob', 'cp ~titi/fic .', 'HOME=/tmp ; echo ~ ~/tp']}
+/>
+
+<Verifie question="~tp et ~/tp, est-ce la même chose ?">
+Non. `~/tp` est le répertoire `tp` de ton répertoire d'accueil. `~tp` est le répertoire d'accueil d'un utilisateur nommé `tp` ; s'il n'existe pas, le mot reste `~tp`.
+</Verifie>
+
+## Les motifs de noms de fichiers
+
+Un **motif** est une description incomplète de noms de fichiers. Bash le remplace par la **liste triée** des noms qui correspondent, **avant** de lancer la commande. On parle d'**expansion des chemins de fichiers**, de **développement** ou de **globbing**.
+
+Un motif mélange des caractères normaux, qui ne signifient qu'eux-mêmes, et des caractères spéciaux **non protégés**. Il peut apparaître dans n'importe quel mot et au milieu d'un chemin, comme `/home/*/Public`.
+
+### Les jokers
+
+| Motif | Représente | Exemple |
+|---|---|---|
+| `*` | n'importe quelle suite de caractères, **même vide** | `fic*` |
+| `?` | **exactement un** caractère | `fic?.txt` : `fic1.txt` mais pas `fic12.txt` |
+| `[abc]` | **un** caractère parmi a, b, c | `[ab]*` |
+| `[a-e]` | un caractère de a à e | `[a-c]?` |
+| `[^abc]` | un caractère **autre** que a, b, c | `[^ab]*` |
+| `[!abc]` | la même chose que `[^abc]` | `[!ab]*` |
+
+Aucun d'eux ne représente le `/`, et `*` et `?` ne représentent jamais le **point initial** qui cache un fichier.
+
+### Les règles des crochets
+
+- `[` ouvre l'ensemble et `]` le ferme. Le tout représente **un seul** caractère.
+- `^` (ou `!`) n'est spécial que **juste après** le `[`.
+- Le tiret entre deux caractères fait une plage. Au **début ou à la fin**, il ne représente que lui-même : `[-x]*`.
+- `]` peut faire partie de l'ensemble s'il est **le premier** : `[]a]*`.
+- `*`, `?` et `[` **perdent** leur sens entre crochets : `*[*]*` cherche une vraie étoile.
+- Les **blancs ne sont pas protégés** entre crochets : `[e f]*` donne deux mots, `[e` et `f]*`.
+
+<Retenir type="attention">
+Un motif n'est pas une **regex**. Dans un motif, `*` veut dire « n'importe quelle suite », pas « répété ». Pour « commence par a » on écrit `a*`, pour « finit par .pid » on écrit `*.pid` : hors des crochets, `^` et `$` n'ont pas ici le sens « début » et « fin ».
+</Retenir>
+
+### Les exercices du cours
+
+**Exercice 1.** Le répertoire d'accueil de toto est dans `/home`. Il ne contient que `.`, `..`, le répertoire `tp` et les fichiers `.caché.txt`, `un_fichier.txt`, `another.fic.txt`, `un_outil`, `prog.ads`. Quelle ligne est finalement exécutée pour `cp ~toto/*.txt .` ?
+
+```bash
+cp /home/toto/another.fic.txt /home/toto/un_fichier.txt .
+```
+
+Bash a remplacé le tilde puis le motif. La liste est triée, `.caché.txt` est exclu à cause de son point initial, et `cp` reçoit **3 arguments**.
+
+**Exercice 2.** Les motifs demandés :
+
+| Énoncé | Motif |
+|---|---|
+| A) fichiers du répertoire courant commençant par a ou A | `[aA]*` |
+| B) fichiers en `.cxx` du répertoire `tp` de toto | `~toto/tp/*.cxx` |
+| C) un caractère quelconque, une lettre, n'importe quoi, puis `.adb` ou `.ads` | `?[a-zA-Z]*.ad[bs]` |
+| D) nom contenant une étoile | `*[*]*` ou `*\**` ou `*'*'*` ou `*"*"*` |
+| E) fichiers des répertoires d'accueil de tous les utilisateurs | `/home/*/*` (sans les cachés) |
+| F) les fichiers **cachés** de ces répertoires | `/home/*/.*` |
+
+Pour C, `1b.adb` et `xA.ads` conviennent, mais pas `9.ads` : son deuxième caractère est un point. Pour F, les anciens bash ajoutent aussi `.` et `..` à la liste. Depuis bash 5.2 (Debian 13), l'option `globskipdots`, active par défaut, les écarte.
+
+<Terminal
+  bash
+  titre="Écrire des motifs"
+  intro="Avant chaque commande, prévois la liste que bash va fabriquer."
+  cwd="/home/eleve/essais"
+  user="eleve"
+  fs={{ home: { eleve: { essais: { 'fic1.txt': '1\n', 'fic2.txt': '2\n', 'fic12.txt': '12\n', 'ficA.txt': 'A\n', 'cron.pid': '410\n', 'sshd.pid': '512\n', 'udev.txt': 'u\n', 'note*.txt': 'n\n', '.cache.txt': 'c\n', dbus: { socket: '' } } } } }}
+  suggestions={['echo *', 'echo fic?.txt', 'echo fic[0-9].txt fic[!0-9].txt', 'echo [aeiouy]* *.pid', 'echo *[*]*', 'ls d*', 'ls -d d*', 'echo z*', 'ls -ld z*']}
+/>
+
+<Verifie question="Quel motif désigne les fichiers dont le deuxième caractère est un chiffre ?">
+`?[0-9]*` : un caractère quelconque, un chiffre, puis n'importe quoi.
+</Verifie>
+
+<Verifie question="*[^a]* désigne-t-il les fichiers dont le nom ne contient pas de a ?">
+Non. Il suffit d'**un** caractère différent de a quelque part : `cat.txt` correspond, car le `c` convient. Seuls les noms faits uniquement de a (`a`, `aa`…) sont écartés, en plus des cachés. Pour information, « sans aucun a » s'écrit `!(*a*)`, après avoir activé les motifs étendus avec `shopt -s extglob`.
+</Verifie>
+
+## Les pièges des motifs
+
+### Aucun fichier ne correspond
+
+Si la liste est vide, bash ne produit **pas d'erreur** : le motif reste **inchangé**, comme un mot normal.
+
+```bash
+echo z*       # affiche : z*
+ls z*         # ls cherche un fichier nommé z* et se plaint : l'erreur vient de ls, pas de bash
+```
+
+Avec `shopt -s failglob`, un motif sans correspondance devient une **erreur de bash** et la commande n'est pas lancée. `shopt -u failglob` revient au comportement normal.
+
+Quand une ligne contient plusieurs motifs, chacun est traité **séparément**. Avec `echo [aeiouy]* *[efi]`, un fichier qui correspond aux deux apparaît **deux fois**, et un motif sans correspondance reste affiché tel quel.
+
+### Les fichiers cachés
+
+`echo *` n'affiche pas `.bashrc`. Pour voir les cachés, écris le point : `echo .*`. L'option `dotglob` (`shopt -s dotglob`) permet à `*` et `?` de prendre aussi le point initial.
+
+### ls ouvre les répertoires
+
+`echo d*` et `ls d*` reçoivent **la même liste**. Mais `ls` affiche le **contenu** des répertoires de cette liste. Pour voir seulement leurs noms, ajoute `-d` : `ls -d d*`.
+
+### L'ordre de tri
+
+Selon la langue, majuscules, minuscules et accents sont mélangés : `a`, `A` et `à` passent avant `B`. En ordre ASCII, toutes les majuscules passent avant les minuscules. Cela agit sur le classement des listes et peut agir sur les ensembles. Pour forcer l'ordre ASCII dans le shell courant :
+
+```bash
+LC_COLLATE=C
+```
+
+Pour le rendre permanent, on place cette ligne dans un fichier de configuration de bash, par exemple `~/.bashrc`. **Précision :** depuis bash 5.0, les plages comme `[a-z]` suivent déjà l'ordre ASCII par défaut (option `globasciiranges`).
+
+### Développer un motif au clavier
+
+Curseur à la fin du motif, **Ctrl-X puis `*`** (commande d'édition `glob-expand-word`) remplace le motif par sa liste, encore modifiable. **Ctrl-X puis `g`** (`glob-list-expansions`) affiche seulement la liste. La commande interne `bind` sert à changer ces raccourcis.
+
+<Retenir type="attention">
+Avant un `rm` avec un motif, teste-le avec `echo` ou `ls -d`, ou utilise `rm -i`. Un espace en trop change tout : `rm *.txt` vise les fichiers `.txt`, `rm * .txt` vise **tous** les fichiers non cachés.
+</Retenir>
+
+<Verifie question="Un répertoire est vide. Que font echo *.txt et ls *.txt ?">
+`echo *.txt` affiche `*.txt`. `ls *.txt` affiche une erreur : `ls` a reçu le nom `*.txt` et ce fichier n'existe pas.
+</Verifie>
+
+## Les accolades
+
+Les accolades **ne dépendent ni des fichiers ni des utilisateurs existants** : bash fabrique des mots. Il faut une **virgule** ou, dans certains cas, `..` à l'intérieur. Sinon rien ne change : `echo {a}` affiche `{a}`.
+
+### Les listes
+
+La forme générale est `X{m1,m2,…,mn}Y`, remplacée par `Xm1Y Xm2Y … XmnY`. X et Y peuvent être des motifs, et un élément peut être **vide**.
+
+| Écriture | Résultat |
+|---|---|
+| `{truc,bidule}.txt` | `truc.txt bidule.txt` |
+| `{tr*,bidule}.txt` | `trac.txt truculent.txt bidule.txt` (si `trac.txt` et `truculent.txt` existent) |
+| `fic{1,2,3}.txt` | `fic1.txt fic2.txt fic3.txt`, même s'ils n'existent pas |
+| `pre{,_old}` | `pre pre_old` |
+
+L'ordre des éléments est **conservé**. Donc la liste obtenue n'est plus forcément triée, et ses noms ne sont plus forcément ceux de fichiers existants. Ne mets pas d'espace après la virgule : il couperait le mot.
+
+### Les exemples du cours
+
+Les fichiers non cachés de `/bin` et de `/usr/bin`, de trois façons :
+
+```bash
+{/usr/,/}bin/*
+/{usr/,}bin/*
+{/usr,}/bin/*
+```
+
+Les fichiers en `.c`, `.c++` ou `.java` du répertoire `Public` de bob et de toto :
+
+```bash
+~{bob,toto}/Public/*.{c,c++,java}
+~{bob,toto}/Public/*.{c{,++},java}     # c{,++} donne c et c++
+```
+
+Pour des fichiers en `.cxx`, on écrirait `*.{c,cxx,java}` ou `*.{c{,xx},java}`.
+
+### Les séquences
+
+`{c1..c2}` donne tous les caractères de c1 à c2, eux compris. Cela marche aussi avec des nombres.
+
+| Écriture | Résultat |
+|---|---|
+| `{a..e}` | `a b c d e` |
+| `{e..a}` | `e d c b a` |
+| `{1..5}` | `1 2 3 4 5` |
+| `{a..e,fic}*` | `a..e* fic*` : il y a une **virgule**, donc pas de séquence |
+| `{{a..e},fic}*` | `a* b* c* d* e* fic*` : la séquence a ses propres accolades |
+
+Dans les deux derniers cas, les mots obtenus sont des motifs, ensuite soumis à l'expansion des chemins.
+
+<Terminal
+  bash
+  titre="Fabriquer des mots"
+  intro="Les accolades créent des mots, que les fichiers existent ou non."
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { 'trac.txt': 't\n', 'truculent.txt': 't\n' } } }}
+  suggestions={['echo {truc,bidule}.txt', 'echo {tr*,bidule}.txt', 'echo {a..e} {e..a} {1..5}', 'echo {a..e,fic}', 'echo {{a..e},fic}', 'echo {a..c}{1,2} {a}', 'mkdir -p projet/{src,doc,test}', 'ls projet', 'echo ~{root,eleve}']}
+/>
+
+<Verifie question="Dans un répertoire vide, qu'affichent echo fic[12].txt et echo fic{1,2}.txt ?">
+`fic[12].txt` pour le premier : c'est un motif sans correspondance, il reste inchangé. `fic1.txt fic2.txt` pour le second : les accolades ne regardent pas les fichiers.
+</Verifie>
+
+## Apostrophes et guillemets
+
+Le backslash protège un caractère à la fois. Pour protéger une **chaîne entière**, il y a les apostrophes `'…'` et les guillemets `"…"`. Ils vont **par paires** et se placent n'importe où, même au milieu d'un mot.
+
+### Les apostrophes protègent tout
+
+Entre deux apostrophes, **aucun** caractère spécial n'est interprété : ni `$`, ni `*`, ni `!`, ni le backslash, ni les blancs, ni les retours à la ligne.
+
+```bash
+ls -l *fic?.txt       # bash remplace le motif par la liste des fichiers
+ls -l '*fic?.txt'     # ls reçoit le nom *fic?.txt, tel quel
+ls -l \*fic\?.txt     # même chose avec des backslashs, moins lisible
+```
+
+Entre deux apostrophes, on ne peut **pas** mettre d'apostrophe, même avec un backslash devant, puisqu'il n'est plus spécial :
+
+```bash
+ls 'c\'est un fichier'     # erreur : la 3e apostrophe ouvre une chaîne jamais fermée
+```
+
+Dans le terminal, bash affiche alors l'invite `>` et attend la fin de la chaîne (Ctrl-C pour sortir). Écritures correctes : `"c'est"`, `c\'est` ou `'c'\''est'`.
+
+### Les guillemets laissent passer trois caractères
+
+Les guillemets protègent comme les apostrophes, **sauf** trois caractères qui restent actifs :
+
+- `$` : `"$V"`, `"$(pwd)"`, `"$((2+3))"` ;
+- l'apostrophe inversée `` ` `` : substitution de commande ;
+- `!` : l'historique, en mode interactif seulement.
+
+Entre guillemets, le backslash ne protège que `"`, `\`, `$`, `` ` `` et le retour à la ligne. Devant tout autre caractère, il **reste affiché**.
+
+```bash
+V=valeur
+echo "$V \$V \" \\ \a \* * ~ '$V'"
+# affiche : valeur $V " \ \a \* * ~ 'valeur'
+```
+
+Les apostrophes sont protégées entre guillemets, et inversement : ci-dessus, `'$V'` ne protège plus rien, car ses apostrophes sont de simples caractères.
+
+**Précision sur `!`.** `"!!"` est remplacé par la commande précédente, même entre guillemets. Pour afficher `!!`, utilise les apostrophes : `echo 'Bravo !!'`. Hors guillemets, `!` suivi d'un espace en tête de commande est l'opérateur d'inversion (not) : `! cmd` inverse le résultat de `cmd`.
+
+Les commandes de la question 3 du TP montrent toute la différence :
+
+| Commande | `*` | `$PATH` | `!!` |
+|---|---|---|---|
+| `echo --- * --- $PATH --- !!` | développé | remplacé | remplacé |
+| `echo --- \* --- \$PATH --- \!!` | littéral | littéral | littéral |
+| `echo '--- * --- $PATH --- !!'` | littéral | littéral | littéral |
+| `echo "--- * --- $PATH --- !!"` | littéral | **remplacé** | **remplacé** |
+| `echo "--- * --- \$PATH ---" \!!` | littéral | littéral | littéral |
+
+### Mélanger les protections
+
+Ces cinq lignes sont équivalentes. `ls` reçoit un seul nom, `un nom bizarre*` :
+
+```bash
+ls -l un\ nom\ bizarre\*
+ls -l 'un nom bizarre*'
+ls -l "un nom bizarre*"
+ls -l un' 'nom\ bizarre\*
+ls -l 'un n'o"m bizarre*"
+```
+
+### Le tableau à connaître
+
+| Élément | `\` devant | `'…'` | `"…"` |
+|---|---|---|---|
+| blancs, `*` `?` `[ ]`, `~`, `{ }` | protégé | protégés | protégés |
+| `$V`, `$(cmd)`, `$((…))` | protégé | protégés | **actifs** |
+| apostrophe inversée | protégée | protégée | **active** |
+| `!!` (interactif) | protégé | protégé | **actif** |
+| backslash | protégé (`\\`) | normal, affiché | protège seulement `"`, `\`, `$`, `` ` ``, retour à la ligne |
+| apostrophe | protégée (`\'`) | **impossible** | normale |
+| guillemet | protégé (`\"`) | normal | protégé avec `\"` |
+
+<Terminal
+  bash
+  titre="Trois protections"
+  intro="Compare les sorties : qu'est-ce qui est resté actif ?"
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { 'monfic1.txt': '1\n', 'monfic2.txt': '2\n', '*fic?.txt': 'nom piège\n', 'un nom bizarre*': 'bizarre\n' } } }}
+  suggestions={['V=valeur', 'echo $V \'$V\' "$V" \\$V', 'ls -1 *fic?.txt', "ls -1 '*fic?.txt'", 'cat \'un n\'o"m bizarre*"', 'echo "c\'est" c\\\'est \'dit "oui"\'', 'echo "$V \\$V \\" \\\\ \\a \\* * ~ \'$V\'"', 'echo "Je suis dans $(pwd)"', "echo 'Bravo !!'"]}
+/>
+
+<Retenir>
+Pour protéger une chaîne, utilise **de préférence les apostrophes**. Garde les guillemets pour les cas où bash doit quand même traiter `$`, l'apostrophe inversée ou `!`.
+</Retenir>
+
+<Verifie question="Avec V=bonjour, qu'affichent echo '$V', echo &quot;$V&quot; et echo \$V ?">
+`$V`, puis `bonjour`, puis `$V`. Entre apostrophes et après un backslash, le dollar est protégé ; entre guillemets, il reste actif.
+</Verifie>
+
+<Verifie question="Question 4 du TP : comment afficher, avec les trois protections, le texte ~ C'est * bon * pour tout ? \&quot; \' !!! * ~ $PATH &quot; ' ??">
+Une solution parmi d'autres :
+
+```bash
+echo '~ C'\''est * bon * pour tout ? \" \'\'' !!! * ~ $PATH " '"' ??"
+```
+
+Les apostrophes protègent presque tout. Chaque apostrophe du texte est ajoutée hors de la chaîne, avec `\'`, et la dernière est placée entre guillemets.
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+Avant de lancer une commande, bash **découpe** la ligne en mots puis la **transforme**. La commande ne reçoit que le résultat : elle ne voit ni les `*`, ni les `~`, ni les protections.
+
+## Le découpage
+
+Les **méta-caractères** séparent les mots : blancs (espace, tabulation), `|`, `&`, `;`, `(`, `)`, `<`, `>`. Les blancs n'ont que ce rôle. `;` sépare aussi les commandes. La variable `IFS` (espace, tabulation, retour à la ligne) sert à redécouper le résultat des substitutions.
+
+```bash
+cp un fichier.txt fic      # 3 arguments : faux
+cp un\ fichier.txt fic     # 2 arguments : juste
+```
+
+## L'ordre des expansions
+
+1. accolades ; 2. tilde ; 3. variables ; 4. substitution de commandes ; 5. calculs ; 6. décomposition en mots ; 7. chemins de fichiers (motifs).
+
+`~{root,toto}` donne `/root /home/toto` : les accolades passent avant le tilde.
+
+## Le tilde en bref
+
+| Écriture | Devient |
+|---|---|
+| `~`, `~/tp` | `$HOME`, `$HOME/tp` |
+| `~bob/fic` | `/home/bob/fic` (bob existe) |
+| `~titi/fic` | inchangé (titi n'existe pas) |
+| `~b\ob/fic` | `~bob/fic` : caractère protégé, pas d'expansion |
+| `a=~/x`, `b=/opt:~/bin` | développé après `=` et après `:` |
+
+## Les motifs
+
+| Motif | Sens |
+|---|---|
+| `*` | toute suite de caractères, même vide |
+| `?` | exactement un caractère |
+| `[abc]`, `[a-e]` | un caractère de l'ensemble |
+| `[^abc]` ou `[!abc]` | un caractère hors de l'ensemble |
+
+- Jamais de `/` ; `*` et `?` ne prennent pas le **point initial** (sauf option `dotglob`). Pour les cachés : `.*`.
+- Entre crochets : `-` au début ou à la fin et `]` en premier sont littéraux ; `*`, `?`, `[` aussi. Les blancs ne sont pas protégés.
+- Liste **triée** (`LC_COLLATE=C` pour l'ordre ASCII). Aucune correspondance : motif **inchangé**, erreur seulement avec `shopt -s failglob`.
+- `ls d*` montre le contenu des répertoires, `ls -d d*` leurs noms.
+
+| Besoin | Motif |
+|---|---|
+| commence par a ou A | `[aA]*` |
+| finit par `.pid` | `*.pid` |
+| 2e caractère = lettre, finit par `.adb` ou `.ads` | `?[a-zA-Z]*.ad[bs]` |
+| contient une étoile | `*[*]*`, `*\**`, `*'*'*`, `*"*"*` |
+| fichiers cachés des utilisateurs | `/home/*/.*` |
+
+`*[^a]*` veut dire « contient au moins un caractère autre que a », pas « sans a ».
+
+## Les listes entre accolades
+
+Elles fabriquent des mots **sans regarder les fichiers** et gardent l'ordre. Il faut une virgule ou `..`.
+
+| Écriture | Résultat |
+|---|---|
+| `fic{1,2}.txt` | `fic1.txt fic2.txt` |
+| `pre{,_old}` | `pre pre_old` |
+| `{a..e}`, `{e..a}` | `a b c d e`, `e d c b a` |
+| `{a..e,fic}*` | `a..e* fic*` (virgule : pas de séquence) |
+| `{{a..e},fic}*` | `a* b* c* d* e* fic*` |
+| `/{usr/,}bin/*` | `/usr/bin/* /bin/*` |
+
+## Les protections
+
+| Protection | Effet |
+|---|---|
+| `\c` | protège **un** caractère |
+| `'…'` | protège **tout** ; pas d'apostrophe à l'intérieur, même avec `\` |
+| `"…"` | protège tout **sauf** `$`, l'apostrophe inversée et `!` (historique) |
+
+Entre guillemets, `\` ne protège que `"`, `\`, `$`, l'apostrophe inversée et le retour à la ligne ; sinon il reste affiché.
+
+```bash
+V=valeur
+echo $V '$V' "$V" \$V      # valeur $V valeur $V
+echo "c'est" c\'est 'c'\''est'
+ls -l un' 'nom\ bizarre\*  # un seul nom : un nom bizarre*
+```
+
+**Règle** : préfère les apostrophes ; les guillemets seulement si bash doit traiter `$`, l'apostrophe inversée ou `!`.
+
+</Resume>

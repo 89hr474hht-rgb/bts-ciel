@@ -19,15 +19,20 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 |---|---|
 | Devoir / contrôle / info / rappel ajouté à la main | `src/data/manuel.yaml` |
 | Cours (chapitre) | `src/content/cours/<prof>-<NN>-<sujet>.mdx` + quiz `src/content/quiz/<même nom>.yaml` |
-| TP (original ou mis à jour) | `src/content/tp/tpN-<sujet>.md` |
+| TP (original ou mis à jour) | `src/content/tp/tpN-<sujet>.md` (De Cecco) ou `<prof>-tpN-<sujet>.mdx` |
 | Compte rendu | `src/content/comptes-rendus/<...>.md` |
 | Ce qu'un prof a dit (hors Pronote) | `src/content/notes-profs/<date>-<sujet>.md` |
 | Fichiers joints (PDF, docx, pkt, zip…) | `public/fichiers/<section>/` puis référencés dans `fichiers:` |
 
-- TP : un dossier par TP `public/fichiers/tp/TPn/` (sujet PDF + `www/`). Les `TPn.zip` sont
-  générés par `scripts/zip-tp.mjs` à chaque build : ne pas les committer. Toujours retirer le nom de l'élève des fichiers (ex. `pied.php`).
+- TP : un dossier par TP `public/fichiers/tp/TPn/` (De Cecco) ou `public/fichiers/tp/<prof>/TPn/` (autres profs).
+  Les numéros sont propres à chaque prof. Sujet manquant : `absent: true` (carte « Document absent », sans page).
+  Les `TPn.zip` sont générés par `scripts/zip-tp.mjs` à chaque build : ne pas les committer. Toujours retirer le nom de l'élève des fichiers (ex. `pied.php`).
 - Les modèles de frontmatter sont dans chaque dossier : `_modele.md` (ignorés par le site).
 - Fichiers : `chemin` est relatif à `public/fichiers/` (ex. `tp/tp4-vlan-original.pdf`).
+- **Toujours mettre les documents originaux du prof** quand ils existent (cours et TP, tous les profs), en plus des
+  versions refaites : `origine: prof` ou `origine: refait` sur chaque fichier (affichés en deux groupes).
+  Les PDF refaits viennent de ~/Desktop/<PROF> : les relire avant publication (pas de « ton compte rendu », de prénom
+  d'élève, de réglage perso) ; sinon en refaire une version neutre à partir du `.md`.
 - TP mis à jour : garder l'original dans `fichiers:` et ajouter la nouvelle version ;
   mettre `version:` (ex. `"v2 — corrigée"`). Ne pas supprimer l'original.
 - Matières : la liste (nom affiché, couleur Radix, alias Pronote) est dans `MATIERES` de
@@ -50,7 +55,8 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   titres `##` du complet donnent les ancres du sommaire et des conseils du quiz).
 - Composants disponibles sans import (props documentées en tête de chaque fichier de
   `src/components/cours/`) : `<Retenir>`, `<Verifie question="…">réponse</Verifie>`,
-  `<Terminal>` (shell simulé : `fs`, `sorties`, `suggestions`), `<Apercu>` (HTML/CSS/JS en direct,
+  `<Terminal>` (shell simulé : `fs`, `sorties`, `suggestions` ; avec `bash`, vrai mini-bash de
+  `src/lib/shell.ts` : droits, comptes, tubes, scripts), `<Script>` (éditeur de script bash), `<Apercu>` (HTML/CSS/JS en direct,
   `dossier` = base des chemins, ex. `tp/TP1/www`), `<Regex>` (testeur de regex),
   `<Requete>` (simulateur GET/POST/AJAX, `logins` pour simuler login.php).
 - `tp: [N]` dans le frontmatter = TP liés : affichés en haut du cours, et le TP renvoie au cours.

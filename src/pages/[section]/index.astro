@@ -1,5 +1,5 @@
 ---
-import { Search, FileText, Archive, Inbox, Download, Lightbulb, ChevronDown, BookOpenText, Target } from '@lucide/astro';
+import { Search, FileText, FileX, Archive, Inbox, Download, Lightbulb, ChevronDown, BookOpenText, Target } from '@lucide/astro';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProfIcone from '../../components/ProfIcone.astro';
@@ -13,7 +13,7 @@ export function getStaticPaths() {
 const section = Astro.params.section as SectionKey;
 const infos = SECTIONS[section];
 const estTp = section === 'tp';
-const liste = await entrees(section);
+const liste = await entrees(section, true);
 const estCours = section === 'cours';
 if (estTp) liste.sort((a, b) => (a.data.numero ?? 999) - (b.data.numero ?? 999));
 if (estCours) liste.sort((a, b) => a.data.chapitre - b.data.chapitre);
@@ -40,9 +40,9 @@ const rang = (cle: string) => {
 };
 const sections = [...groupes.values()].sort((a, b) => rang(a.cle) - rang(b.cle));
 
-const sujet = (e: any) => e.data.fichiers.find((f: any) => extension(f.chemin) === 'pdf');
+const sujets = (e: any) => e.data.fichiers.filter((f: any) => f.origine !== 'refait' && extension(f.chemin) === 'pdf');
 const archive = (e: any) => e.data.fichiers.find((f: any) => extension(f.chemin) === 'zip');
-const total = liste.length;
+const total = liste.filter((e) => !e.data.absent).length;
 const avecQuiz = new Set((await getCollection('quiz')).map((q: any) => q.data.cours));
 ---
 
@@ -104,7 +104,7 @@ const avecQuiz = new Set((await getCollection('quiz')).map((q: any) => q.data.co
                 <h2>{g.titre}</h2>
                 <p>{g.sous}</p>
               </div>
-              <span class="mono prof-count">{String(g.items.length).padStart(2, '0')}</span>
+              <span class="mono prof-count">{String(g.items.filter((e) => !e.data.absent).length).padStart(2, '0')}</span>
             </div>
             {g.ressources && g.ressources.length > 0 && (
               <div class="prof-ress">
@@ -116,7 +116,7 @@ const avecQuiz = new Set((await getCollection('quiz')).map((q: any) => q.data.co
             <div class="cards">
               {g.items.map((e, i) => (
                 <article
-                  class="tile card tile-link reveal"
+                  class:list={['tile card reveal', e.data.absent ? 'absent' : 'tile-link']}
                   style={`--i:${3 + gi * 2 + i}`}
                   data-g={g.cle}
                   data-texte={[e.data.titre, g.titre, g.sous, matiere(e.data.matiere).nom, e.data.resume, ...e.data.tags, e.data.numero && `tp${e.data.numero}`, estCours && `chapitre ${e.data.chapitre}`].filter(Boolean).join(' ').toLowerCase()}
@@ -124,6 +124,7 @@ const avecQuiz = new Set((await getCollection('quiz')).map((q: any) => q.data.co
                   {numero(e) != null ? (
                     <div class="tp-top">
                       <span class="tp-num">{String(numero(e)).padStart(2, '0')}</span>
+                      {e.data.absent && <FileX size={20} stroke-width={1.7} />}
                       {estTp && e.data.version && e.data.version !== 'original' && <span class="tag">{e.data.version}</span>}
                       {estCours && <span class="tags">{e.data.tp.map((n: number) => <span class="tag mono">TP{n}</span>)}{e.data.duree && <span class="tag mono">{e.data.duree}</span>}</span>}
                     </div>
@@ -131,23 +132,25 @@ const avecQuiz = new Set((await getCollection('quiz')).map((q: any) => q.data.co
                     <span class="subj">{matiere(e.data.matiere).nom}</span>
                   )}
                   <h3>
-                    <a class="stretch" href={lienEntree(section, e.id)}>
-                      {estTp ? e.data.titre.replace(/^TP\s*\d+\s*[—–-]\s*/, '') : e.data.titre}
-                    </a>
+                    {e.data.absent ? e.data.titre.replace(/^TP\s*\d+\s*[—–-]\s*/, '') : (
+                      <a class="stretch" href={lienEntree(section, e.id)}>
+                        {estTp ? e.data.titre.replace(/^TP\s*\d+\s*[—–-]\s*/, '') : e.data.titre}
+                      </a>
+                    )}
                   </h3>
                   {e.data.resume && <p class="desc">{e.data.resume}</p>}
                   <div class="card-foot">
-                    {!estCours && <span>{fmt(e.data.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
+                    {!estCours && !e.data.absent && <span>{fmt(e.data.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
                     {estTp ? (
                       <div class="actions">
-                        {sujet(e) && (
-                          <a class="btn btn-ghost btn-sm" href={fichierUrl(sujet(e).chemin)} download data-astro-reload title={sujet(e).nom}>
+                        {sujets(e).length === 1 && (
+                          <a class="btn btn-ghost btn-sm" href={fichierUrl(sujets(e)[0].chemin)} download data-astro-reload title={sujets(e)[0].nom}>
                             <FileText size={14} stroke-width={2} />Sujet
                           </a>
                         )}
                         {archive(e) && (
                           <a class="btn btn-ghost btn-sm" href={fichierUrl(archive(e).chemin)} download data-astro-reload title={archive(e).nom}>
-                            <Archive size={14} stroke-width={2} />Fichiers
+                            <Archive size={14} stroke-width={2} />{sujets(e).length > 1 ? `${sujets(e).length} PDF + fichiers` : 'Fichiers'}
                           </a>
                         )}
                       </div>

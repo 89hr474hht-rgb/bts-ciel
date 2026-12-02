@@ -1,0 +1,342 @@
+# Quiz du cours « Scripts bash : bases, variables et fonctions » (leroy-06-scripts-bases)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des commandes à écrire
+cours: leroy-06-scripts-bases
+
+themes:
+  ecrire: { titre: Écrire un script, ancre: écrire-un-script }
+  lancer: { titre: Lancer un script, ancre: lancer-un-script }
+  variables: { titre: Les variables et les guillemets, ancre: les-variables-et-les-guillemets }
+  environnement: { titre: L'environnement, ancre: lenvironnement }
+  bibliotheques: { titre: Les bibliothèques, ancre: les-bibliothèques }
+  fonctions: { titre: Les fonctions, ancre: les-fonctions }
+  parametres: { titre: Les paramètres et le calcul, ancre: les-paramètres-et-le-calcul }
+  lecture: { titre: Le clavier et les fichiers, ancre: lire-le-clavier-et-écrire-un-fichier }
+
+quiz:
+  - id: q-shebang
+    type: qcm
+    theme: ecrire
+    question: "Quelle première ligne de script est correcte ?"
+    choix:
+      - "#/usr/bin/bash"
+      - "!#/usr/bin/bash"
+      - "#!/usr/bin/bash"
+      - "# !/usr/bin/bash"
+    reponse: 2
+    explication: "Le shebang commence par # puis !, collés, suivis du chemin du programme. Sans le !, ce n'est qu'un commentaire."
+
+  - id: q-fins-ligne
+    type: qcm
+    theme: ecrire
+    question: "Pourquoi un script écrit sous Windows peut-il échouer sous Linux ?"
+    choix:
+      - "Windows ajoute un caractère invisible à la fin de chaque ligne"
+      - "Windows supprime le shebang à l'enregistrement"
+      - "Bash refuse les fichiers qui n'ont pas l'extension .sh"
+      - "Windows remplace les espaces par des tabulations"
+    reponse: 0
+    explication: "Les fins de ligne Windows contiennent un \\r de plus, que Bash prend pour un morceau de la commande. Il faut des fins de ligne au format Unix."
+
+  - id: q-droit-x
+    type: qcm
+    theme: lancer
+    question: "Quelle forme de lancement exige le droit x sur script1.sh ?"
+    choix:
+      - "bash script1.sh"
+      - "source script1.sh"
+      - ". script1.sh"
+      - "./script1.sh"
+    reponse: 3
+    explication: "./script1.sh demande au système de lancer le fichier lui-même : il faut le droit x. Les trois autres se contentent de lire le fichier."
+
+  - id: q-point-slash
+    type: qcm
+    theme: lancer
+    question: "Pourquoi écrit-on ./script1.sh et pas seulement script1.sh ?"
+    choix:
+      - "Parce que ./ donne le droit d'exécution au fichier"
+      - "Parce qu'un nom sans / est cherché dans le PATH, qui ne contient pas le dossier courant"
+      - "Parce que ./ exécute le script dans la console elle-même"
+      - "Parce que l'extension .sh l'impose"
+    reponse: 1
+    explication: "Avec un /, Bash comprend que c'est un chemin et y va directement. Sans /, il ne regarde que les dossiers du PATH."
+
+  - id: q-declaration
+    type: qcm
+    theme: variables
+    question: "Quelle ligne range correctement le texte Mon TP dans la variable titre ?"
+    choix:
+      - 'titre = "Mon TP"'
+      - '$titre="Mon TP"'
+      - "titre=Mon TP"
+      - 'titre="Mon TP"'
+    reponse: 3
+    explication: "Pas d'espace autour du =, pas de $ à la création, et des guillemets parce que la valeur contient un espace."
+
+  - id: q-apostrophes
+    type: qcm
+    theme: variables
+    question: "On a x=toto. Qu'affiche cette commande ?"
+    code: "echo 'Bonjour $x'"
+    choix:
+      - "Bonjour $x"
+      - "Bonjour toto"
+      - "Bonjour"
+      - "Une erreur : commande introuvable"
+    reponse: 0
+    explication: "Les apostrophes protègent tout, y compris le $. Avec des guillemets doubles, on obtiendrait Bonjour toto."
+
+  - id: q-env
+    type: qcm
+    theme: environnement
+    question: "On tape MonNom=toto dans la console. Que faut-il faire pour que les processus fils reçoivent cette variable ?"
+    choix:
+      - "Rien, ils la reçoivent déjà"
+      - "export MonNom"
+      - "env MonNom"
+      - "local MonNom"
+    reponse: 1
+    explication: "Sans export, la variable reste personnelle à la console. export la place dans l'environnement, dont les fils reçoivent une copie."
+
+  - id: q-biblio
+    type: qcm
+    theme: bibliotheques
+    question: "Comment charger une bibliothèque de fonctions dans un script ?"
+    choix:
+      - "bash outils.sh"
+      - "./outils.sh"
+      - ". outils.sh"
+      - "export outils.sh"
+    reponse: 2
+    explication: "Seul source (ou le point) exécute le fichier dans le bash du script : les fonctions y sont alors connues. Les autres les créent dans un bash fils, qui disparaît."
+
+  - id: q-appel-fonction
+    type: qcm
+    theme: fonctions
+    question: "Comment appeler la fonction addition avec les valeurs 3 et 4 ?"
+    choix:
+      - "addition(3, 4)"
+      - "addition 3 4"
+      - "addition() 3 4"
+      - "$addition 3 4"
+    reponse: 1
+    explication: "On écrit le nom, sans parenthèses, puis les arguments séparés par des espaces. Dans la fonction, ce sont ${1} et ${2}."
+
+  - id: q-read-deux
+    type: qcm
+    theme: lecture
+    question: "On tape 1 2 3 4 en réponse à read a b. Que valent a et b ?"
+    choix:
+      - "a=1 et b=2, le reste est perdu"
+      - "a=1 2 et b=3 4"
+      - "a=1 2 3 et b=4"
+      - "a=1 et b=2 3 4"
+    reponse: 3
+    explication: "Les mots sont distribués un par un, et la dernière variable reçoit tout le reste de la ligne."
+
+test:
+  - id: t-espace-apres
+    type: qcm
+    theme: variables
+    question: "Que se passe-t-il avec cette ligne ?"
+    code: "ville= Paris"
+    choix:
+      - "ville vaut Paris, l'espace est ignoré"
+      - "Erreur : ville, commande introuvable"
+      - "Erreur : Paris, commande introuvable"
+      - "ville vaut un espace suivi de Paris"
+    reponse: 2
+    explication: "Bash coupe sur l'espace. Il comprend : lancer la commande Paris avec une variable ville vide. Avec l'espace avant le =, c'est ville qui serait prise pour une commande."
+
+  - id: t-accolades
+    type: qcm
+    theme: variables
+    question: "Qu'affichent ces deux lignes ?"
+    code: |-
+      n=5
+      echo "$n0 ${n}0"
+    choix:
+      - "50 50, car les deux écritures sont équivalentes"
+      - "Un espace puis 50"
+      - "$n0 50"
+      - "50 puis un espace"
+    reponse: 1
+    explication: "$n0 lit une variable nommée n0, qui n'existe pas : rien. ${n}0 lit n puis ajoute un 0 : 50."
+
+  - id: t-fils-source
+    type: qcm
+    theme: environnement
+    question: "Le script s.sh, exécutable, contient la ligne n=$(( n + 1 )). Qu'affiche la dernière commande ?"
+    code: |-
+      n=1
+      export n
+      bash s.sh
+      ./s.sh
+      . s.sh
+      echo $n
+    choix: ["2", "1", "3", "4"]
+    reponse: 0
+    explication: "Les deux premiers lancements modifient la copie d'un bash fils, qui disparaît. Seul . s.sh s'exécute dans la console : n passe de 1 à 2."
+
+  - id: t-path
+    type: qcm
+    theme: bibliotheques
+    question: "Un script contient la ligne ci-dessous, puis ls. Que se passe-t-il ?"
+    code: "PATH=~/TP"
+    choix:
+      - "Tout fonctionne, ~/TP est ajouté aux dossiers existants"
+      - "ls affiche le contenu de ~/TP"
+      - "Une erreur dès l'affectation, car PATH est protégée"
+      - "ls : commande introuvable, car les autres dossiers du PATH ont été remplacés"
+    reponse: 3
+    explication: "Il manque :$PATH. La ligne remplace toute la liste au lieu de la compléter, donc ls n'est plus trouvée. La bonne forme est PATH=~/TP:$PATH."
+
+  - id: t-portee
+    type: qcm
+    theme: fonctions
+    question: "Qu'affiche ce script ?"
+    code: |-
+      #!/usr/bin/bash
+      x=1
+      y=2
+      f() {
+         local x=10
+         y=20
+         z=30
+      }
+      f
+      echo "$x $y $z"
+    choix:
+      - "10 20 30"
+      - "1 2"
+      - "1 20 30"
+      - "1 20"
+    reponse: 2
+    explication: "x est locale dans f : la globale garde 1. y est globale et f la modifie. z, créée sans local, est globale et existe encore après l'appel."
+
+  - id: t-status-perdu
+    type: qcm
+    theme: fonctions
+    question: "Qu'affiche la dernière ligne ?"
+    code: |-
+      f() { return 7; }
+      f
+      echo "fonction terminée"
+      echo $?
+    choix: ["0", "7", "1", "Rien"]
+    reponse: 0
+    explication: "$? contient le status de la DERNIÈRE commande, ici l'echo, qui a réussi : 0. Il fallait lire $? juste après f, ou le ranger avec code=$?."
+
+  - id: t-nb-arguments
+    type: qcm
+    theme: parametres
+    question: "Le script s.sh contient echo $#. Qu'affiche cet appel ?"
+    code: './s.sh "a b" c "d e f"'
+    choix: ["6", "3", "4", "2"]
+    reponse: 1
+    explication: "Les guillemets gardent chaque texte en un seul argument : « a b », « c » et « d e f », soit 3."
+
+  - id: t-heredoc
+    type: qcm
+    theme: lecture
+    question: "La variable nom vaut alice. Que contient f.txt ?"
+    code: |-
+      cat << 'EOF' > f.txt
+      Bonjour ${nom}
+      EOF
+    choix:
+      - "Bonjour alice"
+      - "Bonjour"
+      - "Bonjour ${nom}, puis la ligne EOF"
+      - "Bonjour ${nom}"
+    reponse: 3
+    explication: "Le délimiteur entre apostrophes bloque tous les remplacements : le texte est recopié tel quel. La ligne EOF marque la fin et n'est pas écrite."
+
+  - id: t-chmod
+    type: saisie
+    theme: lancer
+    question: "Écris la commande qui ajoute le droit d'exécution au script TP/save.sh, sans toucher aux autres droits (forme symbolique, pour tout le monde)."
+    placeholder: "chmod …"
+    casse: true
+    reponses:
+      - "chmod +x TP/save.sh"
+      - "chmod a+x TP/save.sh"
+      - "chmod ugo+x TP/save.sh"
+      - "chmod +x ./TP/save.sh"
+      - "chmod a+x ./TP/save.sh"
+    solution: "chmod +x TP/save.sh"
+    explication: "Le droit x n'est indispensable que pour la forme TP/save.sh. bash TP/save.sh et . TP/save.sh n'en ont pas besoin."
+
+  - id: t-debug
+    type: saisie
+    theme: lancer
+    question: "Écris la commande qui exécute essai.sh (dans le dossier courant) en affichant chaque commande après le remplacement des variables."
+    placeholder: "bash …"
+    casse: true
+    reponses:
+      - "bash -x essai.sh"
+      - "bash -x ./essai.sh"
+      - "/usr/bin/bash -x essai.sh"
+      - "/bin/bash -x essai.sh"
+      - "bash -o xtrace essai.sh"
+    solution: "bash -x essai.sh"
+    explication: "Avec -x, Bash affiche chaque commande précédée d'un +, telle qu'il l'exécute vraiment. C'est l'outil de débogage des scripts."
+
+  - id: t-source
+    type: saisie
+    theme: bibliotheques
+    question: "Le dossier courant contient outils.sh. Écris la commande qui charge ses fonctions dans la console."
+    placeholder: "commande"
+    casse: true
+    reponses:
+      - ". outils.sh"
+      - "source outils.sh"
+      - ". ./outils.sh"
+      - "source ./outils.sh"
+    solution: ". outils.sh"
+    explication: "Le point (ou source) exécute le fichier dans la console : les fonctions y restent. bash outils.sh les créerait dans un bash fils."
+
+  - id: t-return
+    type: saisie
+    theme: fonctions
+    question: "Une fonction se termine par return 520. Quel nombre lit-on avec $? juste après l'appel ?"
+    placeholder: "nombre"
+    reponses: ["8"]
+    solution: "8"
+    explication: "Le code de retour tient entre 0 et 255 : on retire 256 autant de fois que nécessaire. 520 − 2 × 256 = 8."
+
+  - id: t-nombre-args
+    type: saisie
+    theme: parametres
+    question: "Quelle variable spéciale contient le nombre d'arguments reçus par un script ?"
+    placeholder: "$…"
+    reponses: ["$#", "${#}"]
+    solution: "$#"
+    explication: "$# est le nombre d'arguments, $0 le nom du script, ${1} le premier argument et $? le status de la dernière commande."
+
+  - id: t-reste
+    type: saisie
+    theme: parametres
+    question: "Les variables a et b contiennent deux entiers. Écris la commande echo qui affiche le reste de la division de a par b."
+    placeholder: "echo …"
+    casse: true
+    reponses:
+      - "echo $(( a % b ))"
+      - "echo $(( $a % $b ))"
+      - "echo $(( ${a} % ${b} ))"
+      - "echo $(( a - (a / b) * b ))"
+      - "echo $(( a - a / b * b ))"
+    motifs:
+      - '^echo\s+"?\$\(\(\s*(a|\$a|\$\{a\})\s*%\s*(b|\$b|\$\{b\})\s*\)\)"?$'
+    solution: "echo $(( a % b ))"
+    explication: "$(( )) est remplacé par le résultat du calcul. % donne le reste et / le quotient entier."
+
+  - id: t-read-trois
+    type: saisie
+    theme: lecture
+    question: "Un script exécute read a b c et on tape 10 20 30 40 50. Que contient c ?"
+    placeholder: "valeur de c"
+    reponses: ["30 40 50", "c=30 40 50"]
+    solution: "30 40 50"
+    explication: "a reçoit 10, b reçoit 20, et la dernière variable reçoit tout le reste de la ligne."

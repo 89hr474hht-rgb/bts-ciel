@@ -1,0 +1,579 @@
+---
+titre: "Scripts bash : décisions, boucles et tableaux"
+matiere: Informatique
+prof: leroy
+chapitre: 7
+date: 2026-11-27
+duree: 35 min
+resume: "Tester une valeur ou un fichier, faire choisir un script avec if et case, répéter avec while, until et for, et ranger plusieurs valeurs dans un tableau."
+objectifs:
+  - Lire le status d'un test et choisir entre les doubles crochets et les doubles parenthèses
+  - Enchaîner des commandes avec && et ||
+  - Écrire une décision avec if, elif, else ou avec case
+  - Répéter un bloc avec while, until et for, puis le contrôler avec break et continue
+  - Créer, parcourir et modifier un tableau indicé ou associatif
+  - Prévoir l'effet des guillemets et de la différence entre @ et *
+tags: [linux, bash, scripts, conditions, boucles, tableaux]
+tp: [5]
+fichiers:
+  - nom: "Fiche du prof : les tableaux (PDF)"
+    chemin: tp/leroy/TP5/Fiche_Bash_Les-tableaux.pdf
+    role: complet
+    origine: prof
+  - nom: "Feuille 3 du TP5 : les décisions (PDF)"
+    chemin: tp/leroy/TP5/TP5-3_Bash_Decisions.pdf
+    origine: prof
+  - nom: "Feuille 4 du TP5 : les boucles (PDF)"
+    chemin: tp/leroy/TP5/TP5-4_Bash_Boucles.pdf
+    origine: prof
+  - nom: Résumé de la page (PDF)
+    chemin: cours/leroy/07-scripts-decisions-boucles-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Cours refait du TP5 (PDF)
+    chemin: cours/leroy/refaits/tp5-cours.pdf
+    origine: refait
+
+---
+
+<Complet>
+
+Au chapitre 6, un script exécutait ses lignes de haut en bas. Ici, il apprend à **choisir** (`if`, `case`), à **répéter** (`while`, `until`, `for`) et à **ranger plusieurs valeurs** dans une seule variable (les tableaux). Ce chapitre est écrit à partir des feuilles 3 et 4 du TP5 et de la fiche « Les tableaux ».
+
+## Le status et les tests
+
+En bash, un test n'est pas un calcul de vrai ou faux : c'est une **commande qui renvoie un status**, lisible dans `$?`.
+
+| Status | Sens |
+|---|---|
+| **0** | vrai, ou commande réussie |
+| **autre valeur** (1 à 255) | faux, ou commande échouée |
+
+C'est l'inverse du C++, où 0 veut dire faux. Autre piège : `$?` ne concerne que la **dernière** commande. Lis-le **tout de suite**, car la commande suivante le remplace (même un simple `echo`).
+
+### Textes et fichiers : les doubles crochets
+
+`[[ ]]` teste des **textes** et des **fichiers**. Il faut un **espace** après `[[`, avant `]]` et autour de l'opérateur.
+
+| Test | Vrai si… |
+|---|---|
+| `[[ "$a" == "$b" ]]` / `!=` | les textes sont égaux / différents |
+| `[[ -z "$a" ]]` | le texte est **vide** (z comme zéro) |
+| `[[ -n "$a" ]]` | le texte n'est **pas** vide |
+| `[[ -e f ]]` | `f` existe |
+| `[[ -f f ]]` / `[[ -d f ]]` | `f` est un fichier ordinaire / un dossier |
+| `[[ -s f ]]` | `f` existe et n'est pas de taille nulle |
+| `[[ -r f ]]` `-w` `-x` | on a le droit de le lire, l'écrire, l'exécuter |
+
+À l'intérieur, on combine avec `&&` (et), `||` (ou) et `!` (non) : `[[ -f data && ! -s data ]]` est vrai si `data` est un fichier vide. À droite de `==`, un texte **sans guillemets** est un **motif** : `[[ "$f" == *.sh ]]` est vrai pour `s1.sh`, alors que `[[ "$f" == "*.sh" ]]` compare avec les caractères `*.sh` eux-mêmes.
+
+### Nombres : les doubles parenthèses
+
+`(( ))` teste des **nombres** avec `==`, `!=`, `<`, `>`, `<=`, `>=`. Les variables peuvent s'y écrire **sans `$`** : `(( note >= 10 ))`. Si le résultat du calcul est différent de 0, le status est 0 (vrai) ; si le résultat est 0, le status est 1 (faux). Donc `(( 0 ))` est faux.
+
+<Retenir type="attention">
+N'utilise pas `<` et `>` dans `[[ ]]` pour des nombres : ils y comparent dans l'**ordre alphabétique**. `[[ 10 < 9 ]]` est vrai, car `1` vient avant `9`. Pour des nombres : `(( 10 < 9 ))`.
+</Retenir>
+
+### Les crochets simples
+
+`[ ]` est l'ancienne forme, une commande comme une autre. Les nombres s'y comparent avec `-eq`, `-ne`, `-lt`, `-le`, `-gt`, `-ge`, et les variables doivent être **entre guillemets**. Si `x` est vide, `[ $x == Paris ]` devient `[ == Paris ]` : bash affiche une erreur. `[[ $x == Paris ]]` répond simplement « faux ».
+
+<Terminal
+  bash
+  titre="Lire le status d'un test"
+  intro="Annonce 0 ou 1 avant de lancer. Le fichier data existe, vide.txt est vide."
+  cwd="/home/eleve/TP"
+  user="eleve"
+  fs={{ home: { eleve: { TP: { data: 'ip=10\nmasque=24\n', 'vide.txt': '' } } } }}
+  suggestions={['[[ -f data ]] ; echo $?', '[[ -d data ]] ; echo $?', '[[ "abc" == "abd" ]] ; echo $?', '(( 10 > 9 )) ; echo $?', '[[ 10 < 9 ]] ; echo $?', '(( 0 )) ; echo $?', 'nom="" ; [[ -z "$nom" ]] ; echo $?', '[[ -f vide.txt && ! -s vide.txt ]] ; echo $?']}
+/>
+
+<Verifie question="1) Quel status signifie « vrai » ? 2) Quelle forme utiliser pour savoir si n est plus grand que 100 ?">
+1) 0.
+2) `(( n > 100 ))` : ce sont des nombres, donc les doubles parenthèses.
+</Verifie>
+
+## Enchaîner sans if
+
+Pour une décision courte, les opérateurs suffisent.
+
+| Écriture | Effet |
+|---|---|
+| `A && B` | B s'exécute seulement si A a **réussi** (status 0) |
+| `A \|\| B` | B s'exécute seulement si A a **échoué** (status différent de 0) |
+| `A && B \|\| C` | B si A réussit, C sinon |
+
+```bash
+[[ -f data ]] || touch data               # crée data s'il n'existe pas
+(( age >= 18 )) && echo "majeur"
+[[ -d TP ]] && echo "oui" || echo "non"
+```
+
+Précision : `A && B || C` n'est pas tout à fait un « sinon ». Si A réussit mais que **B échoue**, C s'exécute aussi. Avec un `echo` ou une affectation à la place de B, il n'y a pas de risque.
+
+### grep dans un test
+
+`grep "mot" fichier` affiche les lignes qui contiennent le mot. Son status vaut **0** si le mot est trouvé, **1** sinon. On peut aussi écrire `cat fichier | grep "mot"`.
+
+| Motif | Le mot doit être… |
+|---|---|
+| `"mot"` | n'importe où dans la ligne |
+| `"^mot"` | au **début** de la ligne |
+| `"mot$"` | à la **fin** de la ligne |
+
+Deux façons de s'en servir pour décider :
+
+```bash
+# 1) tester le TEXTE affiché par grep : non vide = trouvé
+[[ $(grep "^${param}" data) ]] && OK=0 || OK=1
+
+# 2) lancer grep à part, cacher son affichage et tester son STATUS
+grep "^${param}" data &> /dev/null
+(( $? == 0 )) && echo "déjà présent"
+```
+
+`$(commande)` est remplacé par ce que la commande **affiche**. Dans la forme 1, `[[ texte ]]` est vrai si le texte n'est pas vide ; OK vaut alors 0, comme un status de réussite. Sans `$( )`, `[[ ]]` ne lance aucune commande : `[[ ls data ]]` provoque une **erreur de syntaxe** (« opérateur binaire conditionnel attendu »).
+
+<Retenir type="attention">
+`"^ip"` trouve aussi la ligne `ipv6=1`. Pour un nom exact dans un fichier au format `paramètre=valeur`, ajoute le signe égal au motif : `"^ip="`.
+</Retenir>
+
+<Terminal
+  bash
+  titre="grep, && et ||"
+  intro="data contient ipv6 et masque, mais pas ip."
+  cwd="/home/eleve/TP"
+  user="eleve"
+  fs={{ home: { eleve: { TP: { data: 'ipv6=1\nmasque=24\n' } } } }}
+  suggestions={['grep "masque" data ; echo $?', 'grep "^ip" data ; echo $?', 'grep "^ip=" data ; echo $?', 'grep "24$" data', '[[ $(grep "^masque=" data) ]] && echo trouvé || echo absent', 'grep "^dns=" data &> /dev/null ; echo $?', 'grep "^dns=" data &> /dev/null || echo "pas de dns"', 'true && false || echo "C aussi"']}
+/>
+
+<Verifie question="Que contient OK après [[ -f /etc/passwd ]] && OK=0 || OK=1 ?">
+0 : `/etc/passwd` existe, le test réussit, donc `OK=0` s'exécute. L'affectation réussit aussi, donc `OK=1` est ignoré.
+</Verifie>
+
+## Décider avec if
+
+Quand il y a plusieurs commandes ou plusieurs cas, on utilise `if`. Il exécute son bloc si la **commande** placée après lui renvoie 0.
+
+```bash
+if [[ "$1" == "bonjour" ]]; then
+   echo "Salut"
+elif (( $# > 1 )); then
+   echo "Trop d'arguments"
+else
+   echo "Je n'ai pas compris"
+fi
+```
+
+- `elif` essaie un autre test, `else` couvre **tout le reste**, `fi` ferme. `elif` et `else` sont facultatifs.
+- `then` est obligatoire, sur sa propre ligne ou après un **`;`**.
+- La commande testée peut être n'importe laquelle : `if grep "^eleve:" /etc/passwd &> /dev/null; then`.
+
+### Vérifier une saisie
+
+La vérification des valeurs saisies allonge le code, mais c'est un point **capital** : rien n'oblige l'utilisateur à respecter le nombre de valeurs demandé, volontairement ou non. Un script doit donc **dire précisément ce qu'il attend**, puis contrôler.
+
+| Outil | Ce qu'il compte |
+|---|---|
+| `$#` | les **arguments** du script |
+| `${#v}` | les **caractères** de la variable `v` |
+| `echo $v \| wc -w` | les **mots** de la variable `v` |
+
+Si `v` vaut `bonjour le monde`, `${#v}` donne 16 (espaces compris) et `wc -w` donne 3. Si `v` est vide, les deux donnent 0. Rappel du chapitre 6 : avec `read a b`, la dernière variable reçoit **tout le reste** de la ligne.
+
+En cas d'erreur, on affiche un message, si possible sur la sortie d'erreur (`>&2`), et on quitte avec `exit` et un status différent de 0.
+
+<Script
+  titre="verif.sh"
+  code={`#!/usr/bin/bash\n\nif (( $# != 1 )); then\n   echo "Utilisation : donner exactement 1 nom de fichier" >&2\n   exit 1\nfi\n\nif [[ -d "$1" ]]; then\n   echo "$1 est un dossier"\nelif [[ -f "$1" && -s "$1" ]]; then\n   nb=$(wc -l < "$1")\n   echo "$1 est un fichier de \${nb} lignes"\nelif [[ -f "$1" ]]; then\n   echo "$1 est un fichier vide"\nelse\n   echo "$1 n'existe pas" >&2\n   exit 2\nfi\n`}
+  args="data"
+  fs={{ home: { eleve: { TP: { data: 'ip=10\nmasque=24\n', 'vide.txt': '', docs: {} } } } }}
+/>
+
+À essayer : remplace `data` par `vide.txt`, `docs`, `inconnu`, puis donne deux arguments. L'ordre compte : le **premier test vrai** gagne, les suivants ne sont pas essayés.
+
+<Retenir type="attention">
+Les trois fautes classiques : oublier les espaces (`[[$a == 3]]` donne « commande introuvable »), oublier le `;` avant `then`, oublier le `fi`.
+</Retenir>
+
+<Verifie question="La variable mdp contient abc def. Que donnent ${#mdp} et echo $mdp | wc -w ?">
+7 caractères (l'espace compte) et 2 mots.
+</Verifie>
+
+## Choisir avec case
+
+`case` compare **une même variable** à plusieurs valeurs. On l'utilise souvent pour un **menu**.
+
+```bash
+case ${variable} in
+   motif1)
+      commandes ;;
+   motif2|motif3)
+      commandes ;;
+   *)
+      commandes ;;
+esac
+```
+
+| Élément | Rôle |
+|---|---|
+| `motif)` | un choix possible |
+| `\|` | « ou » entre deux motifs |
+| `''` | la réponse **vide** (touche Entrée seule) |
+| `*)` | **tous les autres cas** : toujours en dernier |
+| `;;` | fin d'un choix |
+| `esac` | fin du `case` (« case » à l'envers) |
+
+Les motifs acceptent les jokers du shell : `[0-9])` pour un chiffre, `*.sh)` pour un nom qui finit par `.sh`. Seul le **premier** motif qui correspond est exécuté. Si `*)` est placé en premier, il attrape tout.
+
+Dans une question du type `[Y/n]`, la lettre **majuscule** est le choix **par défaut** : taper Entrée, `Y` ou `y` donne le même résultat.
+
+<Script
+  titre="menu.sh"
+  code={`#!/usr/bin/bash\n\necho "1) Afficher   2) Compter   q) Quitter"\nread -p "Choix [1] : " choix\n\ncase \${choix} in\n   ''|1)\n      cat data ;;\n   2)\n      wc -l < data ;;\n   q|Q)\n      echo "Au revoir" ;;\n   *)\n      echo "Choix inconnu : \${choix}" >&2\n      exit 1 ;;\nesac\necho "Fin du script"\n`}
+  clavier={['2']}
+  fs={{ home: { eleve: { TP: { data: 'ip=10\nmasque=24\n' } } } }}
+/>
+
+À essayer : réponds par une ligne vide, puis par `z`. « Fin du script » s'affiche-t-il encore ? Déplace ensuite `*)` en tête et relance.
+
+<Verifie question="Quand préférer case à if ?">
+Quand on compare **une seule variable** à une liste de valeurs. `if` reste nécessaire pour des tests différents (un fichier, puis un nombre…).
+</Verifie>
+
+## Répéter avec while et until
+
+| Boucle | Elle répète… |
+|---|---|
+| `while test; do … done` | **tant que** le test est **vrai** |
+| `until test; do … done` | **jusqu'à ce que** le test devienne vrai, donc tant qu'il est **faux** |
+
+Pour passer de l'une à l'autre, on **inverse le test** : `while (( n < 5 ))` devient `until (( n >= 5 ))`. Le test est fait **avant** chaque tour.
+
+Deux conditions pour qu'une boucle fonctionne :
+
+1. la variable testée a une **valeur de départ** qui fait entrer dans la boucle ;
+2. le **corps** peut la changer, sinon la boucle ne s'arrête jamais.
+
+<Script
+  titre="login.sh"
+  code={`#!/usr/bin/bash\n\nnom=""\nessais=0\nwhile [[ -z "\${nom}" ]]; do\n   read -p "Login : " nom\n   (( essais++ ))\ndone\necho "Bonjour \${nom} (\${essais} essais)"\n`}
+  clavier={['', '', 'alice']}
+/>
+
+À essayer : remplace la ligne du `while` par `until [[ -n "${nom}" ]]; do`. Le résultat est le même. Puis mets `nom=bob` au début : la boucle ne fait aucun tour.
+
+### Lire un fichier ligne par ligne
+
+`while` est mieux adapté que `for` à cette tâche, car `for` coupe sur **chaque espace**.
+
+```bash
+while read ligne; do
+   echo "Lu : $ligne"
+done < data
+```
+
+`read` renvoie 0 tant qu'il lit une ligne, puis un status différent de 0 à la fin du fichier : c'est ce qui arrête la boucle.
+
+<Verifie question="Transforme while [[ $rep != oui ]]; do … done en boucle until.">
+`until [[ $rep == oui ]]; do … done`. Le corps ne change pas, seul le test est inversé.
+</Verifie>
+
+## Parcourir avec for
+
+`for` donne tour à tour à une variable, l'**itérateur** (ou compteur de boucle), chaque élément d'une liste. L'**en-tête** fixe la liste, le **corps** contient les commandes à répéter.
+
+```bash
+for i in 3 5 7 9 11 44; do
+   echo $i
+done
+```
+
+`i` prend chaque valeur **dans l'ordre où elle est écrite** : `for` ne trie rien. Après la boucle, `i` garde la dernière valeur (44).
+
+| En-tête | L'itérateur prend… |
+|---|---|
+| `for mot in This is a list` | chaque mot |
+| `for i in {1..10}` | 1 à 10 |
+| `for i in {0..32..4}` | 0 à 32, par pas de 4 |
+| `for x in {"Paris","La Paz"}` | chaque élément (sans espace autour de la virgule) |
+| `for f in *.sh` | chaque fichier correspondant |
+| `for a in "$@"` | chaque argument du script |
+| `for x in $(commande)` | chaque mot affiché par la commande |
+| `for v in "${t[@]}"` | chaque élément du tableau `t` |
+
+### Les plages de nombres
+
+`{début..fin}` ou `{début..fin..pas}`, **sans aucun espace**. Précision : bash développe les accolades **avant** de remplacer les variables. Avec `n=3`, `{1..$n}` reste le texte `{1..3}`. Si la borne est une variable, utilise la forme du C.
+
+### La forme du C
+
+```bash
+for (( i=1; i<=10; i++ )); do      # 1 à 10
+   echo "i=$i"
+done
+for (( i=15; i>0; i-=3 )); do      # 15 12 9 6 3
+   echo "i=$i"
+done
+```
+
+Trois termes : la **valeur initiale**, le **test** pour continuer, l'**incrémentation** (ou la décrémentation). La première boucle s'arrête dès que `i` atteint **11**, première valeur qui rend `i<=10` faux. Sans aucun terme, `for (( ; ; )); do … done` est une boucle **infinie** ; on l'arrête avec `CTRL+C`.
+
+### Les fichiers
+
+`for f in *.sh` parcourt les fichiers du **dossier courant**. Deux précautions :
+
+- **Aucun fichier ne correspond** : bash garde le motif comme un simple texte. La boucle fait **un tour** avec la valeur `*.log`. Le corps ne doit donc travailler que si la valeur est un vrai fichier (`[[ -f "$f" ]]`) ou si elle est différente du joker.
+- **Le motif contient un chemin** : avec `/etc/*.conf`, `f` contient le chemin entier (`/etc/host.conf`). `basename "$f"` donne le nom seul. Un chemin **relatif** dépend de l'endroit d'où l'on lance le script, pas de celui où il est rangé.
+
+### La sortie d'une commande
+
+```bash
+for i in $(ls *.sh | sort); do
+   echo $(wc $i)                   # lignes, mots, octets, nom
+done
+```
+
+Dans les cas simples, tout va bien. Mais la sortie est coupée sur les espaces : un fichier `mon script.sh` ferait **deux tours**. `for f in *.sh` avec `"$f"` n'a pas ce défaut.
+
+<Terminal
+  bash
+  titre="Toutes les formes de for"
+  intro="Compte les tours avant de lancer."
+  cwd="/home/eleve/TP"
+  user="eleve"
+  fs={{ home: { eleve: { TP: { 's1.sh': '#!/usr/bin/bash\necho un\n', 's2.sh': '#!/usr/bin/bash\necho deux\n', 'mon script.sh': '#!/usr/bin/bash\necho trois\n' } } } }}
+  suggestions={['for i in 3 5 7 9 11 44; do echo $i; done ; echo "après : $i"', 'for i in {0..20..5}; do echo "i=$i"; done', 'n=3 ; for i in {1..$n}; do echo "i=$i"; done', 'for (( i=1; i<=n; i++ )); do echo "i=$i"; done ; echo "après : $i"', 'for f in *.sh; do echo "$f"; done', 'for f in $(ls *.sh | sort); do echo "$f"; done', 'for f in *.log; do echo "$f"; done', 'for f in *.log; do [[ -f "$f" ]] && echo "$f"; done', 'for f in /home/eleve/TP/*.sh; do basename "$f"; done']}
+/>
+
+<Verifie question="1) Combien vaut i après for (( i=0; i<6; i+=2 )) ? 2) Combien de tours fait for i in {1..$n} quand n vaut 5 ?">
+1) 6 : les tours se font avec 0, 2 et 4.
+2) Un seul : `i` vaut le texte `{1..5}`.
+</Verifie>
+
+## Contrôler avec break et continue
+
+| Commande | Effet |
+|---|---|
+| `continue` | abandonne **ce tour** ; l'itérateur prend la valeur suivante |
+| `break` | **quitte** la boucle (équivaut à `break 1`) |
+| `break 2` | quitte **deux** boucles imbriquées |
+
+```bash
+for distro in Ubuntu Fedora Manjaro Arch EndeavourOS Garuda; do
+   if [[ "$distro" == "Arch" ]]; then
+      continue                     # « enjambe » Arch, traite tous les autres
+   fi
+   echo $distro
+done
+```
+
+<Script
+  titre="imbriquees.sh"
+  code={`#!/usr/bin/bash\n\nfor i in {1..3}; do\n   for j in {1..5}; do\n      if (( j == 2 )); then\n         continue\n      fi\n      if (( j == 4 )); then\n         break\n      fi\n      echo "i=$i j=$j"\n   done\ndone\necho "Fin"\n`}
+/>
+
+Chaque `i` affiche `j=1` et `j=3` : `continue` saute 2, `break` arrête à 4, ce qui fait 6 lignes. À essayer : remplace `break` par `break 2`, il n'en reste que 2 (et « Fin »).
+
+<Verifie question="Dans for i in {1..5}, on met if (( i == 3 )); then …; fi avant echo $i. Qu'affiche la boucle avec continue, puis avec break ?">
+Avec `continue` : 1 2 4 5. Avec `break` : 1 2.
+</Verifie>
+
+## Les tableaux indicés
+
+Une variable de type **tableau** (*array*) contient plusieurs valeurs. Les tableaux de bash sont **unidimensionnels** et indexés par des entiers (depuis bash 2). Le premier indice est **0**.
+
+### Créer et remplir
+
+Un tableau existe dès qu'un de ses éléments est défini. `declare -a Tab1` le déclare à l'avance (voir `help declare`).
+
+```bash
+Tab1[0]=zero
+Tab1[10]=dix                                    # indices non consécutifs : permis
+province=( Quebec Ontario Manitoba )            # d'un coup, séparés par des espaces
+province+=( Alberta "British Columbia" "Nova Scotia" )    # ajout à la fin
+```
+
+Les tableaux sont **parsemés** : `Tab1` a 2 éléments, d'indices 0 et 10. L'espace sépare les éléments, **pas la virgule** : `("Ubuntu","Fedora")` ne crée qu'**un** élément. De même, `("Ubuntu Fedora")`, dans une seule paire de guillemets, n'en crée qu'un.
+
+### Lire
+
+| Écriture | Résultat |
+|---|---|
+| `${t[2]}` | l'élément d'indice 2 |
+| `${t[@]}` | tous les éléments |
+| `${#t[@]}` | le **nombre** d'éléments |
+| `${!t[@]}` | les **indices** |
+| `${t[@]:1:2}` | 2 éléments à partir de l'indice 1 |
+| `$t` | seulement l'élément d'indice **0** |
+
+Avec `province`, `"${province[@]:1:2}"` donne **Ontario** et **Manitoba** : le deuxième et le troisième.
+
+### Arobase ou étoile ?
+
+C'est la même règle que pour `$@` et `$*`.
+
+| Écriture | Ce que reçoit la commande | Tours avec `province` |
+|---|---|---|
+| `"${t[@]}"` | chaque élément **intact** | **6** |
+| `"${t[*]}"` | tout collé en **un seul** texte | **1** |
+| `${t[@]}` ou `${t[*]}` | éléments **recoupés** sur les espaces, jokers développés | **8** |
+
+```bash
+$ printf "%s\n" "${Tab1[*]}"
+zero dix
+$ printf "%s\n" "${Tab1[@]}"
+zero
+dix
+```
+
+Le découpage suit la variable **`IFS`**, qui contient par défaut espace, tabulation et retour à la ligne (`$' \t\n'`). Avec `IFS=$'\n'`, un `${t[@]}` sans guillemets ne coupe plus sur les espaces. Le plus simple reste de mettre les guillemets.
+
+<Script
+  titre="provinces.sh"
+  code={`#!/usr/bin/bash\n\nprovince=( Quebec Ontario Manitoba )\nprovince+=( Alberta "British Columbia" "Nova Scotia" )\n\necho "Nombre : \${#province[@]}"\necho "Indice 4 : \${province[4]}"\necho "Extrait : \${province[@]:1:2}"\n\nn=0\nfor p in "\${province[@]}"; do\n   echo "- $p"\n   (( n++ ))\ndone\necho "$n tours"\n`}
+/>
+
+À essayer : enlève les guillemets du `for` (8 tours), puis remets-les et remplace `@` par `*` (1 tour).
+
+### Effacer et ajouter
+
+```bash
+unset 'Tab[1]'                   # efface l'élément d'indice 1
+unset Tab                        # efface tout le tableau
+Tab[${#Tab[@]}]=valeur           # ajoute dans la case suivante
+```
+
+La dernière ligne est l'**assignation automatique** : l'indice est le nombre actuel de cases. Un tableau inexistant a une taille de 0, donc la première valeur va en 0, la suivante en 1, etc. Précision : les apostrophes de `unset 'Tab[1]'` empêchent bash de prendre `[1]` pour un joker.
+
+<Retenir type="attention">
+Effacer un élément laisse un **trou** : les autres gardent leur indice. Si `Tab=(a b c)` et qu'on efface l'indice 0, `${#Tab[@]}` vaut 2, et `Tab[${#Tab[@]}]=x` **écrase** `c`. L'assignation automatique suppose des indices consécutifs. `Tab+=( x )` ajoute toujours après le dernier.
+</Retenir>
+
+<Verifie question="t=(un deux trois) puis t[10]=dix. Que donnent ${#t[@]}, ${!t[@]} et $t ?">
+`4`, puis `0 1 2 10`, puis `un`.
+</Verifie>
+
+## Les tableaux associatifs
+
+Un tableau **associatif** (bash 4 ou plus) remplace les indices par des **clés** en texte. C'est une liste de paires clé-valeur, aussi appelée **dictionnaire**. Il **doit** être déclaré avec **`declare -A`**, A majuscule.
+
+```bash
+declare -A Capitales
+Capitales[France]=Paris
+Capitales[Bolivie]="La Paz"
+
+declare -A animals=( [dog]=Four-legged [cat]=Four-legged [robin]=Two-legged )
+```
+
+| Écriture | Résultat |
+|---|---|
+| `${Capitales[France]}` | `Paris` |
+| `${Capitales[@]}` | les **valeurs** |
+| `${!Capitales[@]}` | les **clés** |
+| `${#Capitales[@]}` | le nombre de paires |
+
+Le `!` n'est pas ici le « non » logique : il fait partie de l'écriture et demande les **clés**. Les clés et les valeurs qui contiennent des espaces doivent être protégées par des guillemets.
+
+<Script
+  titre="capitales.sh"
+  code={`#!/usr/bin/bash\n\ndeclare -A Capitales\nCapitales[France]=Paris\nCapitales[Bolivie]="La Paz"\nCapitales[Canada]=Ottawa\n\nfor pays in "\${!Capitales[@]}"; do\n   echo "$pays : \${Capitales[$pays]}"\ndone\n\nunset 'Capitales[Canada]'\necho "Il en reste \${#Capitales[@]}"\n`}
+/>
+
+À essayer : enlève le `!`. L'itérateur prend alors les valeurs, et comme `Paris` n'est pas une clé, la partie droite est vide.
+
+Précision : l'**ordre de parcours** d'un tableau associatif **n'est pas garanti**. Les clés peuvent sortir dans l'ordre inverse de leur création, ou dans un autre. Ne compte jamais dessus.
+
+<Retenir type="attention">
+Avec `declare -a` ou sans déclaration, `Capitales[France]` est un tableau **indicé** : bash cherche la valeur **numérique** de `France`, trouve 0, et toutes les clés tombent dans la case 0. Il ne reste que la dernière valeur.
+</Retenir>
+
+<Verifie question="Écris une boucle qui affiche seulement les valeurs de Capitales, une par ligne, sans couper La Paz.">
+`for v in "${Capitales[@]}"; do echo "$v"; done`
+</Verifie>
+
+Pour finir, choisis l'outil adapté : `for` pour une liste connue, `while` pour lire un fichier ou attendre une condition, `case` pour un menu, `if` pour tout le reste.
+
+</Complet>
+
+<Resume>
+
+Un script peut **choisir** (`if`, `case`), **répéter** (`while`, `until`, `for`) et **ranger plusieurs valeurs** (tableaux). Chapitre écrit à partir des feuilles 3 et 4 du TP5 et de la fiche « Les tableaux ».
+
+## Les tests
+
+Un test renvoie un **status** : **0 = vrai**, autre = faux. `$?` se lit **tout de suite**.
+
+| Forme | Pour | Opérateurs |
+|---|---|---|
+| `[[ ]]` | textes et fichiers | `==` `!=` `-z` `-n` `-e` `-f` `-d` `-s` `-r` `-w` `-x`, `&&` `\|\|` `!` |
+| `(( ))` | nombres | `==` `!=` `<` `>` `<=` `>=`, variables sans `$` |
+| `[ ]` | ancienne forme | `-eq` `-lt` `-gt`…, guillemets obligatoires |
+
+`A && B` : B si A réussit. `A || B` : B si A échoue. `grep "^mot" f` renvoie 0 si trouvé, 1 sinon ; `&> /dev/null` cache l'affichage. `[[ $(grep …) ]]` teste le **texte** affiché.
+
+## Décider
+
+```bash
+if [[ -f "$1" ]]; then
+   echo "fichier"
+elif [[ -d "$1" ]]; then
+   echo "dossier"
+else
+   echo "autre" ; exit 1
+fi
+
+case ${rep} in
+   ''|1) echo "un" ;;
+   2)    echo "deux" ;;
+   *)    echo "autre" ;;
+esac
+```
+
+`''` = Entrée seule, `|` = ou, `*` = tous les autres cas (en dernier). Dans `[Y/n]`, la majuscule est le choix par défaut. Compter une saisie : `$#` (arguments), `${#v}` (caractères), `echo $v | wc -w` (mots).
+
+## Répéter
+
+| Boucle | Usage |
+|---|---|
+| `while (( n < 5 )); do … done` | tant que c'est vrai |
+| `until (( n >= 5 )); do … done` | jusqu'à ce que ce soit vrai (test inversé) |
+| `while read l; do … done < data` | lire un fichier ligne par ligne |
+| `for x in a b c; do … done` | une liste, dans l'ordre écrit |
+| `for i in {0..32..4}; do … done` | une plage avec un pas |
+| `for (( i=1; i<=10; i++ )); do … done` | forme du C (ensuite `i` vaut 11) |
+| `for (( ; ; )); do … done` | infinie, `CTRL+C` pour arrêter |
+| `for f in *.sh; do … done` | des fichiers |
+| `for a in "$@"; do … done` | les arguments du script |
+
+`continue` passe au tour suivant, `break` quitte la boucle, `break 2` en quitte deux.
+
+## Les tableaux
+
+| Besoin | Indicé | Associatif |
+|---|---|---|
+| déclarer | `t=( a b )` ou `declare -a t` | `declare -A t` (**obligatoire**) |
+| remplir | `t[0]=a` | `t[cle]=a` |
+| ajouter | `t+=( c )` ou `t[${#t[@]}]=c` | `t[autre]=c` |
+| lire un élément | `${t[0]}` | `${t[cle]}` |
+| nombre | `${#t[@]}` | `${#t[@]}` |
+| indices / clés | `${!t[@]}` | `${!t[@]}` (ordre non garanti) |
+| 2 éléments dès l'indice 1 | `${t[@]:1:2}` | |
+| effacer | `unset 't[0]'`, `unset t` | `unset 't[cle]'`, `unset t` |
+
+`"${t[@]}"` = éléments intacts. `"${t[*]}"` = un seul texte. Sans guillemets = recoupé sur les espaces (variable `IFS`).
+
+## Les pièges
+
+1. `[[$a == 3]]` : il manque les espaces. `if … then` sur une ligne : il faut `;`.
+2. `[[ 10 < 9 ]]` est vrai (ordre alphabétique).
+3. `"^ip"` trouve aussi `ipv6=1` : écris `"^ip="`.
+4. `{1..$n}` ne marche pas : utilise `for (( ))`.
+5. Aucun `*.log` : la boucle fait un tour avec le texte `*.log`.
+6. La virgule ne sépare pas les éléments d'un tableau.
+7. `$t` ne donne que l'élément 0.
+8. `unset` laisse un trou dans les indices.
+
+</Resume>

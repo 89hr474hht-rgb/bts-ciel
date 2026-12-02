@@ -1,0 +1,528 @@
+---
+titre: Entrées-sorties, redirections et tubes
+matiere: Informatique
+prof: leroy
+chapitre: 5
+date: 2026-11-03
+duree: 35 min
+resume: "Comprendre les trois flux d'une commande, les rediriger vers un fichier ou vers /dev/null, et brancher des commandes entre elles avec des tubes et des filtres."
+objectifs:
+  - Donner le numéro, le nom et la destination par défaut des trois flux
+  - Retrouver le fichier spécial de son terminal et lire ses droits
+  - Afficher du texte et des fichiers avec echo, cat et less
+  - Rediriger l'entrée, la sortie standard et la sortie d'erreur
+  - Prévoir le résultat de 2>&1 selon sa place dans la commande
+  - Enchaîner des filtres avec des tubes pour extraire une information
+tags: [linux, bash, redirections, tubes, filtres]
+tp: [4]
+fichiers:
+  - nom: Cours original du prof (PDF)
+    chemin: cours/leroy/05-entrees-sorties-complet.pdf
+    role: complet
+    origine: prof
+  - nom: Résumé de la page (PDF)
+    chemin: cours/leroy/05-entrees-sorties-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Cours refait du TP4 (PDF)
+    chemin: cours/leroy/refaits/tp4-cours.pdf
+    origine: refait
+
+---
+
+<Complet>
+
+Tout programme traite des données et produit un résultat. Les données sont ses **entrées**, le résultat part sur ses **sorties**. Dans ce chapitre, tu apprends d'où une commande lit, où elle écrit, et comment changer ces branchements sans toucher à la commande : vers un fichier (`>`, `2>`, `<`), vers le néant (`/dev/null`) ou vers une autre commande (`|`).
+
+## Les trois flux d'une commande
+
+Sous Unix, une commande lancée dans un **terminal** (un couple clavier/écran en mode texte) démarre avec trois flux déjà ouverts :
+
+| N° | Nom | En C | En C++ | Par défaut |
+|---|---|---|---|---|
+| **0** | entrée standard | `stdin` | `cin` | le **clavier** |
+| **1** | sortie standard | `stdout` | `cout` | l'**écran** |
+| **2** | sortie d'erreur | `stderr` | `cerr` | l'**écran** |
+
+```text
+                 ┌────────────┐ ──1──> écran  (messages normaux)
+  clavier ──0──> │ programme  │
+                 └────────────┘ ──2──> écran  (messages d'erreur)
+```
+
+### Le rôle des deux sorties
+
+- **Sortie standard (1)** : les messages normaux, c'est-à-dire le **résultat** demandé. Exemples : le chemin affiché par `pwd`, la liste affichée par `ls`.
+- **Sortie d'erreur (2)** : les **messages d'erreur** (« Permission non accordée ») et certains **messages d'interaction** qui ne font pas partie du résultat (menus, invites à taper quelque chose).
+
+Comme 1 et 2 arrivent toutes les deux à l'écran, les messages sont **mélangés** et rien ne les distingue à l'œil nu.
+
+```bash
+$ ls -l fic inconnu
+ls: impossible d'accéder à 'inconnu': Aucun fichier ou dossier de ce type   # sortie 2
+-rw-r--r-- 1 toto toto 101 25 mai   12:07 fic                               # sortie 1
+```
+
+### Arguments ou entrée standard ?
+
+La plupart des commandes qui traitent du texte (`cat`, `head`, `tail`, `grep`…) lisent les **fichiers donnés en arguments**. **Sans argument**, elles lisent leur **entrée standard**, donc a priori le clavier. Le résultat part sur la sortie standard. Cela ne concerne ni `echo`, ni les commandes de gestion de fichiers (`ls`, `cp`, `mv`…).
+
+Un programme peut aussi demander au système d'ouvrir d'autres fichiers, pour lire ou pour écrire : ce sont des **entrées ou sorties supplémentaires**. Avec `cat fic1`, c'est `cat` qui ouvre `fic1` ; son entrée standard reste branchée sur le clavier, mais ne sert pas.
+
+<Retenir>
+**0** = entrée standard (clavier), **1** = sortie standard (écran, le résultat), **2** = sortie d'erreur (écran, les erreurs et les invites).
+</Retenir>
+
+<Verifie question="1) Sur quelle sortie part « Permission non accordée » ? 2) D'où lit cat quand on ne lui donne aucun argument ?">
+1) Sur la sortie d'erreur (2).
+2) De son entrée standard (0), donc du clavier par défaut.
+</Verifie>
+
+## Tout est fichier
+
+**Sous Unix, tout est fichier.** Un programme lit et écrit de la même façon dans un fichier ordinaire, un terminal, un périphérique ou une connexion réseau. Deux fonctions (primitives) de l'API suffisent :
+
+- **`read()`** lit dans un fichier ouvert (au moins) en lecture ;
+- **`write()`** écrit dans un fichier ouvert (au moins) en écriture.
+
+C'est le système qui fait arriver les données au bon endroit.
+
+### Les fichiers de terminaux
+
+Un terminal correspond à un **fichier spécial de périphérique en mode caractère** (type **`c`** dans `ls -l`). Ce fichier est **virtuel** : il n'est pas sur le disque. Le noyau le fait apparaître dans `/dev` à chaque création de terminal (au démarrage, à l'ouverture d'une fenêtre terminal, à une connexion SSH).
+
+| Terminal | Fichier |
+|---|---|
+| terminaux texte du démarrage (`CTRL+ALT+F1` à `F6`) | `/dev/tty1` à `/dev/tty6` |
+| terminaux créés à la demande (fenêtre, SSH) | `/dev/pts/0`, `/dev/pts/1`… |
+
+Lire dans ce fichier, c'est lire le clavier ; écrire dedans, c'est afficher à l'écran. Le shell interactif a ses trois flux branchés dessus : il lit les commandes sur 0 et écrit le prompt sur une de ses sorties. Chaque commande qu'il lance est un processus branché sur **le même terminal**.
+
+### La commande tty
+
+**`tty`** (commande externe, sans option ni argument) affiche le fichier du terminal du shell. C'est le **terminal de rattachement** de toutes les commandes lancées depuis ce shell.
+
+```bash
+$ tty
+/dev/pts/0
+$ ls -l /dev/pts/0
+crw--w---- 1 toto tty 136, 0 30 nov.  09:12 /dev/pts/0
+```
+
+Le `c` signale un périphérique en mode caractère. Toto, propriétaire, a `rw` : le **r** permet de **lire le clavier**, le **w** d'**afficher à l'écran**. Le `w` du groupe `tty` autorise les autres utilisateurs à envoyer un message avec `write` ou `wall`. `mesg n` le retire (on voit alors `crw-------`), `mesg y` le remet.
+
+<Verifie question="Dans crw--w---- 1 toto tty, que signifient le c, le r et le w de toto ?">
+`c` : fichier spécial de périphérique en mode caractère. `r` : toto peut lire les frappes au clavier. `w` : toto peut afficher à l'écran de ce terminal.
+</Verifie>
+
+## Afficher avec echo, cat et less
+
+### echo
+
+`echo [-neE] [argument…]` écrit ses **arguments** sur la sortie standard, séparés par **un seul espace**, puis va à la ligne. Sans argument, elle écrit une ligne vide. Pratique pour voir une variable ou créer un fichier d'une ligne. Cette commande est **interne** à bash (aide : `help echo`). La commande externe `/bin/echo` se comporte un peu différemment (aide : `man echo`).
+
+| Option | Effet |
+|---|---|
+| `-n` | ne va pas à la ligne à la fin |
+| `-e` | interprète les **séquences d'échappement** |
+| `-E` | ne les interprète pas (utile si l'option `xpg_echo` de bash est active, car `-e` devient alors inutile) |
+
+| Séquence | Sens | Séquence | Sens |
+|---|---|---|---|
+| `\a` | sonnerie | `\n` | retour à la ligne |
+| `\b` | recul d'un caractère | `\r` | retour chariot |
+| `\e` | échappement | `\t` | tabulation |
+| `\f` | saut de page | `\v` | tabulation verticale |
+| `\0nnn` | caractère de code **octal** `nnn` | | |
+
+Précision : avec l'`echo` interne de bash, le code octal s'écrit avec un zéro devant. `echo -e "\0101"` affiche `A`.
+
+Le `\` est spécial pour bash : il faut donc **protéger** la séquence.
+
+| Commande | Affichage | Pourquoi |
+|---|---|---|
+| `echo -e ici\thop` | `icithop` | bash a déjà retiré le `\` |
+| `echo -e ici\\thop` | `ici`, tabulation, `hop` | bash change `\\` en `\`, echo reçoit `\t` |
+| `echo -e "ici\thop"` | `ici`, tabulation, `hop` | les guillemets protègent `\t` |
+
+### cat
+
+`cat [-nv] [fichier…]` (commande externe) écrit sur sa sortie standard ce qu'elle lit :
+
+- **avec des fichiers** : leur contenu **bout à bout**, sans séparation (concaténation) ; l'entrée standard n'est pas utilisée. `cat fic1 fic2 fic3` peut s'écrire `cat fic[1-3]` ;
+- **sans argument** : elle recopie son entrée standard jusqu'à la **fin de fichier**, produite au clavier par **`CTRL+D`**.
+
+`-n` numérote les lignes. `-v` rend visibles les caractères de contrôle (sauf saut de ligne et tabulation) avec `^` ou `M-`.
+
+<Retenir type="attention">
+`CTRL+D` = **fin de fichier**, la commande se termine proprement. `CTRL+C` = la commande est **interrompue**.
+</Retenir>
+
+### less et more
+
+`less [fichier…]` (commande externe) affiche un fichier **page par page**. La ligne d'état, en bas, attend une commande ; certaines sont les mêmes que dans `man`.
+
+| Touche | Action | Touche | Action |
+|---|---|---|---|
+| `q` | quitter | `:n` Entrée | fichier suivant |
+| `g` / `G` | première / dernière ligne | `:p` Entrée | fichier précédent |
+| Entrée | avancer d'une ligne | `:f` Entrée | nom du fichier et n° de ligne |
+| Espace | avancer d'une page | `/expreg` Entrée | chercher vers l'avant |
+| `b` | reculer d'une page | `?expreg` Entrée | chercher en arrière |
+
+`less /etc/passwd /etc/group` ouvre deux fichiers. Précision : sur Debian, la ligne d'état montre le nom du fichier puis `:` ; `less -m` y ajoute le pourcentage, quand la taille est connue. Sans argument, `less` pagine ce qui arrive par un tube ; si son entrée est le terminal, elle se termine aussitôt. `more` est plus ancienne et plus limitée : préfère `less`.
+
+<Terminal
+  bash
+  titre="Afficher du texte et des fichiers"
+  intro="Regarde bien la protection du \t et la jonction entre debut.txt et fin.txt."
+  cwd="/home/eleve/tp"
+  user="eleve"
+  fs={{ home: { eleve: { tp: { 'debut.txt': '1ère ligne de debut.txt\r\n1 2 3 4 5', 'fin.txt': '6 7 8 9 10\r\nDernière ligne de fin.txt' } } } }}
+  suggestions={['tty', 'echo bonjour    les     amis', 'echo -e ici\\thop', 'echo -e "ici\\thop"', 'cat debut.txt fin.txt', 'cat -n fin.txt', 'cat fin.txt inexistant', 'ls -l /dev/null']}
+/>
+
+`debut.txt` n'a pas de retour à la ligne final : le `5` et le `6` se collent (`56`).
+
+<Verifie question="Qu'affichent echo -e a\tb et echo -e « a\tb » entre guillemets doubles ? Pourquoi ?">
+`atb` : bash retire le `\` non protégé avant de lancer echo. Avec les guillemets, echo reçoit `\t` et écrit `a`, une tabulation, `b`.
+</Verifie>
+
+## Rediriger l'entrée et la sortie
+
+Les **redirections** déroutent l'entrée ou les sorties d'un programme. **C'est bash qui les fait, avant de lancer la commande.** Celle-ci ne voit ni le `>` ni le nom du fichier. Par lisibilité, on les place à la **fin** de la commande.
+
+Précision : un programme peut tout de même détecter que sa sortie n'est pas un terminal. `ls` affiche en colonnes (avec couleurs) à l'écran, mais **un nom par ligne**, sans couleur, vers un fichier ou un tube.
+
+### L'entrée standard
+
+`commande < fichier_entrée` : la commande lit le fichier au lieu du clavier. Le clavier ne fournit plus de données (mais `CTRL+C` marche toujours).
+
+```text
+  fichier_entrée ──0──> ┌───────────┐ ──1──> écran
+                        │ programme │
+                        └───────────┘ ──2──> écran
+```
+
+- `cat < fic1` affiche `fic1` : bash le branche sur l'entrée, et `cat`, sans argument, la recopie.
+- `cat < fic1 fic2` (plus lisible : `cat fic2 < fic1`) affiche **seulement `fic2`**. `cat` a un argument, donc elle n'utilise pas son entrée standard.
+
+`cat fic` et `cat < fic` affichent la même chose, mais ce n'est pas le même programme qui ouvre le fichier. On le voit quand ça échoue, car le message commence par le nom de celui qui l'écrit :
+
+| Commande | Message | Qui échoue ? |
+|---|---|---|
+| `cat /etc/shadow` | `cat: /etc/shadow: Permission non accordée` | **cat**, qui a été lancée |
+| `cat < /etc/shadow` | `bash: /etc/shadow: Permission non accordée` | **bash** : `cat` n'est même pas lancée |
+
+### La sortie standard
+
+`commande > fichier_sortie` : le résultat va dans le fichier, **créé** s'il n'existe pas, **écrasé** sinon. Les erreurs restent à l'écran. `commande >> fichier_sortie` **ajoute à la fin** (et crée le fichier s'il n'existe pas).
+
+```text
+                ┌───────────┐ ──1──> fichier_sortie
+  clavier ──0──>│ programme │
+                └───────────┘ ──2──> écran
+```
+
+| Commande | Effet |
+|---|---|
+| `echo "une ligne" > fic` | crée ou écrase `fic` |
+| `cat fic1 > fic1.old` | copie `fic1` (autre façon : `cat < fic1 > fic1.old`) |
+| `cat fic1 fic2 > grosfic` | concatène les deux fichiers |
+| `cat fic* > bigfic` | concatène tous les `fic…` dans l'ordre des noms ; bash remplace le motif par la liste |
+| `cat fic1 inexistant > fic1.old` | copie `fic1` ; l'erreur reste à l'écran |
+| `cat > mon-texte.txt` | enregistre ce qui est tapé, jusqu'à `CTRL+D` |
+| `echo Salut > /dev/pts/1` | affiche dans l'autre terminal si on y a le droit `w`, sinon erreur de bash |
+
+Droits nécessaires : **w sur le fichier** s'il existe, **w sur le répertoire** s'il faut le créer, et dans tous les cas **x sur le répertoire**. Un fichier existant sans droit `w` fait échouer la redirection, même avec `wx` sur le répertoire (qui permettraient pourtant de le supprimer).
+
+L'option **`noclobber`** (`set -o noclobber`) interdit à `>` d'écraser un fichier existant. `>|` écrase quand même.
+
+### Le fichier est préparé avant
+
+Le fichier est créé ou vidé **même si la commande échoue**. Deux conséquences à connaître :
+
+- `ls -l nouveau > nouveau` ne donne **aucune erreur** : bash a déjà créé `nouveau`. Il contient sa propre ligne, avec une **taille 0**.
+- `cat f > f` **vide** `f` : bash l'a vidé avant que `cat` ne le lise.
+
+<Retenir type="attention">
+Ne redirige jamais vers un fichier que la même commande lit, ni vers un nom qui correspond au motif lu (`cat essai*.txt > essai4.txt`). Passe par un fichier temporaire, puis `mv`.
+</Retenir>
+
+<Terminal
+  bash
+  titre="Rediriger avec < , > et >>"
+  intro="Avant chaque commande, demande-toi qui ouvre le fichier : bash ou la commande ?"
+  cwd="/home/eleve"
+  user="eleve"
+  fs={{ home: { eleve: { fic1: 'je suis la première ligne de fic1\nje suis la dernière ligne de fic1\n', fic2: 'je suis la première ligne de fic2\nje suis la dernière ligne de fic2\n' } } }}
+  suggestions={['cat < fic1 fic2', 'cat /etc/shadow', 'cat < /etc/shadow', 'echo "une première ligne" > fic', 'echo "une deuxième ligne" >> fic ; cat fic', 'cat fic1 fic2 > grosfic ; cat grosfic', 'ls -l nouveau > nouveau ; cat nouveau', 'cat fic > fic', 'ls -l fic']}
+/>
+
+<Verifie question="Le fichier rapport n'existe pas. Que se passe-t-il avec ls -l rapport > rapport ?">
+Aucune erreur. Bash crée `rapport` vide, puis lance `ls`, qui le trouve. Le fichier contient sa propre ligne, avec une taille de 0.
+</Verifie>
+
+<Verifie question="Pourquoi cat notes.txt > notes.txt fait-il perdre le contenu ?">
+Bash vide `notes.txt` pour préparer la redirection, puis `cat` lit un fichier déjà vide.
+</Verifie>
+
+## Rediriger les erreurs
+
+`commande 2> fichier_erreur` : les erreurs vont dans le fichier (créé ou écrasé). La sortie standard **ne change pas**.
+
+```text
+                ┌───────────┐ ──1──> écran
+  clavier ──0──>│ programme │
+                └───────────┘ ──2──> fichier_erreur
+```
+
+```bash
+$ cat fic1 inexistant 2> erreurs
+je suis la première ligne de fic1
+je suis la dernière ligne de fic1
+$ cat erreurs
+cat: inexistant: Aucun fichier ou dossier de ce type
+```
+
+Sans erreur, le fichier `erreurs` est quand même créé, mais **vide**. **`2>>`** ajoute à la fin. `noclobber` agit aussi sur `2>` ; on l'ignore avec `2>|`.
+
+<Retenir type="attention">
+Pas d'espace entre `2` et `>`. Avec `cat inexistant 2 > x`, cat reçoit **deux arguments** (`inexistant` et `2`) et c'est sa sortie **standard** qui va dans `x` : deux erreurs à l'écran, `x` vide.
+</Retenir>
+
+<Verifie question="Écris la commande qui lance ./sauvegarde en ajoutant ses erreurs à la fin de erreurs.log.">
+`./sauvegarde 2>> erreurs.log`
+</Verifie>
+
+## Rediriger les deux sorties
+
+| Écriture | Effet |
+|---|---|
+| `cmd &> f` | 1 et 2 dans `f`, écrasé (**forme à préférer**) |
+| `cmd >& f` | pareil |
+| `cmd > f 2>&1` | pareil, forme longue |
+| `cmd &>> f` | 1 et 2 **ajoutées** à la fin de `f` |
+| `cmd >> f 2>&1` | pareil, forme longue |
+
+`2>&1` est un cas de `n>&m` : la sortie n va **au même endroit que** la sortie m. Dans un script, `echo "Erreur" >&2` écrit donc sur la sortie d'erreur.
+
+### L'ordre compte
+
+Bash traite les redirections **de gauche à droite**. Précision : `2>&1` copie la destination de 1 **à ce moment-là** ; ce n'est pas un lien permanent.
+
+```text
+  cmd > f 2>&1                        cmd 2>&1 > f
+  > f  : 1 -> f      2 -> écran       2>&1 : 1 -> écran  2 -> écran
+  2>&1 : 1 -> f      2 -> f           > f  : 1 -> f      2 -> écran
+  TOUT dans f                         ERREURS à l'écran
+```
+
+Au TP4, le programme `sorties` écrit quatre lignes en alternant : deux sur la sortie standard (`cout`), deux sur la sortie d'erreur (`cerr`). Sans le droit `x`, il faut d'abord `chmod +x sorties`.
+
+| Commande | À l'écran | Dans F |
+|---|---|---|
+| `./sorties > F` | 2 lignes « erreur » | 2 lignes « standard » |
+| `./sorties 2> F` | 2 lignes « standard » | 2 lignes « erreur » |
+| `./sorties > F 2>&1` | rien | les 4 lignes |
+| puis `./sorties >> F 2>&1` | rien | 4 + 4 = 8 lignes |
+| `./sorties 2>&1 > F` | 2 lignes « erreur » | 2 lignes « standard » |
+
+<Terminal
+  bash
+  titre="Le programme sorties du TP4"
+  intro="Ici, sorties est un petit script qui imite le programme du TP. Prévois le résultat avant de lancer."
+  cwd="/home/eleve/tp"
+  user="eleve"
+  fs={{ home: { eleve: { tp: { sorties: '#!/bin/bash\necho "Ce texte a été écrit sur la sortie standard"\necho "Ce texte a été écrit sur la sortie d\'erreur" >&2\necho "Ce texte a été écrit sur la sortie standard"\necho "Ce texte a été écrit sur la sortie d\'erreur" >&2\n' } } } }}
+  droits={{ '/home/eleve/tp/sorties': '755 eleve:eleve' }}
+  suggestions={['./sorties', './sorties > F', 'cat F', './sorties 2> F ; cat F', './sorties > F 2>&1', './sorties >> F 2>&1', 'wc -l < F', './sorties 2>&1 > F', 'cat F']}
+/>
+
+<Verifie question="Pourquoi ./sorties 2>&1 > F laisse-t-il les erreurs à l'écran ?">
+Quand bash lit `2>&1`, la sortie 1 va encore à l'écran : 2 copie donc l'écran. Ensuite seulement, 1 part dans F.
+</Verifie>
+
+## Le fichier /dev/null
+
+`/dev/null` est un fichier spécial en mode caractère, accessible en lecture et en écriture à **tout le monde** (`crw-rw-rw-`). Il représente le **néant** :
+
+- ce qu'on y **écrit** est perdu ;
+- on ne peut **rien y lire** : fin de fichier immédiate.
+
+| Commande | Résultat |
+|---|---|
+| `echo Salut > /dev/null` | rien ne s'affiche |
+| `cat fic1 inexistant 2> /dev/null` | `fic1` s'affiche, l'erreur est perdue |
+| `./sorties > /dev/null` | seulement les erreurs |
+| `./sorties &> /dev/null` | commande **muette** (ou `> /dev/null 2>&1`) |
+| `cat < /dev/null` | n'affiche rien et se termine aussitôt |
+| `ls tp/* > lisibles 2> /dev/null` | résultat dans `lisibles`, erreurs éliminées |
+
+<Verifie question="Écris deux commandes différentes qui rendent ./sorties complètement muette.">
+`./sorties &> /dev/null` et `./sorties > /dev/null 2>&1`.
+</Verifie>
+
+## Les tubes
+
+Cette section et la suivante sont écrites à partir du sujet du TP4.
+
+`cmd1 | cmd2` branche la **sortie standard (1) de cmd1** sur l'**entrée standard (0) de cmd2**. Les deux commandes tournent en même temps.
+
+```text
+  ┌──────┐ ──1──> [tube] ──0──> ┌──────┐ ──1──> écran
+  │ cmd1 │                      │ cmd2 │ ──2──> écran
+  └──────┘ ──2──> écran         └──────┘
+```
+
+- **La sortie d'erreur ne passe pas dans le tube** : elle va directement à l'écran. Avec `./sorties | cat`, l'ordre des lignes peut donc varier.
+- Pour faire passer aussi les erreurs : `cmd1 2>&1 | cmd2`.
+- **Une redirection ne concerne que la commande à côté de laquelle elle est écrite.**
+
+| Commande | À l'écran | Dans F |
+|---|---|---|
+| `./sorties \| cat > F` | 2 lignes « erreur » | 2 lignes « standard » |
+| `./sorties \| cat 2> F` | les 4 lignes | vide (cat n'écrit aucune erreur) |
+| `./sorties 2> /dev/null \| cat > F` | rien | 2 lignes « standard » |
+| `./sorties 2>&1 \| cat > F` | rien | les 4 lignes |
+
+### less dans un tube
+
+`ls -l /usr/bin | less` pagine une longue liste. `less` lit le **texte** dans le tube (son entrée standard) et ouvre en plus son **terminal de rattachement** pour lire les **touches**.
+
+### Écrire dans un autre terminal
+
+Deux fenêtres sont ouvertes : term1 (`/dev/pts/0`) et term2 (`/dev/pts/1`). Depuis term2, `echo bonjour > /dev/pts/0` s'affiche dans term1. Avec `ls -l /home | less > /dev/pts/0`, les pages s'affichent dans term1, mais `less` se contrôle depuis **term2**, où elle a été lancée.
+
+<Terminal
+  bash
+  titre="Tubes et /dev/null avec sorties"
+  intro="Suis chaque flux : passe-t-il dans le tube, dans un fichier ou à l'écran ?"
+  cwd="/home/eleve/tp"
+  user="eleve"
+  fs={{ home: { eleve: { tp: { sorties: '#!/bin/bash\necho "Ce texte a été écrit sur la sortie standard"\necho "Ce texte a été écrit sur la sortie d\'erreur" >&2\necho "Ce texte a été écrit sur la sortie standard"\necho "Ce texte a été écrit sur la sortie d\'erreur" >&2\n' } } } }}
+  droits={{ '/home/eleve/tp/sorties': '755 eleve:eleve' }}
+  suggestions={['./sorties 2> /dev/null', './sorties > /dev/null 2>&1', './sorties | wc -l', './sorties 2>&1 | wc -l', './sorties | cat > F ; cat F', './sorties | cat 2> F ; cat F', './sorties 2> /dev/null | cat > F ; cat F', './sorties 2>&1 > /dev/null | wc -l', 'cat < /dev/null']}
+/>
+
+<Verifie question="Que compte ./sorties 2>&1 > /dev/null | wc -l ?">
+2. La sortie 2 copie d'abord la destination de 1 (le tube), puis 1 part dans `/dev/null`. Ce sont les 2 lignes « erreur » qui arrivent dans `wc`.
+</Verifie>
+
+## Les filtres du TP4
+
+Un **filtre** lit ses fichiers ou, à défaut, son entrée standard, puis écrit le résultat sur sa sortie standard.
+
+| Commande | Effet |
+|---|---|
+| `wc -l` / `-w` / `-c` / `-L` | nombre de lignes / mots / octets / taille de la plus grande ligne |
+| `head -n 3` / `head -n -3` | les 3 premières lignes / tout sauf les 3 dernières |
+| `tail -n 3` / `tail -n +4` | les 3 dernières lignes / à partir de la ligne 4 |
+| `head -q` / `tail -q` | plusieurs fichiers sans les en-têtes |
+| `cut -d':' -f1,3` | champs 1 et 3 (séparateur par défaut : la tabulation) |
+| `cut -c1-10` | caractères 1 à 10 |
+| `cut --output-delimiter=' '` | change le séparateur affiché |
+| `tr -s ' '` / `tr -d '\r'` | réduit les suites d'espaces / supprime les `\r` |
+| `sort` / `uniq` | trie / supprime les doublons **qui se suivent** |
+
+- `wc -l cigale.txt` affiche le nombre **et le nom**. `wc -l < cigale.txt` affiche **21** seul : bash a ouvert le fichier, `wc` ne connaît pas son nom. La 22e ligne n'est pas comptée, car elle n'a pas de retour à la ligne final.
+- `cat *.txt | wc -l` donne le total seul.
+- `ls -d /dev/pts/[0-9]* | wc -l` compte les terminaux à la demande.
+- Lignes 5 à 7 : `head -n 7 des_lignes.txt | tail -n 3`. Ligne « total » : `ls -l | head -n 1`.
+- Nom et uid : `cut -d: -f1,3 --output-delimiter=' ' /etc/passwd`.
+- Taille et nom : `ls -ld * | tr -s ' ' | cut -d' ' -f5,9`. Sans `tr -s`, le nombre d'espaces variable fausse les champs.
+- Taille en Kio du répertoire d'accueil, seule : `du -sk ~ | cut -f1`.
+- Codes postaux différents : `cut -d';' -f3 annuaire.txt | sort | uniq | wc -l`.
+
+<Retenir type="attention">
+`uniq` ne voit que les doublons **consécutifs** : toujours `sort | uniq`. Le `;` se met entre quotes (`-d';'`). Dans `annuaire.txt`, les lignes finissent par un `\r` de Windows, sauf la dernière : on compte **5** codes au lieu de **4**. `tr -d '\r' < annuaire.txt` règle le problème.
+</Retenir>
+
+<Terminal
+  bash
+  titre="Les fichiers du TP4"
+  intro="Tout le répertoire tp du TP4. Construis chaque chaîne morceau par morceau."
+  cwd="/home/eleve/tp"
+  user="eleve"
+  fs={{ home: { eleve: { tp: { 'annuaire.txt': 'aidubois;laure;13013\r\nametto;lucie;13008\r\natant;charles;13013\r\nbareau;emile;13014\r\nbenard;pierre;27101\r\ncoline;severine;13008', 'cigale.txt': 'La Cigale, ayant chanté\r\nTout l\'été,\r\nSe trouva fort dépourvue\r\nQuand la bise fut venue :\r\nun seul petit morceau\r\nDe mouche ou de vermisseau.\r\nElle alla crier famine\r\nChez la Fourmi sa voisine,\r\nLa priant de lui prêter\r\nQuelque grain pour subsister\r\nJusqu\'à la saison nouvelle.\r\n"Je vous paierai,\r\nAvant Oût, foi d\'animal,\r\nIntérêt et principal."\r\nLa Fourmi n\'est pas prête :\r\nC\'est là son moindre défaut.\r\nQue faisiez-vous au temps chaud ?\r\nDit-elle à cette emprunteuse.\r\n- Nuit et jour à tout venant\r\nJe chantais, ne vous déplaise.\r\n- Vous chantiez ? j\'en suis fort aise.\r\nEh bien! dansez maintenant.', 'debut.txt': '1ère ligne de debut.txt\r\n1 2 3 4 5', 'fin.txt': '6 7 8 9 10\r\nDernière ligne de fin.txt', sorties: '#!/bin/bash\necho "Ce texte a été écrit sur la sortie standard"\necho "Ce texte a été écrit sur la sortie d\'erreur" >&2\necho "Ce texte a été écrit sur la sortie standard"\necho "Ce texte a été écrit sur la sortie d\'erreur" >&2\n' } } } }}
+  droits={{ '/home/eleve/tp/sorties': '755 eleve:eleve' }}
+  suggestions={['wc cigale.txt', 'wc -l < cigale.txt', 'cat *.txt | wc -l', 'seq 1 30 > des_lignes.txt', 'head -n 7 des_lignes.txt | tail -n 3', 'cut -d: -f1,3 /etc/passwd', 'ls -ld * | tr -s " " | cut -d" " -f5,9', 'cut -d";" -f3 annuaire.txt | sort | uniq | wc -l', 'tr -d "\\r" < annuaire.txt | cut -d";" -f3 | sort | uniq | wc -l']}
+/>
+
+<Verifie question="Écris la commande qui affiche les lignes 10 à 12 d'un fichier f.">
+`head -n 12 f | tail -n 3` (ou `tail -n +10 f | head -n 3`).
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+Une commande lit sur le flux **0** et écrit sur les flux **1** (résultat) et **2** (erreurs). Les redirections et les tubes changent ces branchements. **Bash les prépare avant de lancer la commande**, qui ne voit ni le `>` ni le nom du fichier. La partie tubes et filtres suit le sujet du TP4.
+
+## Les trois flux
+
+| N° | Nom | C / C++ | Par défaut |
+|---|---|---|---|
+| 0 | entrée standard | `stdin` / `cin` | clavier |
+| 1 | sortie standard (résultat) | `stdout` / `cout` | écran |
+| 2 | sortie d'erreur (erreurs, invites) | `stderr` / `cerr` | écran |
+
+Les sorties 1 et 2 sont **mélangées** à l'écran. Une commande de traitement (`cat`, `head`, `wc`…) lit ses fichiers en arguments ; **sans argument**, elle lit son entrée standard.
+
+## Tout est fichier
+
+Un terminal est un fichier spécial **`c`** : `/dev/tty1` (démarrage) ou `/dev/pts/0` (fenêtre, SSH). `tty` donne son nom. Sur ce fichier, **r** = lire le clavier, **w** = afficher. Les programmes utilisent `read()` et `write()` partout.
+
+## Afficher
+
+| Commande | À retenir |
+|---|---|
+| `echo` | arguments séparés par un espace ; `-n` sans retour à la ligne ; `-e` interprète `\t`, `\n`… (à protéger par des guillemets) |
+| `cat` | fichiers bout à bout ; `-n` numérote ; sans argument, recopie l'entrée jusqu'à `CTRL+D` |
+| `less` | page par page : Espace, `b`, `g`, `G`, `/mot`, `:n`, `:p`, `q` |
+
+## Les redirections
+
+| Écriture | Effet |
+|---|---|
+| `cmd < f` | entrée lue dans f |
+| `cmd > f` / `cmd >> f` | résultat dans f : écrasé / ajouté à la fin |
+| `cmd 2> f` / `cmd 2>> f` | erreurs dans f : écrasé / ajouté (pas d'espace après le 2) |
+| `cmd &> f` = `cmd >& f` = `cmd > f 2>&1` | tout dans f |
+| `cmd &>> f` = `cmd >> f 2>&1` | tout ajouté à f |
+| `cmd 2>&1 > f` | résultat dans f, **erreurs à l'écran** |
+| `cmd 2> /dev/null` | erreurs supprimées |
+| `cmd &> /dev/null` | commande muette |
+
+**L'ordre compte** : bash lit de gauche à droite, et `2>&1` copie la destination **actuelle** de 1.
+
+**Qui ouvre le fichier ?** `cat f` : cat (erreur `cat: …`). `cat < f` : bash (erreur `bash: …`, cat n'est pas lancée).
+
+**Droits pour `>`** : `w` sur le fichier s'il existe, `w` sur le répertoire pour le créer, `x` sur le répertoire dans tous les cas. `set -o noclobber` interdit l'écrasement, `>|` le force.
+
+## Les tubes
+
+`cmd1 | cmd2` : la sortie **1** de cmd1 devient l'entrée **0** de cmd2. Les erreurs ne passent pas, sauf avec `cmd1 2>&1 | cmd2`. Une redirection ne concerne que la commande à côté d'elle : dans `./sorties | cat 2> F`, F est vide. `less` dans un tube lit le texte sur 0 et les touches sur son terminal de rattachement.
+
+## Les filtres
+
+| Besoin | Commande |
+|---|---|
+| nombre de lignes, sans le nom | `wc -l < f` |
+| lignes 5 à 7 | `head -n 7 f \| tail -n 3` |
+| tout sauf les 2 dernières / les 5 premières | `head -n -2 f` / `tail -n +6 f` |
+| ligne « total » | `ls -l \| head -n 1` |
+| nom et uid | `cut -d: -f1,3 /etc/passwd` |
+| taille et nom | `ls -ld * \| tr -s ' ' \| cut -d' ' -f5,9` |
+| nombre de valeurs différentes | `cut -d';' -f3 f \| sort \| uniq \| wc -l` |
+
+## Les pièges
+
+1. `cat f > f` **vide** f : bash le vide avant la lecture.
+2. `ls -l n > n` ne donne pas d'erreur : bash a déjà créé `n` (taille 0).
+3. `2 >` avec un espace n'est pas `2>`.
+4. `cat < fic1 fic2` n'affiche que `fic2`.
+5. `uniq` sans `sort` laisse des doublons.
+6. Un fichier venu de Windows contient des `\r` : `tr -d '\r'`.
+
+</Resume>

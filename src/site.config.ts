@@ -51,7 +51,7 @@ export const SECTION_KEYS = Object.keys(SECTIONS) as SectionKey[];
 export type Ressource = { nom: string; chemin: string };
 export const PROFS: { cle: string; nom: string; pronote: string; matiere: string; couleur: string; icone: string; ressources?: Ressource[] }[] = [
   { cle: 'de-cecco', nom: 'E. De Cecco', pronote: 'DE CECCO E.', matiere: 'Informatique — programmation web', couleur: 'grass', icone: 'code',
-    ressources: [{ nom: 'Fiche de révision JS & PHP (TP3 à TP6)', chemin: 'cours/de-cecco/revision-js-php.pdf' }] },
+    ressources: [{ nom: 'Par où commencer (méthode de révision)', chemin: 'cours/de-cecco/par-ou-commencer.pdf' }, { nom: 'Fiche de révision JS & PHP (TP3 à TP6)', chemin: 'cours/de-cecco/revision-js-php.pdf' }] },
   { cle: 'leroy', nom: 'J. Leroy', pronote: 'LEROY J.', matiere: 'Informatique & réseaux', couleur: 'cyan', icone: 'reseau' },
   { cle: 'el-handouz', nom: 'M. El Handouz', pronote: 'EL HANDOUZ M.', matiere: 'Mathématiques', couleur: 'blue', icone: 'maths' },
   { cle: 'salamat', nom: 'A. Salamat', pronote: 'SALAMAT A.', matiere: 'Physique-chimie', couleur: 'amber', icone: 'physique' },

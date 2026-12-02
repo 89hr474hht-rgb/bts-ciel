@@ -1,0 +1,354 @@
+# Quiz du cours « Entrées-sorties, redirections et tubes » (leroy-05-entrees-sorties)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des commandes à écrire
+cours: leroy-05-entrees-sorties
+
+themes:
+  flux: { titre: Les trois flux, ancre: les-trois-flux-dune-commande }
+  terminal: { titre: Les fichiers de terminaux, ancre: tout-est-fichier }
+  afficher: { titre: "echo, cat et less", ancre: afficher-avec-echo-cat-et-less }
+  sortie: { titre: Rediriger l'entrée et la sortie, ancre: rediriger-lentrée-et-la-sortie }
+  erreurs: { titre: Rediriger les erreurs, ancre: rediriger-les-erreurs }
+  deux: { titre: Les deux sorties et /dev/null, ancre: rediriger-les-deux-sorties }
+  tubes: { titre: Les tubes, ancre: les-tubes }
+  filtres: { titre: Les filtres, ancre: les-filtres-du-tp4 }
+
+quiz:
+  - id: q-numero-erreur
+    type: qcm
+    theme: flux
+    question: "Quel est le numéro de la sortie d'erreur, et où va-t-elle par défaut ?"
+    choix:
+      - "1, à l'écran"
+      - "2, dans un fichier erreurs"
+      - "2, à l'écran"
+      - "0, à l'écran"
+    reponse: 2
+    explication: "0 = entrée standard (clavier), 1 = sortie standard (écran), 2 = sortie d'erreur (écran aussi). C'est pour cela que résultats et erreurs sont mélangés."
+
+  - id: q-cpp
+    type: qcm
+    theme: flux
+    question: "En C++, quel flux correspond à la sortie d'erreur ?"
+    choix: [cerr, cout, cin, stdout]
+    reponse: 0
+    explication: "cin = entrée standard, cout = sortie standard, cerr = sortie d'erreur. stdin, stdout et stderr sont les noms du langage C."
+
+  - id: q-type-terminal
+    type: qcm
+    theme: terminal
+    question: "Dans ls -l, quel caractère en début de ligne indique le fichier d'un terminal ?"
+    choix:
+      - "- (fichier ordinaire)"
+      - "d (répertoire)"
+      - "l (lien)"
+      - "c (périphérique en mode caractère)"
+    reponse: 3
+    explication: "Un terminal est un fichier spécial de périphérique en mode caractère : type c, par exemple crw--w---- pour /dev/pts/0."
+
+  - id: q-ctrl-d
+    type: qcm
+    theme: afficher
+    question: "On a tapé cat sans argument. Comment la terminer proprement ?"
+    choix:
+      - "CTRL+Z"
+      - "CTRL+D (fin de fichier)"
+      - "q puis Entrée"
+      - "exit puis Entrée"
+    reponse: 1
+    explication: "Sans argument, cat recopie son entrée standard jusqu'à la fin de fichier, produite au clavier par CTRL+D. Taper q ou exit serait simplement recopié."
+
+  - id: q-ajouter
+    type: qcm
+    theme: sortie
+    question: "Quelle commande ajoute une ligne à la fin de fic sans effacer son contenu ?"
+    choix:
+      - 'echo "fin" > fic'
+      - 'echo "fin" >> fic'
+      - 'echo "fin" < fic'
+      - 'echo "fin" 2> fic'
+    reponse: 1
+    explication: "> écrase le fichier, >> ajoute à la fin. < redirige l'entrée et 2> la sortie d'erreur."
+
+  - id: q-qui-redirige
+    type: qcm
+    theme: sortie
+    question: "Dans ls > liste, qui ouvre le fichier liste ?"
+    choix:
+      - "bash, avant de lancer ls"
+      - "ls, qui reçoit > et liste en arguments"
+      - "bash, une fois que ls est terminée"
+      - "le terminal, quand il reçoit le texte"
+    reponse: 0
+    explication: "Bash prépare la redirection avant de lancer la commande. ls ne voit ni le > ni le nom du fichier."
+
+  - id: q-jeter-erreurs
+    type: qcm
+    theme: deux
+    question: "Quelle commande affiche le résultat de ls mais élimine ses messages d'erreur ?"
+    choix:
+      - "ls tp/* > /dev/null"
+      - "ls tp/* &> /dev/null"
+      - "ls tp/* 2> /dev/null"
+      - "ls tp/* < /dev/null"
+    reponse: 2
+    explication: "2> ne touche que la sortie d'erreur : elle est perdue dans /dev/null et la sortie standard reste à l'écran."
+
+  - id: q-deux-sorties
+    type: qcm
+    theme: deux
+    question: "Que fait cmd &> f ?"
+    choix:
+      - "Elle envoie seulement les erreurs dans f"
+      - "Elle lance cmd en arrière-plan"
+      - "Elle ajoute la sortie standard à la fin de f"
+      - "Elle envoie la sortie standard et la sortie d'erreur dans f"
+    reponse: 3
+    explication: "&> est le raccourci de > f 2>&1 : les deux sorties vont dans f, qui est écrasé. Pour ajouter, c'est &>>."
+
+  - id: q-tube
+    type: qcm
+    theme: tubes
+    question: "Dans cmd1 | cmd2, qu'est-ce qui passe dans le tube ?"
+    choix:
+      - "Seulement la sortie standard de cmd1"
+      - "La sortie standard et la sortie d'erreur de cmd1"
+      - "Seulement la sortie d'erreur de cmd1"
+      - "Le nom du fichier de sortie de cmd1"
+    reponse: 0
+    explication: "Le tube branche la sortie 1 de cmd1 sur l'entrée 0 de cmd2. Les erreurs de cmd1 vont directement à l'écran, sauf avec 2>&1 |."
+
+  - id: q-uniq
+    type: qcm
+    theme: filtres
+    question: "Pourquoi écrit-on sort avant uniq ?"
+    choix:
+      - "Parce que uniq ne sait lire que des nombres"
+      - "Parce que uniq ne supprime que les doublons qui se suivent"
+      - "Parce que sort supprime déjà les doublons"
+      - "Parce que uniq ne peut pas lire un fichier"
+    reponse: 1
+    explication: "uniq compare chaque ligne à la précédente. sort regroupe les lignes identiques, uniq peut alors les réduire à une seule."
+
+test:
+  - id: t-shadow
+    type: qcm
+    theme: sortie
+    question: "Un utilisateur ordinaire tape cette commande. Quel message obtient-il ?"
+    code: "cat < /etc/shadow"
+    choix:
+      - "cat: /etc/shadow: Permission non accordée"
+      - "bash: /etc/shadow: Permission non accordée"
+      - "Rien : cat attend une saisie au clavier"
+      - "ls: impossible d'accéder à '/etc/shadow'"
+    reponse: 1
+    explication: "Avec <, c'est bash qui ouvre le fichier. Il échoue, écrit l'erreur et ne lance même pas cat. Le message « cat: … » apparaîtrait avec cat /etc/shadow."
+
+  - id: t-deux-fics
+    type: qcm
+    theme: sortie
+    question: "Qu'affiche cette commande (fic1 et fic2 existent) ?"
+    code: "cat < fic1 fic2"
+    choix:
+      - "fic1 puis fic2"
+      - "fic2 puis fic1"
+      - "Seulement fic1"
+      - "Seulement fic2"
+    reponse: 3
+    explication: "cat reçoit un argument, fic2 : elle l'affiche et n'utilise pas son entrée standard. La redirection < fic1 ne sert à rien."
+
+  - id: t-cat-sur-soi
+    type: qcm
+    theme: sortie
+    question: "Que contient notes.txt après cette commande ?"
+    code: "cat notes.txt > notes.txt"
+    choix:
+      - "Son contenu d'origine"
+      - "Son contenu en double"
+      - "Rien : le fichier est vide"
+      - "Un message d'erreur de bash"
+    reponse: 2
+    explication: "Bash vide notes.txt pour préparer la redirection, puis cat lit un fichier déjà vide. Le contenu est perdu."
+
+  - id: t-ls-nouveau
+    type: qcm
+    theme: sortie
+    question: "Le fichier nouveau n'existe pas. Que se passe-t-il ?"
+    code: "ls -l nouveau > nouveau"
+    choix:
+      - "Aucune erreur : nouveau contient sa propre ligne, avec une taille 0"
+      - "Une erreur de ls à l'écran, nouveau est vide"
+      - "Une erreur de bash, nouveau n'est pas créé"
+      - "L'erreur de ls est écrite dans nouveau"
+    reponse: 0
+    explication: "Bash crée nouveau (vide) avant de lancer ls. ls le trouve donc, et écrit dedans sa ligne avec la taille vue à ce moment : 0."
+
+  - id: t-ordre
+    type: qcm
+    theme: deux
+    question: "Le programme sorties écrit 2 lignes sur chaque sortie. Que voit-on à l'écran, et que contient F ?"
+    code: "./sorties 2>&1 > F"
+    choix:
+      - "Écran : rien ; F : les 4 lignes"
+      - "Écran : les 2 lignes « standard » ; F : les 2 lignes « erreur »"
+      - "Écran : les 2 lignes « erreur » ; F : les 2 lignes « standard »"
+      - "Écran : les 4 lignes ; F : vide"
+    reponse: 2
+    explication: "Bash lit de gauche à droite : 2 copie d'abord la destination de 1 (l'écran), puis 1 seule part dans F. Pour tout mettre dans F : ./sorties > F 2>&1."
+
+  - id: t-espace
+    type: qcm
+    theme: erreurs
+    question: "Il n'existe aucun fichier nommé inexistant ni 2. Que fait cette commande ?"
+    code: "cat inexistant 2 > x"
+    choix:
+      - "Elle met l'erreur dans x, rien à l'écran"
+      - "Elle affiche deux erreurs, et x est vide"
+      - "Elle affiche une seule erreur, et x est vide"
+      - "Elle met deux erreurs dans x"
+    reponse: 1
+    explication: "L'espace sépare 2 de > : cat reçoit deux arguments (inexistant et 2), et c'est sa sortie standard, vide, qui va dans x."
+
+  - id: t-huit
+    type: qcm
+    theme: deux
+    question: "F n'existe pas au départ. Combien de lignes contient-il après ces deux commandes ?"
+    code: |-
+      ./sorties > F 2>&1
+      ./sorties >> F 2>&1
+    choix: ["4", "6", "2", "8"]
+    reponse: 3
+    explication: "La première écrit les 4 lignes dans F. Avec >>, la seconde ajoute ses 4 lignes à la fin : 8."
+
+  - id: t-cat-tube
+    type: qcm
+    theme: tubes
+    question: "Que voit-on à l'écran, et que contient F ?"
+    code: "./sorties | cat 2> F"
+    choix:
+      - "Écran : les 4 lignes ; F : vide"
+      - "Écran : les 2 lignes « standard » ; F : les 2 lignes « erreur »"
+      - "Écran : les 2 lignes « erreur » ; F : les 2 lignes « standard »"
+      - "Écran : rien ; F : les 4 lignes"
+    reponse: 0
+    explication: "Le 2> ne concerne que cat, qui n'écrit aucune erreur : F est vide. Les lignes « standard » passent par cat, les lignes « erreur » vont directement à l'écran."
+
+  - id: t-terminal-droits
+    type: saisie
+    theme: terminal
+    question: "Écris la commande qui affiche le fichier spécial du terminal où l'on travaille."
+    placeholder: "commande"
+    casse: true
+    reponses: ["tty", "/usr/bin/tty", "/bin/tty"]
+    solution: "tty"
+    explication: "tty, sans option ni argument, affiche par exemple /dev/pts/0. Pour voir ses droits, on fait ensuite ls -l sur ce fichier."
+
+  - id: t-muette
+    type: saisie
+    theme: deux
+    question: "Écris la commande qui lance ./sorties sans rien afficher du tout (ni résultat, ni erreur)."
+    placeholder: "./sorties …"
+    casse: true
+    reponses:
+      - "./sorties &> /dev/null"
+      - "./sorties >& /dev/null"
+      - "./sorties > /dev/null 2>&1"
+      - "./sorties 1> /dev/null 2>&1"
+      - "./sorties 2> /dev/null >&2"
+      - "./sorties 2> /dev/null 1>&2"
+      - "./sorties > /dev/null 2> /dev/null"
+      - "./sorties 2> /dev/null > /dev/null"
+      - "./sorties 1> /dev/null 2> /dev/null"
+      - "./sorties 2> /dev/null 1> /dev/null"
+      - "./sorties &>> /dev/null"
+    solution: "./sorties &> /dev/null"
+    explication: "Les deux sorties doivent aller dans /dev/null : &> /dev/null, ou la forme longue > /dev/null 2>&1. Attention, 2>&1 > /dev/null laisserait les erreurs à l'écran."
+
+  - id: t-erreurs-log
+    type: saisie
+    theme: erreurs
+    question: "Écris la commande qui lance ./sauvegarde en laissant le résultat à l'écran et en ajoutant les erreurs à la fin de erreurs.log."
+    placeholder: "./sauvegarde …"
+    casse: true
+    reponses: ["./sauvegarde 2>> erreurs.log"]
+    motifs:
+      - '^2>>\s*(\./)?erreurs\.log\s+\./sauvegarde$'
+      - '^\./sauvegarde\s+2>>\s*\./erreurs\.log$'
+    solution: "./sauvegarde 2>> erreurs.log"
+    explication: "2>> ajoute la sortie d'erreur à la fin du fichier (sans espace entre 2 et >>). La sortie standard n'est pas touchée."
+
+  - id: t-concat
+    type: saisie
+    theme: sortie
+    question: "Écris la commande qui crée essai4.txt avec le contenu de essai1.txt suivi de celui de essai2.txt (une seule commande cat)."
+    placeholder: "cat …"
+    casse: true
+    reponses:
+      - "cat essai1.txt essai2.txt > essai4.txt"
+      - "cat essai1.txt essai2.txt 1> essai4.txt"
+      - "cat essai[12].txt > essai4.txt"
+      - "cat essai[1-2].txt > essai4.txt"
+      - "cat essai{1,2}.txt > essai4.txt"
+      - "cat essai{1..2}.txt > essai4.txt"
+      - "cat < essai1.txt - essai2.txt > essai4.txt"
+      - "cat essai1.txt - < essai2.txt > essai4.txt"
+      - "> essai4.txt cat essai1.txt essai2.txt"
+    solution: "cat essai1.txt essai2.txt > essai4.txt"
+    explication: "cat écrit les fichiers bout à bout et > place le tout dans essai4.txt. Évite le motif essai*.txt : il pourrait désigner aussi essai4.txt."
+
+  - id: t-compter
+    type: saisie
+    theme: filtres
+    question: "Écris la commande (sans tube) qui affiche le nombre de lignes de cigale.txt, sans son nom."
+    placeholder: "wc …"
+    casse: true
+    reponses:
+      - "wc -l < cigale.txt"
+      - "< cigale.txt wc -l"
+      - "wc --lines < cigale.txt"
+      - "wc -l < ./cigale.txt"
+    solution: "wc -l < cigale.txt"
+    explication: "Avec <, bash ouvre le fichier : wc lit son entrée standard, ne connaît pas le nom et n'affiche que 21."
+
+  - id: t-lignes
+    type: saisie
+    theme: filtres
+    question: "Le fichier f contient 30 lignes. Écris la chaîne de traitement avec head et tail qui affiche uniquement les lignes 5, 6 et 7."
+    placeholder: "… | …"
+    casse: true
+    reponses:
+      - "head -n 7 f | tail -n 3"
+      - "head -7 f | tail -3"
+      - "head -n 7 f | tail -3"
+      - "head -7 f | tail -n 3"
+      - "tail -n +5 f | head -n 3"
+      - "tail -n +5 f | head -3"
+      - "head -n 7 f | tail -n +5"
+      - "head -7 f | tail -n +5"
+      - "head -n 7 < f | tail -n 3"
+      - "tail -n +5 < f | head -n 3"
+      - "cat f | head -n 7 | tail -n 3"
+    motifs:
+      - '^head\s+(-n\s*7|-7)\s+(<\s*)?f\s*\|\s*tail\s+(-n\s*3|-3|-n\s*\+5)$'
+      - '^cat\s+f\s*\|\s*head\s+(-n\s*7|-7)\s*\|\s*tail\s+(-n\s*3|-3|-n\s*\+5)$'
+    solution: "head -n 7 f | tail -n 3"
+    explication: "head -n 7 garde les lignes 1 à 7, puis tail -n 3 garde les 3 dernières : 5, 6 et 7. Autre façon : tail -n +5 f | head -n 3."
+
+  - id: t-codes-postaux
+    type: saisie
+    theme: filtres
+    question: "Les lignes de annuaire.txt ont la forme nom;prénom;code. Écris la commande cut qui n'affiche que les codes postaux."
+    placeholder: "cut …"
+    casse: true
+    reponses:
+      - "cut -d';' -f3 annuaire.txt"
+      - "cut -f3 -d';' annuaire.txt"
+      - 'cut -d\; -f3 annuaire.txt'
+      - 'cut -f3 -d\; annuaire.txt'
+      - "cut -d';' -f3 < annuaire.txt"
+      - "cut -f3 -d';' < annuaire.txt"
+      - "cut -d';' -f3- annuaire.txt"
+      - "cut --delimiter=';' --fields=3 annuaire.txt"
+      - "cat annuaire.txt | cut -d';' -f3"
+    solution: "cut -d';' -f3 annuaire.txt"
+    explication: "-d donne le séparateur, -f le numéro du champ. Le ; est protégé par des quotes, sinon bash le prend pour un séparateur de commandes."

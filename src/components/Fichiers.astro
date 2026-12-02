@@ -1,0 +1,44 @@
+---
+/** Fichiers à télécharger, séparés en « Originaux du prof » et « Versions refaites ». */
+import { Download, Paperclip } from '@lucide/astro';
+import { fichierUrl, tailleFichier, extension } from '../lib/utils';
+
+interface Props { fichiers: any[]; style?: string }
+const { fichiers, style } = Astro.props;
+const groupes = [
+  { titre: 'Originaux du prof', sous: 'Les documents distribués en cours', liste: fichiers.filter((f) => f.origine !== 'refait') },
+  { titre: 'Versions refaites', sous: 'Réécrites pour réviser, avec corrections', liste: fichiers.filter((f) => f.origine === 'refait') },
+].filter((g) => g.liste.length);
+---
+
+{groupes.length > 0 && (
+  <section class="tile reveal aside-files" style={style}>
+    <div class="tile-head" style="margin-bottom:12px">
+      <h2 class="tile-title"><Paperclip size={16} stroke-width={1.9} />Fichiers</h2>
+      <span class="tag mono">{fichiers.length}</span>
+    </div>
+    {groupes.map((g) => (
+      <div class="files-groupe">
+        <h3>{g.titre}<span>{g.sous}</span></h3>
+        <ul class="files">
+          {g.liste.map((f) => {
+            const ext = extension(f.chemin);
+            const taille = tailleFichier(f.chemin);
+            return (
+              <li>
+                <a class="file" href={fichierUrl(f.chemin)} download data-astro-reload>
+                  <span class:list={['ft', ext]}>{ext.slice(0, 4)}</span>
+                  <span>
+                    <span class="fn">{f.nom}</span>
+                    {taille && <span class="fs" style="display:block">{taille}</span>}
+                  </span>
+                  <Download class="go" size={17} stroke-width={2} />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    ))}
+  </section>
+)}

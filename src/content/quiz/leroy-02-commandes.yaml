@@ -1,0 +1,283 @@
+# Quiz du cours « Les commandes et le shell » (leroy-02-commandes)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des commandes à taper
+cours: leroy-02-commandes
+
+themes:
+  nature: { titre: Internes ou externes, ancre: internes-ou-externes }
+  path: { titre: La variable PATH, ancre: la-variable-path }
+  internes: { titre: Les commandes internes, ancre: les-commandes-internes }
+  premier: { titre: Le premier mot de la ligne, ancre: le-premier-mot-de-la-ligne }
+  type: { titre: Identifier avec type, ancre: identifier-avec-type }
+  localiser: { titre: Localiser avec which et whereis, ancre: localiser-avec-which-et-whereis }
+  aide: { titre: Obtenir de l'aide, ancre: obtenir-de-laide }
+  manuel: { titre: Chercher une page du manuel, ancre: chercher-une-page-du-manuel }
+
+quiz:
+  - id: q-externe
+    type: qcm
+    theme: nature
+    question: "Qu'est-ce qu'une commande externe ?"
+    choix:
+      - Une commande qui s'exécute sur une autre machine
+      - Une commande réservée à root
+      - Un fichier exécutable installé sur le système
+      - Une commande intégrée au code de bash
+    reponse: 2
+    explication: "Une commande externe est un fichier exécutable, par exemple /usr/bin/ls. Une commande intégrée à bash est une commande interne."
+
+  - id: q-interne-exemple
+    type: qcm
+    theme: nature
+    question: "Laquelle de ces commandes est interne à bash ?"
+    choix: [cd, ls, cp, man]
+    reponse: 0
+    explication: "cd doit changer le répertoire de bash lui-même : elle est forcément interne. ls, cp et man sont des fichiers exécutables."
+
+  - id: q-separateur
+    type: qcm
+    theme: path
+    question: "Dans la variable PATH, quel caractère sépare les répertoires ?"
+    choix: ["Le point-virgule ;", "L'espace", "La virgule ,", "Les deux-points :"]
+    reponse: 3
+    explication: "Les répertoires du PATH sont séparés par « : », par exemple /usr/local/bin:/usr/bin:/bin."
+
+  - id: q-ordre
+    type: qcm
+    theme: path
+    question: "Deux répertoires du PATH contiennent un fichier exécutable du même nom. Lequel est lancé ?"
+    choix:
+      - Le plus récent
+      - Celui du répertoire le plus à gauche dans le PATH
+      - Celui du répertoire le plus à droite dans le PATH
+      - "Aucun, bash affiche une erreur"
+    reponse: 1
+    explication: "Bash parcourt le PATH de gauche à droite et s'arrête au premier fichier trouvé."
+
+  - id: q-priorite
+    type: qcm
+    theme: internes
+    question: "echo existe en version interne et en version externe. Que se passe-t-il quand tu tapes echo ?"
+    choix:
+      - Bash exécute la version interne
+      - Bash exécute /usr/bin/echo
+      - Bash exécute les deux
+      - Bash demande laquelle choisir
+    reponse: 0
+    explication: "À nom égal, bash donne la priorité à ses commandes internes."
+
+  - id: q-point-slash
+    type: qcm
+    theme: premier
+    question: "Un fichier exécutable prog est dans le répertoire courant, qui n'est pas dans le PATH. Comment le lancer ?"
+    choix: ['prog', '/prog', './prog', '~prog']
+    reponse: 2
+    explication: "Le / de ./prog en fait un chemin relatif : bash ne cherche pas dans le PATH. « prog » tout seul donnerait « commande introuvable »."
+
+  - id: q-type
+    type: qcm
+    theme: type
+    question: "Quelle commande dit si pwd est interne ou externe pour bash ?"
+    choix: ['whereis pwd', 'type pwd', 'which pwd', 'whatis pwd']
+    reponse: 1
+    explication: "type demande à bash comment il interprète le mot. which et whereis ne connaissent pas les commandes internes, whatis cherche dans le manuel."
+
+  - id: q-which
+    type: qcm
+    theme: localiser
+    question: "Pourquoi which echo affiche-t-elle un chemin alors que bash exécute sa version interne ?"
+    choix:
+      - Parce que la version externe est plus récente
+      - Parce que which affiche un chemin au hasard
+      - Parce que which ne s'utilise que par root
+      - Parce que which ne regarde que le PATH et ignore les commandes internes
+    reponse: 3
+    explication: "which est indépendante du shell : elle ne connaît ni les commandes internes, ni les alias, ni les fonctions."
+
+  - id: q-help
+    type: qcm
+    theme: aide
+    question: "Tu veux l'aide de umask, une commande interne. Que tapes-tu ?"
+    choix: ['help umask', 'whereis umask', 'man 8 umask', 'which umask']
+    reponse: 0
+    explication: "help donne l'aide des commandes internes de bash. man documente les commandes externes."
+
+  - id: q-touche
+    type: qcm
+    theme: aide
+    question: "Dans une page de man, quelle touche revient à la page précédente ?"
+    choix: ['g', 'q', 'b', 'Espace']
+    reponse: 2
+    explication: "b (back) revient d'une page. Espace avance d'une page, g va au début et q quitte."
+
+test:
+  - id: t-nature-multi
+    type: qcm
+    theme: nature
+    question: "Lesquelles de ces commandes sont externes ? (plusieurs réponses)"
+    choix: [umask, bash, help, man, alias]
+    reponse: [1, 3]
+    explication: "bash est un fichier exécutable (/bin/bash), man aussi (/usr/bin/man). umask, help et alias sont internes."
+
+  - id: t-introuvable
+    type: qcm
+    theme: premier
+    question: "toto est dans rep. Que répond la dernière commande ?"
+    code: |-
+      rep$ echo $PATH
+      /usr/local/bin:/usr/bin:/bin
+      rep$ ls -l outil
+      -rw-r--r-- 1 toto toto 120 23 sept. 10:00 outil
+      rep$ ./outil
+    choix:
+      - "outil : commande introuvable"
+      - "./outil: Permission non accordée"
+      - "./outil: Aucun fichier ou dossier de ce nom"
+      - Le programme s'exécute normalement
+    reponse: 1
+    explication: "Le chemin est correct et le PATH n'est pas consulté, mais personne n'a le droit x sur outil : « Permission non accordée »."
+
+  - id: t-cd
+    type: qcm
+    theme: internes
+    question: "Pourquoi cd n'aurait-elle pas de sens en commande externe ?"
+    choix:
+      - Parce qu'elle serait trop lente à charger
+      - Parce que son nom est trop court
+      - Parce qu'il faudrait être root pour la lancer
+      - Parce qu'un programme externe changerait seulement son propre répertoire, pas celui de bash
+    reponse: 3
+    explication: "Un programme externe tourne dans un processus séparé. À la fin, bash n'aurait pas changé de répertoire. La rapidité explique pwd ou echo, pas cd."
+
+  - id: t-path-deduit
+    type: qcm
+    theme: path
+    question: "Un fichier exécutable test1 existe dans /bin et dans /home/toto/bin. Que lance test1 ?"
+    code: |-
+      $ echo $PATH
+      /home/toto/bin:/usr/local/bin:/usr/bin:/bin
+    choix:
+      - '/home/toto/bin/test1'
+      - '/bin/test1'
+      - Les deux, l'un après l'autre
+      - Rien, il faut taper ./test1
+    reponse: 0
+    explication: "/home/toto/bin est le premier répertoire du PATH : la recherche s'y arrête. ./test1 ne marcherait que si un test1 était dans le répertoire courant."
+
+  - id: t-bin-lien
+    type: qcm
+    theme: localiser
+    question: "Sur Debian 13, which -a echo affiche /usr/bin/echo puis /bin/echo. Pourquoi deux lignes ?"
+    choix:
+      - Il y a une version interne et une version externe
+      - L'une est pour root, l'autre pour les utilisateurs
+      - "/bin est un lien vers /usr/bin, et les deux répertoires sont dans le PATH"
+      - which compte aussi la page de manuel
+    reponse: 2
+    explication: "C'est le même fichier, trouvé deux fois. which ne voit jamais la version interne."
+
+  - id: t-type-p
+    type: qcm
+    theme: type
+    question: "Que répond type -p echo dans bash ?"
+    choix:
+      - '/usr/bin/echo'
+      - "Rien, car echo est d'abord une commande interne"
+      - 'builtin'
+      - "echo : non trouvé"
+    reponse: 1
+    explication: "-p n'affiche le chemin que si le mot est d'abord une commande externe. Pour obtenir /usr/bin/echo malgré la version interne, il faut type -P echo."
+
+  - id: t-type-ordre
+    type: qcm
+    theme: type
+    question: "Dans quel ordre bash cherche-t-il l'interprétation d'un mot ?"
+    choix:
+      - "Externe, interne, fonction, mot-clé, alias"
+      - "Interne, alias, fonction, mot-clé, externe"
+      - "Mot-clé, interne, alias, externe, fonction"
+      - "Alias, mot-clé, fonction, interne, externe"
+    reponse: 3
+    explication: "C'est l'ordre donné par type : alias, mot-clé, fonction, commande interne, puis commande externe du PATH."
+
+  - id: t-echo-help
+    type: qcm
+    theme: aide
+    question: "Dans bash, que fait la commande echo --help ?"
+    choix:
+      - "Elle affiche --help"
+      - Elle affiche l'aide de la version externe
+      - Elle affiche l'aide de la version interne
+      - Elle affiche une erreur
+    reponse: 0
+    explication: "La version interne de echo affiche simplement son argument. Pour une aide : help echo (interne) ou /bin/echo --help (externe)."
+
+  - id: t-saisie-path
+    type: saisie
+    theme: path
+    question: "Écris la commande qui affiche la liste des répertoires où bash cherche les commandes externes."
+    placeholder: 'commande'
+    casse: true
+    reponses: ['echo $PATH', 'echo "$PATH"', 'echo ${PATH}', 'echo "${PATH}"', 'printenv PATH']
+    solution: 'echo $PATH'
+    explication: "PATH est une variable (en majuscules) : echo $PATH affiche son contenu. Sans le $, echo afficherait juste le mot PATH."
+
+  - id: t-saisie-lancer
+    type: saisie
+    theme: premier
+    question: "Le script sauve.sh, exécutable, est dans le répertoire courant (absent du PATH). Écris la commande la plus courte qui le lance à l'aide d'un chemin relatif."
+    placeholder: 'commande'
+    casse: true
+    reponses: ['./sauve.sh']
+    solution: './sauve.sh'
+    explication: "Le premier mot doit contenir un / pour être traité comme un chemin, sans recherche dans le PATH."
+
+  - id: t-saisie-type-a
+    type: saisie
+    theme: type
+    question: "Avec type, affiche toutes les correspondances de pwd (version interne et version externe)."
+    placeholder: 'commande'
+    casse: true
+    reponses: ['type -a pwd']
+    solution: 'type -a pwd'
+    explication: "-a (all) affiche toutes les correspondances ; la première ligne est celle que bash exécute."
+
+  - id: t-saisie-type-maj
+    type: saisie
+    theme: type
+    question: "Avec type, affiche uniquement le chemin de la version externe de echo, alors que echo existe aussi en interne."
+    placeholder: 'commande'
+    casse: true
+    reponses: ['type -P echo']
+    solution: 'type -P echo'
+    explication: "-P (majuscule) limite la recherche aux commandes externes. Avec -p, rien ne s'afficherait."
+
+  - id: t-saisie-whereis
+    type: saisie
+    theme: localiser
+    question: "Avec whereis, affiche uniquement l'emplacement de la page de manuel de cp."
+    placeholder: 'commande'
+    casse: true
+    reponses: ['whereis -m cp']
+    solution: 'whereis -m cp'
+    explication: "-m cherche les pages de manuel, -b les exécutables, -s les sources."
+
+  - id: t-saisie-man5
+    type: saisie
+    theme: aide
+    question: "Écris la commande qui affiche, dans le manuel, le format du fichier /etc/passwd (et pas la commande passwd)."
+    placeholder: 'man …'
+    casse: true
+    reponses: ['man 5 passwd', 'man -s 5 passwd', 'man -s5 passwd', 'man passwd.5']
+    solution: 'man 5 passwd'
+    explication: "La section 5 contient les formats de fichiers. Sans section, man affiche la première page trouvée, celle de la commande (section 1)."
+
+  - id: t-saisie-apropos
+    type: saisie
+    theme: manuel
+    question: "Tu ne connais pas le nom de la commande. Écris celle qui liste les pages de manuel dont le nom ou la description contient le mot partition."
+    placeholder: 'commande'
+    casse: true
+    reponses: ['apropos partition', 'man -k partition', 'man --apropos partition']
+    solution: 'apropos partition'
+    explication: "apropos (ou man -k) cherche dans les noms et les descriptions. whatis (man -f) ne cherche que les pages qui portent exactement ce nom."

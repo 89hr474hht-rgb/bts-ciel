@@ -8,6 +8,8 @@ const fichier = z.object({
   chemin: z.string(),
   /** Pour les cours : « complet » = le cours PDF, « resume » = la fiche résumé PDF */
   role: z.enum(['complet', 'resume']).optional(),
+  /** « prof » = document original distribué par le prof ; « refait » = version réécrite pour réviser */
+  origine: z.enum(['prof', 'refait']).optional(),
 });
 
 const commun = z.object({
@@ -81,6 +83,8 @@ export const collections = {
     'tp',
     commun.extend({
       numero: z.number().optional(),
+      /** true = le sujet manque : carte « Document absent », sans page ni fichiers */
+      absent: z.boolean().default(false),
       /** ex. "original", "v2 — corrigée" */
       version: z.string().optional(),
     }),

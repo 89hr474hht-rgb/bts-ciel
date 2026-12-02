@@ -1,0 +1,81 @@
+---
+/**
+ * Éditeur de script bash : on modifie, on lance, la sortie s'affiche (mini-bash de src/lib/shell.ts).
+ * - `code` : le script (commence par un shebang) ; `titre` : son nom de fichier
+ * - `args` : arguments du script ; `clavier` : lignes tapées pour read, dans l'ordre
+ * - `fs` / `droits` / `comptes` : comme <Terminal bash> (dossier de travail : /home/eleve/TP)
+ */
+import { FileTerminal, Play, RotateCcw } from '@lucide/astro';
+import { jsonSur } from '../../lib/utils';
+
+interface Props {
+  code: string; titre?: string; args?: string; clavier?: string[];
+  fs?: Record<string, any>; droits?: Record<string, string>; comptes?: Record<string, string[]>;
+}
+const { code, titre = 'script.sh', args = '', clavier, fs = {}, droits = {}, comptes = {} } = Astro.props;
+const lit = Boolean(clavier) || /\bread\b/.test(code);
+const n = code.replace(/\n$/, '').split('\n').length;
+---
+
+<figure class="live script" data-script data-nom={titre.replace(/[^\w.-]+/g, '_')}>
+  <script type="application/json" data-config set:html={jsonSur({ fs, droits, comptes })} />
+  <figcaption class="live-bar">
+    <span class="live-title"><FileTerminal size={14} stroke-width={2} />{titre}</span>
+    <span class="live-hint">Modifie le script, puis lance-le.</span>
+    <button type="button" class="term-reset" data-reset title="Revenir au script de départ" aria-label="Revenir au script de départ">
+      <RotateCcw size={14} stroke-width={2} />
+    </button>
+  </figcaption>
+  <textarea data-code spellcheck="false" autocapitalize="off" aria-label={`Script ${titre}`} rows={Math.min(24, n + 1)}>{code}</textarea>
+  <div class="script-bar">
+    <label><span>Arguments</span><input type="text" data-args value={args} spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="aucun" /></label>
+    {lit && <label class="script-clavier"><span>Clavier (une réponse par ligne)</span><textarea data-clavier rows={Math.max(1, Math.min(4, clavier?.length ?? 1))} spellcheck="false" autocapitalize="off">{(clavier ?? []).join('\n')}</textarea></label>}
+    <button type="button" class="btn btn-ink btn-sm" data-lancer><Play size={14} stroke-width={2} />Lancer</button>
+  </div>
+  <pre class="script-out" data-sortie aria-live="polite" hidden></pre>
+</figure>
+
+<script>
+  function initScript(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const cfg = JSON.parse(root.querySelector('[data-config]')!.textContent || '{}');
+    const code = root.querySelector<HTMLTextAreaElement>('[data-code]')!;
+    const args = root.querySelector<HTMLInputElement>('[data-args]')!;
+    const clavier = root.querySelector<HTMLTextAreaElement>('[data-clavier]');
+    const sortie = root.querySelector<HTMLElement>('[data-sortie]')!;
+    const depart = [code.value, args.value, clavier?.value ?? ''];
+    const nom = root.dataset.nom!;
+
+    async function lancer() {
+      const { Shell } = await import('../../lib/shell');
+      const sh = new Shell({ ...cfg, user: 'eleve', fs: fusion({ home: { eleve: { TP: { [nom]: code.value } } } }, cfg.fs), droits: { ['/home/eleve/TP/' + nom]: '755 eleve:eleve', ...cfg.droits }, cwd: '/home/eleve/TP' });
+      const saisie = clavier && clavier.value !== '' ? clavier.value.replace(/\n$/, '').split('\n') : clavier ? [''] : [];
+      const r = sh.exec(`./${nom} ${args.value}`.trim(), saisie);
+      sortie.replaceChildren();
+      const ecrire = (t: string, c = '') => { const s = document.createElement('span'); s.className = c; s.textContent = t; sortie.appendChild(s); };
+      ecrire(`$ ./${nom} ${args.value}`.trim() + '\n', 'cmd');
+      r.forEach((m) => ecrire(m.t, m.e ? 'err' : ''));
+      if (sh.attente) ecrire('\n[read attend encore une réponse : ajoute une ligne dans « Clavier »]', 'err');
+      else if (sh.code) ecrire(`[terminé avec le status ${sh.code}]`, 'muted');
+      else if (!r.length) ecrire('(rien à afficher)', 'muted');
+      sortie.hidden = false;
+    }
+    function fusion(a: any, b: any): any {
+      for (const [k, v] of Object.entries(b ?? {})) a[k] = v && typeof v === 'object' && a[k] && typeof a[k] === 'object' ? fusion(a[k], v) : v;
+      return a;
+    }
+    code.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); lancer(); }
+    });
+    root.querySelector('[data-lancer]')!.addEventListener('click', lancer);
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      [code.value, args.value] = depart;
+      if (clavier) clavier.value = depart[2];
+      sortie.hidden = true;
+    });
+  }
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-script]').forEach(initScript);
+  });
+</script>
