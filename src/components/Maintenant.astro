@@ -23,6 +23,9 @@ for (const m of await getCollection('manuel')) {
 }
 const ordre = { controle: 0, devoir: 1, rappel: 2 };
 echeances.sort((a, b) => a.jour.localeCompare(b.jour) || ordre[a.type] - ordre[b.type]);
+// Au build : seules les 4 prochaines sont visibles (le script ajuste ensuite), pour que la page ne saute pas
+const aujBuild = isoJour(new Date());
+const visibles = new Set(echeances.filter((e) => e.jour >= aujBuild).slice(0, 4));
 const libelle = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel' };
 ---
 
@@ -50,7 +53,7 @@ const libelle = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel' };
     <ul class="due">
       {
         echeances.map((e) => (
-          <li data-jour={e.jour} style={e.matiere ? styleMatiere(e.matiere) : undefined} class:list={[e.type]}>
+          <li data-jour={e.jour} hidden={!visibles.has(e)} style={e.matiere ? styleMatiere(e.matiere) : undefined} class:list={[e.type]}>
             <span class="due-when" data-quand>{libelleJour(e.jour, { day: 'numeric', month: 'short' })}</span>
             <div class="due-body">
               <div class="due-top">

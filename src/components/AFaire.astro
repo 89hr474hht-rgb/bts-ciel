@@ -24,6 +24,7 @@ const groupes = jours.map((jour) => ({
   jour,
   items: items.filter((i) => i.jour === jour).sort((a, b) => ordre[a.type] - ordre[b.type]),
 }));
+const aujBuild = isoJour(new Date());
 const libelles = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel', info: 'Info' };
 const nbPj = (i: Item) => (i.liens?.length ?? 0) + (i.fichiers?.length ?? 0);
 // Une carte se déplie s'il y a plus à voir : pièces jointes, liens ou long texte
@@ -38,7 +39,7 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
   <div class="todo-liste">
   {
     groupes.map((g) => (
-      <div class="todo-day" data-jour={g.jour}>
+      <div class="todo-day" data-jour={g.jour} hidden={g.jour < aujBuild}>
         <h3 class="todo-date" aria-label={libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}>
           <span class="d" data-d>{libelleJour(g.jour, { weekday: 'short' }).replace('.', '')}</span>
           <span class="n">{libelleJour(g.jour, { day: 'numeric' })}</span>
@@ -108,7 +109,8 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
     let n = 0;
     root.querySelectorAll<HTMLElement>('.todo-day').forEach((g) => {
       const jour = g.dataset.jour!;
-      if (jour < auj) { g.hidden = true; return; }
+      g.hidden = jour < auj;
+      if (g.hidden) return;
       n += g.querySelectorAll('.todo > li').length;
       const d = g.querySelector('[data-d]')!;
       if (jour === auj) { d.textContent = 'Auj.'; g.classList.add('auj'); }
