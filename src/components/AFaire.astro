@@ -39,12 +39,14 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
   {
     groupes.map((g) => (
       <div class="todo-day" data-jour={g.jour}>
-        <h3 data-libelle={libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}>
-          {libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}
+        <h3 class="todo-date" aria-label={libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}>
+          <span class="d" data-d>{libelleJour(g.jour, { weekday: 'short' }).replace('.', '')}</span>
+          <span class="n">{libelleJour(g.jour, { day: 'numeric' })}</span>
+          <span class="m">{libelleJour(g.jour, { month: 'short' })}</span>
         </h3>
         <ul class="todo">
           {g.items.map((i) => (
-            <li style={i.matiere ? styleMatiere(i.matiere) : undefined} class:list={[{ 'a-pj': nbPj(i) > 0 }]}>
+            <li style={i.matiere ? styleMatiere(i.matiere) : undefined} class:list={[i.type, { 'a-pj': nbPj(i) > 0 }]} data-cle={`${g.jour}|${i.texte}`}>
               <div class="top">
                 <span class="subj">{i.matiere ? matiere(i.matiere).nom : 'Vie de classe'}{i.prof && <span class="subj-prof"> · {i.prof}</span>}</span>
                 <span class="tags">
@@ -108,9 +110,9 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
       const jour = g.dataset.jour!;
       if (jour < auj) { g.hidden = true; return; }
       n += g.querySelectorAll('.todo > li').length;
-      const h = g.querySelector('h3')!;
-      if (jour === auj) { h.textContent = "Aujourd'hui"; g.classList.add('soon'); }
-      else if (jour === demain) { h.textContent = 'Demain'; g.classList.add('soon'); }
+      const d = g.querySelector('[data-d]')!;
+      if (jour === auj) { d.textContent = 'Auj.'; g.classList.add('auj'); }
+      else if (jour === demain) { d.textContent = 'Demain'; g.classList.add('soon'); }
     });
     root.querySelectorAll<HTMLButtonElement>('[data-plus]').forEach((b) =>
       b.addEventListener('click', () => {
@@ -130,6 +132,36 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
     tout.addEventListener('click', () => transition(() => { root.classList.add('tout'); tout.hidden = true; }, 'filtre'));
     root.querySelector<HTMLElement>('[data-vide]')!.hidden = n > 0;
     root.querySelector('[data-compte]')!.textContent = String(n);
+
+    // « Tout voir », le compteur et les résumés : on amène à la liste et on la met en lumière
+    const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let eteindre: number | undefined;
+    function eclairer(...els: (HTMLElement | undefined)[]) {
+      const allumes = () => [root, ...root.querySelectorAll<HTMLElement>('.lumiere')];
+      clearTimeout(eteindre);
+      allumes().forEach((e) => e.classList.remove('lumiere'));
+      void root.offsetWidth; // relance l'animation même si elle était en cours
+      els.forEach((e) => e?.classList.add('lumiere'));
+      eteindre = window.setTimeout(() => allumes().forEach((e) => e.classList.remove('lumiere')), 2600);
+    }
+    document.querySelectorAll<HTMLAnchorElement>('a[href$="#a-faire"]').forEach((a) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const cle = a.dataset.voir;
+        const li = cle ? [...root.querySelectorAll<HTMLElement>('.todo > li')].find((x) => x.dataset.cle === cle) : undefined;
+        if (li?.closest('.plus-tard')) { root.classList.add('tout'); tout.hidden = true; }
+        const mode: ScrollBehavior = reduit ? 'auto' : 'smooth';
+        if (li) li.scrollIntoView({ behavior: mode, block: 'center' });
+        else {
+          root.querySelector('.todo-liste')!.scrollTo({ top: 0, behavior: mode });
+          root.scrollIntoView({ behavior: mode, block: 'start' });
+        }
+        eclairer(root, li);
+      }),
+    );
+    // Arrivée directe (page « Comment ça marche »)
+    if (location.hash === '#a-faire') eclairer(root);
   }
   document.addEventListener('astro:page-load', init);
 </script>

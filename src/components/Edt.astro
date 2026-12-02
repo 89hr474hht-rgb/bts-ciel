@@ -114,7 +114,7 @@ const vues = lundis.map((lundi) => {
                     const court = haut < 9;
                     return (
                       <div
-                        class:list={['ev', { off: c.annule, court }]}
+                        class:list={['ev', { off: c.annule, court, moyen: !court && haut < 12.5 }]}
                         style={`${styleCouleur(c.couleur)};top:${top}%;height:${haut}%`}
                         title={[c.m.nom, `${heure(c.d)} – ${heure(c.f)}`, c.salle && `Salle ${c.salle}`, nomProf(c), groupe(c.groupe), c.statut].filter(Boolean).join('\n')}
                       >

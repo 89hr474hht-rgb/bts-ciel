@@ -273,11 +273,7 @@ a.row:hover { background: var(--hover); }
 /* ==========================================================================
    À faire
    ========================================================================== */
-.todo-day + .todo-day { margin-top: 18px; }
-.todo-day h3 { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-.todo-day.soon h3 { color: var(--now-fg); }
 .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.todo li { padding: 11px 12px; border-radius: 12px; background: var(--tile-2); display: grid; gap: 4px; }
 .todo .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .todo p { font-size: 14px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
 .todo .details { color: var(--muted); font-size: 13px; }
@@ -818,13 +814,6 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .tag.warn { background: var(--amber-a3); color: var(--amber-11); }
 .todo .tags { display: inline-flex; gap: 4px; flex: none; }
 
-/* « À faire » : la liste défile dans sa tuile au lieu d'étirer l'accueil */
-[data-afaire] { align-self: start; display: flex; flex-direction: column; }
-@media (min-width: 1021px) {
-  [data-afaire] { max-height: calc(100dvh - var(--nav-h) - 40px); position: sticky; top: calc(var(--nav-h) + 16px); }
-  .todo-liste { overflow-y: auto; margin-inline: -6px; padding-inline: 6px; padding-bottom: 8px; scrollbar-width: thin;
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
-}
 .hero { justify-content: flex-start; }
 .hero > div:last-child { margin-top: auto; }
 
@@ -846,12 +835,69 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .todo li.a-pj:not(.ouvert) .todo-plus [data-lib]::after { content: ' · documents'; }
 .pj-pronote { margin-left: auto; flex: none; font-style: normal; font-family: var(--mono); font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--tile-2); color: var(--muted); }
 /* Ligne matière · prof + étiquettes : passe à la ligne plutôt que de couper */
-.todo li { min-width: 0; }
 .todo .top { flex-wrap: wrap; row-gap: 4px; }
 .todo .subj { flex: 1 1 auto; min-width: 0; }
 .todo .subj-prof { white-space: normal; }
 .todo-pj a { min-width: 0; }
 .todo-pj a span { flex: 1; min-width: 0; }
+
+/* ==========================================================================
+   « Tout ce qu'il y a à faire » — accordé à l'emploi du temps :
+   la date à gauche (comme les têtes de colonne), une barre couleur par matière
+   ========================================================================== */
+[data-afaire] { display: flex; flex-direction: column; padding: 20px 14px 14px 20px; }
+[data-afaire] .tile-head { margin-bottom: 0; padding-right: 6px; flex-wrap: nowrap; }
+.todo-liste { min-height: 0; }
+.todo-day { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; padding: 14px 0; }
+.todo-day:not([hidden]) ~ .todo-day { border-top: 1px solid var(--line); }
+.todo-date { display: flex; flex-direction: column; align-items: center; gap: 1px; align-self: start; padding-top: 2px; }
+.todo-date .d, .todo-date .m { font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: .04em; color: var(--muted); line-height: 1.4; }
+.todo-date .d { text-transform: uppercase; white-space: nowrap; }
+.todo-date .n { min-width: 34px; padding: 0 6px; border-radius: 9px; font-size: 19px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums; }
+.todo-day.auj .todo-date .n { background: #c2500a; color: #fff; }
+.todo-day.auj .todo-date .d, .todo-day.soon .todo-date .d, .todo-day.soon .todo-date .n { color: var(--now-fg); }
+.todo-day.soon .todo-date .d { font-size: 9px; letter-spacing: 0; }
+.todo { gap: 4px; }
+.todo > li { position: relative; min-width: 0; display: grid; gap: 3px; padding: 8px 10px 9px 15px; border-radius: 10px; transition: background-color .2s; }
+.todo > li::before { content: ''; position: absolute; left: 3px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--m9, var(--sand-8)); }
+.todo > li:hover { background: var(--hover); }
+.todo > li.controle { background: var(--m3, var(--tile-2)); }
+.todo > li.controle:hover { background: var(--m4, var(--hover)); }
+.todo > li .subj::before { display: none; }
+.todo > li .subj { font-size: 12px; }
+.todo .todo-texte { font-weight: 500; letter-spacing: -0.005em; }
+.todo-pj { margin-top: 5px; }
+@media (min-width: 1021px) {
+  /* Même hauteur que les deux tuiles d'à côté : la liste défile à l'intérieur,
+     la tuile ne bouge pas et n'étire pas la page (contain: size) */
+  [data-afaire] { align-self: stretch; contain: size; min-height: 480px; }
+  .todo-liste { flex: 1; overflow-y: auto; padding-right: 6px; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+}
+
+/* Mise en lumière (« Tout voir », résumés) : halo doux, deux respirations */
+.due li { position: relative; transition: background-color .15s; }
+.due li:hover { background: var(--hover); }
+.due-voir { position: absolute; inset: 0; border-radius: 12px; }
+@keyframes lumiere {
+  0%, 100% { box-shadow: var(--shadow); }
+  20%, 60% { box-shadow: 0 0 0 2px var(--now), 0 0 0 8px var(--orange-a4), 0 14px 44px -8px var(--orange-a8); }
+  40% { box-shadow: 0 0 0 1px var(--orange-a7), 0 0 0 3px var(--orange-a3); }
+}
+@keyframes lumiereLigne { 0%, 100% { box-shadow: none; } 15%, 75% { box-shadow: inset 0 0 0 2px var(--now); background-color: var(--orange-a3); } }
+[data-afaire].lumiere { animation: lumiere 2.4s var(--ease) both; z-index: 3; }
+.todo > li.lumiere { animation: lumiereLigne 2.4s var(--ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  [data-afaire].lumiere { box-shadow: 0 0 0 2px var(--now) !important; }
+  .todo > li.lumiere { background: var(--orange-a3) !important; }
+}
+
+/* Emploi du temps : cours d'environ une heure, rien n'est coupé */
+@media (min-width: 761px) {
+  .ev.moyen { gap: 1px; padding-block: 6px; }
+  .ev.moyen .ev-meta { flex-wrap: nowrap; }
+  .ev.moyen .ev-prof { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .ev.moyen .ev-note { display: none; }
+}
 
 /* --- Clarté : accueil, entraînement, fin de cours ------------------------------- */
 .lien { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
@@ -910,7 +956,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .bento > #edt { order: 1; }
   .bento > [data-afaire] { order: 2; grid-column: 1 / -1; }
   .todo-liste { columns: 2; column-gap: 22px; }
-  .todo-day { break-inside: avoid; margin: 0 0 18px !important; }
+  .todo-day { break-inside: avoid; }
+  [data-afaire] { padding: 20px; }
   .hero { min-height: 0; }
 
   /* Documents : une colonne, la colonne de droite se répartit autour du contenu */
@@ -953,6 +1000,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .due-body p { font-size: 15px; }
   .todo-liste { columns: auto; }
   [data-afaire]:not(.tout) .plus-tard { display: none; }
+  [data-afaire] { padding: 16px 14px; }
+  .todo-day { grid-template-columns: 42px minmax(0, 1fr); gap: 8px; }
   .todo-tout:not([hidden]) { display: flex; width: 100%; height: 44px; margin-top: 4px; background: var(--tile-2); box-shadow: none; }
   .bento { gap: 12px; }
   /* Rubriques : une ligne chacune, bien lisible */
@@ -1053,5 +1102,4 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-height: 500px) {
   :root { --nav-h: 52px; }
   .toolbar, .view-switch, .doc-aside { position: static; }
-  [data-afaire] { position: static !important; max-height: none !important; }
 }

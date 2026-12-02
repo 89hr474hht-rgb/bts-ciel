@@ -61,6 +61,7 @@ const libelle = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel' };
               <p>{e.texte}</p>
             </div>
             <span class="due-date mono">{libelleJour(e.jour, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+            <a class="due-voir" href="#a-faire" data-voir={`${e.jour}|${e.texte}`} aria-label={`Voir le détail : ${e.texte}`.slice(0, 120)}></a>
           </li>
         ))
       }
