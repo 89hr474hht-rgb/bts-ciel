@@ -35,6 +35,11 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - Design : Geist / Geist Mono (Fontsource), couleurs Radix (`sand` + une couleur par matière),
   icônes Lucide (`@lucide/astro`). Pas de dégradés, pas d'emoji, tuiles `.tile`. Les scripts
   des pages s'exécutent sur `astro:page-load` (transitions de page activées).
+- Menu : Accueil, Cours, TP, S'entraîner (`/entrainement/`) ; CR et Notes n'apparaissent que s'ils
+  ont du contenu. Aide : `/aide/`. Scores des quiz : `src/lib/scores.ts`. Page 404 : `404.astro`.
+- Responsive : tout est regroupé **en fin** de `global.css` (téléphone ≤ 760, tablette ≤ 1020,
+  tactile `pointer: coarse`, paysage `max-height: 500px`). Vérifier 320, 375, 820 et 1180 px.
+- Scripts `is:inline` dans une page : ajouter `data-astro-rerun` (sinon pas relancés en navigation).
 - `src/data/edt.json` et `src/data/devoirs.json` sont **générés** par la synchro Pronote : ne pas les éditer.
 
 ## Cours (chapitres)
@@ -75,8 +80,8 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 ```
 - Reformuler proprement ce que dit l'élève ; si une info manque, l'écrire (« contenu pas encore
   précisé ») et mettre `apreciser: true`, mais toujours signaler un contrôle.
-- Devoirs Pronote : la synchro ajoute le prof, les liens et les fichiers joints (téléchargés dans
-  `public/fichiers/pronote/`, faits le ménage automatiquement).
+- Devoirs Pronote : la synchro ajoute le prof, les liens et le nom des fichiers joints. Les fichiers
+  ne sont PAS recopiés sur le site public (droits d'auteur) : `telechargerFichiers` reste à false.
 Les éléments passés disparaissent seuls de l'accueil ; on peut nettoyer les vieux de temps en temps.
 
 ## Commandes

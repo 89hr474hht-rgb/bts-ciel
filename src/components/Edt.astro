@@ -32,6 +32,8 @@ for (const c of cours) {
 const span = hMax - hMin;
 const heures = Array.from({ length: span / 60 + 1 }, (_, i) => hMin + i * 60);
 const pct = (min: number) => ((min - hMin) / span) * 100;
+// L'EDT vient d'un seul compte : s'il ne contient qu'un demi-groupe, on le dit
+const demiGroupes = [...new Set(cours.map((c) => c.groupe?.match(/GR(\d)/)?.[1]).filter(Boolean))];
 const groupe = (g?: string) => g?.replace(/^\[|\]$/g, '').replace(/^CIEL1\s*/i, '');
 const nomProf = (c: (typeof cours)[number]) => c.prof?.nom ?? c.profs?.split(',')[0]?.trim();
 
@@ -73,6 +75,10 @@ const vues = lundis.map((lundi) => {
       )
     }
   </div>
+
+  {demiGroupes.length === 1 && (
+    <p class="edt-note">Emploi du temps du <b>groupe {demiGroupes[0]}</b> : les cours en demi-groupe de l'autre groupe n'y sont pas.</p>
+  )}
 
   {
     vues.length === 0 ? (

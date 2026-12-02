@@ -30,9 +30,9 @@ const nbPj = (i: Item) => (i.liens?.length ?? 0) + (i.fichiers?.length ?? 0);
 const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
 ---
 
-<section class="tile span-4 row-2 reveal" style="--i:1" data-afaire>
+<section class="tile span-4 row-2 reveal" style="--i:1" id="a-faire" data-afaire>
   <div class="tile-head">
-    <h2 class="tile-title"><ListTodo size={17} stroke-width={1.9} />À faire</h2>
+    <h2 class="tile-title"><ListTodo size={17} stroke-width={1.9} />Tout ce qu'il y a à faire</h2>
     <span class="tag mono" data-compte></span>
   </div>
   <div class="todo-liste">
@@ -87,6 +87,7 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
     ))
   }
   </div>
+  <button type="button" class="btn btn-ghost todo-tout" data-tout hidden>Tout afficher</button>
   <div class="empty" data-vide hidden={groupes.length > 0}>
     <PartyPopper size={28} stroke-width={1.5} />
     Rien à faire pour l'instant.
@@ -94,6 +95,8 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
 </section>
 
 <script>
+  import { transition } from '../lib/anim';
+
   function init() {
     const root = document.querySelector<HTMLElement>('[data-afaire]');
     if (!root) return;
@@ -104,7 +107,7 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
     root.querySelectorAll<HTMLElement>('.todo-day').forEach((g) => {
       const jour = g.dataset.jour!;
       if (jour < auj) { g.hidden = true; return; }
-      n += g.querySelectorAll('li').length;
+      n += g.querySelectorAll('.todo > li').length;
       const h = g.querySelector('h3')!;
       if (jour === auj) { h.textContent = "Aujourd'hui"; g.classList.add('soon'); }
       else if (jour === demain) { h.textContent = 'Demain'; g.classList.add('soon'); }
@@ -118,6 +121,13 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
         b.querySelector('[data-lib]')!.textContent = ouvert ? 'Voir moins' : 'Voir plus';
       }),
     );
+    const visibles = [...root.querySelectorAll<HTMLElement>('.todo-day:not([hidden])')];
+    visibles.slice(3).forEach((g) => g.classList.add('plus-tard'));
+    const tout = root.querySelector<HTMLButtonElement>('[data-tout]')!;
+    const reste = root.querySelectorAll('.plus-tard .todo > li').length;
+    tout.hidden = reste === 0;
+    tout.textContent = `Afficher la suite (${reste})`;
+    tout.addEventListener('click', () => transition(() => { root.classList.add('tout'); tout.hidden = true; }, 'filtre'));
     root.querySelector<HTMLElement>('[data-vide]')!.hidden = n > 0;
     root.querySelector('[data-compte]')!.textContent = String(n);
   }

@@ -68,7 +68,7 @@ npm run sync:pronote
 
 ### 3. Automatique
 
-`.github/workflows/sync-pronote.yml` tourne vers 6 h, 12 h et 17 h du lundi au samedi
+`.github/workflows/sync-pronote.yml` tourne matin, midi et fin d'après-midi (deux passages par créneau) du lundi au samedi
 (et à la demande via *Actions → Synchro Pronote → Run workflow*). S'il y a du nouveau,
 il commit `edt.json` et `devoirs.json` puis redéploie le site.
 

@@ -76,13 +76,12 @@ const dossierTp = section === 'tp'
     <div class="doc-meta">
       <span class="tag mono">{fmt(d.date, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
       {d.version && <span class="tag">{d.version === 'original' ? 'Sujet original' : d.version}</span>}
-      {d.tags.map((t: string) => <span class="tag">#{t}</span>)}
     </div>
   </header>
   {d.numero != null && <span class="chap-num" aria-label={`TP ${d.numero}`}><small>TP</small>{String(d.numero).padStart(2, '0')}</span>}
   </div>
 
-  <div class="doc-grid">
+  <div class="doc-grid doc-grid-fichiers">
     <div>
       {
         aDuTexte ? (
@@ -133,7 +132,7 @@ const dossierTp = section === 'tp'
       }
       {
         d.fichiers.length > 0 && (
-          <section class="tile reveal" style="--i:2">
+          <section class="tile reveal aside-files" style="--i:2">
             <div class="tile-head" style="margin-bottom:12px">
               <h2 class="tile-title"><Paperclip size={16} stroke-width={1.9} />Fichiers</h2>
               <span class="tag mono">{d.fichiers.length}</span>
@@ -159,7 +158,7 @@ const dossierTp = section === 'tp'
           </section>
         )
       }
-      <section class="tile reveal" style="--i:3">
+      <section class="tile reveal aside-infos" style="--i:3">
         <div class="tile-head" style="margin-bottom:12px">
           <h2 class="tile-title"><Info size={16} stroke-width={1.9} />Infos</h2>
         </div>

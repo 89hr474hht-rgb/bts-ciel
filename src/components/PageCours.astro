@@ -98,7 +98,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.find((f: any) => f.ch
                 </a>
                 <div class="tp-lien-dl">
                   {fichierTp(t, 'pdf') && <a class="btn btn-ghost btn-sm" href={fichierUrl(fichierTp(t, 'pdf').chemin)} download data-astro-reload><FileText size={14} stroke-width={2} />Sujet</a>}
-                  {fichierTp(t, 'zip') && <a class="btn btn-ghost btn-sm" href={fichierUrl(fichierTp(t, 'zip').chemin)} download data-astro-reload><Archive size={14} stroke-width={2} />.zip</a>}
+                  {fichierTp(t, 'zip') && <a class="btn btn-ghost btn-sm" href={fichierUrl(fichierTp(t, 'zip').chemin)} download data-astro-reload><Archive size={14} stroke-width={2} />Fichiers</a>}
                 </div>
               </div>
             ))}
@@ -126,14 +126,47 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.find((f: any) => f.ch
         <div class="view-switch reveal" style="--i:2" data-switch>
           <div class="seg seg-lg" role="tablist" aria-label="Affichage du cours">
             <button role="tab" type="button" data-mode="resume" aria-selected="true"><AlignLeft size={15} stroke-width={2} />Résumé</button>
-            <button role="tab" type="button" data-mode="complet" aria-selected="false"><BookOpenText size={15} stroke-width={2} />Cours complet</button>
+            <button role="tab" type="button" data-mode="complet" aria-selected="false"><BookOpenText size={15} stroke-width={2} />Cours complet{d.duree && <span class="seg-info">{d.duree}</span>}</button>
           </div>
-          {quiz && <a class="btn btn-ink btn-sm" href={lienEntrainement} aria-label="S'entraîner"><Target size={15} stroke-width={2} /><span class="lbl">S'entraîner</span></a>}
+          {quiz && <a class="btn btn-ink btn-sm switch-train" href={lienEntrainement}><Target size={15} stroke-width={2} />S'entraîner</a>}
+        </div>
+
+        <div class="cours-outils">
+          {sommaire.length > 0 && (
+            <details data-outil>
+              <summary><AlignLeft size={15} stroke-width={2} />Sommaire<ChevronRight class="chev-o" size={15} stroke-width={2} /></summary>
+              <ol class="toc-m">
+                {sommaire.map((h: any) => <li><a href={`#${h.slug}`} data-toc>{h.text}</a></li>)}
+              </ol>
+            </details>
+          )}
+          {fichiers.length > 0 && (
+            <details data-outil>
+              <summary><Download size={15} stroke-width={2} />Les PDF<ChevronRight class="chev-o" size={15} stroke-width={2} /></summary>
+              <ul class="toc-m">
+                {fichiers.map((f: any) => <li><a href={fichierUrl(f.chemin)} download data-astro-reload>{f.nom}</a></li>)}
+              </ul>
+            </details>
+          )}
+          {quiz && <a class="outil-train" href={lienEntrainement}><Target size={16} stroke-width={2} />S'entraîner sur ce chapitre</a>}
         </div>
 
         <article class="tile prose reveal" style="--i:3" data-cours>
           <Content components={{ Resume, Complet, Retenir, Terminal, Apercu, Regex, Requete, Verifie }} />
         </article>
+
+        {quiz && (
+          <section class="tile suite" data-train={entree.id} data-n-quiz={nbQuiz} data-n-test={nbTest}>
+            <div>
+              <h2>Chapitre lu ? Vérifie que c'est retenu</h2>
+              <p>Commence par le quiz rapide, puis le test blanc.</p>
+            </div>
+            <div class="hub-actions">
+              <a class="btn btn-ghost" href={`${lienEntrainement}?mode=quiz`}><Zap size={15} stroke-width={2} /><span>Quiz rapide</span><span class="hub-info mono" data-score="quiz">{nbQuiz} questions</span></a>
+              <a class="btn btn-ink" href={`${lienEntrainement}?mode=test`}><Target size={15} stroke-width={2} /><span>Test blanc</span><span class="hub-info mono" data-score="test">{nbTest} questions</span></a>
+            </div>
+          </section>
+        )}
 
         {
           (prec || suiv) && (
@@ -158,9 +191,9 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.find((f: any) => f.ch
       <aside class="doc-aside">
         {
           fichiers.length > 0 && (
-            <section class="tile reveal" style="--i:2">
+            <section class="tile reveal aside-files" style="--i:2">
               <div class="tile-head" style="margin-bottom:12px">
-                <h2 class="tile-title"><Paperclip size={16} stroke-width={1.9} />Télécharger</h2>
+                <h2 class="tile-title"><Paperclip size={16} stroke-width={1.9} />PDF d'origine</h2>
               </div>
               <ul class="files">
                 {fichiers.map((f: any) => {
@@ -210,7 +243,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.find((f: any) => f.ch
           sommaire.length > 0 && (
             <section class="tile reveal toc" style="--i:4">
               <div class="tile-head" style="margin-bottom:10px">
-                <h2 class="tile-title"><AlignLeft size={16} stroke-width={1.9} />Sommaire</h2>
+                <h2 class="tile-title"><AlignLeft size={16} stroke-width={1.9} />Sommaire du cours complet</h2>
               </div>
               <ol>
                 {sommaire.map((h: any) => <li><a href={`#${h.slug}`} data-toc>{h.text}</a></li>)}
@@ -225,6 +258,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.find((f: any) => f.ch
 
 <script>
   import { transition } from '../lib/anim';
+  import { afficherScores } from '../lib/scores';
   const CLE = 'bts-ciel:vue-cours';
 
   function init() {
@@ -254,41 +288,36 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.find((f: any) => f.ch
     );
 
     // Lien vers une partie du cours (sommaire, conseils du quiz) → afficher le cours complet
-    function suivreAncre() {
+    function suivreAncre(anime = true) {
       const id = decodeURIComponent(location.hash.slice(1));
       const cible = id && document.getElementById(id);
-      if (cible && cible.closest('[data-vue="complet"]')) {
-        choisir('complet', false);
-        requestAnimationFrame(() => cible.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-      }
+      if (!cible || !cible.closest('[data-vue="complet"]')) return;
+      // Saut direct pendant le fondu : un long défilement animé est lent et peut s'interrompre
+      const aller = () => { choisir('complet', false); cible.scrollIntoView({ block: 'start' }); };
+      if (anime) transition(aller, 'ecran', cours);
+      else aller();
     }
     document.querySelectorAll<HTMLAnchorElement>('[data-toc]').forEach((a) =>
       a.addEventListener('click', (e) => {
         e.preventDefault();
+        a.closest('details')?.removeAttribute('open');
         history.replaceState(null, '', a.getAttribute('href'));
         suivreAncre();
       }),
     );
+
+    // Sommaire / PDF (mobile) : un seul volet ouvert à la fois
+    const outils = [...document.querySelectorAll<HTMLDetailsElement>('[data-outil]')];
+    outils.forEach((d) => d.addEventListener('toggle', () => { if (d.open) outils.forEach((x) => x !== d && (x.open = false)); }));
 
     // ?pdf=complet ou ?pdf=resume : version imprimable (génération des PDF)
     const pdf = new URLSearchParams(location.search).get('pdf');
     if (pdf) document.documentElement.classList.remove('dark'); // PDF toujours en clair
     choisir(pdf ?? localStorage.getItem(CLE) ?? 'resume', false);
     if (pdf === 'resume') document.querySelector<HTMLElement>('.overview')?.removeAttribute('hidden');
-    suivreAncre();
+    suivreAncre(false);
 
-    // Derniers scores du quiz / test blanc
-    const train = document.querySelector<HTMLElement>('[data-train]');
-    if (train) {
-      const hist = JSON.parse(localStorage.getItem(`bts-ciel:quiz-hist:${train.dataset.train}`) || '[]');
-      for (const mode of ['quiz', 'test']) {
-        const dernier = [...hist].reverse().find((h: any) => h.mode === mode);
-        const el = train.querySelector<HTMLElement>(`[data-score="${mode}"]`);
-        if (el && dernier) el.textContent = `${Math.round((dernier.score / dernier.total) * 100)} %`;
-        const enCours = localStorage.getItem(`bts-ciel:quiz:${train.dataset.train}:${mode}`);
-        if (el && enCours && !dernier) el.textContent = 'en cours';
-      }
-    }
+    afficherScores();
   }
   document.addEventListener('astro:page-load', init);
 </script>

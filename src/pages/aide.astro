@@ -1,0 +1,43 @@
+---
+import { CalendarDays, ListTodo, BookOpenText, FlaskConical, Target, RefreshCw, ShieldCheck } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import ProfIcone from '../components/ProfIcone.astro';
+import { PROFS } from '../site.config';
+import { styleCouleur, url } from '../lib/utils';
+const rubriques = [
+  { I: CalendarDays, t: 'Emploi du temps', d: "Il vient de Pronote. Chaque prof a sa couleur ; un cours rayé est annulé. Les flèches ‹ › changent de semaine.", l: '#edt', b: "Voir l'emploi du temps" },
+  { I: ListTodo, t: 'À faire', d: "Les devoirs de Pronote et les contrôles annoncés en classe. « À préciser » veut dire qu'il manque encore des informations.", l: '#a-faire', b: 'Voir la liste' },
+  { I: BookOpenText, t: 'Cours', d: "Un chapitre = un résumé, un cours complet avec des exemples à modifier, et les PDF d'origine.", l: 'cours/', b: 'Ouvrir les cours' },
+  { I: FlaskConical, t: 'TP', d: "Le sujet de chaque TP, ses fichiers, et le lien vers le cours qui va avec.", l: 'tp/', b: 'Ouvrir les TP' },
+  { I: Target, t: "S'entraîner", d: "Un quiz rapide et un test blanc par chapitre. À la fin : ce que tu maîtrises et ce qu'il faut revoir.", l: 'entrainement/', b: "S'entraîner" },
+];
+---
+
+<Base titre="Comment ça marche" description="Comprendre le site en une minute.">
+  <header class="page-head reveal"><div>
+    <h1>Comment ça marche</h1>
+    <p>Le site de la classe de BTS CIEL, en une minute.</p>
+  </div></header>
+  <div class="cards">
+    {rubriques.map((r, i) => (
+      <article class="tile card reveal" style={`--i:${1 + i}`}>
+        <span class="sect-ico"><r.I size={19} stroke-width={1.8} /></span>
+        <h2 class="aide-t">{r.t}</h2>
+        <p class="desc" style="-webkit-line-clamp:unset">{r.d}</p>
+        <div class="card-foot"><a class="btn btn-ghost btn-sm" href={url(r.l)}>{r.b}</a></div>
+      </article>
+    ))}
+  </div>
+  <section class="tile reveal" style="--i:6;margin-top:14px">
+    <h2 class="tile-title" style="margin-bottom:12px">Les couleurs des profs</h2>
+    <ul class="aide-profs">
+      {PROFS.map((p) => (
+        <li style={styleCouleur(p.couleur)}><span class="prof-ico sm"><ProfIcone icone={p.icone} size={16} /></span><span class="prof-txt"><b>{p.nom}</b><span>{p.matiere}</span></span></li>
+      ))}
+    </ul>
+  </section>
+  <div class="cards" style="margin-top:14px">
+    <section class="tile"><h2 class="tile-title"><RefreshCw size={16} stroke-width={1.9} />D'où viennent les informations ?</h2><p class="desc aide-p">Emploi du temps et devoirs sont récupérés sur Pronote plusieurs fois par jour. Le reste est ajouté à la main. En cas de doute, Pronote fait foi.</p></section>
+    <section class="tile"><h2 class="tile-title"><ShieldCheck size={16} stroke-width={1.9} />Et mes données ?</h2><p class="desc aide-p">Pas de compte. Tes scores et tes quiz en cours restent uniquement sur ton appareil.</p></section>
+  </div>
+</Base>

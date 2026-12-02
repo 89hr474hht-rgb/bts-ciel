@@ -1,5 +1,6 @@
 ---
-import { Search, FileText, Archive, Inbox, Download, Lightbulb } from '@lucide/astro';
+import { Search, FileText, Archive, Inbox, Download, Lightbulb, ChevronDown, BookOpenText, Target } from '@lucide/astro';
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProfIcone from '../../components/ProfIcone.astro';
 import { SECTIONS, SECTION_KEYS, PROFS, type SectionKey } from '../../site.config';
@@ -42,12 +43,13 @@ const sections = [...groupes.values()].sort((a, b) => rang(a.cle) - rang(b.cle))
 const sujet = (e: any) => e.data.fichiers.find((f: any) => extension(f.chemin) === 'pdf');
 const archive = (e: any) => e.data.fichiers.find((f: any) => extension(f.chemin) === 'zip');
 const total = liste.length;
+const avecQuiz = new Set((await getCollection('quiz')).map((q: any) => q.data.cours));
 ---
 
 <Base titre={infos.titre} description={infos.description}>
   <header class="page-head reveal">
     <div>
-      <p class="eyebrow">{total ? `${total} ${estTp ? 'TP' : 'document' + (total > 1 ? 's' : '')}` : 'Rubrique'}</p>
+      <p class="eyebrow">{total ? `${total} ${estTp ? 'TP' : (estCours ? 'chapitre' : 'document') + (total > 1 ? 's' : '')}` : 'Rubrique'}</p>
       <h1>{infos.titre}</h1>
       <p>{infos.description}</p>
     </div>
@@ -62,17 +64,18 @@ const total = liste.length;
     ) : (
       <>
         {estCours && (
-          <section class="tile methode reveal" style="--i:1">
-            <span class="sect-ico"><Lightbulb size={18} stroke-width={1.8} /></span>
-            <div>
+          <details class="tile methode reveal" style="--i:1" data-methode>
+            <summary>
+              <span class="sect-ico"><Lightbulb size={18} stroke-width={1.8} /></span>
               <h2>Comment réviser un chapitre</h2>
+              <ChevronDown class="chev-m" size={18} stroke-width={2} />
+            </summary>
               <ol>
                 <li><b>Lis le résumé</b>, puis le cours complet en t'arrêtant à chaque « Vérifie-toi » : réponds avant d'ouvrir la réponse.</li>
                 <li><b>Fais le quiz rapide</b> sans regarder le cours. À 80 % ou plus, passe au test blanc.</li>
                 <li><b>Reviens le lendemain</b> sur les thèmes « À revoir » : réviser en plusieurs fois retient mieux qu'une seule longue séance.</li>
               </ol>
-            </div>
-          </section>
+          </details>
         )}
         <div class="toolbar reveal" style="--i:1" data-filtres>
           <label class="search">
@@ -122,7 +125,7 @@ const total = liste.length;
                     <div class="tp-top">
                       <span class="tp-num">{String(numero(e)).padStart(2, '0')}</span>
                       {estTp && e.data.version && e.data.version !== 'original' && <span class="tag">{e.data.version}</span>}
-                      {estCours && <span class="tag mono">Chapitre {e.data.chapitre}</span>}
+                      {estCours && <span class="tags">{e.data.tp.map((n: number) => <span class="tag mono">TP{n}</span>)}{e.data.duree && <span class="tag mono">{e.data.duree}</span>}</span>}
                     </div>
                   ) : (
                     <span class="subj">{matiere(e.data.matiere).nom}</span>
@@ -134,7 +137,7 @@ const total = liste.length;
                   </h3>
                   {e.data.resume && <p class="desc">{e.data.resume}</p>}
                   <div class="card-foot">
-                    <span>{fmt(e.data.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                    {!estCours && <span>{fmt(e.data.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
                     {estTp ? (
                       <div class="actions">
                         {sujet(e) && (
@@ -144,12 +147,15 @@ const total = liste.length;
                         )}
                         {archive(e) && (
                           <a class="btn btn-ghost btn-sm" href={fichierUrl(archive(e).chemin)} download data-astro-reload title={archive(e).nom}>
-                            <Archive size={14} stroke-width={2} />.zip
+                            <Archive size={14} stroke-width={2} />Fichiers
                           </a>
                         )}
                       </div>
                     ) : estCours ? (
-                      <span class="card-flags">{e.data.duree && <span>{e.data.duree}</span>}{e.data.fichiers.some((f: any) => f.role === 'complet') && <span>PDF</span>}</span>
+                      <div class="actions" data-train={e.id}>
+                        <a class="btn btn-ghost btn-sm" href={lienEntree(section, e.id)}><BookOpenText size={14} stroke-width={2} />Lire</a>
+                        {avecQuiz.has(e.id) && <a class="btn btn-ink btn-sm" href={`${lienEntree(section, e.id)}entrainement/`}><Target size={14} stroke-width={2} />S'entraîner<span class="hub-info mono" data-score="test"></span></a>}
+                      </div>
                     ) : (
                       e.data.fichiers.length > 0 && <span>{e.data.fichiers.length} fichier{e.data.fichiers.length > 1 ? 's' : ''}</span>
                     )}
@@ -167,8 +173,11 @@ const total = liste.length;
 
 <script>
   import { transition } from '../../lib/anim';
+  import { afficherScores } from '../../lib/scores';
 
   function init() {
+    // « Comment réviser » : déplié d'office seulement s'il y a la place
+    if (matchMedia('(min-width: 1021px)').matches) document.querySelector('[data-methode]')?.setAttribute('open', '');
     const zone = document.querySelector<HTMLElement>('[data-filtres]');
     if (!zone) return;
     const input = zone.querySelector<HTMLInputElement>('[data-q]')!;
@@ -202,7 +211,7 @@ const total = liste.length;
     const ancre = decodeURIComponent(location.hash.slice(1));
     if (ancre && chips.some((c) => c.dataset.g === ancre)) choisir(ancre, false);
   }
-  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:page-load', () => { init(); afficherScores(); });
 
   document.addEventListener('keydown', (e) => {
     const input = document.querySelector<HTMLInputElement>('[data-q]');

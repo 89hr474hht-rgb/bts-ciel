@@ -11,9 +11,9 @@ import '../styles/colors.css';
 import '../styles/global.css';
 
 import { ClientRouter } from 'astro:transitions';
-import { House, BookOpen, FlaskConical, FileText, NotebookPen, Sun, Moon } from '@lucide/astro';
+import { House, BookOpen, FlaskConical, FileText, NotebookPen, Target, Sun, Moon } from '@lucide/astro';
 import { SITE, SECTIONS, SECTION_KEYS } from '../site.config';
-import { url, fmt } from '../lib/utils';
+import { url, fmt, entrees } from '../lib/utils';
 import edt from '../data/edt.json';
 
 interface Props {
@@ -23,8 +23,18 @@ interface Props {
 const { titre, description = SITE.sousTitre } = Astro.props;
 const titreComplet = titre ? `${titre} · ${SITE.nom}` : SITE.nom;
 const chemin = Astro.url.pathname;
-const actif = (cle?: string) => (cle ? chemin.startsWith(url(cle + '/')) : chemin === url());
+const surQuiz = chemin.includes('/entrainement/');
+const actif = (cle?: string) =>
+  !cle ? chemin === url() : cle === 'entrainement' ? surQuiz : chemin.startsWith(url(cle + '/')) && !surQuiz;
+// Menu : les rubriques vides n'apparaissent pas (elles reviennent dès qu'il y a un document)
+const pleines = (await Promise.all(SECTION_KEYS.map(async (c) => ((await entrees(c)).length ? c : null)))).filter(Boolean) as (keyof typeof SECTIONS)[];
 const icones = { cours: BookOpen, tp: FlaskConical, cr: FileText, notes: NotebookPen };
+const menu = [
+  { href: url(), court: 'Accueil', long: 'Accueil', I: House, on: actif() },
+  ...pleines.filter((c) => c === 'cours' || c === 'tp').map((c) => ({ href: url(c + '/'), court: SECTIONS[c].court, long: SECTIONS[c].court, I: icones[c], on: actif(c) })),
+  { href: url('entrainement/'), court: "S'entraîner", long: "S'entraîner", I: Target, on: actif('entrainement') },
+  ...pleines.filter((c) => c !== 'cours' && c !== 'tp').map((c) => ({ href: url(c + '/'), court: SECTIONS[c].court, long: SECTIONS[c].titre, I: icones[c], on: actif(c) })),
+];
 // Navigation entre pages : l'ancienne page s'efface vite, la nouvelle monte doucement
 const sortie = { name: 'vtSortie', duration: '140ms', easing: 'cubic-bezier(.4,0,1,1)', fillMode: 'both' };
 const entree = { name: 'vtEntree', duration: '320ms', easing: 'cubic-bezier(.2,.7,.2,1)', fillMode: 'both' };
@@ -64,18 +74,11 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'sho
     <header class="topbar">
       <div class="wrap topbar-inner">
         <a class="brand" href={url()} title="Accueil">
-          <span class="brand-mark" aria-hidden="true">CL</span>
+          <span class="brand-mark" aria-hidden="true">BC</span>
           <span>BTS <span class="brand-sub">CIEL</span></span>
         </a>
         <nav class="nav" aria-label="Rubriques">
-          <a href={url()} aria-current={actif() ? 'page' : undefined}>Accueil</a>
-          {
-            SECTION_KEYS.map((cle) => (
-              <a href={url(cle + '/')} aria-current={actif(cle) ? 'page' : undefined}>
-                {SECTIONS[cle].court === 'TP' ? 'TP' : SECTIONS[cle].titre}
-              </a>
-            ))
-          }
+          {menu.map((m) => <a href={m.href} aria-current={m.on ? 'page' : undefined}>{m.long}</a>)}
         </nav>
         <div class="top-actions">
           <button class="icon-btn theme-toggle" type="button" aria-label="Changer de thème" title="Thème clair / sombre">
@@ -92,26 +95,13 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'sho
 
     <footer class="footer">
       <div class="wrap">
-        <span>{SITE.nom} · site de classe, non référencé</span>
-        <span>{majLe ? `Pronote synchronisé le ${majLe}` : 'Pronote pas encore synchronisé'}</span>
+        <span>{SITE.nom} · site de la classe · <a class="lien" href={url('aide/')}>Comment ça marche</a></span>
+        <span>{majLe ? `Dernier changement d'emploi du temps : ${majLe}` : 'Pronote pas encore synchronisé'}</span>
       </div>
     </footer>
 
-    <nav class="tabbar" aria-label="Navigation">
-      <a href={url()} aria-current={actif() ? 'page' : undefined}>
-        <House size={21} stroke-width={1.8} />Accueil
-      </a>
-      {
-        SECTION_KEYS.map((cle) => {
-          const I = icones[cle];
-          return (
-            <a href={url(cle + '/')} aria-current={actif(cle) ? 'page' : undefined}>
-              <I size={21} stroke-width={1.8} />
-              {SECTIONS[cle].court}
-            </a>
-          );
-        })
-      }
+    <nav class="tabbar" aria-label="Navigation" style={`--n:${menu.length}`}>
+      {menu.map((m) => <a href={m.href} aria-current={m.on ? 'page' : undefined}><m.I size={21} stroke-width={1.8} />{m.court}</a>)}
     </nav>
   </body>
 </html>

@@ -1,0 +1,17 @@
+---
+import { Compass } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/utils';
+---
+
+<Base titre="Page introuvable">
+  <div class="tile empty" style="padding:72px 16px">
+    <Compass size={34} stroke-width={1.4} />
+    <h1 style="font-size:24px;color:var(--fg)">Cette page n'existe pas</h1>
+    <p>Elle a peut-être été déplacée ou renommée.</p>
+    <div class="mode-actions" style="justify-content:center">
+      <a class="btn btn-ink" href={url()}>Retour à l'accueil</a>
+      <a class="btn btn-ghost" href={url('cours/')}>Voir les cours</a>
+    </div>
+  </div>
+</Base>

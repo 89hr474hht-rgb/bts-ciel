@@ -37,7 +37,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
 
 <Base titre={`S'entraîner — ${d.titre}`} description={`Quiz et test blanc : ${d.titre}`}>
   <div style={styleCouleur(couleur)} data-entrainement>
-    <script is:inline>
+    <script is:inline data-astro-rerun>
       // Lancement direct d'un quiz : on masque le menu avant le premier affichage
       if (/[?&]mode=(quiz|test)\b/.test(location.search)) document.currentScript.parentElement.classList.add('demarrage');
     </script>

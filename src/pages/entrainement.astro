@@ -1,0 +1,64 @@
+---
+// « S'entraîner » : tous les quiz et tests blancs au même endroit, avec les scores de l'appareil
+import { getCollection } from 'astro:content';
+import { Zap, Target, BookOpenText } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import ProfIcone from '../components/ProfIcone.astro';
+import { PROFS } from '../site.config';
+import { styleCouleur, url } from '../lib/utils';
+
+const quiz = await getCollection('quiz');
+const cours = await getCollection('cours', (c: any) => !c.data.brouillon);
+const parProf = PROFS.map((p) => ({
+  p,
+  chapitres: cours
+    .filter((c: any) => c.data.prof === p.cle)
+    .sort((a: any, b: any) => a.data.chapitre - b.data.chapitre)
+    .map((c: any) => ({ c, q: quiz.find((x: any) => x.data.cours === c.id) }))
+    .filter((x: any) => x.q),
+})).filter((g) => g.chapitres.length);
+---
+
+<Base titre="S'entraîner" description="Tous les quiz et tests blancs, chapitre par chapitre.">
+  <header class="page-head reveal">
+    <div>
+      <h1>S'entraîner</h1>
+      <p>Choisis un chapitre. Commence par le <b>quiz rapide</b> (l'essentiel), puis passe le <b>test blanc</b> (comme un vrai contrôle). Tes scores restent sur cet appareil.</p>
+    </div>
+  </header>
+
+  {
+    parProf.map(({ p, chapitres }) => (
+      <section class="group" style={styleCouleur(p.couleur)}>
+        <div class="prof-head">
+          <span class="prof-ico"><ProfIcone icone={p.icone} size={20} /></span>
+          <div><h2>{p.nom}</h2><p>{p.matiere}</p></div>
+        </div>
+        <ul class="hub">
+          {chapitres.map(({ c, q }: any, i: number) => (
+            <li class="tile hub-item reveal" style={`--i:${1 + i}`} data-train={c.id} data-n-quiz={q.data.quiz.length} data-n-test={q.data.test.length}>
+              <span class="tp-num sm">{String(c.data.chapitre).padStart(2, '0')}</span>
+              <div class="hub-txt">
+                <h3>{c.data.titre}</h3>
+                <a class="tile-more" href={url(`cours/${c.id}/`)}><BookOpenText size={14} stroke-width={2} />Relire le cours</a>
+              </div>
+              <div class="hub-actions">
+                <a class="btn btn-ghost" href={url(`cours/${c.id}/entrainement/?mode=quiz`)}>
+                  <Zap size={15} stroke-width={2} /><span>Quiz rapide</span><span class="hub-info mono" data-score="quiz">{q.data.quiz.length} questions</span>
+                </a>
+                <a class="btn btn-ink" href={url(`cours/${c.id}/entrainement/?mode=test`)}>
+                  <Target size={15} stroke-width={2} /><span>Test blanc</span><span class="hub-info mono" data-score="test">{q.data.test.length} questions</span>
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</Base>
+
+<script>
+  import { afficherScores } from '../lib/scores';
+  document.addEventListener('astro:page-load', afficherScores);
+</script>

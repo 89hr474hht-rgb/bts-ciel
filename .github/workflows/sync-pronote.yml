@@ -2,8 +2,10 @@ name: Synchro Pronote
 
 on:
   schedule:
-    # Heures en UTC : ~6h, 12h et 17h (heure de Paris), du lundi au samedi
-    - cron: '0 5,11,16 * * 1-6'
+    # Heures UTC. Pas à l'heure pile : GitHub saute souvent ces passages quand il est chargé.
+    # Deux passages par créneau (matin, midi, fin d'après-midi), du lundi au samedi.
+    - cron: '23 4,10,15 * * 1-6'
+    - cron: '47 5,11,16 * * 1-6'
   workflow_dispatch:
 
 permissions:

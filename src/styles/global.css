@@ -143,7 +143,7 @@ html[data-vt='theme']::view-transition-new(root) { animation: vtFonduEntree .35s
 @media (max-width: 760px) {
   .nav, .top-actions .btn { display: none; }
   .tabbar {
-    display: grid; grid-template-columns: repeat(5, 1fr);
+    display: grid; grid-template-columns: repeat(var(--n, 5), 1fr);
     position: fixed; z-index: 60; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
     padding: 6px; border-radius: 20px;
     background: color-mix(in srgb, var(--tile) 86%, transparent);
@@ -227,7 +227,7 @@ a.tile:hover, .tile-link:hover { transform: translateY(-2px); box-shadow: var(--
 .due li.controle.soon .due-when { background: var(--red-9); color: #fff; }
 .due-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
 .due-body p { font-size: 14px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.due-date { font-size: 11.5px; color: var(--faint); text-transform: capitalize; }
+.due-date { font-size: 11.5px; color: var(--faint); }
 .due-empty { padding: 14px; border-radius: 12px; background: var(--tile-2); color: var(--muted); font-size: 14px; }
 @media (max-width: 600px) {
   .due li { grid-template-columns: 78px minmax(0, 1fr); }
@@ -416,7 +416,6 @@ a.row:hover { background: var(--hover); }
 .doc-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; }
 .doc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
 .doc-aside { position: sticky; top: calc(var(--nav-h) + 16px); display: grid; gap: 14px; }
-@media (max-width: 960px) { .doc-grid { grid-template-columns: minmax(0, 1fr); } .doc-aside { position: static; order: -1; } }
 
 .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .file { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px 10px 10px; border-radius: 12px; background: var(--tile-2); transition: background-color .15s, transform .2s var(--ease); }
@@ -723,8 +722,6 @@ details[open] > summary .chev { transform: rotate(90deg); }
   .view-switch { flex-wrap: nowrap; }
   .view-switch .seg { flex: 1; }
   .view-switch .seg-lg button { flex: 1; justify-content: center; padding: 0 8px; }
-  .view-switch .btn { width: 40px; height: 40px; padding: 0; flex: none; border-radius: 10px; }
-  .view-switch .btn .lbl { display: none; }
 }
 [data-entrainement].demarrage [data-ecran] { display: none; }
 [data-entrainement].vu .reveal { animation: none; }
@@ -809,11 +806,14 @@ details[open] > summary .chev { transform: rotate(90deg); }
   .tp-lien-dl .btn { flex: 1; }
 }
 .prof-ress { display: flex; gap: 6px; flex-wrap: wrap; margin: -4px 0 16px; }
-.methode { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px; padding: 18px 20px; }
-.methode h2 { font-size: 15.5px; letter-spacing: -0.02em; margin-bottom: 8px; }
-.methode ol { margin: 0; padding-left: 1.2em; display: grid; gap: 5px; font-size: 14px; color: var(--muted); }
+.methode { margin-bottom: 16px; padding: 14px 18px; }
+.methode summary { list-style: none; display: flex; align-items: center; gap: 14px; cursor: pointer; }
+.methode summary::-webkit-details-marker { display: none; }
+.methode h2 { font-size: 15.5px; letter-spacing: -0.02em; }
+.chev-m { margin-left: auto; color: var(--muted); transition: transform .25s var(--ease); }
+.methode[open] .chev-m { transform: rotate(180deg); }
+.methode ol { margin: 10px 0 4px 52px; padding-left: 1.2em; display: grid; gap: 5px; font-size: 14px; color: var(--muted); }
 .methode b { color: var(--fg); font-weight: 600; }
-@media (max-width: 600px) { .methode { flex-direction: column; } }
 .subj-prof { color: var(--faint); font-weight: 400; white-space: nowrap; }
 .tag.warn { background: var(--amber-a3); color: var(--amber-11); }
 .todo .tags { display: inline-flex; gap: 4px; flex: none; }
@@ -821,7 +821,7 @@ details[open] > summary .chev { transform: rotate(90deg); }
 /* « À faire » : la liste défile dans sa tuile au lieu d'étirer l'accueil */
 [data-afaire] { align-self: start; display: flex; flex-direction: column; }
 @media (min-width: 1021px) {
-  [data-afaire] { max-height: calc(100vh - var(--nav-h) - 40px); position: sticky; top: calc(var(--nav-h) + 16px); }
+  [data-afaire] { max-height: calc(100dvh - var(--nav-h) - 40px); position: sticky; top: calc(var(--nav-h) + 16px); }
   .todo-liste { overflow-y: auto; margin-inline: -6px; padding-inline: 6px; padding-bottom: 8px; scrollbar-width: thin;
     mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
 }
@@ -852,3 +852,206 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .todo .subj-prof { white-space: normal; }
 .todo-pj a { min-width: 0; }
 .todo-pj a span { flex: 1; min-width: 0; }
+
+/* --- Clarté : accueil, entraînement, fin de cours ------------------------------- */
+.lien { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
+.accueil-aide { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 14px; padding: 16px 18px 16px 20px; }
+.accueil-aide h2 { font-size: 15.5px; }
+.accueil-aide p { font-size: 14px; color: var(--muted); margin-top: 3px; }
+.accueil-aide b { color: var(--fg); font-weight: 600; }
+.accueil-aide-btns { display: flex; align-items: center; gap: 6px; flex: none; }
+a.stat { transition: opacity .15s; } a.stat:hover span { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.due-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+#a-faire, #edt { scroll-margin-top: calc(var(--nav-h) + 14px); }
+.edt-note { margin: -8px 0 14px; font-size: 13px; color: var(--muted); }
+.edt-note b { color: var(--fg); font-weight: 600; }
+.prof-ligne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 8px; margin-inline: -8px; border-radius: 12px; }
+.prof-ligne.vide { opacity: .6; }
+.hub { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hub-item { display: flex; align-items: center; gap: 20px; padding: 16px 20px; }
+.hub-item .tp-num { color: var(--m9); }
+.hub-txt { flex: 1; min-width: 0; }
+.hub-txt h3 { font-size: 16px; margin-bottom: 4px; }
+.hub-actions { display: flex; gap: 8px; flex: none; flex-wrap: wrap; }
+.hub-actions .btn { height: 42px; }
+.hub-info { font-size: 11.5px; opacity: .75; }
+.hub-info:empty { display: none; }
+.card .tags { display: inline-flex; gap: 4px; }
+.suite { display: flex; align-items: center; justify-content: space-between; gap: 14px 24px; flex-wrap: wrap; background: var(--s3); box-shadow: inset 0 0 0 1px var(--s6); }
+.suite h2 { font-size: 16.5px; } .suite p { font-size: 14px; color: var(--muted); margin-top: 3px; }
+.seg-info { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+.aide-t { font-size: 17px; } .aide-p { margin-top: 8px; -webkit-line-clamp: unset !important; font-size: 14px; color: var(--muted); }
+.aide-profs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; }
+.aide-profs li { display: flex; align-items: center; gap: 12px; }
+.outil-train { display: none; }
+
+/* ==========================================================================
+   RESPONSIVE — téléphone, tablette, tactile (à garder en fin de fichier)
+   Téléphone ≤ 760 · Tablette ≤ 1020 · Tactile = pointer: coarse
+   ========================================================================== */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Encoche (iPhone en paysage) */
+.wrap { padding-inline: max(clamp(16px, 4vw, 32px), env(safe-area-inset-left), env(safe-area-inset-right)); }
+/* Le code long passe à la ligne au lieu de pousser la page */
+.prose, .callout, .verif { overflow-wrap: anywhere; }
+.prose :not(pre) > code { white-space: normal; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.prose td, .prose th { overflow-wrap: normal; min-width: 90px; }
+.prose pre { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.due-top { flex-wrap: wrap; row-gap: 3px; }
+.due .subj { flex: 0 1 auto; flex-wrap: wrap; row-gap: 0; }
+.due-when { white-space: nowrap; }
+.cours-outils, .todo-tout { display: none; }
+
+/* --- Tablette et téléphone ---------------------------------------------------- */
+@media (max-width: 1020px) {
+  /* Accueil : jour → emploi du temps → à faire → le reste */
+  .bento > * { order: 3; }
+  .bento > .hero { order: 0; }
+  .bento > #edt { order: 1; }
+  .bento > [data-afaire] { order: 2; grid-column: 1 / -1; }
+  .todo-liste { columns: 2; column-gap: 22px; }
+  .todo-day { break-inside: avoid; margin: 0 0 18px !important; }
+  .hero { min-height: 0; }
+
+  /* Documents : une colonne, la colonne de droite se répartit autour du contenu */
+  .doc-grid { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .doc-aside { display: contents; }
+  .doc-aside > * { order: 2; }
+  .doc-grid-fichiers .aside-files { order: -1; }
+  .doc-aside .toc, .stack-14 ~ .doc-aside .aside-files { display: none; }
+  .files { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  .train-links { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+
+  /* Cours : sommaire et PDF dans deux volets sous la bascule */
+  .cours-outils { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+  .cours-outils details { border-radius: 12px; background: var(--tile); box-shadow: var(--shadow); }
+  .cours-outils details[open] { grid-column: 1 / -1; order: -1; }
+  .cours-outils summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .cours-outils summary::-webkit-details-marker { display: none; }
+  .chev-o { margin-left: auto; color: var(--faint); transition: transform .2s var(--ease); }
+  .cours-outils details[open] .chev-o { transform: rotate(90deg); }
+  .toc-m { list-style: none; margin: 0; padding: 0 8px 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+  .toc-m a { display: block; padding: 11px 8px; border-radius: 9px; font-size: 14px; color: var(--muted); }
+  .toc-m a:active { background: var(--hover); color: var(--fg); }
+  .cal { --h: 640px; }
+  .bento > .sect { grid-column: span 4; }
+  .cours-outils { grid-template-columns: 1fr 1fr 1.4fr; }
+  .outil-train { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 12px; border-radius: 12px; background: var(--ink); color: var(--ink-fg); font-size: 14px; font-weight: 500; }
+  .switch-train { display: none; }
+  .view-switch .seg { flex: 1; } .view-switch .seg-lg button { flex: 1; justify-content: center; }
+}
+
+/* --- Téléphone ----------------------------------------------------------------- */
+@media (max-width: 760px) {
+  main { padding-top: 18px; }
+  .tile { padding: 16px; }
+  .hero { padding: 18px 16px; gap: 20px; }
+  .hero-top .stats { gap: 22px; }
+  .due li { grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 12px; position: relative; }
+  .due-when { justify-self: start; padding: 3px 9px; font-size: 11px; border-radius: 7px; }
+  .due-date { display: block; position: absolute; right: 12px; top: 15px; }
+  .due-body p { font-size: 15px; }
+  .todo-liste { columns: auto; }
+  [data-afaire]:not(.tout) .plus-tard { display: none; }
+  .todo-tout:not([hidden]) { display: flex; width: 100%; height: 44px; margin-top: 4px; background: var(--tile-2); box-shadow: none; }
+  .bento { gap: 12px; }
+  /* Rubriques : une ligne chacune, bien lisible */
+  .bento > .sect { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 0; gap: 14px; padding: 12px 16px 12px 12px; }
+  .sect .sect-bottom { flex: 1; margin: 0; align-items: center; }
+  .sect h3 { font-size: 15px; }
+  .sect .count { font-size: 20px; }
+  .accueil-aide { flex-direction: column; align-items: stretch; position: relative; padding-right: 52px; }
+  .accueil-aide-btns .icon-btn { position: absolute; right: 6px; top: 6px; }
+  .accueil-aide-btns .btn { flex: 1; }
+  .cours-outils { grid-template-columns: 1fr 1fr; }
+  .outil-train { grid-column: 1 / -1; order: 2; }
+  .seg-info { display: none; }
+  .hub-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 14px; padding: 16px; }
+  .hub-item .hub-actions { grid-column: 1 / -1; }
+  .hub-actions { width: 100%; } .hub-actions .btn { flex: 1; min-width: 130px; padding-inline: 8px; height: auto; min-height: 46px; flex-wrap: wrap; gap: 2px 6px; padding-block: 6px; }
+  .hub-info { width: 100%; text-align: center; }
+  .card-foot .actions { width: 100%; } .card-foot .actions .btn { flex: 1; } .card-foot .actions .hub-info { width: auto; }
+  .card-foot { flex-wrap: wrap; }
+
+  .page-head { margin-bottom: 18px; }
+  .page-head p { margin-top: 10px; }
+  .toolbar { top: calc(var(--nav-h) + 6px); margin-bottom: 20px; }
+  .toolbar .chips { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips button { flex: none; }
+  .search kbd { display: none; }
+  .card { min-height: 0; }
+  .methode ol { margin-left: 0; }
+
+  .crumbs { margin-bottom: 18px; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .crumbs::-webkit-scrollbar { display: none; }
+  .crumbs > * { flex: none; }
+  /* Grand numéro à côté du titre plutôt qu'au-dessus : on gagne un écran */
+  .cours-head { flex-direction: row; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+  .cours-head-txt, .cours-head .doc-head { min-width: 0; flex: 1; }
+  .cours-head h1, .doc-head h1 { font-size: clamp(26px, 7.6vw, 34px); margin-top: 12px; }
+  .cours-head .lead, .doc-head .lead { font-size: 15px; margin-top: 10px; }
+  .chap-num { font-size: 58px; justify-items: end; }
+  .chap-num small { margin-bottom: 10px; font-size: 10px; }
+  .doc-prof { padding-right: 12px; }
+  .tp-lien { padding: 12px; gap: 10px; }
+  .tp-lien-head .sect-ico, .tp-lien-txt { display: none; }
+  .overview { padding: 14px 16px; }
+  .goals { gap: 0; }
+  .goals li { background: none; padding: 7px 0; border-radius: 0; grid-template-columns: 22px 1fr; }
+  .goals li + li { border-top: 1px solid var(--line); }
+  .prose { padding: 20px 16px; font-size: 16px; }
+  .prose h2 { font-size: 21px; }
+  .prose th, .prose td { padding: 8px 10px; }
+  .view-switch { top: calc(var(--nav-h) + 6px); }
+  .live textarea { min-height: 170px; }
+  .live-out iframe { min-height: 200px; }
+  .term-screen { height: 230px; }
+  .explorer-tree { max-height: 360px; }
+  .ex-size { display: none; }
+  .req-form .btn { justify-self: stretch; height: 44px; }
+  .mode { min-height: 0; padding: 18px; }
+  .mode-actions .btn { flex: 1; height: 44px; }
+  .res-big { font-size: 84px; }
+  .erreurs { padding-left: 1.4em; }
+  .er-r { flex-direction: column; gap: 3px; }
+}
+
+/* --- Très petits écrans ---------------------------------------------------------- */
+@media (max-width: 360px) {
+  .tabbar a { font-size: 9.5px; }
+  .chap-num { font-size: 46px; }
+  .view-switch .seg-lg button svg { display: none; }
+}
+
+/* --- Écrans tactiles (iPhone, iPad) : zones de toucher et pas de zoom iOS --------- */
+@media (pointer: coarse) {
+  .nav a { padding: 11px 14px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .icon-btn.sq { width: 40px; height: 40px; }
+  .weeknav-btns .btn-sm, .btn-sm { height: 40px; padding-inline: 13px; }
+  .chips button { height: 40px; }
+  .seg button, .seg-lg button { height: 40px; }
+  .search { height: 44px; }
+  .todo-plus { padding: 10px 0; }
+  .todo-pj a { padding: 12px; }
+  .term-reset { width: 40px; height: 40px; }
+  .term-sugg button { padding: 9px 12px; }
+  .rx-tests button { width: 40px; height: 40px; }
+  .explorer summary, .ex-file { padding-block: 9px; }
+  .toc a { padding-block: 11px; }
+  .verif-btn { padding: 9px 12px; }
+  .q-keys { display: none; }
+  .search input, .q-saisie input, .term-line input, .live textarea, .rx-motif input, .rx-ajout input, .req-form input, .req-form select { font-size: 16px; }
+  .req-form input, .req-form select, .rx-ajout input { height: 44px; }
+  a.tile:hover, .tile-link:hover, .train-link:hover { transform: none; }
+  button, a, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .cours-outils summary:active, .row:active, .train-link:active { background: var(--hover); }
+}
+
+/* --- Téléphone en paysage : peu de hauteur, on libère l'écran --------------------- */
+@media (max-height: 500px) {
+  :root { --nav-h: 52px; }
+  .toolbar, .view-switch, .doc-aside { position: static; }
+  [data-afaire] { position: static !important; max-height: none !important; }
+}
