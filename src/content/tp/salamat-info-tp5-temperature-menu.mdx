@@ -1,0 +1,44 @@
+---
+titre: "TP5 — Températures : menu, boucle et fonctions"
+matiere: Informatique
+prof: salamat-info
+date: 2026-12-03
+numero: 5
+version: original
+resume: "Un convertisseur de températures avec un menu qui revient, puis découpé en fonctions."
+tags: [c++, boucles, menu, fonctions]
+fichiers:
+  - nom: "Sujet du TP5 (PDF)"
+    chemin: tp/salamat-info/TP5/05-temperature-menu.pdf
+    origine: prof
+  - nom: TP5 (zip)
+    chemin: tp/salamat-info/TP5.zip
+    origine: prof
+---
+
+**But :** réunir tout ce qui précède, variables, choix, boucles, puis découper le programme en fonctions. Évalué sur le fonctionnement **et** sur la qualité du code ; le compte rendu contient les codes sources et les consoles.
+
+| Question | Ce qui est demandé, en clair |
+|---|---|
+| **Q1** | créer le dossier |
+| **Q2** | le convertisseur pour **un** choix, avec `if-else` ou `switch` ; un mauvais choix affiche un message et le programme s'arrête |
+| **Q3** | la même chose **en boucle**, jusqu'à la touche pour quitter |
+| **Q4** | sortir l'affichage du menu dans une fonction `void` |
+| **Q5** | une fonction par conversion : un `float` en entrée, un `float` renvoyé |
+| **Q6** | le programme final : `main` ne fait plus qu'appeler les fonctions |
+
+<Retenir type="attention">
+Le menu est lu avec `std::getchar()` : dans une boucle, le **retour à la ligne** tapé juste avant est lu lui aussi. Lance l'exemple getchar.cpp du chapitre 3 pour comprendre, puis choisis ton remède. Le menu affiche `Q`, la consigne dit `'q'` : accepte les deux.
+</Retenir>
+
+- L'ordre des choix n'est **pas** celui du TP3 : ne recopie pas les numéros.
+- Vérifie chaque formule du rappel avec une température connue dans les trois unités avant de coder : toutes ne sont pas justes.
+- Une fonction de conversion **calcule et renvoie** ; elle ne lit rien et n'affiche rien.
+- Les fonctions doivent être connues avant `main` : définition au-dessus, ou prototype.
+- Avance par versions : menu, lecture, choix, calculs, boucle, fonctions. Compile à chaque étape.
+
+<Verifie question="Autre exemple : que doit contenir une fonction float versMiles(float km) ? Où s'affiche le résultat ?">
+Seulement le calcul et un `return`. L'affichage se fait dans `main`, là où la fonction est appelée.
+</Verifie>
+
+**À relire :** le [chapitre 3](../../cours/salamat-info-03-boucles/) en entier, exercices 8, 11 et 13.

@@ -1,0 +1,83 @@
+---
+/** Masse commune de l'oscilloscope : pourquoi on ne branche pas une voie sur R, en 3 étapes. <Masse /> */
+import FigPhys from './FigPhys.astro';
+interface Props { titre?: string; legende?: string }
+const { titre = 'Où mettre les pinces de l\'oscilloscope ?', legende } = Astro.props;
+const etapes = [
+  { n: '1. Y1 et Y2', cls: 'ok', t: '<b>Ça marche.</b> Les deux pinces noires sont sur la masse du circuit. La voie 1 lit A par rapport à la masse (Y1), la voie 2 lit B par rapport à la masse (Y2).' },
+  { n: '2. Pince sur R', cls: 'ko', t: '<b>Court-circuit.</b> Pour lire la tension de R avec la voie 2, on poserait sa pince noire sur B. Mais cette pince est reliée à la masse à l\'intérieur de l\'appareil : B se retrouve à 0 V. Le courant prend ce raccourci et le condensateur ne sert plus à rien.' },
+  { n: '3. MATH', cls: 'ok', t: '<b>La solution.</b> On garde le branchement 1 et on demande à l\'oscilloscope de calculer <b>CH1 − CH2</b>. Comme Y1 = UR + Y2, la différence donne exactement la tension aux bornes de R.' },
+];
+---
+<FigPhys titre={titre} legende={legende} reset={false} class="ms" data-masse>
+  <div class="gr-cmd"><div class="ph-btns" role="group" aria-label="Étape">{etapes.map((e, i) => <button type="button" class="ph-btn" data-choix="etape" data-val={i} aria-pressed={String(i === 0)}>{e.n}</button>)}</div></div>
+  {etapes.map((e, i) => (
+    <div class:list={['ms-etape', e.cls]} data-etape={i} hidden={i !== 0}>
+      <p class="ms-n">{e.n}</p>
+      <svg class="ph-svg ms-svg" viewBox="0 0 370 232" role="img" aria-label={`Branchement, étape ${i + 1}`}>
+        <path class="ph-fil" d="M46 92V56H310V100M310 118V176H46V132" />
+        <circle class="ph-corps-c" cx="46" cy="112" r="20" /><path class="ph-tr a" style="stroke-width:2" d="M34 112q6 -14 12 0t12 0" />
+        <path class="rc-plaque" d="M286 100h48M286 118h48" />
+        <text x="266" y="114" text-anchor="end" class="b">C</text>
+        {i === 1
+          ? <><path class="ms-flux r" d="M46 92V56H240V22M240 22H356V176H46V132" /><path class="ms-terre" d="M240 56V22H356V176H310" /></>
+          : <path class="ms-flux" d="M46 92V56H310V98M310 120V176H46V132" />}
+        <rect class="ph-corps-c" x="150" y="43" width="60" height="26" rx="2" /><text x="180" y="61" text-anchor="middle" class="b">R</text>
+        <path class="ph-fil" d="M180 176v8M167 184h26M172 189h16M176 194h8" />
+        <circle class="ph-pt n" cx="100" cy="56" r="5" /><text x="100" y="76" text-anchor="middle" class="b halo">A</text>
+        <circle class="ph-pt n" cx="240" cy="56" r="5" /><text x="240" y="76" text-anchor="middle" class="b halo">B</text>
+        {i === 1 ? (
+          <>
+            <path class="ms-pince a" d="M78 22V36L100 56" /><path class="ms-pince b" d="M126 22V36L100 56" /><path class="ms-pince n" d="M240 22V56" />
+            <rect class="ms-tag a" x="50" y="4" width="50" height="20" rx="6" /><text x="75" y="18" text-anchor="middle" class="ms-tt">CH1</text>
+            <rect class="ms-tag b" x="106" y="4" width="50" height="20" rx="6" /><text x="131" y="18" text-anchor="middle" class="ms-tt">CH2</text>
+            <rect class="ms-tag n" x="188" y="4" width="104" height="20" rx="6" /><text x="240" y="18" text-anchor="middle" class="ms-tt">masse de CH2</text>
+            <path class="ms-pince n" d="M100 208V176" /><rect class="ms-tag n" x="48" y="206" width="104" height="20" rx="6" /><text x="100" y="220" text-anchor="middle" class="ms-tt">masse de CH1</text>
+            <text x="350" y="206" text-anchor="end" class="b cr halo">court-circuit</text>
+          </>
+        ) : (
+          <>
+            <path class="ms-pince a" d="M100 22V56" /><rect class="ms-tag a" x="75" y="4" width="50" height="20" rx="6" /><text x="100" y="18" text-anchor="middle" class="ms-tt">CH1</text>
+            <path class="ms-pince b" d="M240 22V56" /><rect class="ms-tag b" x="215" y="4" width="50" height="20" rx="6" /><text x="240" y="18" text-anchor="middle" class="ms-tt">CH2</text>
+            <path class="ms-pince n" d="M100 208V176M260 208V176" />
+            <rect class="ms-tag n" x="48" y="206" width="104" height="20" rx="6" /><text x="100" y="220" text-anchor="middle" class="ms-tt">masse de CH1</text>
+            <rect class="ms-tag n" x="208" y="206" width="104" height="20" rx="6" /><text x="260" y="220" text-anchor="middle" class="ms-tt">masse de CH2</text>
+            {i === 0
+              ? <><path class="rc-fleche" d="M112 168V88" /><path class="rc-tete" d="M112 80l-4 10h8z" /><text x="119" y="132" class="b ca">Y1</text><path class="rc-fleche b" d="M228 168V88" /><path class="rc-tete b" d="M228 80l-4 10h8z" /><text x="221" y="132" text-anchor="end" class="b cb">Y2</text></>
+              : <><path class="ms-ur" d="M214 98H156" /><path class="ms-urt" d="M148 98l10 -4v8z" /><text x="181" y="116" text-anchor="middle" class="b cr">UR = CH1 − CH2</text></>}
+          </>
+        )}
+      </svg>
+      <p class="ph-phrase" set:html={e.t} />
+    </div>
+  ))}
+</FigPhys>
+
+<style is:global>
+  .ms .ms-svg { max-width: 520px; margin: 4px auto 0; padding: 0 8px; }
+  .ms-n { display: none; }
+  .ms-etape .ph-phrase { border-left: 3px solid var(--grass-9); margin: 8px 14px 14px; padding: 2px 0 2px 12px; } .ms-etape.ko .ph-phrase { border-left-color: var(--red-9); }
+  .ms-pince { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .ms-pince.a { stroke: var(--pa); } .ms-pince.b { stroke: var(--pb); } .ms-pince.n { stroke: var(--fg); }
+  .ms-tag.a { fill: var(--blue-11); } .ms-tag.b { fill: var(--orange-11); } .ms-tag.n { fill: var(--fg); }
+  .ph-svg text.ms-tt { font-size: 11.5px; font-weight: 600; fill: var(--tile); }
+  .ms-terre { fill: none; stroke: var(--red-9); stroke-width: 2.4; }
+  .ms-flux { fill: none; stroke: var(--amber-9); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0 17; animation: ms-flux .7s linear infinite; } .ms-flux.r { stroke: var(--red-9); animation-duration: .4s; }
+  .ms-ur { stroke: var(--pr); stroke-width: 1.8; } .ms-urt { fill: var(--pr); }
+  .ms:not(.vu) .ms-flux { animation-play-state: paused; }
+  @keyframes ms-flux { to { stroke-dashoffset: -17; } }
+  @container (max-width: 420px) { .ph-svg text.ms-tt { font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .ms-flux { animation: none; } }
+  @media print { .ms-etape[hidden] { display: block !important; } .ms-n { display: block; font-weight: 600; padding: 8px 14px 0; } .ms-etape { break-inside: avoid; } .ms .ms-svg { max-width: 300px; } }
+</style>
+
+<script>
+  import { choix } from '../../lib/phys';
+  function initMasse(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const etapes = [...root.querySelectorAll<HTMLElement>('[data-etape]')];
+    choix(root, 'etape', (v) => etapes.forEach((e) => (e.hidden = e.dataset.etape !== v)));
+    new IntersectionObserver(([e]) => root.classList.toggle('vu', e.isIntersecting)).observe(root);
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-masse]').forEach(initMasse));
+</script>

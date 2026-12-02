@@ -1,0 +1,125 @@
+---
+/**
+ * Circuit RC animé : charges qui circulent, condensateur qui se remplit et se vide, courbes synchronisées.
+ *   <CircuitRC mode="charge" />  interrupteur charge / décharge, R et C réglables (temps réel)
+ *   <CircuitRC mode="passe-bas" /> ou "passe-haut" : curseur de fréquence, Ve et Vs
+ */
+import FigPhys from './FigPhys.astro';
+import { schema, courbeCharge, courbeSinus, etatSinus, phraseFreq, type ModeRC } from '../../lib/circuit';
+import { si, nombre } from '../../lib/phys';
+interface Props { mode?: ModeRC; titre?: string; legende?: string; x?: number }
+const { mode = 'charge', titre, legende, x = 1 } = Astro.props;
+const E = 6, LR = [22e3, 33e3, 47e3, 68e3, 100e3], LC = [10e-6, 22e-6, 47e-6];
+const titres = { charge: 'Charge et décharge d\'un condensateur', 'passe-bas': 'Sortie sur le condensateur', 'passe-haut': 'Sortie sur la résistance' };
+const R = 2200, C = 47e-9, th = 1.1;
+const u1 = E * (1 - Math.exp(-1));
+const e0 = mode === 'charge' ? { mode, u: u1 / E, ur: 1 - u1 / E, charge: true, vs: `${nombre(u1, 1)} V` } : etatSinus(mode, x, th);
+---
+<FigPhys titre={titre ?? titres[mode]} legende={legende} class="rc" data-rc={JSON.stringify({ mode, E, LR, LC, x, R, C, th })}>
+  <div class="rc-corps">
+    <div class="rc-schema" data-schema set:html={schema(e0)} />
+    <div class="rc-droite">
+      <div class="gr-zone inerte" data-zone set:html={mode === 'charge' ? courbeCharge(360, E, 0, true, 1) : courbeSinus(360, mode, x, th)} />
+      {mode !== 'charge' && <ul class="gr-leg"><li class="c0"><i />Ve</li><li class="c1"><i />Vs</li></ul>}
+    </div>
+  </div>
+  <p class="ph-phrase" data-phrase set:html={mode === 'charge' ? 'Après une durée τ = R × C, le condensateur est chargé à 63 %. Après 5 τ, il est plein.' : phraseFreq(mode, x)} />
+  <dl class="ph-lu" data-lu />
+  <div class="gr-cmd">
+    {mode === 'charge' ? (
+      <>
+        <div class="ph-btns"><button type="button" class="ph-btn" data-choix="sens" data-val="1" aria-pressed="true">Charger</button><button type="button" class="ph-btn" data-choix="sens" data-val="0" aria-pressed="false">Décharger</button><button type="button" class="ph-btn" data-pause aria-pressed="false">Pause</button></div>
+        <label class="gr-sl"><span>R =</span><input type="range" min="0" max={LR.length - 1} step="1" value="0" data-r aria-label="Résistance" /><output class="mono" data-vr>{si(LR[0], 'Ω')}</output></label>
+        <label class="gr-sl"><span>C =</span><input type="range" min="0" max={LC.length - 1} step="1" value={LC.length - 1} data-c aria-label="Capacité" /><output class="mono" data-vc>{si(LC[2], 'F')}</output></label>
+      </>
+    ) : (
+      <>
+        <label class="gr-sl"><span>Fréquence</span><input type="range" min="-0.7" max="0.7" step="0.01" value={Math.log10(x)} data-x aria-label="Fréquence" /><output class="mono" data-vx></output></label>
+        <div class="ph-btns">{[['0.2', 'Lente'], ['1', 'f = fc'], ['5', 'Rapide']].map(([v, n]) => <button type="button" class="ph-btn" data-fixe={v}>{n}</button>)}<button type="button" class="ph-btn" data-pause aria-pressed="false">Pause</button></div>
+      </>
+    )}
+    <label class="gr-sl ph-instant"><span>Instant</span><input type="range" min="0" max="1" step="0.005" value="0.2" data-t aria-label="Instant observé" /><output class="mono" data-vt></output></label>
+  </div>
+</FigPhys>
+
+<style is:global>
+  .rc-corps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 4px; }
+  .rc-schema { padding: 12px 4px 8px 12px; min-width: 0; max-width: 460px; width: 100%; margin-inline: auto; }
+  .rc-droite { padding: 12px 12px 6px 4px; min-width: 0; }
+  .rc-droite .gr-leg { padding-inline: 0 !important; }
+  .rc-plaque { stroke: var(--fg); stroke-width: 3; fill: none; stroke-linecap: round; }
+  .rc-vide { fill: var(--tile); }
+  .rc-plein { fill: var(--orange-a5); }
+  .ph-svg .rc-sg { font: 700 11px var(--mono); fill: var(--fg); }
+  .ph-svg .rc-val { font: 500 12px var(--mono); }
+  .rc-q { fill: var(--amber-9); stroke: var(--amber-11); stroke-width: 1; }
+  .rc-fleche { stroke: var(--pa); stroke-width: 1.8; fill: none; } .rc-fleche.b { stroke: var(--pb); } .rc-tete { fill: var(--pa); } .rc-tete.b { fill: var(--pb); }
+  .rc-i { stroke: var(--amber-11); stroke-width: 2.4; } .rc-it { fill: var(--amber-11); }
+  .rc-inter { stroke: var(--fg); stroke-width: 3; stroke-linecap: round; }
+  @container (max-width: 600px) { .rc-corps { grid-template-columns: minmax(0, 1fr); } .rc-schema { padding-inline: 12px; } .rc-droite { padding-inline: 12px; } }
+</style>
+
+<script>
+  import { schema, courbeCharge, courbeSinus, etatSinus, phraseFreq } from '../../lib/circuit';
+  import { surLargeur, animer, boutonPause, choix, filtre, deg, nombre, si, mouvementReduit, DEUXPI } from '../../lib/phys';
+  function initRC(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const D = JSON.parse(root.dataset.rc!);
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const zs = $('[data-schema]'), zone = $('[data-zone]'), lu = $('[data-lu]'), ph = $('[data-phrase]'), st = $<HTMLInputElement>('[data-t]');
+    const lignes = (l: [string, string, string][]) => (lu.innerHTML = l.map(([a, b, c]) => `<div class="${c}"><dt>${a}</dt><dd>${b}</dd></div>`).join(''));
+    let W = 360, rendre = () => {};
+
+    if (D.mode === 'charge') {
+      const sr = $<HTMLInputElement>('[data-r]'), sc = $<HTMLInputElement>('[data-c]');
+      let x = mouvementReduit() ? 1 : 0, u0 = 0, charge = true; // x = t / τ
+      const tau = () => D.LR[sr.value] * D.LC[sc.value];
+      const cible = () => (charge ? D.E : 0);
+      const u = () => cible() + (u0 - cible()) * Math.exp(-x);
+      rendre = () => {
+        const v = u(), ur = (charge ? D.E : 0) - v;
+        zs.innerHTML = schema({ mode: 'charge', u: v / D.E, ur: ur / D.E, charge, vs: `${nombre(v, 1)} V` });
+        zone.innerHTML = courbeCharge(W, D.E, u0, charge, x);
+        $('[data-vr]').textContent = si(D.LR[sr.value], 'Ω'); $('[data-vc]').textContent = si(D.LC[sc.value], 'F');
+        st.value = String(x / 5.5); $('[data-vt]').textContent = `${nombre(x, 1)} τ`;
+        lignes([['τ = R × C', si(tau(), 's'), ''], ['t', `${nombre(x, 1)} τ = ${nombre(x * tau(), 1)} s`, ''], ['uC', `${nombre(v)} V`, 'b'], ['Rempli à', `${nombre((v / D.E) * 100, 0)} %`, 'b'], ['Courant i', si(Math.abs(ur) < 0.02 ? 0 : ur / D.LR[sr.value], 'A', 2), '']]);
+      };
+      const anim = animer(root, (dt) => { if (x < 5.5) { x = Math.min(5.5, x + dt / tau()); rendre(); } });
+      surLargeur(zone, (w) => { W = w; rendre(); });
+      rendre();
+      const marche = boutonPause(root, anim);
+      const basculer = (v: boolean) => { if (v === charge && x < 5.5) return; u0 = u(); charge = v; x = 0; rendre(); if (!mouvementReduit()) marche(true); };
+      const poser = choix(root, 'sens', (v) => { if (v === '1' && charge && u() > D.E * 0.99) { u0 = 0; x = 0; rendre(); if (!mouvementReduit()) marche(true); } else basculer(v === '1'); });
+      for (const s of [sr, sc]) s.addEventListener('input', () => { u0 = u(); x = 0; rendre(); });
+      st.addEventListener('input', () => { x = Number(st.value) * 5.5; rendre(); });
+      $('[data-reset]').addEventListener('click', () => { sr.value = '0'; sc.value = String(D.LC.length - 1); u0 = 0; x = 0; charge = true; poser('1'); rendre(); if (!mouvementReduit()) marche(true); });
+      return;
+    }
+
+    const sx = $<HTMLInputElement>('[data-x]');
+    let x = D.x, th = D.th;
+    rendre = () => {
+      const q = filtre(D.mode, x), fc = 1 / (DEUXPI * D.R * D.C);
+      zs.innerHTML = schema(etatSinus(D.mode, x, th));
+      zone.innerHTML = courbeSinus(W, D.mode, x, th);
+      sx.value = String(Math.log10(x)); $('[data-vx]').textContent = si(x * fc, 'Hz', 2);
+      ph.innerHTML = phraseFreq(D.mode, x);
+      lignes([['f / fc', nombre(x), ''], ['Amplitude Ve', '4 V', 'a'], ['Amplitude Vs', `${nombre(4 * q.g, 1)} V`, 'b'], ['Vs / Ve', nombre(q.g), ''], ['Déphasage', `${nombre(deg(q.phi), 0)}°`, '']]);
+      st.value = String((((th / DEUXPI) % 1) + 1) % 1); $('[data-vt]').textContent = `${nombre(Number(st.value), 2)} T`;
+    };
+    const anim = animer(root, (dt) => {
+      th += DEUXPI * (x / 2) * dt;
+      zs.innerHTML = schema(etatSinus(D.mode, x, th));
+      zone.innerHTML = courbeSinus(W, D.mode, x, th);
+    });
+    surLargeur(zone, (w) => { W = w; rendre(); });
+    rendre();
+    boutonPause(root, anim, () => rendre());
+    sx.addEventListener('input', () => { x = 10 ** Number(sx.value); rendre(); });
+    root.querySelectorAll<HTMLElement>('[data-fixe]').forEach((b) => b.addEventListener('click', () => { x = Number(b.dataset.fixe); rendre(); }));
+    st.addEventListener('input', () => { th = Math.floor(th / DEUXPI) * DEUXPI + Number(st.value) * DEUXPI; rendre(); });
+    $('[data-reset]').addEventListener('click', () => { x = D.x; th = D.th; rendre(); });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-rc]').forEach(initRC));
+</script>

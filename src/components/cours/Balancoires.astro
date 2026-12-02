@@ -1,0 +1,44 @@
+---
+/** Analogie du déphasage : deux balançoires au même rythme mais décalées. <Balancoires /> */
+import FigPhys from './FigPhys.astro';
+import { balancoires } from '../../lib/analogies';
+interface Props { titre?: string; legende?: string; phi?: number }
+const { titre = 'Deux balançoires, un décalage', legende, phi = -60 } = Astro.props;
+---
+<FigPhys titre={titre} legende={legende} data-balancoires={phi}>
+  <div class="bl-zone" data-zone set:html={balancoires(1.2, phi)} />
+  <p class="ph-phrase" data-phrase />
+  <div class="gr-cmd">
+    <label class="gr-sl"><span>Décalage φ</span><input type="range" min="-180" max="180" step="15" value={phi} data-phi aria-label="Décalage en degrés" /><output class="mono" data-vphi></output></label>
+    <div class="ph-btns"><button type="button" class="ph-btn" data-pause aria-pressed="false">Pause</button></div>
+    <label class="gr-sl ph-instant"><span>Instant</span><input type="range" min="0" max="1" step="0.01" value="0.2" data-t aria-label="Instant observé" /><output class="mono" data-vt></output></label>
+  </div>
+</FigPhys>
+
+<script>
+  import { balancoires } from '../../lib/analogies';
+  import { animer, boutonPause, nombre, DEUXPI } from '../../lib/phys';
+  function initBalancoires(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const depart = root.dataset.balancoires!;
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const zone = $('[data-zone]'), s = $<HTMLInputElement>('[data-phi]'), st = $<HTMLInputElement>('[data-t]');
+    let th = 1.2;
+    const image = () => (zone.innerHTML = balancoires(th, Number(s.value)));
+    function rendre() {
+      image();
+      const p = Number(s.value), f = nombre(Math.abs(p) / 360, 2);
+      $('[data-vphi]').textContent = `${nombre(p)}°`;
+      $('[data-phrase]').innerHTML = p === 0 ? '<b>En phase :</b> elles arrivent au sommet ensemble.' : Math.abs(p) === 180 ? '<b>En opposition :</b> l\'une est à droite quand l\'autre est à gauche.' : `La balançoire orange arrive au sommet <b>${p < 0 ? 'après' : 'avant'}</b> la bleue, avec ${f} période ${p < 0 ? 'de retard (φ négatif)' : 'd\'avance (φ positif)'}.`;
+      st.value = String((th / DEUXPI) % 1);
+      $('[data-vt]').textContent = `${nombre(Number(st.value))} T`;
+    }
+    const anim = animer(root, (dt) => { th += (DEUXPI / 2.6) * dt; image(); });
+    boutonPause(root, anim, rendre);
+    s.addEventListener('input', rendre);
+    st.addEventListener('input', () => { th = Number(st.value) * DEUXPI; rendre(); });
+    $('[data-reset]').addEventListener('click', () => { s.value = depart; rendre(); });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-balancoires]').forEach(initBalancoires));
+</script>

@@ -1,0 +1,73 @@
+---
+/**
+ * Diagramme de Bode interactif d'un filtre RC (gain + phase). <Bode type="passe-bas" />
+ * Valeurs de R et C choisies dans une liste ; `choisir={false}` fige le type de filtre.
+ */
+import FigPhys from './FigPhys.astro';
+import { bode, lireBode } from '../../lib/phys-dessins';
+interface Props { titre?: string; legende?: string; type?: 'passe-bas' | 'passe-haut'; R?: number; C?: number; f?: number; choisir?: boolean }
+const { titre = 'Diagramme de Bode', legende, type = 'passe-bas', R = 2200, C = 47e-9, f, choisir = true } = Astro.props;
+const LR = [1500, 2200, 3300, 4700], LC = [10e-9, 15e-9, 22e-9, 47e-9, 68e-9];
+const fc = 1 / (2 * Math.PI * R * C);
+const e = { type, fc, f: f ?? fc, asy: true };
+---
+<FigPhys titre={titre} legende={legende} aide="Touche la courbe ou bouge f." data-bode={JSON.stringify({ type, R, C, f: e.f, LR, LC })}>
+  <div class="gr-zone bd-zone" data-zone set:html={bode(640, e)} />
+  <ul class="gr-leg"><li class="c0"><i />courbe réelle</li><li class="asy"><i />asymptote</li><li class="c1"><i />point lu</li></ul>
+  <dl class="ph-lu bd-lu" data-lu set:html={lireBode(e).map(([a, b], i) => `<div class="${i && i < 4 ? 'b' : ''}"><dt>${a}</dt><dd>${b}</dd></div>`).join('')} />
+  <div class="gr-cmd">
+    {choisir && <div class="ph-btns" role="group" aria-label="Montage">{[['passe-bas', 'Sortie sur C (passe-bas)'], ['passe-haut', 'Sortie sur R (passe-haut)']].map(([v, n]) => <button type="button" class="ph-btn" data-choix="type" data-val={v} aria-pressed={String(v === type)}>{n}</button>)}</div>}
+    <label class="gr-sl"><span>f =</span><input type="range" min="1" max="5" step="0.01" value={Math.log10(e.f)} data-f aria-label="Fréquence" /><output class="mono" data-vf></output></label>
+    <label class="gr-sl"><span>R =</span><input type="range" min="0" max={LR.length - 1} step="1" value={LR.indexOf(R)} data-r aria-label="Résistance" /><output class="mono" data-vr></output></label>
+    <label class="gr-sl"><span>C =</span><input type="range" min="0" max={LC.length - 1} step="1" value={LC.indexOf(C)} data-c aria-label="Capacité" /><output class="mono" data-vc></output></label>
+    <div class="ph-btns"><button type="button" class="ph-btn" data-asy aria-pressed="true">Asymptotes</button><button type="button" class="ph-btn" data-fc="1">f = fc</button><button type="button" class="ph-btn" data-fc="0.1">f = fc/10</button><button type="button" class="ph-btn" data-fc="10">f = 10 fc</button></div>
+  </div>
+</FigPhys>
+
+<style is:global>.bd-zone { padding: 6px 8px 0; } .bd-lu { margin-top: 10px; }</style>
+
+<script>
+  import { bode, lireBode, type EtatBode } from '../../lib/phys-dessins';
+  import { surLargeur, choix, si, borne } from '../../lib/phys';
+  function initBode(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const D = JSON.parse(root.dataset.bode!);
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const zone = $('[data-zone]'), sf = $<HTMLInputElement>('[data-f]'), sr = $<HTMLInputElement>('[data-r]'), sc = $<HTMLInputElement>('[data-c]'), ba = $('[data-asy]');
+    let W = 640;
+    const e: EtatBode = { type: D.type, fc: 1, f: D.f, asy: true };
+    function rendre() {
+      const R = D.LR[sr.value], C = D.LC[sc.value];
+      e.fc = 1 / (2 * Math.PI * R * C);
+      zone.innerHTML = bode(W, e);
+      sf.value = String(Math.log10(e.f));
+      $('[data-vf]').textContent = si(e.f, 'Hz'); $('[data-vr]').textContent = si(R, 'Ω'); $('[data-vc]').textContent = si(C, 'F');
+      $('[data-lu]').innerHTML = lireBode(e).map(([a, b], i) => `<div class="${i && i < 4 ? 'b' : ''}"><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+      ba.setAttribute('aria-pressed', String(e.asy));
+    }
+    surLargeur(zone, (w) => { W = w - 16; rendre(); });
+    rendre();
+    const poser = choix(root, 'type', (v) => { e.type = v as any; rendre(); });
+    sf.addEventListener('input', () => { e.f = 10 ** Number(sf.value); rendre(); });
+    for (const s of [sr, sc]) s.addEventListener('input', rendre);
+    ba.addEventListener('click', () => { e.asy = !e.asy; rendre(); });
+    root.querySelectorAll<HTMLElement>('[data-fc]').forEach((b) => b.addEventListener('click', () => { e.f = borne(e.fc * Number(b.dataset.fc), 10, 1e5); rendre(); }));
+    let actif = false;
+    const viser = (ev: PointerEvent) => {
+      const b = zone.getBoundingClientRect();
+      e.f = 10 ** borne(1 + (4 * (ev.clientX - b.left - 8 - 36)) / (W - 48), 1, 5);
+      rendre();
+    };
+    zone.addEventListener('pointerdown', (ev) => { actif = true; zone.setPointerCapture(ev.pointerId); viser(ev); });
+    zone.addEventListener('pointermove', (ev) => actif && viser(ev));
+    for (const fin of ['pointerup', 'pointercancel'] as const) zone.addEventListener(fin, () => (actif = false));
+    $('[data-reset]').addEventListener('click', () => {
+      sr.value = String(D.LR.indexOf(D.R)); sc.value = String(D.LC.indexOf(D.C));
+      e.type = D.type; e.f = D.f; e.asy = true;
+      poser(D.type);
+      rendre();
+    });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-bode]').forEach(initBode));
+</script>

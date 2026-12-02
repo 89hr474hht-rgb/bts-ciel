@@ -1,0 +1,531 @@
+---
+titre: "Fonctions d'une variable réelle"
+matiere: Mathématiques
+prof: el-handouz
+chapitre: 1
+date: 2026-12-03
+duree: 70 min
+resume: "Lire, dériver, encadrer par des limites puis étudier une fonction de A à Z : tout pour tracer une courbe et la comprendre."
+objectifs:
+  - Reconnaître les fonctions de référence et leur courbe
+  - Simplifier avec ln et exp, et résoudre des équations
+  - Trouver le signe d'une expression et dresser son tableau
+  - Calculer une dérivée et en déduire les variations
+  - Calculer une limite et l'interpréter par une asymptote
+  - Mener une étude complète de fonction
+tags: [fonctions, dérivée, limites, asymptotes, ln, exponentielle]
+fichiers:
+  - { nom: "Fiche d'exercices (original)", chemin: cours/el-handouz/01-fonctions-fiche-originale.pdf, origine: prof }
+  - { nom: "Cours complet (PDF)", chemin: cours/el-handouz/01-fonctions-complet.pdf, role: complet, origine: refait }
+  - { nom: "Synthèse (PDF)", chemin: cours/el-handouz/01-fonctions-resume.pdf, role: resume, origine: refait }
+  - { nom: "Fiche d'exercices refaite (PDF)", chemin: cours/el-handouz/01-fonctions-exercices.pdf, origine: refait }
+  - { nom: "Corrigé détaillé (PDF)", chemin: cours/el-handouz/01-fonctions-corriges.pdf, origine: refait }
+---
+
+<Complet>
+
+## Comprendre une fonction
+
+Une **fonction** `$f$` est une règle : à un nombre `$x$` (l'entrée), elle associe **un seul** nombre `$f(x)$` (la sortie).
+
+- `$f(x)$` est **l'image** de `$x$`.
+- `$x$` est **un antécédent** de `$f(x)$`. Un nombre peut avoir zéro, un ou plusieurs antécédents.
+- **L'ensemble de définition** `$D_f$` contient tous les `$x$` pour lesquels on peut calculer `$f(x)$`.
+- **La courbe représentative** `$\mathcal{C}_f$` est l'ensemble des points de coordonnées `$(x\,;\,f(x))$`.
+
+En électronique, l'entrée est souvent le **temps** `$t$` et la sortie une **tension** `$u(t)$` : un oscilloscope dessine la courbe de la fonction `$u$`.
+
+<Graphe titre="Lire une image sur la courbe de $f(x)=x^2-2$" x={[-3.5,3.5]} y={[-3,7]} f={[{ e: 'x^2-2', nom: 'f(x)=x^2-2' }]} x0={2} aide="Déplace le point avec le curseur ou en touchant la courbe." legende="Pour lire une image : on part de $x$ sur l'axe horizontal, on va jusqu'à la courbe, puis on lit $f(x)$ sur l'axe vertical." />
+
+### L'ensemble de définition
+
+Trois opérations posent problème. Il faut toujours les vérifier :
+
+| Dans la formule, il y a… | Condition | Exemple |
+|---|---|---|
+| un dénominateur | dénominateur `$\neq 0$` | `$\frac{1}{x-3}$` : `$x\neq 3$` |
+| une racine carrée | ce qui est dessous `$\geq 0$` | `$\sqrt{x+2}$` : `$x\geq -2$` |
+| un logarithme | ce qui est dedans `$> 0$` | `$\ln(x-1)$` : `$x>1$` |
+
+<Verifie maths question="Quel est l'ensemble de définition de $f(x)=\frac{\ln(x)}{x-3}$ ?">
+
+Il faut `$x>0$` (logarithme) **et** `$x\neq 3$` (dénominateur). Donc `$D_f=\,]0\,;3[\;\cup\;]3\,;+\infty[$`.
+
+</Verifie>
+
+### Parité et périodicité
+
+- `$f$` est **paire** si `$f(-x)=f(x)$` : la courbe est symétrique par rapport à **l'axe des ordonnées**. Exemples : `$x^2$`, `$\cos x$`.
+- `$f$` est **impaire** si `$f(-x)=-f(x)$` : la courbe est symétrique par rapport à **l'origine**. Exemples : `$x^3$`, `$\frac1x$`, `$\sin x$`.
+- `$f$` est **périodique de période `$T$`** si `$f(x+T)=f(x)$` : le motif se répète. `$\cos$` et `$\sin$` ont pour période `$2\pi$` ; `$\sin(\omega t)$` a pour période `$T=\frac{2\pi}{\omega}$`.
+
+<Retenir>Avant de calculer quoi que ce soit : **où** la fonction est-elle définie, et y a-t-il une symétrie ou une période qui réduit le travail ?</Retenir>
+
+### Fonction définie par morceaux
+
+En électronique, beaucoup de signaux changent de formule selon l'instant : échelon, créneau, rampe. On donne alors une formule **par intervalle**.
+
+`$$u(t)=\begin{cases}0 & \text{si } t<0\\ 2t & \text{si } 0\leq t<2\\ 4 & \text{si } t\geq 2\end{cases}$$`
+
+<Graphe titre="Une rampe puis un palier" var="t" x={[-2,5]} y={[-1,6]} f={[{ e: '0', a: 0, c: 0, nom: 'u(t)' }, { e: '2t', de: 0, a: 2, c: 0 }, { e: '4', de: 2, c: 0 }]} x0={1} legende="Pour calculer une image, on cherche d'abord dans quel intervalle se trouve $t$, puis on utilise la bonne formule : $u(1)=2\times 1=2$, $u(3)=4$." />
+
+Aux points de raccord, un **point plein** veut dire « compris », un **point creux** « exclu ». Si les morceaux se rejoignent, la fonction est **continue** (on trace sans lever le crayon) ; sinon il y a un **saut**.
+
+## Les fonctions de référence
+
+Ces courbes sont à connaître par cœur : tout le reste s'en déduit.
+
+### Les droites : fonctions affines
+
+`$f(x)=ax+b$` : `$a$` est le **coefficient directeur** (la pente), `$b$` l'**ordonnée à l'origine**.
+
+<Graphe titre="Règle $a$ et $b$ : la droite $y=ax+b$" x={[-5,5]} y={[-5,5]} f={[{ e: 'a*x+b', nom: 'y=ax+b' }]} params={[{ n: 'a', min: -3, max: 3, val: 2, pas: 0.5 }, { n: 'b', min: -4, max: 4, val: -1, pas: 0.5 }]} x0={1} legende="Si $a>0$ la droite monte, si $a<0$ elle descend. Elle coupe l'axe vertical en $b$ et l'axe horizontal en $-\frac{b}{a}$." />
+
+### Les paraboles : fonctions du second degré
+
+`$f(x)=ax^2+bx+c$` avec `$a\neq 0$`. Si `$a>0$` la parabole est tournée **vers le haut** (un minimum), si `$a<0$` **vers le bas** (un maximum). Le sommet est en `$x=-\frac{b}{2a}$`.
+
+<Graphe titre="Règle $a$, $b$ et $c$" x={[-5,5]} y={[-6,8]} f={[{ e: 'a*x^2+b*x+c', nom: 'y=ax^2+bx+c' }]} params={[{ n: 'a', min: -2, max: 2, val: 1, pas: 0.5 }, { n: 'b', min: -4, max: 4, val: -1, pas: 1 }, { n: 'c', min: -5, max: 5, val: -2, pas: 1 }]} x0={0} tangente />
+
+### Cube, inverse, racine
+
+<Graphe titre="Cube et inverse" x={[-4,4]} y={[-5,5]} f={[{ e: 'x^3', nom: 'x^3' }, { e: '1/x', nom: '\\frac1x' }]} x0={1.2} legende="$x^3$ est impaire et toujours croissante. $\frac1x$ est impaire, définie pour $x\neq 0$, décroissante sur $]-\infty;0[$ et sur $]0;+\infty[$ (mais pas sur la réunion des deux)." />
+
+### Cosinus et sinus
+
+Elles décrivent les **signaux alternatifs**. Les deux sont définies sur `$\mathbb{R}$`, comprises entre `$-1$` et `$1$`, de période `$2\pi$`. `$\cos$` est paire, `$\sin$` est impaire.
+
+<Graphe titre="Cosinus et sinus" x={[-6.5,6.5]} y={[-1.6,1.6]} pasx="pi" pasy={0.5} haut={300} f={[{ e: 'cos(x)', nom: '\\cos x' }, { e: 'sin(x)', nom: '\\sin x' }]} x0={0.79} />
+
+Pour un signal, on écrit `$u(t)=A\sin(\omega t+\varphi)$` : `$A$` est l'**amplitude**, `$\omega$` la **pulsation** (rad/s), `$\varphi$` la **phase à l'origine**.
+
+<Graphe titre="Règle l'amplitude, la pulsation et la phase" var="t" x={[-3.2,6.4]} y={[-3.5,3.5]} pasx="pi" f={[{ e: 'a*sin(w*t+p)', nom: 'u(t)' }]} params={[{ n: 'a', min: 0.5, max: 3, val: 2, pas: 0.5 }, { n: 'w', min: 0.5, max: 4, val: 1, pas: 0.5 }, { n: 'p', min: -3, max: 3, val: 0, pas: 0.5 }]} x0={1.57} legende="Quand $\omega$ augmente, la période $T=\frac{2\pi}{\omega}$ diminue : le signal est plus rapide." />
+
+<Verifie maths question="Quelle est la période de $f(x)=\sin(2\pi x)$ ?">
+
+Ici `$\omega=2\pi$`, donc `$T=\frac{2\pi}{2\pi}=1$`. Le signal se répète toutes les 1 unité : c'est un signal de fréquence `$1$`.
+
+</Verifie>
+
+## Logarithme et exponentielle
+
+### L'exponentielle
+
+`$e^x$` est définie sur `$\mathbb{R}$`, **toujours strictement positive**, strictement croissante, avec `$e^0=1$` et `$e^1=e\approx 2{,}718$`. Elle est **égale à sa dérivée**.
+
+### Le logarithme népérien
+
+`$\ln$` est la fonction **réciproque** de l'exponentielle : elle défait ce que `$\exp$` a fait. Elle n'existe que pour `$x>0$`, est strictement croissante, avec `$\ln 1=0$` et `$\ln e=1$`.
+
+`$$y=e^x \iff x=\ln y \quad (y>0)$$`
+
+<Graphe titre="$e^x$ et $\ln x$ : deux courbes symétriques" x={[-4,5]} y={[-4,5]} f={[{ e: 'e^x', nom: 'e^x' }, { e: 'ln(x)', nom: '\\ln x' }, { e: 'x', nom: 'y=x', pointille: true, c: 3 }]} x0={1} legende="Les deux courbes sont symétriques par rapport à la droite $y=x$ : chacune est le reflet de l'autre." />
+
+### Les formules
+
+| Exponentielle | Logarithme (`$a>0$`, `$b>0$`) |
+|---|---|
+| `$e^{a}\times e^{b}=e^{a+b}$` | `$\ln(ab)=\ln a+\ln b$` |
+| `$\dfrac{e^a}{e^b}=e^{a-b}$` | `$\ln\dfrac{a}{b}=\ln a-\ln b$` |
+| `$\dfrac{1}{e^a}=e^{-a}$` | `$\ln\dfrac1a=-\ln a$` |
+| `$(e^a)^n=e^{na}$` | `$\ln(a^n)=n\ln a$` |
+| `$\sqrt{e^a}=e^{a/2}$` | `$\ln\sqrt a=\tfrac12\ln a$` |
+| `$e^{\ln a}=a$` (`$a>0$`) | `$\ln(e^a)=a$` |
+
+Exemples :
+
+- `$\ln(e^{-4})=-4$` : le logarithme et l'exponentielle s'annulent.
+- `$\ln\frac{1}{e^2}=\ln(e^{-2})=-2$`
+- `$e^{3\ln 2}=e^{\ln(2^3)}=8$` : on fait d'abord **rentrer** le 3 dans le logarithme.
+- `$e^{-\ln 5}=e^{\ln\frac15}=\frac15$`
+
+<Retenir type="attention">`$\ln(a+b)$` n'est **pas** `$\ln a+\ln b$`, et `$e^{a+b}$` n'est **pas** `$e^a+e^b$`. De même, `$e^{2\ln 3}$` vaut `$9$` et non `$6$`.</Retenir>
+
+### Résoudre avec ln et exp
+
+- `$e^x=k$` : si `$k>0$`, alors `$x=\ln k$`. Si `$k\leq 0$`, **aucune** solution.
+- `$\ln x=k$` : `$x=e^k$`, toujours une solution.
+- Inégalités : `$\ln$` et `$\exp$` sont croissantes, **le sens ne change pas**. `$e^x>3 \iff x>\ln 3$`.
+
+Exemple : `$3e^{2x}-12=0 \iff e^{2x}=4 \iff 2x=\ln 4 \iff x=\frac{\ln 4}{2}=\ln 2$`.
+
+<Verifie maths question="Résoudre $2\ln(x)+4=0$.">
+
+`$2\ln x=-4$`, donc `$\ln x=-2$`, donc `$x=e^{-2}\approx 0{,}135$`. On vérifie que `$x>0$` : c'est bon.
+
+</Verifie>
+
+## Signe d'une expression
+
+Trouver le signe, c'est savoir où la courbe est **au-dessus** ou **en dessous** de l'axe. On en a besoin partout : le signe de `$f'$` donne les variations.
+
+### Affine : ax + b
+
+On cherche la racine `$x_0=-\frac{b}{a}$`. À **droite** de la racine, c'est le **signe de `$a$`** ; à gauche, le signe contraire.
+
+<Variations x={['-\\infty','\\frac13','+\\infty']} lignes={[{ nom: '3x-1', signe: ['','-','0','+',''] }]} legende="$3x-1$ : racine $\frac13$, et $a=3>0$, donc $+$ à droite." />
+
+### Second degré : ax² + bx + c
+
+On calcule `$\Delta=b^2-4ac$`.
+
+| `$\Delta$` | Racines | Signe |
+|---|---|---|
+| `$\Delta>0$` | `$x_1=\dfrac{-b-\sqrt\Delta}{2a}$`, `$x_2=\dfrac{-b+\sqrt\Delta}{2a}$` | signe de `$a$` **à l'extérieur** des racines, contraire entre les racines |
+| `$\Delta=0$` | `$x_0=-\dfrac{b}{2a}$` | signe de `$a$`, nul en `$x_0$` |
+| `$\Delta<0$` | aucune | signe de `$a$` partout |
+
+Exemple : `$x^2-7x+12$`. `$\Delta=49-48=1$`, racines `$\frac{7-1}{2}=3$` et `$\frac{7+1}{2}=4$`. `$a=1>0$`, donc positif à l'extérieur de `$[3\,;4]$`.
+
+<Graphe titre="Le signe se voit sur la courbe" x={[0,7]} y={[-2,8]} signe f={[{ e: 'x^2-7x+12', nom: 'x^2-7x+12' }]} x0={3.5} legende="En vert la courbe est au-dessus de l'axe (signe $+$), en rouge en dessous (signe $-$)." />
+
+### Avec ln et exp
+
+- `$e^{\text{n'importe quoi}}>0$` **toujours**. Très utile : on peut l'ignorer dans une étude de signe.
+- `$\ln x<0$` si `$0<x<1$`, `$\ln 1=0$`, `$\ln x>0$` si `$x>1$`.
+- Sinon, on **résout une inéquation** : `$3e^x-6>0 \iff e^x>2 \iff x>\ln 2$`.
+
+### Produit et quotient : le tableau de signes
+
+1. On cherche la racine de chaque facteur.
+2. On met toutes les valeurs dans l'ordre sur la première ligne.
+3. Une ligne par facteur, puis on applique la règle des signes par colonne.
+4. Pour un quotient, la racine du **dénominateur** est une **valeur interdite** : double barre.
+
+Exemple : `$\dfrac{2x+1}{x-3}$`.
+
+<Variations x={['-\\infty','-\\frac12','3','+\\infty']} lignes={[{ nom: '2x+1', signe: ['','-','0','+','','+',''] }, { nom: 'x-3', signe: ['','-','','-','0','+',''] }, { nom: '\\frac{2x+1}{x-3}', signe: ['','+','0','-','||','+',''] }]} />
+
+<Verifie maths question="Quel est le signe de $(x-1)e^{-x}$ ?">
+
+`$e^{-x}>0$` pour tout `$x$`, donc c'est le signe de `$x-1$` : négatif avant `$1$`, nul en `$1$`, positif après.
+
+</Verifie>
+
+<Retenir type="attention">On ne « devine » pas le signe d'une somme. On **factorise** d'abord : un signe se lit sur un produit ou un quotient, jamais sur une somme.</Retenir>
+
+## Dériver une fonction
+
+### Que mesure la dérivée ?
+
+`$f'(a)$` est la **pente de la tangente** à la courbe au point d'abscisse `$a$`. C'est la vitesse de variation de `$f$` à cet endroit.
+
+`$$f'(a)=\lim_{h\to 0}\frac{f(a+h)-f(a)}{h}$$`
+
+<Graphe titre="La tangente suit la courbe de $f(x)=\frac{x^3}{3}-x$" x={[-3,3]} y={[-3,3]} f={[{ e: 'x^3/3-x', nom: 'f' }]} tangente x0={-2} aide="Fais glisser le point et regarde la pente." legende="Là où la pente est positive, $f$ monte ; négative, $f$ descend ; nulle, la tangente est horizontale." />
+
+**Équation de la tangente** au point d'abscisse `$a$` :
+
+`$$y=f'(a)(x-a)+f(a)$$`
+
+Exemple : `$f(x)=x^2$` au point d'abscisse `$3$`. `$f(3)=9$`, `$f'(x)=2x$` donc `$f'(3)=6$`. Tangente : `$y=6(x-3)+9=6x-9$`.
+
+### Dérivées à connaître
+
+| `$f(x)$` | `$f'(x)$` | valable sur |
+|---|---|---|
+| `$k$` (constante) | `$0$` | `$\mathbb R$` |
+| `$x$` | `$1$` | `$\mathbb R$` |
+| `$x^n$` | `$n\,x^{n-1}$` | `$\mathbb R$` (`$n\geq 1$`) |
+| `$\dfrac1x$` | `$-\dfrac{1}{x^2}$` | `$x\neq 0$` |
+| `$\sqrt x$` | `$\dfrac{1}{2\sqrt x}$` | `$x>0$` |
+| `$\ln x$` | `$\dfrac1x$` | `$x>0$` |
+| `$e^x$` | `$e^x$` | `$\mathbb R$` |
+| `$\cos x$` | `$-\sin x$` | `$\mathbb R$` |
+| `$\sin x$` | `$\cos x$` | `$\mathbb R$` |
+
+### Les opérations
+
+| Forme | Dérivée | Exemple |
+|---|---|---|
+| `$u+v$` | `$u'+v'$` | `$(x^2+\ln x)'=2x+\frac1x$` |
+| `$k\,u$` | `$k\,u'$` | `$(5x^3)'=15x^2$` |
+| `$u\,v$` | `$u'v+uv'$` | `$(x\,e^x)'=e^x+x\,e^x=(1+x)e^x$` |
+| `$\dfrac uv$` | `$\dfrac{u'v-uv'}{v^2}$` | `$\left(\frac{x+1}{x+2}\right)'=\frac{1}{(x+2)^2}$` |
+| `$\dfrac1v$` | `$-\dfrac{v'}{v^2}$` | `$\left(\frac{1}{x^2+1}\right)'=\frac{-2x}{(x^2+1)^2}$` |
+
+### Les fonctions composées
+
+Quand `$x$` est remplacé par une expression `$u(x)$`, on multiplie par `$u'$` :
+
+| Forme | Dérivée | Exemple |
+|---|---|---|
+| `$u^n$` | `$n\,u'\,u^{n-1}$` | `$\left((x^2+3)^5\right)'=5\times 2x\,(x^2+3)^4$` |
+| `$e^u$` | `$u'\,e^u$` | `$(e^{3x+2})'=3e^{3x+2}$` |
+| `$\ln u$` | `$\dfrac{u'}{u}$` | `$(\ln(x^2+1))'=\frac{2x}{x^2+1}$` |
+| `$\sqrt u$` | `$\dfrac{u'}{2\sqrt u}$` | `$(\sqrt{x^2+1})'=\frac{x}{\sqrt{x^2+1}}$` |
+| `$\cos(u)$` | `$-u'\sin(u)$` | `$(\cos(2x+1))'=-2\sin(2x+1)$` |
+| `$\sin(u)$` | `$u'\cos(u)$` | `$(\sin(\omega t))'=\omega\cos(\omega t)$` |
+
+### Méthode : dériver sans se tromper
+
+1. **Repérer la forme globale** : somme, produit, quotient, composée ?
+2. **Écrire à part** `$u$`, `$u'$`, `$v$`, `$v'$`.
+3. **Appliquer la formule**, sans développer trop vite.
+4. **Factoriser** le résultat : c'est lui dont on cherchera le signe.
+
+Exemple : `$f(x)=(2x+1)e^{-2x}$`. C'est un produit. `$u=2x+1$`, `$u'=2$`, `$v=e^{-2x}$`, `$v'=-2e^{-2x}$`.
+
+`$$f'(x)=2e^{-2x}+(2x+1)\times(-2e^{-2x})=e^{-2x}(2-4x-2)=-4x\,e^{-2x}$$`
+
+<Verifie maths question="Dériver $f(x)=x^2\ln x$ sur $]0;+\infty[$.">
+
+Produit : `$u=x^2$`, `$u'=2x$`, `$v=\ln x$`, `$v'=\frac1x$`. Donc `$f'(x)=2x\ln x+x^2\times\frac1x=2x\ln x+x=x(2\ln x+1)$`.
+
+</Verifie>
+
+<Retenir type="attention">Trois erreurs qui coûtent cher : écrire `$(uv)'=u'v'$` (faux), oublier le `$u'$` dans une composée (`$(e^{3x})'=3e^{3x}$`), et inverser les termes du quotient (`$u'v-uv'$`, dans cet ordre).</Retenir>
+
+## Sens de variation
+
+### Le théorème
+
+Sur un **intervalle** `$I$` :
+
+- `$f'>0$` sur `$I$` ⟹ `$f$` est strictement **croissante** ;
+- `$f'<0$` sur `$I$` ⟹ `$f$` est strictement **décroissante** ;
+- `$f'=0$` sur tout `$I$` ⟹ `$f$` est **constante**.
+
+Un **extremum** (maximum ou minimum local) apparaît quand `$f'$` **s'annule en changeant de signe**.
+
+<Retenir type="attention">`$f'(a)=0$` ne suffit pas : pour `$f(x)=x^3$`, `$f'(0)=0$` mais `$f'$` ne change pas de signe, donc pas d'extremum.</Retenir>
+
+### Dresser le tableau de variations
+
+Exemple : `$f(x)=x^3-3x+1$`.
+
+1. `$f'(x)=3x^2-3=3(x-1)(x+1)$`.
+2. Signe de `$f'$` : second degré, racines `$-1$` et `$1$`, positif à l'extérieur.
+3. `$f(-1)=-1+3+1=3$` et `$f(1)=1-3+1=-1$`.
+
+<Variations x={['-\\infty','-1','1','+\\infty']} lignes={[{ nom: "f'(x)", signe: ['','+','0','-','0','+',''] }, { nom: 'f(x)', var: ['b:-\\infty','h:3','b:-1','h:+\\infty'] }]} />
+
+<Graphe titre="La courbe correspond au tableau" x={[-3,3]} y={[-5,6]} f={[{ e: 'x^3-3x+1', nom: 'f' }]} tangente x0={-1} pts={[{ x: -1, y: 3, nom: 'max', pos: 'h' }, { x: 1, y: -1, nom: 'min', pos: 'b' }]} />
+
+### Lire un tableau pour tracer une courbe
+
+Un tableau de variations suffit pour tracer **l'allure** d'une courbe :
+
+1. Placer les **valeurs remarquables** (extremums).
+2. Tracer les **asymptotes** : verticale à chaque double barre, horizontale quand une limite à l'infini est un nombre.
+3. Relier en respectant les flèches. Aux extremums, la tangente est **horizontale**.
+
+<Verifie maths question="Dans un tableau, une double barre sous $x=2$ avec $+\infty$ à gauche et $-\infty$ à droite : que fait la courbe ?">
+
+La droite `$x=2$` est une asymptote verticale. À gauche de `$2$`, la courbe monte vers le haut le long de cette droite ; à droite, elle arrive du bas.
+
+</Verifie>
+
+## Limites
+
+Une limite décrit **vers quoi va `$f(x)$`** quand `$x$` va vers l'infini ou s'approche d'une valeur interdite.
+
+### Les limites de référence
+
+| Fonction | en `$-\infty$` | en `$0$` | en `$+\infty$` |
+|---|---|---|---|
+| `$x$`, `$x^3$` | `$-\infty$` | `$0$` | `$+\infty$` |
+| `$x^2$` | `$+\infty$` | `$0$` | `$+\infty$` |
+| `$\dfrac1x$` | `$0$` | `$-\infty$` à gauche, `$+\infty$` à droite | `$0$` |
+| `$e^x$` | `$0$` | `$1$` | `$+\infty$` |
+| `$e^{-x}$` | `$+\infty$` | `$1$` | `$0$` |
+| `$\ln x$` | pas définie | `$-\infty$` (à droite) | `$+\infty$` |
+
+### Opérations sur les limites
+
+- `$\frac{1}{\infty}=0$`, `$\frac{1}{0^+}=+\infty$`, `$\frac{1}{0^-}=-\infty$`.
+- nombre positif `$\times\,(+\infty)=+\infty$`, nombre négatif `$\times\,(+\infty)=-\infty$`.
+
+Quatre cas ne se concluent pas directement : ce sont les **formes indéterminées**.
+
+`$$\infty-\infty \qquad 0\times\infty \qquad \frac{\infty}{\infty} \qquad \frac00$$`
+
+### Lever l'indétermination
+
+**Polynôme en l'infini** : même limite que son **terme de plus haut degré**. `$-3x^2+17x-36$` se comporte comme `$-3x^2$` : limite `$-\infty$` des deux côtés.
+
+**Quotient de polynômes en l'infini** : même limite que le **quotient des termes de plus haut degré**.
+
+`$$\lim_{x\to+\infty}\frac{3x^2+x+1}{x^2-12}=\lim_{x\to+\infty}\frac{3x^2}{x^2}=3$$`
+
+**Croissances comparées** : l'exponentielle l'emporte sur les puissances, les puissances l'emportent sur le logarithme. Pour `$n\geq 1$` :
+
+`$$\lim_{x\to+\infty}\frac{e^x}{x^n}=+\infty \qquad \lim_{x\to-\infty}x^n e^x=0 \qquad \lim_{x\to+\infty}\frac{\ln x}{x^n}=0 \qquad \lim_{x\to0^+}x^n\ln x=0$$`
+
+<Graphe titre="Qui gagne ? $e^x$, $x^2$ et $\ln x$" x={[0,6]} y={[-2,40]} f={[{ e: 'e^x', nom: 'e^x' }, { e: 'x^2', nom: 'x^2' }, { e: 'ln(x)', nom: '\\ln x' }]} x0={3.5} legende="À partir d'un certain moment, $e^x$ écrase $x^2$, qui écrase $\ln x$." />
+
+Exemple : `$\lim_{x\to+\infty}(2x+1)e^{-x}$`. On écrit `$(2x+1)e^{-x}=\frac{2x}{e^x}+e^{-x}$`. Les deux termes tendent vers `$0$`, donc la limite est `$0$`.
+
+### Limite en une valeur interdite
+
+1. Calculer la limite du **numérateur**.
+2. Étudier le **signe du dénominateur** de chaque côté (`$0^+$` ou `$0^-$`).
+3. Conclure avec la règle des signes, **à gauche et à droite séparément**.
+
+Exemple : `$f(x)=\dfrac{x+5}{x-2}$` en `$2$`. Numérateur : `$7$`. À gauche de `$2$`, `$x-2\to0^-$` donc `$f\to-\infty$`. À droite, `$x-2\to0^+$` donc `$f\to+\infty$`.
+
+<Verifie maths question="Que vaut $\lim_{x\to1^+}e^{\frac{1}{x-1}}$ ? Et en $1^-$ ?">
+
+En `$1^+$` : `$\frac{1}{x-1}\to+\infty$`, donc `$e^{\frac1{x-1}}\to+\infty$`. En `$1^-$` : `$\frac{1}{x-1}\to-\infty$`, donc `$e^{\frac{1}{x-1}}\to0$`.
+
+</Verifie>
+
+## Asymptotes
+
+Une asymptote est une **droite dont la courbe se rapproche** indéfiniment.
+
+| Limite trouvée | Conclusion |
+|---|---|
+| `$\lim_{x\to a}f(x)=\pm\infty$` | asymptote **verticale** `$x=a$` |
+| `$\lim_{x\to\pm\infty}f(x)=b$` | asymptote **horizontale** `$y=b$` |
+| `$\lim_{x\to\pm\infty}\left(f(x)-(ax+b)\right)=0$` | asymptote **oblique** `$y=ax+b$` |
+
+<Graphe titre="Verticale et horizontale : $f(x)=\frac{2x+1}{x-1}$" x={[-6,8]} y={[-6,10]} v={[1]} h={[2]} f={[{ e: '(2x+1)/(x-1)', nom: 'f' }]} x0={4} legende="La courbe se colle à $x=1$ (verticale) et à $y=2$ (horizontale)." />
+
+<Graphe titre="Oblique : $f(x)=x-2+\frac{4}{x+2}$" x={[-2,10]} y={[-3,10]} v={[-2]} o={['x-2']} f={[{ e: 'x-2+4/(x+2)', nom: 'f', de: -2 }]} x0={3} legende="$f(x)-(x-2)=\frac{4}{x+2}$ tend vers $0$ : la droite $y=x-2$ est asymptote. Comme cette différence est positive, la courbe est au-dessus de la droite." />
+
+**Position de la courbe** par rapport à une asymptote `$y=ax+b$` : on étudie le **signe de `$f(x)-(ax+b)$`**. Positif : au-dessus. Négatif : en dessous.
+
+<Retenir titre="Programme du BTS CIEL" type="astuce">Dans le programme officiel, le cas de l'asymptote **oblique** n'est pas exigible à l'épreuve. Il est traité ici car la fiche d'exercices le demande, en général avec l'équation à démontrer.</Retenir>
+
+## Étudier une fonction de A à Z
+
+Le plan à suivre, toujours le même :
+
+1. **Ensemble de définition** (et parité, période si c'est utile).
+2. **Limites aux bornes** de l'ensemble de définition, **asymptotes**.
+3. **Dérivée**, mise sous forme **factorisée**.
+4. **Signe de la dérivée**.
+5. **Tableau de variations** complet : limites et valeurs des extremums.
+6. **Courbe** : asymptotes d'abord, puis points remarquables et tangentes, puis le tracé.
+
+### Exemple guidé
+
+`$$f(x)=x-2+\frac{4}{x+2}\quad\text{sur } ]-2\,;+\infty[$$`
+
+**Limites.** En `$-2^+$` : `$\frac{4}{x+2}\to+\infty$`, donc `$f\to+\infty$` : asymptote verticale `$x=-2$`. En `$+\infty$` : `$x-2\to+\infty$` et `$\frac{4}{x+2}\to0$`, donc `$f\to+\infty$`, avec l'asymptote oblique `$y=x-2$`.
+
+**Dérivée.** `$f'(x)=1-\frac{4}{(x+2)^2}=\frac{(x+2)^2-4}{(x+2)^2}=\frac{x(x+4)}{(x+2)^2}$`
+
+**Signe.** Sur `$]-2\,;+\infty[$`, `$(x+2)^2>0$` et `$x+4>0$`, donc `$f'$` a le signe de `$x$`.
+
+<Variations x={['-2','0','+\\infty']} lignes={[{ nom: "f'(x)", signe: ['||','-','0','+',''] }, { nom: 'f(x)', var: ['||h:+\\infty','b:0','h:+\\infty'] }]} />
+
+**Courbe** : elle descend le long de `$x=-2$`, touche l'axe en `$(0\,;0)$` (minimum), puis remonte en se collant à `$y=x-2$`. C'est la courbe du graphe de la section précédente.
+
+### Exemple avec exponentielle
+
+`$f(t)=5\left(1-e^{-0{,}5t}\right)$` sur `$[0\,;+\infty[$` : la tension aux bornes d'un condensateur qui se charge sous 5 V (`$t$` en ms, constante de temps `$\tau=2$` ms).
+
+- `$f(0)=0$` ; en `$+\infty$`, `$e^{-0{,}5t}\to0$` donc `$f\to5$` : asymptote horizontale `$y=5$`.
+- `$f'(t)=5\times0{,}5\,e^{-0{,}5t}=2{,}5\,e^{-0{,}5t}>0$` : `$f$` est strictement croissante.
+
+<Graphe titre="Charge d'un condensateur : change $\tau$" var="t" x={[0,14]} y={[0,6]} h={[5]} f={[{ e: '5*(1-e^(-t/k))', nom: 'u(t)' }]} params={[{ n: 'k', min: 0.5, max: 5, val: 2, pas: 0.5 }]} tangente x0={0} legende="Ici $k$ joue le rôle de $\tau$. La tangente à l'origine coupe l'asymptote à $t=\tau$. À $t=3\tau$, on a atteint $95\,\%$ de la valeur finale." />
+
+## Résoudre une équation
+
+### Avec le tableau de variations
+
+Si `$f$` est **continue** et **strictement monotone** sur un intervalle, et si `$k$` est compris entre les valeurs (ou limites) aux bornes, alors l'équation `$f(x)=k$` a **une solution unique** dans cet intervalle. C'est le corollaire du **théorème des valeurs intermédiaires**.
+
+Pour rédiger, il faut citer **trois choses** : continue, strictement monotone, `$k$` est entre les deux bornes.
+
+### Encadrer la solution
+
+Exemple : `$g(x)=x^2-2+2\ln x$` sur `$]0\,;+\infty[$`. `$g'(x)=2x+\frac2x>0$`, donc `$g$` est strictement croissante ; limites `$-\infty$` en `$0$` et `$+\infty$` en `$+\infty$`. Donc `$g(x)=0$` a une unique solution `$\alpha$`.
+
+Par **balayage** à la calculatrice : `$g(1{,}24)\approx-0{,}032<0$` et `$g(1{,}25)\approx0{,}009>0$`, donc `$1{,}24<\alpha<1{,}25$`.
+
+<Graphe titre="Trouver $\alpha$ : déplace le point jusqu'à $g(x)=0$" x={[0,3]} y={[-5,8]} f={[{ e: 'x^2-2+2*ln(x)', nom: 'g' }]} x0={2} pts={[{ x: 1.2479, y: 0, nom: 'α', pos: 'b' }]} />
+
+Le **signe de `$g$`** s'en déduit : `$g<0$` sur `$]0\,;\alpha[$` et `$g>0$` sur `$]\alpha\,;+\infty[$`. C'est le schéma classique des sujets : une fonction **auxiliaire** `$g$` sert à trouver le signe de `$f'$`.
+
+<Verifie maths question="Combien de solutions a l'équation $x^3-3x+1=0$ ?">
+
+D'après le tableau de la partie « Sens de variation » : de `$-\infty$` à `$3$`, puis de `$3$` à `$-1$`, puis de `$-1$` à `$+\infty$`. `$0$` est atteint **une fois sur chacun** des trois intervalles : trois solutions.
+
+</Verifie>
+
+<Retenir>Une bonne étude raconte une histoire cohérente : les limites, le tableau et la courbe doivent dire **la même chose**. Si la flèche monte vers `$5$` et que la courbe dépasse `$5$`, il y a une erreur.</Retenir>
+
+</Complet>
+
+<Resume>
+
+## L'essentiel sur les fonctions
+
+- **Image** : `$f(x)$`. **Antécédent** : `$x$`. **Courbe** : points `$(x\,;f(x))$`.
+- **Ensemble de définition** : dénominateur `$\neq0$`, racine `$\geq0$`, logarithme `$>0$`.
+- **Paire** : `$f(-x)=f(x)$`, symétrie / axe vertical. **Impaire** : `$f(-x)=-f(x)$`, symétrie / origine. **Période** de `$\sin(\omega t)$` : `$\frac{2\pi}{\omega}$`.
+
+## Formules de ln et exp
+
+| Exponentielle | Logarithme |
+|---|---|
+| `$e^ae^b=e^{a+b}$` | `$\ln(ab)=\ln a+\ln b$` |
+| `$\frac{e^a}{e^b}=e^{a-b}$` | `$\ln\frac ab=\ln a-\ln b$` |
+| `$(e^a)^n=e^{na}$` | `$\ln(a^n)=n\ln a$` |
+| `$e^{\ln a}=a$` | `$\ln(e^a)=a$` |
+| `$e^x>0$` toujours | définie pour `$x>0$` ; négative avant 1 |
+
+`$e^x=k\iff x=\ln k$` (si `$k>0$`). `$\ln x=k\iff x=e^k$`.
+
+## Trouver un signe
+
+- `$ax+b$` : racine `$-\frac ba$`, **signe de `$a$` à droite**.
+- `$ax^2+bx+c$` : **signe de `$a$` à l'extérieur** des racines ; si `$\Delta<0$`, signe de `$a$` partout.
+- Produit, quotient : **tableau de signes** ; racine du dénominateur = double barre.
+- Somme : on **factorise** d'abord.
+
+## Les dérivées
+
+| `$f$` | `$f'$` | `$f$` | `$f'$` |
+|---|---|---|---|
+| `$x^n$` | `$nx^{n-1}$` | `$uv$` | `$u'v+uv'$` |
+| `$\frac1x$` | `$-\frac1{x^2}$` | `$\frac uv$` | `$\frac{u'v-uv'}{v^2}$` |
+| `$\sqrt x$` | `$\frac1{2\sqrt x}$` | `$u^n$` | `$nu'u^{n-1}$` |
+| `$\ln x$` | `$\frac1x$` | `$\ln u$` | `$\frac{u'}u$` |
+| `$e^x$` | `$e^x$` | `$e^u$` | `$u'e^u$` |
+| `$\cos x$` | `$-\sin x$` | `$\cos u$` | `$-u'\sin u$` |
+| `$\sin x$` | `$\cos x$` | `$\sin u$` | `$u'\cos u$` |
+
+**Tangente** en `$a$` : `$y=f'(a)(x-a)+f(a)$`. **Variations** : `$f'>0$` monte, `$f'<0$` descend ; extremum quand `$f'$` s'annule **en changeant de signe**.
+
+## Les limites
+
+- Polynôme à l'infini : **terme de plus haut degré**. Quotient : rapport des termes de plus haut degré.
+- `$e^x\to0$` en `$-\infty$`, `$+\infty$` en `$+\infty$`. `$\ln x\to-\infty$` en `$0^+$`, `$+\infty$` en `$+\infty$`.
+- **Formes indéterminées** : `$\infty-\infty$`, `$0\times\infty$`, `$\frac\infty\infty$`, `$\frac00$`.
+- **Croissances comparées** : `$\frac{e^x}{x^n}\to+\infty$`, `$x^ne^x\to0$` en `$-\infty$`, `$\frac{\ln x}{x^n}\to0$`, `$x^n\ln x\to0$` en `$0^+$`.
+- **Valeur interdite** : limite du numérateur, signe du dénominateur à gauche puis à droite.
+
+## Les asymptotes
+
+| Limite | Asymptote |
+|---|---|
+| `$\lim_{x\to a}f=\pm\infty$` | verticale `$x=a$` |
+| `$\lim_{\pm\infty}f=b$` | horizontale `$y=b$` |
+| `$\lim_{\pm\infty}(f(x)-(ax+b))=0$` | oblique `$y=ax+b$` |
+
+**Position** : signe de `$f(x)-(ax+b)$`. Positif : courbe au-dessus.
+
+## Plan d'une étude
+
+1. Ensemble de définition, symétries.
+2. Limites aux bornes, asymptotes.
+3. Dérivée factorisée.
+4. Signe de la dérivée.
+5. Tableau de variations avec limites et extremums.
+6. Courbe : asymptotes, points, tangentes horizontales, tracé.
+
+**Équation `$f(x)=k$`** : `$f$` continue, strictement monotone, `$k$` entre les bornes ⟹ une solution unique, qu'on encadre par balayage.
+
+## Les erreurs qui coûtent des points
+
+- `$\ln(a+b)\neq\ln a+\ln b$` ; `$e^{2\ln3}=9$`, pas 6.
+- `$(uv)'\neq u'v'$` ; oublier le `$u'$` d'une composée.
+- Dire « `$f'=0$` donc extremum » sans vérifier le changement de signe.
+- Oublier de séparer gauche et droite en une valeur interdite.
+- Oublier la double barre dans le tableau.
+
+</Resume>

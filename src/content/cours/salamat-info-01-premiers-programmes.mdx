@@ -1,0 +1,626 @@
+---
+titre: "Premiers programmes C++"
+matiere: Informatique
+prof: salamat-info
+chapitre: 1
+date: 2026-12-03
+duree: 50 min
+resume: "Écrire, compiler et lancer un programme C++ : sa structure, l'affichage, le clavier, les variables et leurs types, les calculs et les erreurs du compilateur."
+objectifs:
+  - Reconnaître les parties d'un programme C++ et dire à quoi sert chaque ligne
+  - Expliquer le chemin du code source à l'exécutable et compiler avec g++
+  - Afficher avec cout et lire le clavier avec cin
+  - Choisir le bon type, déclarer et initialiser une variable ou une constante
+  - Prévoir le résultat d'un calcul, dont la division entière et le reste
+  - Lire un message d'erreur et corriger le programme
+tags: [c++, variables, types, compilation]
+tp: [1, 2]
+fichiers:
+  - nom: Cours complet (PDF)
+    chemin: cours/salamat-info/01-premiers-programmes-complet.pdf
+    role: complet
+    origine: refait
+  - nom: Fiche de révision (PDF)
+    chemin: cours/salamat-info/01-premiers-programmes-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Exercices (PDF)
+    chemin: cours/salamat-info/01-premiers-programmes-exercices.pdf
+    origine: refait
+  - nom: Exercices corrigés (PDF)
+    chemin: cours/salamat-info/01-premiers-programmes-corriges.pdf
+    origine: refait
+---
+
+<Complet>
+
+Tu n'as jamais programmé, ou presque ? C'est fait pour. On part de zéro, on avance par petits exemples, et **chaque programme de cette page se lance ici même** : bouton « Lancer », ou « Pas à pas » pour voir ce que fait chaque ligne.
+
+Une seule idée guide tout le chapitre : **l'ordinateur exécute tes lignes une par une, dans l'ordre, sans jamais deviner ce que tu voulais dire**.
+
+## Du problème au programme
+
+Un programme fait toujours la même chose : il reçoit des **entrées**, effectue un **traitement** et produit des **sorties**.
+
+| Entrée | Traitement | Sortie |
+|---|---|---|
+| un prix sans taxe, tapé au clavier | multiplier par 1,2 | le prix TTC, à l'écran |
+| un badge passé devant un lecteur | chercher le numéro dans une liste | une porte qui s'ouvre |
+| un clic de souris | calculer la page demandée | un affichage |
+
+Pour l'instant, nos entrées viennent du **clavier** et nos sorties vont à l'**écran**. Mais ce peut être un fichier, une base de données, le réseau, un capteur ou un moteur.
+
+Pense à une **recette de cuisine**. Les ingrédients sont les entrées, les étapes sont le traitement, le plat est la sortie. La différence : un cuisinier comprend « un peu de sel ». L'ordinateur, non. Il lui faut tout, dans le bon ordre.
+
+Un bon programme est, dans cet ordre : **correct** (il donne le bon résultat), **simple** (on peut le relire), puis **efficace**. Un programme rapide qui donne un résultat faux ne sert à rien.
+
+<Verifie question="Une caisse de magasin lit un code-barres, cherche le prix, puis affiche le total. Où sont l'entrée, le traitement et la sortie ?">
+Entrée : le code-barres lu par le scanner. Traitement : chercher le prix et l'ajouter au total. Sortie : le total affiché.
+</Verifie>
+
+## La structure d'un programme
+
+Voici un programme complet. Lance-le, puis essaie « Pas à pas ».
+
+<Cpp
+  titre="bonjour.cpp"
+  code={`#include <iostream>
+
+// Fonction principale
+int main()
+{
+    std::cout << "Bonjour la classe" << std::endl;
+    return 0;
+}`}
+/>
+
+Chaque morceau a un rôle :
+
+| Morceau | Nom | À quoi ça sert |
+|---|---|---|
+| `#include <iostream>` | inclusion | ajoute la boîte à outils « entrées-sorties » : `cout`, `cin`, `endl` |
+| `// Fonction principale` | commentaire | note pour l'humain, ignorée par le compilateur |
+| `int main()` | en-tête de la fonction principale | l'exécution **commence toujours ici** |
+| `{` … `}` | corps | contient les instructions de `main` |
+| `std::cout << …;` | instruction | affiche quelque chose |
+| `return 0;` | instruction | termine le programme ; 0 veut dire « tout s'est bien passé » |
+
+Une **fonction** s'écrit toujours de la même façon : un **type de retour** (`int`, un entier), un **nom** (`main`), une **liste de paramètres** entre parenthèses (vide ici) et un **corps** entre accolades.
+
+Le **point-virgule** `;` termine une instruction, comme le point termine une phrase. Il n'y en a **pas** après `#include`, ni après `int main()`, ni après une accolade.
+
+Deux sortes de commentaires : `// jusqu'à la fin de la ligne` et `/* sur plusieurs lignes */`.
+
+### std:: ou using namespace std
+
+`cout`, `cin`, `endl` et `string` sont rangés dans un tiroir appelé **std** (standard). `std::cout` veut dire « le cout du tiroir std ». Les TP utilisent cette forme. Si tu écris `using namespace std;` sous l'include, le compilateur ouvre le tiroir pour tout le fichier et `cout` suffit. Les deux marchent : choisis-en une et garde-la.
+
+<Retenir>
+Un programme minimal : `#include <iostream>`, puis `int main()`, puis `{ … return 0; }`. Chaque instruction finit par `;`.
+</Retenir>
+
+<Verifie question="Dans bonjour.cpp, combien y a-t-il d'instructions dans main ? Le commentaire et l'include comptent-ils ?">
+Deux : l'affichage et le `return 0;`. Le commentaire est ignoré, et `#include` est une directive placée en dehors de `main`.
+</Verifie>
+
+## De ton code à l'exécutable
+
+Le processeur ne comprend pas le C++. Il ne connaît que des suites de nombres : le **code machine**. Le C++ est un langage **compilé** : un programme, le **compilateur**, traduit tout ton fichier avant de le lancer.
+
+Imagine que tu écris un livre en français pour un lecteur qui ne lit que le japonais. Le **traducteur** (compilateur) traduit tes chapitres. L'**imprimeur** (éditeur de liens) assemble tes chapitres avec ceux qui existaient déjà, puis relie le livre.
+
+<Compilation nom="prix" />
+
+En ligne de commande, `g++` fait les deux étapes d'un coup :
+
+```bash
+nano prix.cpp            # écrire le code source
+g++ prix.cpp -o prix     # compiler + lier ; -o choisit le nom de l'exécutable
+./prix                   # lancer le programme
+```
+
+- **`-o nom`** : nom du fichier de sortie. Sans `-o`, l'exécutable s'appelle `a.out`.
+- **`-c`** : compiler seulement, sans lier. On obtient un fichier objet `prix.o` (`.obj` sous Windows).
+- **`./`** : « le fichier qui est dans le dossier courant ».
+- Sous Linux, l'exécutable n'a **pas d'extension**. Sous Windows, c'est un `.exe`.
+
+<Retenir type="attention">
+Modifier `prix.cpp` ne change pas le programme `prix` : il faut **recompiler** après chaque modification. Si une erreur empêche la compilation, `./prix` lance encore l'**ancienne** version.
+</Retenir>
+
+<Verifie question="Tu corriges ton code, tu sauvegardes, tu lances ./prix : rien n'a changé. Pourquoi ?">
+Tu n'as pas recompilé. `./prix` est toujours l'exécutable fabriqué à partir de l'ancien code. Il faut relancer `g++ prix.cpp -o prix`.
+</Verifie>
+
+## Afficher avec cout
+
+`cout` représente l'écran (la **c**onsole de sortie, *out*). Les chevrons `<<` **montrent le sens du voyage** : la donnée va vers `cout`.
+
+<Cpp
+  titre="ticket.cpp"
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    cout << "Pain : " << 1.2 << " euros" << endl;
+    cout << "Total : ";
+    cout << 1.2 + 3;
+    cout << endl << "Merci\\n";
+    return 0;
+}`}
+/>
+
+- Un **texte** se met entre **guillemets** `"…"` : il est affiché tel quel.
+- Un **calcul** n'a pas de guillemets : il est effectué, puis affiché.
+- On enchaîne autant de morceaux que l'on veut, chacun précédé de `<<`.
+- **`endl`** va à la ligne. Le caractère spécial **`\n`**, dans un texte, fait la même chose. Sans eux, tout reste sur la même ligne.
+- `\t` fait une tabulation et `\"` affiche un guillemet.
+
+Par défaut, `cout` montre un nombre réel avec **6 chiffres significatifs** au plus, sans zéros inutiles : `2.50` s'affiche `2.5`, et `1234567.0` s'affiche `1.23457e+06` (c'est-à-dire 1,23457 × 10⁶).
+
+<Verifie question={'Qu’affiche cout << "2 + 3" << " = " << 2 + 3; ?'}>
+`2 + 3 = 5`. Le premier est un texte (guillemets), le dernier est un calcul.
+</Verifie>
+
+## Les variables et leurs types
+
+Pour traiter une donnée, il faut la **ranger quelque part** en mémoire vive (RAM). Cet emplacement s'appelle un **objet**. Un objet qui a un **nom** est une **variable**. Pense à une **boîte** avec une étiquette (le nom), une forme (le type) et un contenu (la valeur).
+
+<Memoire
+  vars={[{ t: 'string', n: 'ville', v: '"Chelles"' }, { t: 'int', n: 'nbPorts', v: '24' }, { t: 'float', n: 'debit', v: '99.5' }, { t: 'char', n: 'classe', v: "'B'" }, { t: 'bool', n: 'allume', v: 'true' }]}
+  legende="Le nom est au-dessus, la valeur dedans, le type en dessous."
+/>
+
+La **forme** compte : on ne met pas une pizza dans une boîte à œufs. Le **type** dit ce que la boîte accepte et combien de place elle prend.
+
+| Type | Contenu | Taille | Exemple |
+|---|---|---|---|
+| `bool` | vrai ou faux | 1 octet | `true` |
+| `char` | **un seul** caractère (ou un très petit entier) | 1 octet | `'A'` |
+| `short` | entier court (−32 768 à 32 767) | 2 octets | `1500` |
+| `int` | entier (environ ± 2 milliards) | 4 octets | `-42` |
+| `float` | réel, environ 7 chiffres | 4 octets | `3.14f` |
+| `double` | réel, environ 15 chiffres | 8 octets | `3.14159265` |
+| `std::string` | texte | variable | `"Robert"` |
+
+### Déclarer, définir, initialiser
+
+```cpp
+int nbPorts = 24;              // type, nom, valeur initiale
+float debit = 99.5;
+std::string ville = "Chelles";
+int a = 1, b = 2;              // deux variables du même type
+```
+
+- Le **type** n'est écrit qu'une fois, à la création. Ensuite on n'utilise que le **nom** : `nbPorts = 48;`.
+- **Déclarer**, c'est annoncer un nom et son type. **Définir**, c'est en plus réserver la mémoire. Créer une variable dans `main` fait les deux.
+- **Initialiser**, c'est donner une valeur dès la création. C'est une **règle de codage** : une variable non initialisée contient n'importe quoi.
+
+<Cpp
+  titre="boites.cpp"
+  aide="Regarde la mémoire avec « Pas à pas »."
+  code={`#include <iostream>
+#include <string>
+
+int main()
+{
+    int nbPorts = 24;
+    std::string ville = "Chelles";
+    float debit = 99.5;
+    nbPorts = 48;
+    debit = debit / 2;
+    ville = ville + " (77)";
+    std::cout << ville << " : " << nbPorts << " ports, " << debit << " Mb/s\\n";
+    return 0;
+}`}
+/>
+
+Une boîte ne garde **qu'une valeur** : la nouvelle écrase l'ancienne.
+
+### Guillemets ou apostrophes
+
+`'A'` (apostrophes) est **un caractère**, de type `char`. `"A"` (guillemets) est **un texte**, même s'il n'a qu'une lettre. Un `char` est en réalité un petit nombre : le code du caractère. `'A'` vaut 65, `'0'` vaut 48. Donc le caractère `'5'` n'est **pas** le nombre `5` : il vaut 53.
+
+### Mettre une valeur dans la mauvaise boîte
+
+Le compilateur convertit quand il peut, et refuse sinon. Essaie :
+
+<Memoire essai={['42', '3.99', "'A'", 'true', '"42"']} types={['int', 'float', 'char', 'string']} legende="3.99 rangé dans un int devient 3 : les décimales sont coupées, sans arrondi. Un texte n'entre que dans un string." />
+
+<Retenir>
+`type nom = valeur;` Une variable a un nom, un type, une valeur. `int` coupe les décimales. `'A'` est un char, `"A"` est un texte.
+</Retenir>
+
+<Verifie question="Quel type choisis-tu pour : le nombre d'ordinateurs d'une salle, une tension de 3,3 V, la réponse o ou n, une adresse IP, « le câble est branché » ?">
+`int`, `float` (ou `double`), `char`, `std::string` (une adresse IP contient plusieurs points : ce n'est pas un nombre), `bool`.
+</Verifie>
+
+## Lire le clavier avec cin
+
+`cin` représente le clavier (*in*, entrée). Les chevrons `>>` vont cette fois **vers la variable** : ce qui est tapé entre dans la boîte.
+
+<Cpp
+  titre="prix.cpp"
+  clavier={['12.5', '4']}
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    float prixHT = 0;
+    int quantite = 0;
+    cout << "Prix HT : ";
+    cin >> prixHT;
+    cout << "Quantite : ";
+    cin >> quantite;
+    float total = prixHT * quantite * 1.2;
+    cout << "Total TTC : " << total << " euros" << endl;
+    return 0;
+}`}
+/>
+
+Change les lignes du champ « Clavier » et relance. Le texte en vert dans la console est ce que l'utilisateur a tapé.
+
+- Le programme **s'arrête** sur `cin` et attend la touche Entrée.
+- On affiche **toujours** une question avant de lire : sans elle, l'utilisateur voit un écran vide et ne sait pas quoi faire.
+- On peut lire plusieurs valeurs d'un coup : `cin >> a >> b;`. Les valeurs tapées sont séparées par un **espace** ou par Entrée.
+- `cin >> texte` s'arrête au **premier espace**. Pour toute une ligne : `getline(cin, texte);`.
+- Le séparateur décimal est le **point** : `12.5`. Avec `12,5`, `cin` lit 12 et s'arrête à la virgule.
+
+<Cpp
+  titre="adresse.cpp"
+  clavier={['25 rue B 77500']}
+  aide="Une seule ligne tapée, quatre variables remplies."
+  code={`#include <iostream>
+#include <string>
+
+int main()
+{
+    int numero = 0;
+    std::string voie = "";
+    char lettre = ' ';
+    int codePostal = 0;
+    std::cout << "Adresse : ";
+    std::cin >> numero >> voie >> lettre >> codePostal;
+    std::cout << "Numero : " << numero << std::endl;
+    std::cout << "Voie   : " << voie << " " << lettre << std::endl;
+    std::cout << "Ville  : " << codePostal << std::endl;
+    return 0;
+}`}
+/>
+
+<Retenir type="astuce">
+Pour ne plus confondre : les pointes suivent la donnée. `cout << x` : x va vers l'écran. `cin >> x` : le clavier va vers x.
+</Retenir>
+
+<Verifie question="Le programme fait cin >> age; (age est un int) et l'utilisateur tape « douze ». Que se passe-t-il ?">
+La lecture échoue : « douze » n'est pas un nombre. `age` vaut 0 et toutes les lectures suivantes échouent aussi. Teste-le dans prix.cpp.
+</Verifie>
+
+## Bien nommer ses variables
+
+Les TP sont notés aussi sur la **qualité** du code : noms, indentation, commentaires.
+
+**Règles du langage** (sinon, erreur) :
+
+- seulement des lettres **sans accent**, des chiffres et le souligné `_` ;
+- pas de chiffre en **premier** : `2notes` est refusé ;
+- pas de mot réservé (`int`, `if`, `return`, `switch`…) ;
+- majuscules et minuscules sont **différentes** : `Prix` n'est pas `prix`.
+
+**Conventions** (pour être lisible) :
+
+- un **nom**, pas un verbe, qui dit ce que contient la boîte : `prixHT` plutôt que `x` ;
+- commence par une minuscule, puis une majuscule à chaque nouveau mot : `nombreDeClients` ;
+- abréviations courantes admises : `nb`, `max`, `min` ; `i`, `j`, `k` pour compter les tours de boucle ;
+- évite les noms qui commencent par `_` : ils sont réservés au système ;
+- évite deux noms qui ne diffèrent que par une majuscule, ou deux noms presque identiques. D'après le sujet, certains compilateurs ne regardent que les 12 premiers caractères.
+
+### Les constantes
+
+Une valeur qui ne change jamais se met dans une **constante**, en **MAJUSCULES** :
+
+```cpp
+const double PI = 3.14;
+const int MAXIMUM = 10;
+```
+
+`const` interdit toute modification : le compilateur te protège. Et le jour où la valeur change, tu ne corriges qu'**une** ligne.
+
+### La présentation
+
+Indente de 4 espaces à l'intérieur des accolades, une instruction par ligne, un commentaire quand le **pourquoi** n'est pas évident. Bonne pratique du sujet : une fonction ne dépasse pas **15 lignes**.
+
+<Verifie question="Lesquels sont acceptés par le compilateur ? nbEleves, 1erNom, prix_total, été, switch, prixTTC2">
+`nbEleves`, `prix_total` et `prixTTC2`. `1erNom` commence par un chiffre, `été` contient des accents (refusé par beaucoup de compilateurs, donc à éviter), `switch` est un mot réservé.
+</Verifie>
+
+## Calculer avec les opérateurs
+
+| Opérateur | Effet | Exemple | Résultat |
+|---|---|---|---|
+| `+` `-` `*` | addition, soustraction, multiplication | `4 * 3` | `12` |
+| `/` | division | `7.0 / 2` | `3.5` |
+| `%` | **reste** de la division entière | `7 % 2` | `1` |
+
+Les priorités sont celles des maths : `*`, `/` et `%` avant `+` et `-`, et les parenthèses d'abord. À priorité égale, on va de gauche à droite.
+
+### Le piège de la division
+
+**Entier divisé par entier = entier.** `7 / 2` vaut **3**, pas 3,5. Les décimales ne sont pas arrondies, elles sont **coupées**. Dès qu'un des deux nombres est réel, la division devient réelle.
+
+<Cpp
+  titre="division.cpp"
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int total = 7;
+    int personnes = 2;
+    cout << total / personnes << endl;
+    cout << total % personnes << endl;
+    cout << total / 2.0 << endl;
+    cout << (float)total / personnes << endl;
+    float moyenne = total / personnes;
+    cout << moyenne << endl;
+    return 0;
+}`}
+/>
+
+Regarde les deux dernières lignes : `float moyenne = total / personnes;` affiche **3**. La division est faite **avant** le rangement, entre deux entiers. Mettre le résultat dans un `float` arrive trop tard. `(float)total` est un **transtypage** (*cast*) : on convertit `total` pour ce calcul seulement.
+
+Le reste `%` ne marche qu'avec des entiers. Il est très utile :
+
+- `n % 2` vaut 0 si `n` est **pair** ;
+- `n % 10` donne le **dernier chiffre** de `n` ;
+- `135 / 60` et `135 % 60` transforment 135 minutes en 2 h 15.
+
+### Modifier une variable
+
+| Écriture | Équivaut à |
+|---|---|
+| `x = x + 5;` | on calcule `x + 5`, puis on range le résultat dans `x` |
+| `x += 5;` | la même chose, en plus court (aussi `-=`, `*=`, `/=`, `%=`) |
+| `x++;` | `x = x + 1;` (*incrémenter*) |
+| `x--;` | `x = x - 1;` (*décrémenter*) |
+
+<Cpp
+  titre="distance.cpp"
+  clavier={['42.195']}
+  code={`#include <iostream>
+
+int main()
+{
+    const double KM_PAR_MILE = 1.609;
+    double km = 0.0;
+    double miles = 0.0;
+    std::cout << "Distance en km : ";
+    std::cin >> km;
+    miles = km / KM_PAR_MILE;
+    std::cout << km << " km = " << miles << " miles" << std::endl;
+    return 0;
+}`}
+/>
+
+Il existe d'autres familles d'opérateurs. La **comparaison** (`<`, `<=`, `>`, `>=`, `==`, `!=`) et les opérateurs **booléens** (`&&`, `||`, `!`) servent à poser des conditions : c'est le chapitre 2. Les opérateurs **bit à bit** (`&`, `|`, `~`) travaillent sur chaque bit d'un entier : `6 & 3` vaut 2, car 110 ET 011 donne 010.
+
+<Verifie question="Que valent 17 / 5, 17 % 5, 17 / 5.0 et 2 + 3 * 4 ?">
+`3`, `2`, `3.4` et `14`.
+</Verifie>
+
+<Verifie question="x vaut 10. Que vaut x après x += 5; puis x /= 2; puis x++; si x est un int ?">
+`15`, puis `15 / 2 = 7` (division entière), puis `8`.
+</Verifie>
+
+## Expressions et instructions
+
+Une **expression** est un morceau de code qui a une **valeur** : `21`, `'A'`, `prixHT`, `prixHT * 1.2`. Les valeurs écrites en toutes lettres (`21`, `1.8`, `"froid"`) sont des **littéraux**.
+
+Une **instruction** est un ordre. Une expression suivie d'un `;` devient une instruction d'expression. Il existe aussi les déclarations, les instructions conditionnelles (`if`, `switch`) et les boucles (`while`, `do…while`, `for`).
+
+### L'affectation
+
+`=` ne veut pas dire « est égal à ». Il veut dire « **reçoit** » :
+
+```cpp
+prixTTC = prixHT * 1.2;    // prixTTC REÇOIT la valeur de droite
+```
+
+L'ordinateur calcule d'abord **toute** la partie droite, puis range le résultat dans la boîte de gauche.
+
+- À **gauche**, il faut une **left-value** (*lvalue*) : un emplacement en mémoire modifiable, donc une variable.
+- À **droite**, une **right-value** (*rvalue*) : n'importe quelle expression qui a une valeur (nombre, constante, variable, calcul).
+
+`5 = a;` est donc une erreur, de même que `a + b = c;`. Et `a = b` n'est pas `b = a`.
+
+### Échanger deux variables
+
+Deux boîtes pleines, une seule main : impossible d'échanger sans une **troisième boîte**.
+
+<Cpp
+  titre="echange.cpp"
+  aide="Lance-le, puis avance pas à pas."
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int a = 3;
+    int b = 8;
+    int temp = a;   // on met a de cote
+    a = b;          // l'ancien a est ecrase
+    b = temp;       // on le recupere
+    cout << "a = " << a << ", b = " << b << endl;
+    return 0;
+}`}
+/>
+
+<Verifie question="a vaut 3 et b vaut 8. On écrit a = b; puis b = a;. Que valent a et b ?">
+8 et 8. Après `a = b`, l'ancienne valeur 3 est perdue : il n'y a plus rien à récupérer.
+</Verifie>
+
+## Lire les erreurs du compilateur
+
+Une erreur n'est pas une punition : c'est un **indice**. Un message de g++ se lit ainsi :
+
+```text
+prix.cpp:8:22: error: expected ';' before 'cout'
+fichier  ligne colonne   ce qui ne va pas
+```
+
+Méthode : corrige la **première** erreur seulement, recompile, recommence. Les suivantes sont souvent des conséquences de la première. Et si la ligne indiquée semble juste, regarde **celle du dessus**.
+
+| Message | Cause habituelle |
+|---|---|
+| `expected ';' before …` | point-virgule oublié à la fin de la ligne **précédente** |
+| `'x' was not declared in this scope` | variable jamais créée, ou nom mal écrit |
+| `'cout' was not declared` | `std::` ou `#include <iostream>` oublié |
+| `expected '}' at end of input` | accolade fermante oubliée |
+| `missing terminating " character` | guillemet non refermé |
+| `assignment of read-only variable` | on essaie de changer une constante |
+| `undefined reference to 'main'` | édition de liens : `main` absente ou mal écrite |
+
+Trois familles d'erreurs : celles de **compilation** (le code n'est pas du bon C++), celles d'**exécution** (le programme plante en marchant) et celles de **logique** (il tourne, mais le résultat est faux). Les dernières sont les plus sournoises : aucun message. D'où l'importance de **tester avec un cas dont tu connais la réponse**.
+
+Entraîne-toi : ce programme contient **quatre** erreurs. Lance, lis, corrige la première, relance.
+
+<Cpp
+  titre="a-corriger.cpp"
+  aide="4 erreurs à trouver."
+  clavier={['30']}
+  code={`#include <iostream>
+
+int main()
+{
+    int largeur = 0
+    const int LONGUEUR = 20;
+    std::cout << "Largeur : ";
+    std::cin >> largeurr;
+    LONGUEUR = LONGUEUR + 1;
+    cout << "Surface : " << largeur * LONGUEUR << std::endl;
+    return 0;
+}`}
+/>
+
+<Verifie question="Quelles sont les quatre erreurs de a-corriger.cpp ?">
+Le `;` oublié après `int largeur = 0` ; `largeurr` au lieu de `largeur` ; `LONGUEUR` est une constante, on ne peut pas la modifier (supprime la ligne) ; `cout` sans `std::`.
+</Verifie>
+
+### La méthode pour écrire un programme
+
+1. **Lis** l'énoncé et souligne les entrées et les sorties.
+2. **Fais le calcul à la main** sur un exemple : il servira de test.
+3. **Dessine** les étapes (diagramme d'activité) : déclarer, demander, lire, calculer, afficher.
+4. **Traduis** chaque étape en une ligne de C++.
+5. **Compile**, corrige, **teste** avec ton exemple.
+
+<Retenir>
+Déclarer, demander, lire, calculer, afficher. Presque tous les programmes de contrôle suivent ce plan.
+</Retenir>
+
+</Complet>
+
+<Resume>
+
+Fiche de révision : ce qu'il faut savoir **écrire de tête** et **reconnaître** le jour du contrôle.
+
+## Squelette à connaître par cœur
+
+```cpp
+#include <iostream>           // inclusion : cout, cin, endl
+#include <string>             // pour std::string
+
+int main()                    // point de départ du programme
+{
+    int nombre = 0;                          // 1. déclarer et initialiser
+    std::cout << "Votre nombre : ";          // 2. demander
+    std::cin >> nombre;                      // 3. lire
+    int resultat = nombre * 2;               // 4. calculer
+    std::cout << "Double : " << resultat << std::endl;   // 5. afficher
+    return 0;                                // 0 = tout va bien
+}
+```
+
+Une fonction = type de retour + nom + `(paramètres)` + `{ corps }`. Avec `using namespace std;`, on écrit `cout` au lieu de `std::cout`.
+
+## Compilation
+
+| Étape | Outil | Fichier produit |
+|---|---|---|
+| écrire | nano | code source `.cpp` |
+| compiler | `g++ -c prix.cpp` | code objet `.o` (Windows : `.obj`) |
+| lier | `g++` (ld) | exécutable sans extension (Windows : `.exe`) |
+
+`g++ prix.cpp -o prix` fait tout ; `./prix` lance. **Recompiler après chaque modification.**
+
+## Entrées et sorties
+
+| Écriture | Effet |
+|---|---|
+| `cout << "texte" << x << endl;` | affiche, puis va à la ligne (`\n` aussi) |
+| `cin >> x;` | lit une valeur au clavier et la range dans x |
+| `cin >> a >> b;` | lit deux valeurs séparées par un espace ou Entrée |
+| `getline(cin, s);` | lit toute la ligne dans le string s |
+
+`cout` : 6 chiffres significatifs, pas de zéros inutiles (`2.50` donne `2.5`).
+
+## Types
+
+| Type | Pour | Taille | Littéral |
+|---|---|---|---|
+| `bool` | vrai / faux | 1 octet | `true` |
+| `char` | un caractère | 1 octet | `'A'` |
+| `short` / `int` | entiers | 2 / 4 octets | `42` |
+| `float` / `double` | réels | 4 / 8 octets | `3.14f` / `3.14` |
+| `std::string` | texte | variable | `"abc"` |
+
+- `int x = 3.99;` garde **3**. `char` contient un code : `'A'` = 65, `'0'` = 48, donc `'5'` n'est pas `5`.
+- Objet = zone de mémoire avec un type. Variable = objet qui a un nom.
+- Déclarer = annoncer le nom et le type. Définir = réserver la mémoire. Initialiser = donner la première valeur (**toujours**).
+- Constante : `const double PI = 3.14;` en MAJUSCULES.
+
+## Noms
+
+Lettres sans accent, chiffres, `_` ; pas de chiffre au début ; pas de mot réservé ; `Prix` et `prix` sont différents. Convention : `nombreDeClients`.
+
+## Opérateurs
+
+| Écriture | Résultat |
+|---|---|
+| `7 / 2` | `3` (deux entiers : division entière) |
+| `7 / 2.0`, `(float)7 / 2` | `3.5` |
+| `7 % 2` | `1` (reste, entiers seulement) |
+| `x += 5`, `x -= 5`, `x *= 5`, `x /= 5` | `x = x + 5`, etc. |
+| `x++`, `x--` | ajoute 1, enlève 1 |
+
+`float m = 7 / 2;` contient **3** : le calcul est fait avant le rangement.
+Familles : arithmétiques, comparaison (`==` `!=` `<` `<=` `>` `>=`), booléens (`&&` `||` `!`), bit à bit (`&` `|` `~`).
+
+## Vocabulaire
+
+- **Expression** : a une valeur (`2 * x`). **Instruction** : un ordre, finit par `;`.
+- **lvalue** : à gauche du `=`, emplacement modifiable. **rvalue** : à droite, une valeur.
+- `=` signifie « reçoit » ; `==` compare.
+
+## Les pièges
+
+1. `;` oublié : l'erreur est annoncée à la ligne **suivante**.
+2. `cout >> x` ou `cin << x` : chevrons à l'envers.
+3. `"A"` au lieu de `'A'` pour un char.
+4. Moyenne d'entiers sans `2.0` ni `(float)` : décimales perdues.
+5. Virgule à la place du point : `12,5` est lu 12.
+6. Variable non initialisée : valeur imprévisible.
+7. Échanger a et b sans troisième variable.
+
+## À savoir écrire de tête
+
+- Le squelette complet d'un programme.
+- Lire deux nombres et afficher leur somme, leur moyenne réelle.
+- Convertir des minutes en heures et minutes avec `/ 60` et `% 60`.
+- Échanger deux variables.
+- Une constante et un calcul de TTC.
+- Les commandes : écrire, compiler, lancer.
+
+</Resume>

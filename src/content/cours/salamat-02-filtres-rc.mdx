@@ -1,0 +1,540 @@
+---
+titre: "Filtres RC et diagramme de Bode"
+matiere: Physique-chimie
+prof: salamat
+chapitre: 2
+date: 2026-12-03
+duree: 60 min
+resume: "Comprendre pourquoi une résistance et un condensateur trient les fréquences, puis le montrer avec des décibels et un diagramme de Bode."
+objectifs:
+  - Expliquer comment un condensateur se charge, et ce que mesure τ
+  - Dire pourquoi il laisse passer les hautes fréquences
+  - Calculer un rapport, un gain en décibels et une coupure
+  - Placer et lire un point sur du papier semi-logarithmique
+  - Tracer et lire un diagramme de Bode (gain et phase)
+  - Reconnaître un passe-bas, un passe-haut et leur fonction de transfert
+tags: [RC, filtre, décibel, Bode, fonction de transfert]
+tp: [2]
+fichiers:
+  - { nom: "Cours complet (PDF)", chemin: cours/salamat/02-filtres-rc-complet.pdf, role: complet, origine: refait }
+  - { nom: "Synthèse (PDF)", chemin: cours/salamat/02-filtres-rc-resume.pdf, role: resume, origine: refait }
+---
+
+<Complet>
+
+## Résistance et condensateur
+
+Tout ce chapitre repose sur deux composants. Comprends bien leur caractère, le reste en découle.
+
+### La résistance : le tuyau étroit
+
+Une **résistance** freine le courant, comme un tuyau étroit freine l'eau. Elle réagit **tout de suite** : plus la tension est grande, plus le courant est grand, à chaque instant.
+
+`$$u=R\times i$$`
+
+Elle n'a aucune mémoire, et elle se moque de la vitesse : elle freine pareil un signal lent et un signal rapide.
+
+### Le condensateur : le réservoir
+
+Un **condensateur**, ce sont deux plaques face à face, séparées par un isolant. Le courant ne traverse **pas** l'isolant. Mais des charges peuvent **s'accumuler** sur une plaque, pendant que d'autres quittent la plaque d'en face. Vu de l'extérieur, un courant circule donc… tant que ça se remplit.
+
+C'est un **réservoir** : le courant est le débit, la tension est le **niveau**. La **capacité** `$C$`, en farads (F), est la **largeur** du réservoir. Un grand `$C$` demande beaucoup de charges pour que le niveau monte.
+
+De là vient la règle la plus importante du chapitre :
+
+<Retenir>Le niveau d'un réservoir ne peut pas **sauter**. La tension d'un condensateur non plus : il faut du **temps** pour la changer.</Retenir>
+
+En une phrase : **le courant d'un condensateur dépend de la vitesse à laquelle sa tension change**. Tension qui ne bouge plus : réservoir au repos, courant nul. Tension qui change vite : gros courant. C'est ce que dit l'écriture `$i=C\,\frac{du}{dt}$`, où `$\frac{du}{dt}$` se lit « la vitesse de variation de `$u$` ».
+
+Un mot sur les unités : `$1\ \text{µF}=10^{-6}$` F, `$1\ \text{nF}=10^{-9}$` F. On calcule toujours avec des **farads** et des **ohms**.
+
+<Reservoir legende="Le tuyau joue le rôle de R, le réservoir celui de C. Plus le tuyau est fin ou le réservoir large, plus c'est long. Regarde aussi la flèche : le débit est fort au début, puis s'éteint." />
+
+<Verifie question="Un condensateur est relié depuis longtemps à une pile, à travers une résistance. Quel courant circule ?">
+
+**Aucun.** Le réservoir est plein : le niveau ne bouge plus, donc plus de débit. En continu et après un long moment, un condensateur se comporte comme un **fil coupé**.
+
+</Verifie>
+
+## La constante de temps
+
+Relions maintenant une source de tension, une résistance et un condensateur vide.
+
+- **Au départ**, le condensateur est vide : toute la tension est sur R, le courant est fort.
+- **Ensuite**, le niveau monte : il reste moins de tension pour R, donc le courant baisse.
+- **À la fin**, le niveau a rejoint la source : plus de différence, plus de courant.
+
+Plus on est près du but, plus on va lentement. C'est le même principe qu'une tasse chaude qui refroidit.
+
+La durée caractéristique s'appelle la **constante de temps** :
+
+`$$\tau=R\times C\qquad(\Omega\times\text{F}=\text{s})$$`
+
+Pourquoi un produit ? Un tuyau deux fois plus fin (R double) : deux fois plus long. Un réservoir deux fois plus large (C double) : deux fois plus long aussi.
+
+<CircuitRC mode="charge" legende="Les points jaunes sont les charges. Elles avancent vite au début, puis ralentissent. Appuie sur Décharger : elles repartent dans l'autre sens." />
+
+| Durée écoulée | `$\tau$` | `$2\tau$` | `$3\tau$` | `$4\tau$` | `$5\tau$` |
+|---|---|---|---|---|---|
+| Rempli à | 63 % | 86 % | 95 % | 98 % | 99 % |
+
+On retient deux repères : **63 % après τ**, et « plein » **après 5τ**. Pour la décharge, il reste 37 % après τ, et presque rien après 5τ.
+
+Exemple : `$R=22$` kΩ et `$C=47$` µF. `$\tau=22\,000\times 47\times10^{-6}\approx 1{,}03$` s. Le condensateur est plein en 5 secondes environ. Avec `$R=2{,}2$` kΩ et `$C=47$` nF, `$\tau=2200\times47\times10^{-9}\approx 103$` µs : dix mille fois plus rapide.
+
+<Retenir type="astuce">Raccourci d'unités : des **kΩ × nF** donnent des **µs**, des **kΩ × µF** donnent des **ms**. Ici : 2,2 × 47 = 103,4 µs.</Retenir>
+
+<Verifie maths question="$R=1{,}5$ kΩ et $C=220$ nF. Que vaut $\tau$ ? Au bout de combien de temps le condensateur est-il plein ?">
+
+`$\tau=1{,}5\times220=330$` µs, soit 0,33 ms. Plein après `$5\tau\approx1{,}65$` ms.
+
+</Verifie>
+
+## Le condensateur et la fréquence
+
+Remplaçons la pile par un GBF en **sinus**. La tension d'entrée monte, descend, remonte… Le condensateur essaie de suivre. Y arrive-t-il ? **Tout dépend du temps qu'on lui laisse.**
+
+<Reservoir mode="vague" legende="L'entrée monte et descend comme une vague. Accélère : le niveau du réservoir bouge de moins en moins, et il arrive toujours en retard." />
+
+- **Vague lente** (basse fréquence) : le réservoir a tout son temps, son niveau suit l'entrée.
+- **Vague rapide** (haute fréquence) : à peine commence-t-il à se remplir qu'il faut déjà se vider. Son niveau ne bouge presque plus.
+
+### L'impédance, un « frein » qui dépend de la fréquence
+
+Pour un signal sinusoïdal, le condensateur se comporte comme un frein dont la valeur **change avec la fréquence**. Ce frein s'appelle l'**impédance**, notée `$Z_C$`, en ohms :
+
+`$$Z_C=\frac{1}{C\omega}=\frac{1}{2\pi f C}$$`
+
+`$\omega=2\pi f$` est au **dénominateur** : quand la fréquence grandit, `$Z_C$` diminue.
+
+Avec `$C=47$` nF :
+
+| Fréquence | `$100\ \text{Hz}$` | `$1\ \text{kHz}$` | `$10\ \text{kHz}$` | `$100\ \text{kHz}$` |
+|---|---|---|---|---|
+| `$Z_C$` | 33,9 kΩ | 3,39 kΩ | 339 Ω | 33,9 Ω |
+
+Fréquence × 10, impédance ÷ 10. D'où les deux images à garder en tête :
+
+- **Très basse fréquence** : `$Z_C$` immense, le condensateur est un **fil coupé**.
+- **Très haute fréquence** : `$Z_C$` minuscule, le condensateur est un **simple fil**.
+
+Autrement dit, le condensateur **freine les basses fréquences** et **laisse passer les hautes**. Ce n'est pas contradictoire avec la vague : à haute fréquence, le courant passe bien, mais la **tension** aux bornes du condensateur reste petite, comme aux bornes d'un fil.
+
+<Verifie maths question="Un condensateur a $Z_C=800$ Ω à $2$ kHz. Que vaut $Z_C$ à $8$ kHz ?">
+
+La fréquence est multipliée par 4, donc l'impédance est divisée par 4 : `$Z_C=800\div4=200$` Ω.
+
+</Verifie>
+
+## Le diviseur de tension
+
+R et C en série se **partagent** la tension d'entrée `$V_e$`, comme deux personnes se partagent une tablette de chocolat : celle qui freine le plus prend la plus grosse part.
+
+- Si `$Z_C$` est bien **plus grand** que R : presque toute la tension est sur **C**.
+- Si `$Z_C$` est bien **plus petit** que R : presque toute la tension est sur **R**.
+
+La sortie `$V_s$` est la part que l'on choisit d'observer : celle de C ou celle de R.
+
+### Un partage en triangle
+
+Il y a une subtilité. Les tensions de R et de C ne sont pas au maximum **en même temps** : quand le courant est le plus fort (R au maximum), le condensateur est vide ; quand il est plein, le courant est nul. Elles sont décalées d'un **quart de période**, soit 90°.
+
+On ne peut donc pas additionner les amplitudes. Elles forment un **triangle rectangle** dont `$V_e$` est la grande diagonale, et c'est Pythagore qui compte :
+
+`$$V_e^2=V_R^2+V_C^2$$`
+
+<Diviseur legende="Le point glisse sur un demi-cercle : l'angle au sommet est toujours droit. À f = fc, les deux parts sont égales, et chacune vaut 0,707 de Ve (et non la moitié)." />
+
+<Retenir type="attention">Avec `$V_e=5$` V et `$V_R=3$` V, on n'a **pas** `$V_C=2$` V. On a `$V_C=\sqrt{5^2-3^2}=4$` V. Les amplitudes ne s'ajoutent pas, parce que les sommets n'arrivent pas en même temps.</Retenir>
+
+<Verifie maths question="$V_e=10$ V et $V_C=6$ V (amplitudes). Que vaut $V_R$ ?">
+
+`$V_R=\sqrt{10^2-6^2}=\sqrt{64}=8$` V.
+
+</Verifie>
+
+## Amplitude et déphasage selon la fréquence
+
+### Sortie sur le condensateur
+
+<CircuitRC mode="passe-bas" x={1} legende="Va de « Lente » à « Rapide ». Regarde les trois choses en même temps : le remplissage du condensateur, la hauteur de la courbe orange, et son retard." />
+
+À basse fréquence, `$V_s$` colle à `$V_e$`. Quand la fréquence monte, `$V_s$` **diminue** et prend du **retard**, jusqu'à un quart de période (−90°). Le retard est logique : il faut d'abord que l'eau coule pour que le niveau change.
+
+### Sortie sur la résistance
+
+<CircuitRC mode="passe-haut" x={1} legende="Même circuit, mais on regarde R. Cette fois, c'est à basse fréquence que Vs est petite, et elle est en avance sur Ve." />
+
+C'est l'inverse : `$V_s$` est presque nulle à basse fréquence et rejoint `$V_e$` à haute fréquence. Elle est en **avance** (jusqu'à +90°). En effet, la tension de R suit le courant, et le courant est le plus fort **avant** que le réservoir soit plein.
+
+### La fréquence de coupure
+
+Il y a une fréquence particulière : celle où R et C freinent **autant** l'un que l'autre, `$Z_C=R$`. On l'appelle la **fréquence de coupure** `$f_c$`.
+
+`$$\omega_0=\frac{1}{RC}=\frac1\tau\qquad f_c=\frac{\omega_0}{2\pi}=\frac{1}{2\pi RC}$$`
+
+Trois faits sont vrais **en même temps** à la coupure, pour les deux montages :
+
+1. `$\frac{V_s}{V_e}=\frac{1}{\sqrt2}\approx0{,}707$` ;
+2. le déphasage vaut **45°** en valeur absolue (`$\frac\pi4\approx0{,}785$` rad) ;
+3. le gain vaut **−3 dB** (on arrive aux décibels juste après).
+
+La coupure n'est pas un mur : le filtre ne coupe pas d'un coup, il atténue de plus en plus.
+
+Exemple : `$R=2{,}2$` kΩ, `$C=47$` nF. `$\omega_0=\frac{1}{103{,}4\times10^{-6}}\approx 9670$` rad/s et `$f_c=\frac{9670}{2\pi}\approx1{,}54$` kHz.
+
+<Retenir type="attention">Ne confonds pas `$\omega_0$` (en rad/s) et `$f_c$` (en Hz) : il y a un facteur `$2\pi\approx 6{,}28$` entre les deux. Regarde toujours **l'unité de l'axe** avant de placer un point.</Retenir>
+
+<Verifie maths question="$R=3{,}3$ kΩ et $C=22$ nF. Calcule $\tau$, $\omega_0$ et $f_c$.">
+
+`$\tau=3{,}3\times22=72{,}6$` µs. `$\omega_0=\frac1\tau\approx13\,800$` rad/s. `$f_c=\frac{13\,774}{2\pi}\approx2{,}19$` kHz.
+
+</Verifie>
+
+### Remplir une ligne de mesures
+
+Pour chaque fréquence, la méthode est toujours la même :
+
+1. Régler la fréquence, **vérifier** l'amplitude de `$V_e$` à l'oscilloscope (la corriger si elle a bougé).
+2. Lire l'amplitude de `$V_s$`, en changeant de calibre si elle est petite.
+3. Calculer le **rapport** `$V_s/V_e$`, sans unité.
+4. Calculer le **gain** `$20\log(V_s/V_e)$`, en dB.
+5. Mesurer `$\Delta t$` et `$T$`, calculer `$\varphi=\pm2\pi\frac{\Delta t}{T}$` en radians, avec son **signe** (chapitre 1).
+
+Voici à quoi cela ressemble pour le circuit 2,2 kΩ et 47 nF, sortie sur C, avec `$V_e=4$` V (valeurs calculées) :
+
+| `$f$` | `$V_s$` | Rapport | Gain | `$\varphi$` |
+|---|---|---|---|---|
+| 150 Hz | 3,98 V | 0,995 | 0,0 dB | −0,10 rad |
+| 500 Hz | 3,80 V | 0,951 | −0,4 dB | −0,31 rad |
+| 1,54 kHz | 2,83 V | 0,707 | −3,0 dB | −0,79 rad |
+| 5 kHz | 1,18 V | 0,294 | −10,6 dB | −1,27 rad |
+| 15 kHz | 0,41 V | 0,102 | −19,8 dB | −1,47 rad |
+| 150 kHz | 0,04 V | 0,010 | −39,8 dB | −1,56 rad |
+
+## Le décibel
+
+### Pourquoi une nouvelle unité ?
+
+Regarde la dernière colonne de rapports : 0,995… puis 0,010. Sur un graphique ordinaire de 10 cm de haut, 0,010 serait à **1 mm** du bas, et 0,001 serait invisible. Il faut une échelle qui donne autant de place aux petits nombres qu'aux grands. C'est exactement ce que fait le **logarithme**.
+
+L'idée : au lieu de compter la valeur, on compte **combien de fois on a multiplié ou divisé par 10**.
+
+- `$\log(1)=0$`, `$\log(10)=1$`, `$\log(100)=2$`, `$\log(0{,}1)=-1$`, `$\log(0{,}01)=-2$`.
+
+Ton oreille fait pareil : pour avoir l'impression que le son monte « d'un cran », il faut **multiplier** sa puissance, pas lui ajouter quelque chose.
+
+### La formule
+
+`$$G_{dB}=20\,\log_{10}\!\left(\frac{V_s}{V_e}\right)$$`
+
+Le **20** est le choix fait pour les tensions : les physiciens comptaient 10 par puissance de 10 sur la puissance, et la puissance varie comme le **carré** de la tension, ce qui double le 10.
+
+<Decibel legende="Compare les deux échelles : à gauche les hauteurs réelles, à droite les décibels. De 0,1 à 0,01, la barre ne bouge presque plus, mais les décibels, eux, voient très bien la différence." />
+
+| Rapport `$V_s/V_e$` | Gain | Ce que ça veut dire |
+|---|---|---|
+| 1 | 0 dB | la sortie est aussi grande que l'entrée |
+| 0,707 | −3 dB | la coupure |
+| 0,5 | −6 dB | la moitié |
+| 0,1 | −20 dB | un dixième |
+| 0,01 | −40 dB | un centième |
+
+Deux règles rendent la vie facile :
+
+- **Multiplier les rapports, c'est additionner les décibels.** Un rapport 0,05, c'est `$0{,}5\times0{,}1$` : `$-6-20=-26$` dB.
+- **Gain négatif** : on atténue. **Gain positif** : on amplifie. **0 dB** ne veut pas dire « plus de signal » !
+
+Pour revenir en arrière : `$\frac{V_s}{V_e}=10^{G/20}$`. Par exemple −12 dB : `$10^{-0{,}6}\approx0{,}25$`.
+
+Sur la calculatrice, utilise la touche **log** (base 10), jamais **ln**.
+
+<Verifie maths question="$V_e=4$ V et $V_s=0{,}8$ V. Quel est le gain en décibels ?">
+
+Rapport : `$0{,}8\div4=0{,}2$`. Gain : `$20\log(0{,}2)\approx-14$` dB. On peut vérifier sans calculatrice : `$0{,}2=2\times0{,}1$`, soit `$+6-20=-14$` dB.
+
+</Verifie>
+
+## L'échelle logarithmique
+
+Le même problème se pose en largeur. On veut montrer sur la même feuille 10 Hz, 100 Hz et 100 kHz. Sur un axe ordinaire, 100 kHz prend toute la place et les petites fréquences s'écrasent à gauche.
+
+<EchelleLog legende="Passe de linéaire à log : les graduations se déplacent. En log, chaque ×10 prend la même largeur. Une telle tranche s'appelle une décade." />
+
+Sur un axe **linéaire**, avancer d'un carreau, c'est **ajouter**. Sur un axe **log**, avancer d'un module, c'est **multiplier par 10**. Deux conséquences :
+
+- il n'y a **jamais de zéro** sur un axe log (on ne peut pas arriver à 0 en divisant par 10) ;
+- les traits se **resserrent** vers la droite du module, puis tout recommence.
+
+### Le papier semi-log
+
+« Semi » parce qu'un seul axe est logarithmique : la fréquence en largeur. Le gain, lui, est déjà un logarithme (les dB) : son axe est ordinaire.
+
+**Graduer, pas à pas :**
+
+1. Repère la plus petite et la plus grande valeur à placer.
+2. Le **premier** module commence à la puissance de 10 juste **en dessous** de la plus petite. Le **dernier** finit à celle juste **au-dessus** de la plus grande.
+3. Compte les modules, choisis la feuille qui en a au moins autant (le document fourni en propose de 1 à 5).
+4. Écris 10, 100, 1000… au **début de chaque module**, sur le trait épais.
+5. À l'intérieur d'un module, les traits valent 2 fois, 3 fois, … 9 fois le début.
+
+Exemple : de 300 Hz à 40 kHz. On commence à 100 Hz, on finit à 100 kHz : 100 → 1 k → 10 k → 100 k, donc **3 modules**.
+
+<EchelleLog mode="papier" modules={3} debut={2} f={3000} g={-10} legende="Déplace la fréquence : elle saute de trait en trait, et les traits ne valent pas la même chose dans chaque module. Termine avec le point mystère." />
+
+**Placer 350 Hz** : module qui commence à 100, entre le trait 3 et le trait 4, un peu **après** la moitié de l'espace (en log, 350 est plus près de 400 que de 300 sur le papier).
+
+<Retenir type="attention">Le milieu d'un module n'est **pas** 50 : entre 10 et 100, le milieu vaut environ **32**. Et le premier trait après 10 est 20, pas 11.</Retenir>
+
+<Verifie question="Dans le module qui va de 1 kHz à 10 kHz, que vaut le 6e trait (en comptant le trait épais du début comme trait 1) ?">
+
+Le trait 6 vaut 6 × 1 kHz = **6 kHz**.
+
+</Verifie>
+
+## Le diagramme de Bode
+
+Un **diagramme de Bode** est la carte d'identité d'un filtre. Ce sont **deux** graphiques l'un sous l'autre, avec la **même** échelle log en largeur (fréquence `$f$` ou pulsation `$\omega$`) :
+
+1. le **gain** en décibels ;
+2. la **phase** `$\varphi$` en degrés ou en radians.
+
+Avec lui, on sait ce que devient **n'importe quel** signal d'entrée, sans refaire de mesure.
+
+<Bode type="passe-bas" legende="Commence en passe-bas. Appuie sur « f = fc » puis « f = 10 fc » : combien de décibels perdus ? Change R et C : la courbe glisse, mais garde la même forme." />
+
+### Les asymptotes
+
+De loin, la courbe de gain ressemble à **deux droites**. On les appelle les asymptotes, et on les trace **en premier**, car elles guident la main :
+
+- une **horizontale à 0 dB** là où le filtre laisse passer ;
+- une **pente** là où il coupe : **20 dB par décade**, ce qui revient à **6 dB par octave** (une octave = fréquence × 2).
+
+Pourquoi 20 ? Loin de la coupure, dix fois plus de fréquence donne dix fois moins de tension : un rapport 0,1, donc −20 dB. Deux fois plus : moitié moins, donc −6 dB.
+
+Les deux droites se croisent **exactement à la coupure**, sur la ligne 0 dB. La vraie courbe, elle, passe **3 dB plus bas** à cet endroit, puis rejoint les droites des deux côtés.
+
+| Fréquence (passe-bas) | `$f_c/10$` | `$f_c$` | `$10f_c$` | `$100f_c$` |
+|---|---|---|---|---|
+| Gain | ≈ 0 dB | −3 dB | −20 dB | −40 dB |
+| Phase | −6° | −45° | −84° | ≈ −90° |
+
+### Tracer à la main
+
+1. Gradue l'axe log (section précédente), puis l'axe des dB (0 dB en haut, tous les 10 dB) et l'axe des phases.
+2. Si l'axe est en **rad/s**, convertis : `$\omega=2\pi f$`.
+3. Place les points mesurés avec de petites croix.
+4. Trace les asymptotes au crayon : horizontale à 0 dB, puis droite qui perd 20 dB par module.
+5. Trace une courbe **lisse** près des points, sans les relier à la règle.
+
+### Lire
+
+- **Coupure** : cherche où la courbe passe à **−3 dB** sous son palier, descends sur l'axe.
+- **Bande passante** : les fréquences où le gain est **au-dessus** de −3 dB.
+- **Atténuation** : lis les dB à la fréquence voulue, reviens au rapport avec `$10^{G/20}$`.
+
+Les diagrammes de Bode servent aussi à vérifier qu'un système qui se corrige tout seul reste stable : on y lit la **marge de gain** et la **marge de phase**, c'est-à-dire la réserve avant que le système se mette à osciller. Tu les reverras plus tard.
+
+<Verifie question="Un passe-bas RC coupe à 2 kHz. Quel gain attends-tu à 20 kHz, et à 200 kHz ?">
+
+20 kHz est une décade au-dessus : environ **−20 dB**. 200 kHz, deux décades : environ **−40 dB**.
+
+</Verifie>
+
+## Passe-bas ou passe-haut
+
+Un **passe-bas** garde les fréquences basses (les basses d'une musique) et supprime les hautes. Un **passe-haut** fait l'inverse. Un **passe-bande** garde une tranche au milieu : on l'obtient en combinant les deux.
+
+Inutile d'apprendre par cœur quel montage fait quoi. Il suffit de **deux images** : très basse fréquence, condensateur = fil coupé ; très haute fréquence, condensateur = fil.
+
+| | Sortie sur **C** | Sortie sur **R** |
+|---|---|---|
+| Fréquence très basse (C coupé) | pas de courant, tout est sur C : `$V_s=V_e$` | pas de courant dans R : `$V_s=0$` |
+| Fréquence très haute (C = fil) | tension d'un fil : `$V_s=0$` | tout est sur R : `$V_s=V_e$` |
+| Nature | **passe-bas** | **passe-haut** |
+| Bande passante | de 0 à `$f_c$` | de `$f_c$` à l'infini |
+| Pente | −20 dB/décade après `$f_c$` | +20 dB/décade avant `$f_c$` |
+| Déphasage | de 0 à −90° (retard) | de +90° à 0 (avance) |
+
+<Bode type="passe-haut" R={3300} C={22e-9} titre="Le passe-haut" legende="La courbe de gain monte de 20 dB par décade puis se couche à 0 dB. La phase part de +90° et descend vers 0." />
+
+À quoi cela sert ? Le couplage **AC** de l'oscilloscope est un passe-haut : il bloque le continu. L'enceinte de basses d'une chaîne hi-fi est précédée d'un passe-bas. Un passe-bas sert aussi à enlever le « grésillement » rapide d'un capteur.
+
+<Verifie question="On mesure Vs presque égale à Ve à 50 kHz, et toute petite à 100 Hz. Passe-bas ou passe-haut ? Où est prise la sortie ?">
+
+Les hautes fréquences passent : c'est un **passe-haut**. La sortie est prise aux bornes de **R**.
+
+</Verifie>
+
+## La fonction de transfert
+
+La fonction de transfert `$H$` résume le filtre en **une seule formule** : c'est le rapport sortie sur entrée.
+
+`$$H=\frac{V_s}{V_e}$$`
+
+### D'où vient-elle ?
+
+La lettre `$p$` est une notation pratique. En régime sinusoïdal, on remplace `$p$` par `$j\omega$`, où `$j$` est le nombre complexe que le cours de maths appelle `$i$` (on écrit `$j$` pour ne pas confondre avec le courant). L'impédance du condensateur devient `$\frac{1}{Cp}$`, et le partage de la tension s'écrit comme avec deux résistances. Pour la sortie sur C :
+
+`$$H(p)=\frac{\frac{1}{Cp}}{R+\frac{1}{Cp}}=\frac{1}{1+RCp}=\frac{1}{1+\tau p}$$`
+
+(on a multiplié le haut et le bas par `$Cp$`). Pour la sortie sur R, de la même façon :
+
+`$$H(p)=\frac{R}{R+\frac{1}{Cp}}=\frac{\tau p}{1+\tau p}$$`
+
+### Ce qu'on en tire
+
+Un nombre complexe a un **module** et un **argument**. Ici, ils ont un sens physique direct :
+
+- **le module** `$\lvert H\rvert$` est le rapport des amplitudes `$V_s/V_e$` ;
+- **l'argument** de `$H$` est le déphasage `$\varphi$`.
+
+| | Passe-bas `$\frac{1}{1+j\tau\omega}$` | Passe-haut `$\frac{j\tau\omega}{1+j\tau\omega}$` |
+|---|---|---|
+| Module | `$\frac{1}{\sqrt{1+(\tau\omega)^2}}$` | `$\frac{\tau\omega}{\sqrt{1+(\tau\omega)^2}}$` |
+| Argument | `$-\arctan(\tau\omega)$` | `$\frac\pi2-\arctan(\tau\omega)$` |
+| `$f\to0$` | module 1, phase 0 | module 0, phase `$+\frac\pi2$` |
+| `$\omega=\frac1\tau$` | module `$\frac{1}{\sqrt2}$`, phase `$-\frac\pi4$` | module `$\frac{1}{\sqrt2}$`, phase `$+\frac\pi4$` |
+| `$f\to\infty$` | module 0, phase `$-\frac\pi2$` | module 1, phase 0 |
+
+Le tableau redit exactement ce que montraient les animations. Comme `$\tau\omega=\frac{f}{f_c}$`, on peut tout écrire avec la fréquence : `$\frac{V_s}{V_e}=\frac{1}{\sqrt{1+(f/f_c)^2}}$` pour le passe-bas.
+
+<Graphe titre="Rapport $V_s/V_e$ en échelle linéaire" var="x" x={[0,6]} y={[-0.1,1.2]} f={[{ e: '1/sqrt(1+x^2)', nom: 'passe-bas' }, { e: 'x/sqrt(1+x^2)', nom: 'passe-haut' }]} x0={1} legende="$x=f/f_c$. Les deux courbes se croisent à $x=1$, à la hauteur 0,707 : c'est la coupure. En échelle linéaire, on ne voit pas grand-chose du reste : d'où l'intérêt de Bode." />
+
+<Verifie maths question="Pour un passe-bas, que vaut $\frac{V_s}{V_e}$ quand $f=2f_c$ ? Et le déphasage ?">
+
+`$\frac{1}{\sqrt{1+2^2}}=\frac{1}{\sqrt5}\approx0{,}447$`, soit −7 dB. Le déphasage est `$-\arctan(2)\approx-63°$`, soit `$-1{,}11$` rad.
+
+</Verifie>
+
+## Comparer mesure et théorie
+
+### Le classeur Bode.xls
+
+Le classeur calcule tout seul le diagramme à partir des **coefficients** de `$H(p)$`. On n'écrit que dans les **cases jaunes** de la feuille **Données**, les autres contiennent des formules.
+
+| Case jaune | Rôle |
+|---|---|
+| I3, **Amplification K** | un nombre qui multiplie toute la fonction |
+| I5, **Mise en cascade n** | nombre de filtres identiques à la suite |
+| I7 et I8, **Fréquence min.** et **max.** | les bornes du tracé, en hertz |
+| I11, **Fréquence (Hz)** | une fréquence à tester : le résultat s'affiche juste en dessous |
+| B23 à I23, **Numérateur** `$n_0$` à `$n_7$` | coefficients de `$1$`, `$p$`, `$p^2$`… en haut |
+| B26 à I26, **Dénominateur** `$d_0$` à `$d_7$` | coefficients de `$1$`, `$p$`, `$p^2$`… en bas |
+
+Chaque colonne correspond à une puissance de `$p$` : la première est le nombre seul, la deuxième est devant `$p$`. Par exemple, pour un filtre de constante `$\tau=103{,}4$` µs :
+
+| | `$n_0$` | `$n_1$` | `$d_0$` | `$d_1$` |
+|---|---|---|---|---|
+| Passe-bas `$\frac{1}{1+\tau p}$` | 1 | 0 | 1 | 0,0001034 |
+| Passe-haut `$\frac{\tau p}{1+\tau p}$` | 0 | 0,0001034 | 1 | 0,0001034 |
+
+Les courbes sont dans les autres feuilles : **Bode Gain**, **Bode Phase**, **Amplification**… Le bloc situé sous I11 donne, pour la fréquence testée, la pulsation, l'amplification (le rapport), le gain en dB et le déphasage en degrés.
+
+<Retenir type="attention">Le classeur arrive avec un **exemple déjà rempli** : K vaut 100 et `$d_2$` n'est pas nul. Mets **K = 1**, n = 1, et **0** dans toutes les cases dont tu n'as pas besoin. Entre τ **en secondes**.</Retenir>
+
+### Pourquoi la mesure ne tombe pas pile
+
+Un petit écart est normal. Les composants ont une **tolérance** (souvent 5 % pour R, 10 % ou plus pour C) : la vraie coupure peut donc être décalée de 10 à 15 %. Le GBF a sa résistance de 50 Ω. À haute fréquence, `$V_s$` devient si petite que le bruit se voit. Et la lecture à l'écran a sa propre incertitude.
+
+Ce qu'on compare, c'est la **forme** (palier, pente, 45° à la coupure) et la **position** de la coupure. Un écart énorme vient presque toujours d'une erreur simple :
+
+| Écart observé | Cause probable |
+|---|---|
+| tout est décalé d'un facteur 6,28 | `$f$` et `$\omega$` confondues |
+| tout est décalé de +40 dB | K = 100 oublié dans le classeur |
+| pente de 40 dB par décade | `$d_2$` oublié, ou n = 2 |
+| coupure 1000 fois trop haute ou trop basse | µ, n ou k oublié dans τ |
+| phase de signe contraire | avance et retard inversés |
+| rapport supérieur à 1 | voies échangées, ou crête à crête d'un côté et amplitude de l'autre |
+
+<Verifie maths question="On veut étudier $H(p)=\frac{1}{1+0{,}00033\,p}$ avec le classeur. Que met-on dans K, $n_0$, $n_1$, $d_0$ et $d_1$ ?">
+
+K = 1, `$n_0=1$`, `$n_1=0$`, `$d_0=1$`, `$d_1=0{,}00033$`, et 0 partout ailleurs. La coupure attendue est à `$f_c=\frac{1}{2\pi\times0{,}00033}\approx482$` Hz.
+
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+## L'essentiel
+
+Le condensateur est un **réservoir** : sa tension ne peut pas changer d'un coup. À basse fréquence il a le temps de se remplir, à haute fréquence il n'a pas le temps. En le plaçant avec une résistance, on obtient un **filtre** qui trie les fréquences.
+
+### Formules à connaître
+
+| Grandeur | Formule | Unité |
+|---|---|---|
+| Constante de temps | `$\tau=RC$` | s (Ω × F) |
+| Impédance du condensateur | `$Z_C=\frac{1}{C\omega}=\frac{1}{2\pi fC}$` | Ω |
+| Pulsation de coupure | `$\omega_0=\frac{1}{RC}$` | rad/s |
+| Fréquence de coupure | `$f_c=\frac{1}{2\pi RC}$` | Hz |
+| Gain | `$G_{dB}=20\log\frac{V_s}{V_e}$` | dB |
+| Retour au rapport | `$\frac{V_s}{V_e}=10^{G/20}$` | sans unité |
+| Déphasage mesuré | `$\lvert\varphi\rvert=2\pi\frac{\Delta t}{T}$` | rad |
+
+Charge : 63 % après τ, plein après 5τ. Raccourci : kΩ × nF = µs.
+
+### Le condensateur selon la fréquence
+
+- Fréquence très **basse** : `$Z_C$` immense, **fil coupé**.
+- Fréquence très **haute** : `$Z_C$` minuscule, **simple fil**.
+- Partage avec R : `$V_e^2=V_R^2+V_C^2$` (les amplitudes ne s'ajoutent pas).
+
+### À la coupure
+
+Trois faits ensemble : `$Z_C=R$`, rapport **0,707** (soit **−3 dB**), déphasage de **45°** en valeur absolue.
+
+### Décibels à savoir
+
+| Rapport | 1 | 0,707 | 0,5 | 0,1 | 0,01 |
+|---|---|---|---|---|---|
+| Gain | 0 dB | −3 dB | −6 dB | −20 dB | −40 dB |
+
+Multiplier les rapports, c'est additionner les décibels. 0 dB veut dire « sortie égale à l'entrée ».
+
+### Deux filtres
+
+| | Passe-bas | Passe-haut |
+|---|---|---|
+| Sortie prise sur | C | R |
+| Fonction de transfert | `$\frac{1}{1+\tau p}$` | `$\frac{\tau p}{1+\tau p}$` |
+| Module | `$\frac{1}{\sqrt{1+(\tau\omega)^2}}$` | `$\frac{\tau\omega}{\sqrt{1+(\tau\omega)^2}}$` |
+| Phase | `$-\arctan(\tau\omega)$`, de 0 à −90° | `$\frac\pi2-\arctan(\tau\omega)$`, de +90° à 0 |
+| Pente | −20 dB/décade après `$f_c$` | +20 dB/décade avant `$f_c$` |
+| Bande passante | de 0 à `$f_c$` | au-dessus de `$f_c$` |
+
+On remplace `$p$` par `$j\omega$` : le **module** de `$H$` est le rapport des amplitudes, son **argument** est le déphasage.
+
+### Une ligne de mesures
+
+Régler la fréquence, vérifier l'amplitude d'entrée, lire l'amplitude de sortie (changer de calibre si elle est petite), calculer le rapport puis le gain, mesurer `$\Delta t$` et `$T$`, calculer la phase et lui donner son signe : sortie en retard, phase négative ; sortie en avance, phase positive.
+
+### Papier semi-log
+
+1. Premier module : puissance de 10 sous la plus petite valeur. Dernier module : puissance de 10 au-dessus de la plus grande.
+2. Au début de chaque module : 10, 100, 1000… À l'intérieur : 2 fois, 3 fois, … 9 fois le début.
+3. Jamais de zéro ; le milieu d'un module vaut environ 3,2 fois le début.
+
+### Tracer un diagramme de Bode
+
+1. Deux graphiques (gain et phase), même axe log. Vérifier l'unité : Hz ou rad/s (`$\omega=2\pi f$`).
+2. Placer les points mesurés.
+3. Asymptotes : 0 dB, puis 20 dB par décade (6 dB par octave), qui se croisent à la coupure.
+4. Courbe lisse, 3 dB sous le croisement.
+
+<Bode type="passe-bas" titre="Rappel : lire un diagramme de Bode" />
+
+### Bode.xls
+
+Cases jaunes de la feuille **Données** : K (I3) à **1**, fréquences min. et max. (I7, I8), numérateur en ligne 23, dénominateur en ligne 26, une case par puissance de `$p$`. Passe-bas : `$n_0=1$`, `$d_0=1$`, `$d_1=\tau$`. Passe-haut : `$n_0=0$`, `$n_1=\tau$`, `$d_0=1$`, `$d_1=\tau$`. τ en secondes, 0 partout ailleurs.
+
+### Pièges
+
+- `$f$` et `$\omega$` confondues (facteur 6,28) ; ln au lieu de log.
+- nF, µF et kΩ non convertis.
+- Phase sans signe : retard négatif, avance positive.
+- Exemple laissé dans le classeur (K = 100, `$d_2$`).
+
+</Resume>

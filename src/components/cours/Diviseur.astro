@@ -1,0 +1,41 @@
+---
+/** Comment la tension Ve se partage entre R et C quand la fréquence change (triangle rectangle). <Diviseur type="passe-bas" /> */
+import FigPhys from './FigPhys.astro';
+import { diviseur } from '../../lib/phys-dessins';
+interface Props { titre?: string; legende?: string; type?: 'passe-bas' | 'passe-haut' }
+const { titre = 'Le partage de la tension', legende, type = 'passe-bas' } = Astro.props;
+---
+<FigPhys titre={titre} legende={legende} aide="Change la fréquence." data-diviseur={type}>
+  <div class="gr-zone inerte dv-zone" data-zone set:html={diviseur(560, 0.6, type)} />
+  <dl class="ph-lu" data-lu />
+  <div class="gr-cmd">
+    <label class="gr-sl"><span>Fréquence</span><input type="range" min="-1.5" max="1.5" step="0.02" value="-0.22" data-x aria-label="Fréquence, en multiple de la fréquence de coupure" /><output class="mono" data-vx></output></label>
+    <div class="ph-btns">{[['-1', 'f = fc/10'], ['0', 'f = fc'], ['1', 'f = 10 fc']].map(([v, n]) => <button type="button" class="ph-btn" data-fixe={v}>{n}</button>)}</div>
+  </div>
+</FigPhys>
+
+<style is:global>.dv-zone { padding: 10px; }</style>
+
+<script>
+  import { diviseur } from '../../lib/phys-dessins';
+  import { surLargeur, filtre, deg, nombre, type Filtre } from '../../lib/phys';
+  function initDiviseur(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const type = root.dataset.diviseur as Filtre;
+    const zone = root.querySelector<HTMLElement>('[data-zone]')!, s = root.querySelector<HTMLInputElement>('[data-x]')!;
+    let W = 560;
+    function rendre() {
+      const x = 10 ** Number(s.value), q = filtre(type, x), autre = Math.sqrt(1 - q.g * q.g);
+      zone.innerHTML = diviseur(W, x, type);
+      root.querySelector('[data-vx]')!.textContent = `${nombre(x, 2)} fc`;
+      root.querySelector('[data-lu]')!.innerHTML = [['Vs / Ve', nombre(q.g), 'b'], [type === 'passe-bas' ? 'VR / Ve' : 'VC / Ve', nombre(autre), 'c'], ['Angle entre Ve et Vs', `${nombre(Math.abs(deg(q.phi)), 0)}°`, ''], ['Vérification', `${nombre(q.g)}² + ${nombre(autre)}² = 1`, '']].map(([a, b, c]) => `<div class="${c}"><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+    }
+    surLargeur(zone, (w) => { W = w - 20; rendre(); });
+    rendre();
+    s.addEventListener('input', rendre);
+    root.querySelectorAll<HTMLElement>('[data-fixe]').forEach((b) => b.addEventListener('click', () => { s.value = b.dataset.fixe!; rendre(); }));
+    root.querySelector('[data-reset]')!.addEventListener('click', () => { s.value = '-0.22'; rendre(); });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-diviseur]').forEach(initDiviseur));
+</script>

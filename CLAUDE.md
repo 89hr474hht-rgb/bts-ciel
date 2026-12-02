@@ -66,6 +66,15 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   (`role: resume`). Le PDF du prof = le complet. Pour générer un PDF depuis la page :
   `?pdf=complet` ou `?pdf=resume` + Chrome headless `--print-to-pdf` (sur le site en ligne,
   les images des exemples ne chargent pas depuis localhost).
+- Maths et physique : `$…$` / `$$…$$` **écrits en code** (accents graves) = formules KaTeX (`Maths.astro`) ; dans les props et le quiz, `$…$` directement.
+  Composants : `<Graphe>` (courbe interactive), `<Variations>` (tableau de signes/variations), `<PlanComplexe>`. Dessins : `src/lib/{graphe,variations,plan}.ts`, calcul : `src/lib/calc.ts`.
+- Exercices corrigés : `src/content/exercices/<id-du-cours>.mdx` avec `<Serie>`, `<Exo n titre niveau>`, `<Corrige>` → onglet « Exercices ».
+  PDF : `?pdf=enonces` (fiche refaite) et `?pdf=corriges`. Quiz de maths : `maths: true` (formules, clavier de symboles), `expr` = toute écriture équivalente acceptée,
+  `graphe` / `tableau` / `plan` = figure. Quiz = définitions du cours ; test blanc = cas d'exercices.
+- Physique : `<Oscillo>`, `<CircuitRC>`, `<Bode>`, `<Dephasage>`, `<Masse>`, `<EchelleLog>`, `<Decibel>`, `<Signal>`, `<Diviseur>`, `<Facade>`, `<Hauteur>`, `<Reservoir>`, `<Balancoires>`
+  (cadre `FigPhys`). C++ : `<Cpp>` (éditeur exécutable et pas à pas, interpréteur `src/lib/cpp.ts`), `<Memoire>`, `<Deroule>`, `<Compilation>`.
+- Deux matières pour un même prof = deux clés (`salamat` physique, `salamat-info` C++) : TP et chapitres restent séparés.
+- Ne jamais publier les réponses d'un TP noté ou d'un DM à rendre.
 - Quiz `src/content/quiz/<id-du-cours>.yaml` : `themes` (titre + ancre = slug d'un `##` du complet),
   `quiz` (8–10 QCM rapides, l'essentiel) et `test` (10–15 questions plus dures, dont des `saisie`
   à taper : commandes, balises, adresses…). Questions utiles et ciblées uniquement, chaque question
@@ -86,6 +95,8 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   liens:                           # optionnel : liens donnés par le prof
     - { nom: Fiche d'exercices, url: "https://…" }
 ```
+- Les cartes « À faire » pointent **seules** vers les cours / TP / entraînements du même prof et de la même matière (n° de TP cité, mots du titre
+  ou `tags` du chapitre). Pour choisir soi-même : `voir: [{ nom, lien: "cours/…", type: cours|tp|quiz }]`.
 - Reformuler proprement ce que dit l'élève ; si une info manque, l'écrire (« contenu pas encore
   précisé ») et mettre `apreciser: true`, mais toujours signaler un contrôle.
 - Devoirs Pronote : les réécrire dans `devoirs-reecrits.yaml` (titre court, `details`, `points`), rattachés au texte

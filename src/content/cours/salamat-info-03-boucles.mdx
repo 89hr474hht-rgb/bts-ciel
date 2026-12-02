@@ -1,0 +1,716 @@
+---
+titre: "Répéter : boucles, menus et fonctions"
+matiere: Informatique
+prof: salamat-info
+chapitre: 3
+date: 2026-12-03
+duree: 50 min
+resume: "Répéter avec while, do…while et for, construire un menu qui revient, et découper un programme en fonctions."
+objectifs:
+  - Écrire une boucle while, do…while ou for et choisir la bonne
+  - Suivre une boucle tour par tour et repérer une boucle infinie
+  - Compter, additionner, chercher un maximum
+  - Contrôler une saisie et construire un menu qui revient
+  - Écrire et appeler une fonction, avec ou sans résultat
+tags: [c++, while, for, boucles, menu, fonctions]
+tp: [5]
+fichiers:
+  - nom: Cours complet (PDF)
+    chemin: cours/salamat-info/03-boucles-complet.pdf
+    role: complet
+    origine: refait
+  - nom: Fiche de révision (PDF)
+    chemin: cours/salamat-info/03-boucles-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Exercices (PDF)
+    chemin: cours/salamat-info/03-boucles-exercices.pdf
+    origine: refait
+  - nom: Exercices corrigés (PDF)
+    chemin: cours/salamat-info/03-boucles-corriges.pdf
+    origine: refait
+---
+
+<Complet>
+
+Afficher « Bonjour » trois fois, c'est trois lignes. Mille fois, c'est mille lignes… ou une **boucle**. Un distributeur de billets, un jeu, un serveur web : tous répètent la même chose, encore et encore, jusqu'à ce qu'on leur dise d'arrêter.
+
+## Pourquoi une boucle
+
+Une **boucle** (ou itération) exécute plusieurs fois le même bloc. Chaque passage s'appelle un **tour**. Le C++ en propose trois :
+
+| Boucle | Se lit | Idéale quand… |
+|---|---|---|
+| `while` | tant que… faire | on ne sait pas combien de tours, peut-être zéro |
+| `do … while` | faire… tant que | il faut au moins un tour (menu, saisie) |
+| `for` | pour… de… à… | on sait combien de tours |
+
+Pour qu'une boucle marche, il faut toujours **trois ingrédients**. Cherche-les dans chaque boucle que tu lis :
+
+1. **Initialisation** : préparer la variable avant de commencer.
+2. **Condition** : continuer **tant qu'elle est vraie**.
+3. **Évolution** : dans le bloc, quelque chose change, sinon on ne s'arrête jamais.
+
+Image : un escalier. Tu pars d'une marche (initialisation), tu montes tant que tu n'es pas en haut (condition), et à chaque tour tu montes **d'une marche** (évolution). Si tu oublies de monter, tu restes là pour toujours.
+
+## La boucle while
+
+```cpp
+while (condition)
+{
+    // bloc répété tant que la condition est vraie
+}
+```
+
+La condition est testée **avant** chaque tour. Si elle est fausse dès le départ, le bloc n'est jamais exécuté.
+
+<Deroule
+  mode="while"
+  init="int n = ?;"
+  variable="n"
+  cond="n > 0"
+  corps={['cout << n << " ";', 'n = n - 1;']}
+  valeurs={['3', '1', '0']}
+  titre="Compte à rebours"
+  legende="Avec 0, la condition est fausse tout de suite : aucun tour."
+/>
+
+<Cpp
+  titre="economies.cpp"
+  clavier={['100', '15']}
+  aide="Combien de mois pour atteindre la somme ?"
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    float objectif = 0;
+    float parMois = 0;
+    cout << "Somme voulue : ";
+    cin >> objectif;
+    cout << "Economies par mois : ";
+    cin >> parMois;
+    float total = 0;
+    int mois = 0;
+    while (total < objectif)
+    {
+        total = total + parMois;
+        mois++;
+        cout << "Mois " << mois << " : " << total << endl;
+    }
+    cout << "Il faut " << mois << " mois" << endl;
+    return 0;
+}`}
+/>
+
+On ne sait pas d'avance combien de mois il faudra : c'est le cas typique du `while`.
+
+### La boucle infinie
+
+Dans economies.cpp, tape **0** pour les économies par mois : `total` ne bouge jamais, la condition reste vraie, le programme tourne sans fin (ici, un garde-fou l'arrête). En vrai, on l'arrête avec **Ctrl + C**.
+
+Les causes habituelles :
+
+- l'**évolution** est oubliée (`n--` absent) ou sort du bloc (accolades oubliées) ;
+- un **`;`** traîne après la condition : `while (n > 0);` répète… rien, pour toujours ;
+- la condition ne peut jamais devenir fausse : `while (c != 'o' || c != 'n')` est **toujours** vraie, car une lettre est forcément différente de l'une des deux. Il fallait `&&`.
+
+<Retenir>
+`while` : tester, puis faire. 0 tour possible. Vérifie toujours : qu'est-ce qui, **dans le bloc**, rendra un jour la condition fausse ?
+</Retenir>
+
+<Verifie question="int n = 10; while (n < 10) { cout << n; n++; } : combien de tours ?">
+Zéro. 10 < 10 est faux avant même le premier tour.
+</Verifie>
+
+<Verifie question="int n = 1; while (n < 50) { n = n * 2; } Que vaut n à la fin ?">
+64. Suite des valeurs : 1, 2, 4, 8, 16, 32, 64. À 32, la condition est encore vraie ; à 64, elle est fausse.
+</Verifie>
+
+## La boucle do while
+
+```cpp
+do
+{
+    // bloc exécuté au moins une fois
+} while (condition);      // le point-virgule est obligatoire ici
+```
+
+Ici on **fait d'abord**, on teste **après**. Il y a donc toujours **au moins un tour**.
+
+<Deroule
+  mode="dowhile"
+  init="int n = ?;"
+  variable="n"
+  cond="n > 0"
+  corps={['cout << n << " ";', 'n = n - 1;']}
+  valeurs={['3', '1', '0']}
+  titre="Le même compte à rebours, en do … while"
+  legende="Avec 0, le bloc est quand même exécuté une fois : compare avec le while."
+/>
+
+### Contrôler une saisie
+
+C'est l'usage le plus fréquent : on pose la question, et on la **repose** tant que la réponse ne convient pas.
+
+<Cpp
+  titre="note.cpp"
+  clavier={['25', '-3', '14']}
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int note = 0;
+    do
+    {
+        cout << "Note entre 0 et 20 : ";
+        cin >> note;
+    } while (note < 0 || note > 20);
+    cout << "Note retenue : " << note << endl;
+    return 0;
+}`}
+/>
+
+Attention à la logique : la condition dit quand **recommencer**, pas quand s'arrêter. On recommence si la note est **mauvaise**, donc « sous 0 **ou** au-dessus de 20 ». Pour t'aider : écris la condition « c'est bon » (`note >= 0 && note <= 20`), puis prends son **contraire**. Le `&&` devient `||` et chaque comparaison s'inverse.
+
+La variable testée doit être créée **avant** le `do` : une variable créée entre les accolades n'existe plus dans le `while (…)`.
+
+<Verifie question="Une boucle doit redemander une réponse tant qu'elle n'est ni 'o' ni 'n'. Quelle condition ?">
+`while (rep != 'o' && rep != 'n');` On recommence si elle est différente de o **et** différente de n.
+</Verifie>
+
+## La boucle for
+
+Quand on connaît le nombre de tours, `for` range les trois ingrédients **sur une seule ligne** :
+
+```cpp
+for (int i = 1; i <= 5; i++)
+{
+    cout << i << " ";
+}
+```
+
+1. `int i = 1` : **initialisation**, une seule fois, au début.
+2. `i <= 5` : **condition**, testée avant chaque tour.
+3. `i++` : **évolution**, exécutée à la **fin** de chaque tour.
+
+Les trois parties sont séparées par des **points-virgules**, et il n'y a pas de `;` après la parenthèse.
+
+<Deroule
+  mode="for"
+  boucle="int i = 1; i <= ?; i++"
+  variable="max"
+  corps={['cout << i << " ";']}
+  valeurs={['3', '1', '0']}
+  titre="Suivre un for"
+  legende="Après le dernier tour, i vaut max + 1 : c'est ce qui rend la condition fausse."
+/>
+
+### Compter les tours
+
+| Boucle | Valeurs de i | Tours |
+|---|---|---|
+| `for (int i = 0; i < 5; i++)` | 0 1 2 3 4 | 5 |
+| `for (int i = 1; i <= 5; i++)` | 1 2 3 4 5 | 5 |
+| `for (int i = 0; i <= 5; i++)` | 0 1 2 3 4 5 | **6** |
+| `for (int i = 10; i > 0; i -= 2)` | 10 8 6 4 2 | 5 |
+| `for (int i = 5; i < 5; i++)` | aucune | 0 |
+
+L'erreur d'un tour en trop ou en moins est la plus courante. Vérifie toujours la **première** et la **dernière** valeur.
+
+La variable `i`, créée dans le `for`, n'existe **que dans la boucle**. C'est sa **portée**.
+
+<Cpp
+  titre="table.cpp"
+  clavier={['7']}
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int n = 0;
+    cout << "Table de : ";
+    cin >> n;
+    for (int i = 1; i <= 10; i++)
+    {
+        cout << n << " x " << i << " = " << n * i << endl;
+    }
+    return 0;
+}`}
+/>
+
+### for et while, c'est pareil
+
+Tout `for` peut s'écrire en `while` : l'initialisation passe avant, l'évolution passe à la fin du bloc.
+
+```cpp
+int i = 1;              // initialisation
+while (i <= 5)          // condition
+{
+    cout << i << " ";
+    i++;                // évolution
+}
+```
+
+<Verifie question="Combien d'étoiles affiche for (int i = 3; i < 12; i += 3) { cout << '*'; } ?">
+3 étoiles : i vaut 3, 6, 9. À 12, la condition est fausse.
+</Verifie>
+
+## Compter et additionner
+
+Trois recettes reviennent dans presque tous les contrôles.
+
+**Le compteur** : part de 0, augmente de 1 quand un événement arrive.
+**L'accumulateur** : part de 0, on lui **ajoute** chaque valeur. Pour un produit, il part de **1**.
+**Le maximum** : part de la **première** valeur, remplacé dès qu'on trouve plus grand.
+
+<Cpp
+  titre="moyenne.cpp"
+  clavier={['3', '12', '9', '16']}
+  aide="3 notes : essaie en pas à pas."
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int nb = 0;
+    cout << "Combien de notes ? ";
+    cin >> nb;
+    float somme = 0;       // accumulateur
+    int bonnes = 0;        // compteur
+    float max = 0;         // plus grande note
+    for (int i = 1; i <= nb; i++)
+    {
+        float note = 0;
+        cout << "Note " << i << " : ";
+        cin >> note;
+        somme += note;
+        if (note >= 10)
+        {
+            bonnes++;
+        }
+        if (i == 1 || note > max)
+        {
+            max = note;
+        }
+    }
+    if (nb > 0)
+    {
+        cout << "Moyenne : " << somme / nb << endl;
+        cout << "Au-dessus de 10 : " << bonnes << endl;
+        cout << "Meilleure : " << max << endl;
+    }
+    return 0;
+}`}
+/>
+
+Deux choses à remarquer. `somme` est créée **avant** la boucle : à l'intérieur, elle repartirait de 0 à chaque tour. Et on vérifie `nb > 0` avant de diviser.
+
+Si on ne connaît pas le nombre de valeurs, on choisit une valeur d'arrêt, une **sentinelle** : « tape -1 pour finir ». On lit une première fois avant le `while`, puis une fois à la fin de chaque tour.
+
+```cpp
+cin >> valeur;               // première lecture
+while (valeur != -1)
+{
+    somme += valeur;
+    cin >> valeur;           // lecture suivante
+}
+```
+
+<Verifie question="Pourquoi un accumulateur de produit commence-t-il à 1 ?">
+Parce que multiplier par 0 donne toujours 0 : le produit resterait nul. 1 ne change rien à une multiplication, comme 0 ne change rien à une addition.
+</Verifie>
+
+## Interrompre et imbriquer
+
+- **`break`** sort **tout de suite** de la boucle (ou du switch).
+- **`continue`** abandonne le tour en cours et passe au **suivant**.
+
+```cpp
+for (int i = 1; i <= 10; i++)
+{
+    if (i == 3) { continue; }   // 3 n'est pas affiché
+    if (i == 6) { break; }      // on s'arrête avant 6
+    cout << i << " ";
+}                               // affiche 1 2 4 5
+```
+
+Dans un `switch` placé dans une boucle, `break` ne sort **que du switch** : la boucle continue. C'est ce qu'on veut pour un menu.
+
+Deux boucles **imbriquées** : pour chaque tour de la boucle extérieure, la boucle intérieure fait **tous** ses tours. Comme une horloge : l'aiguille des minutes fait un tour complet pour une seule heure.
+
+<Cpp
+  titre="rectangle.cpp"
+  clavier={['3', '5']}
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int hauteur = 0, largeur = 0;
+    cout << "Hauteur et largeur : ";
+    cin >> hauteur >> largeur;
+    for (int ligne = 1; ligne <= hauteur; ligne++)
+    {
+        for (int col = 1; col <= largeur; col++)
+        {
+            cout << "*";
+        }
+        cout << endl;
+    }
+    return 0;
+}`}
+/>
+
+<Verifie question="Une boucle extérieure de 4 tours contient une boucle intérieure de 6 tours. Combien de fois s'exécute le bloc intérieur ?">
+4 × 6 = 24 fois.
+</Verifie>
+
+## Un menu qui revient
+
+Un menu, c'est une **boucle** autour d'un **switch** : on affiche les choix, on lit, on traite, on recommence jusqu'à « quitter ».
+
+<Cpp
+  titre="distributeur.cpp"
+  clavier={['1', '3', '2', '20', '1', '0']}
+  aide="Un compte de 100 euros."
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int solde = 100;
+    int montant = 0;
+    int choix = 0;
+    do
+    {
+        cout << "1 : solde, 2 : retrait, 0 : fin. Choix : ";
+        cin >> choix;
+        switch (choix)
+        {
+            case 1:
+                cout << "Solde : " << solde << endl;
+                break;
+            case 2:
+                cout << "Montant : ";
+                cin >> montant;
+                if (montant > 0 && montant <= solde)
+                {
+                    solde -= montant;
+                }
+                else
+                {
+                    cout << "Montant refuse" << endl;
+                }
+                break;
+            case 0:
+                cout << "Au revoir" << endl;
+                break;
+            default:
+                cout << "Choix inconnu" << endl;
+        }
+    } while (choix != 0);
+    return 0;
+}`}
+/>
+
+Pourquoi `do…while` ? Parce que le menu doit s'afficher **au moins une fois**. Les variables `solde` et `choix` sont créées **avant** la boucle : elles doivent survivre d'un tour à l'autre, et `choix` sert dans la condition.
+
+### Lire un caractère : cin ou getchar
+
+Le choix d'un menu peut être un `char`, pour accepter aussi une lettre. Deux façons de le lire :
+
+| Écriture | Comportement |
+|---|---|
+| `cin >> c;` | **saute** les espaces et les retours à la ligne |
+| `c = std::getchar();` | prend **le prochain caractère**, quel qu'il soit (avec `<cstdio>`) |
+
+Quand tu tapes `2` puis Entrée, il y a **deux** caractères : `'2'` et `'\n'`. `getchar` lit le `'2'`, et le `'\n'` **reste dans la file d'attente**. Dans une boucle, le `getchar` suivant le prend aussitôt, sans attendre : le menu semble s'afficher deux fois.
+
+<Cpp
+  titre="getchar.cpp"
+  clavier={['a', 'b']}
+  aide="Remplace getchar par cin >> c, et compare."
+  code={`#include <iostream>
+#include <cstdio>
+
+int main()
+{
+    for (int tour = 1; tour <= 3; tour++)
+    {
+        char c = std::getchar();
+        std::cout << "Tour " << tour << " : code " << (int)c << std::endl;
+    }
+    return 0;
+}`}
+/>
+
+Le code 10 est celui du retour à la ligne. Remède : utiliser `cin >> c`, ou vider la ligne après la lecture avec `cin.ignore(1000, '\n');`.
+
+Pense aussi à la **casse** : `'q'` et `'Q'` sont deux caractères différents.
+
+<Verifie question="Un menu lit un char et doit s'arrêter sur 'f' ou 'F'. Quelle condition de fin pour le do…while ?">
+`while (choix != 'f' && choix != 'F');` On continue tant que ce n'est **ni** l'un **ni** l'autre.
+</Verifie>
+
+## Découper en fonctions
+
+Un programme long devient illisible. Une **fonction** est un petit programme qui a un nom et qui fait **une** chose. On l'écrit une fois, on l'**appelle** autant de fois qu'on veut. Tu en utilises déjà une : `main`.
+
+```cpp
+type nomDeLaFonction(type parametre)
+{
+    // corps
+    return resultat;
+}
+```
+
+| Partie | Rôle |
+|---|---|
+| type de retour | le type du résultat ; **`void`** s'il n'y en a pas |
+| nom | un verbe : `afficherTicket`, `calculerTTC` |
+| paramètres | ce que la fonction **reçoit**, avec leur type |
+| `return` | renvoie le résultat et **termine** la fonction |
+
+Image : une machine à café. Les paramètres sont les pièces et le bouton choisi, le corps est le mécanisme, le `return` est le gobelet qui sort. Tu n'as pas besoin d'ouvrir la machine pour t'en servir.
+
+<Cpp
+  titre="fonctions.cpp"
+  clavier={['80']}
+  aide="Pas à pas : regarde la mémoire de chaque fonction."
+  code={`#include <iostream>
+using namespace std;
+
+const float TVA = 0.2;
+
+void afficherLigne()
+{
+    cout << "--------------" << endl;
+}
+
+float calculerTTC(float ht)
+{
+    float ttc = ht * (1 + TVA);
+    return ttc;
+}
+
+int main()
+{
+    float prix = 0;
+    cout << "Prix HT : ";
+    cin >> prix;
+    afficherLigne();
+    float resultat = calculerTTC(prix);
+    cout << "TTC : " << resultat << endl;
+    cout << "Pour 10 : " << calculerTTC(10) << endl;
+    afficherLigne();
+    return 0;
+}`}
+/>
+
+- **Définir** une fonction ne l'exécute pas. Elle s'exécute à l'**appel** : `afficherLigne();`. Les parenthèses sont obligatoires, même vides.
+- Une fonction `void` n'a pas de résultat : `cout << afficherLigne()` est une erreur.
+- Une fonction qui renvoie une valeur s'utilise **dans une expression** : on range le résultat, ou on l'affiche. Si on ne fait que `calculerTTC(prix);`, le résultat est perdu.
+- Une fonction de **calcul** ne devrait ni lire ni afficher : elle reçoit, calcule, renvoie. L'affichage se fait dans `main`.
+
+### Les variables locales
+
+Chaque fonction a **ses propres boîtes**. `ttc` et `ht` n'existent que pendant l'appel, et `main` ne les voit pas. Le paramètre `ht` reçoit une **copie** de `prix` : le modifier ne change pas `prix`.
+
+### Avant ou après main
+
+Le compilateur lit de haut en bas : une fonction doit être connue **avant** d'être appelée. Deux solutions : la définir au-dessus de `main`, ou écrire son **prototype** (l'en-tête suivi de `;`) au-dessus, et sa définition en dessous.
+
+```cpp
+float versMiles(float km);        // prototype : la promesse
+
+int main()
+{
+    cout << versMiles(10);
+    return 0;
+}
+
+float versMiles(float km)         // définition : la promesse tenue
+{
+    return km / 1.609;
+}
+```
+
+Si la définition manque, le compilateur ne dit rien, mais l'**éditeur de liens** signale `undefined reference`.
+
+<Retenir>
+`void` : fait quelque chose, ne renvoie rien. Sinon : `return` obligatoire. Définir au-dessus de `main`, ou prototype. Un paramètre reçoit une copie.
+</Retenir>
+
+<Verifie question="Écris l'en-tête d'une fonction qui reçoit une largeur et une longueur réelles et renvoie la surface.">
+`float calculerSurface(float largeur, float longueur)`. Son corps tient en une ligne : `return largeur * longueur;`.
+</Verifie>
+
+## Choisir la bonne boucle
+
+| Question | Boucle |
+|---|---|
+| Je connais le nombre de tours ? | `for` |
+| Il faut au moins un tour (menu, saisie à contrôler) ? | `do … while` |
+| Peut-être zéro tour, arrêt sur une condition ? | `while` |
+
+### Dérouler une boucle à la main
+
+Une ligne **par tour**, une colonne par variable. Exemple :
+
+```cpp
+int s = 0;
+for (int i = 1; i <= 4; i++)
+{
+    if (i % 2 == 0) { s += i; }
+    else            { s -= 1; }
+}
+cout << s;
+```
+
+| Tour | i | i % 2 == 0 ? | s |
+|---|---|---|---|
+| départ | | | 0 |
+| 1 | 1 | faux | −1 |
+| 2 | 2 | vrai | 1 |
+| 3 | 3 | faux | 0 |
+| 4 | 4 | vrai | 4 |
+| fin | 5 | (sortie) | affiche **4** |
+
+### Construire une boucle
+
+1. Écris le bloc **pour un seul tour**, et vérifie-le.
+2. Demande-toi ce qui **change** d'un tour à l'autre : c'est ta variable de boucle.
+3. Écris la condition pour **continuer**.
+4. Teste 0 tour, 1 tour, plusieurs tours.
+
+Pour un gros programme comme un menu, avance **par versions** : d'abord l'affichage seul, puis la lecture, puis le switch avec un message par choix, puis les calculs, puis la boucle, et enfin les fonctions. Compile et teste à **chaque** étape.
+
+<Verifie question="Quelle boucle : afficher les 12 mois ; redemander un mot de passe jusqu'au bon ; lire des capteurs tant que la batterie tient ?">
+`for` (12 tours connus), `do…while` (au moins une demande), `while` (peut-être zéro tour si la batterie est vide).
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+Fiche de révision : boucles, menus, fonctions.
+
+## Les trois boucles
+
+```cpp
+while (n > 0)            // tester puis faire : 0 tour possible
+{
+    n--;
+}
+
+do                       // faire puis tester : au moins 1 tour
+{
+    cin >> n;
+} while (n < 0);         // point-virgule obligatoire
+
+for (int i = 0; i < 5; i++)   // nombre de tours connu
+{
+    cout << i;                // 0 1 2 3 4
+}
+```
+
+Trois ingrédients : **initialisation, condition (pour continuer), évolution**.
+
+| Question | Boucle |
+|---|---|
+| nombre de tours connu | `for` |
+| au moins un tour (menu, saisie) | `do … while` |
+| arrêt sur une condition, peut-être 0 tour | `while` |
+
+## Compter les tours
+
+- `for (i = 0; i < n; i++)` : n tours, de 0 à n − 1.
+- `for (i = 1; i <= n; i++)` : n tours, de 1 à n.
+- `for (i = 0; i <= n; i++)` : **n + 1** tours.
+- À la sortie, la condition est fausse : après `while (n < 50)`, n vaut au moins 50.
+
+## Recettes
+
+| But | Avant la boucle | Dans la boucle |
+|---|---|---|
+| compter | `int nb = 0;` | `nb++;` |
+| additionner | `float somme = 0;` | `somme += x;` |
+| multiplier | `int p = 1;` | `p *= x;` |
+| maximum | `max` = première valeur | `if (x > max) { max = x; }` |
+
+Saisie contrôlée : `do { cin >> note; } while (note < 0 || note > 20);` (la condition dit quand **recommencer**).
+
+`break` sort de la boucle ou du switch. `continue` passe au tour suivant. Boucles imbriquées : tours × tours.
+
+## Menu
+
+```cpp
+int choix = 0;                  // avant la boucle
+do
+{
+    cout << "1 : Solde, 0 : Fin. Choix : ";
+    cin >> choix;
+    switch (choix)
+    {
+        case 1: cout << "Solde" << endl; break;
+        case 0: cout << "Au revoir" << endl; break;
+        default: cout << "Choix inconnu" << endl;
+    }
+} while (choix != 0);
+```
+
+- Sortie sur `'f'` ou `'F'` : `while (c != 'f' && c != 'F');`
+- `cin >> c` saute les retours à la ligne. `getchar()` (`<cstdio>`) lit **tout**, y compris le `'\n'` laissé par Entrée.
+
+## Fonctions
+
+```cpp
+void afficherTitre()                 // pas de résultat
+{
+    cout << "=== MENU ===" << endl;
+}
+
+float versMiles(float km)            // reçoit un float, renvoie un float
+{
+    return km / 1.609;
+}
+
+int main()
+{
+    afficherTitre();                 // appel
+    float d = versMiles(10);         // on range le résultat
+    cout << d << endl;
+    return 0;
+}
+```
+
+- En-tête : **type de retour, nom, paramètres typés**. `void` = rien à renvoyer.
+- Connue **avant** l'appel : définition au-dessus de `main`, ou prototype `float versMiles(float km);`.
+- Un paramètre reçoit une **copie**. Une variable locale n'existe que dans sa fonction.
+- `return` renvoie la valeur **et** termine la fonction.
+
+## Les pièges
+
+1. Évolution oubliée : boucle infinie (Ctrl + C).
+2. `while (n > 0);` : le `;` vide la boucle.
+3. `c != 'o' || c != 'n'` : toujours vrai, il faut `&&`.
+4. `somme = 0` placée **dans** la boucle : repart de zéro à chaque tour.
+5. `for` avec des virgules au lieu de `;`.
+6. Variable du `do` créée dans les accolades : inconnue dans `while (…)`.
+7. `;` oublié après `while (…)` d'un `do`.
+8. Appel sans parenthèses, ou `cout << f()` avec une fonction `void`.
+9. Division par le nombre de valeurs sans vérifier qu'il n'est pas nul.
+
+## À savoir écrire de tête
+
+- Compter de 1 à n, compter à rebours, de 2 en 2.
+- Somme et moyenne de n valeurs lues au clavier.
+- Saisie redemandée tant qu'elle est fausse.
+- Un menu `do … while` + `switch`.
+- Transformer un `for` en `while` et inversement.
+- Une fonction `void`, une fonction qui renvoie un réel, son prototype, son appel.
+- Le tableau de déroulement d'une boucle.
+
+</Resume>

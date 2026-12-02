@@ -1,0 +1,57 @@
+---
+/**
+ * Deux sinusoïdes décalées : avance, retard, Δt et T. <Dephasage phi={-60} T={0.004} />
+ * cache : le déphasage calculé est masqué (exercice), T et Δt restent lisibles.
+ */
+import FigPhys from './FigPhys.astro';
+import { dephasage } from '../../lib/phys-dessins';
+interface Props { titre?: string; legende?: string; phi?: number; T?: number; cache?: boolean }
+const { titre = 'Avance ou retard ?', legende, phi = -60, T = 0.004, cache = false } = Astro.props;
+---
+<FigPhys titre={titre} legende={legende} aide={cache ? undefined : 'Fais glisser φ.'} data-dephasage={JSON.stringify({ phi, T, cache })}>
+  <div class="gr-zone inerte dp-zone" data-zone set:html={dephasage(640, phi)} />
+  <ul class="gr-leg"><li class="c0"><i />Ve (référence)</li><li class="c1"><i />Vs</li></ul>
+  <dl class="ph-lu dp-lu" data-lu />
+  <div class="gr-cmd">
+    {!cache && <label class="gr-sl"><span>φ =</span><input type="range" min="-180" max="180" step="5" value={phi} data-phi aria-label="Déphasage en degrés" /><output class="mono" data-vphi></output></label>}
+    <div class="ph-btns">{cache ? <><button type="button" class="ph-btn" data-voir aria-pressed="false">Voir φ</button><button type="button" class="ph-btn" data-autre>Autre exemple</button></> : [[-90, 'Retard 90°'], [-45, 'Retard 45°'], [0, 'En phase'], [45, 'Avance 45°'], [180, 'Opposition']].map(([v, n]) => <button type="button" class="ph-btn" data-fixe={v}>{n}</button>)}</div>
+  </div>
+</FigPhys>
+
+<style is:global>.dp-zone { padding: 6px 10px 0; } .dp-lu { margin-top: 10px; }</style>
+
+<script>
+  import { dephasage } from '../../lib/phys-dessins';
+  import { surLargeur, si, nombre } from '../../lib/phys';
+  function initDephasage(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const D = JSON.parse(root.dataset.dephasage!);
+    const zone = root.querySelector<HTMLElement>('[data-zone]')!, lu = root.querySelector<HTMLElement>('[data-lu]')!;
+    const s = root.querySelector<HTMLInputElement>('[data-phi]'), voir = root.querySelector<HTMLButtonElement>('[data-voir]');
+    let phi = D.phi, W = 640, montre = !D.cache;
+    function rendre() {
+      zone.innerHTML = dephasage(W, phi);
+      const dt = (Math.abs(phi) / 360) * D.T;
+      const l: [string, string, string][] = [['Période T', si(D.T, 's'), 'a'], ['Décalage Δt', si(dt, 's'), 'b']];
+      if (montre) l.push(['φ', `${nombre(phi)}° = ${nombre((phi * Math.PI) / 180)} rad`, ''], ['Vs est', phi === 0 ? 'en phase' : Math.abs(phi) === 180 ? 'en opposition' : phi < 0 ? 'en retard (φ < 0)' : 'en avance (φ > 0)', '']);
+      else l.push(['φ', 'à toi de calculer', '']);
+      lu.innerHTML = l.map(([a, b, c]) => `<div class="${c}"><dt>${a}</dt><dd>${b.replace('<', '&lt;')}</dd></div>`).join('');
+      if (s) { s.value = String(phi); root.querySelector('[data-vphi]')!.textContent = `${nombre(phi)}°`; }
+      voir?.setAttribute('aria-pressed', String(montre));
+    }
+    surLargeur(zone, (w) => { W = w - 20; rendre(); });
+    rendre();
+    s?.addEventListener('input', () => { phi = Number(s.value); rendre(); });
+    root.querySelectorAll<HTMLElement>('[data-fixe]').forEach((b) => b.addEventListener('click', () => { phi = Number(b.dataset.fixe); rendre(); }));
+    voir?.addEventListener('click', () => { montre = !montre; rendre(); });
+    root.querySelector('[data-autre]')?.addEventListener('click', () => {
+      const l = [-135, -120, -90, -72, -45, -36, 36, 45, 60, 72, 90].filter((x) => x !== phi);
+      phi = l[Math.floor(Math.random() * l.length)];
+      montre = false;
+      rendre();
+    });
+    root.querySelector('[data-reset]')!.addEventListener('click', () => { phi = D.phi; montre = !D.cache; rendre(); });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-dephasage]').forEach(initDephasage));
+</script>

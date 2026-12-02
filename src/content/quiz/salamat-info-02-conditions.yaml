@@ -1,0 +1,326 @@
+# Quiz du cours « Faire des choix : if, else, switch » (salamat-info-02-conditions)
+cours: salamat-info-02-conditions
+
+themes:
+  comparer: { titre: 'Comparer : vrai ou faux', ancre: comparer--vrai-ou-faux }
+  if: { titre: L'instruction if, ancre: linstruction-if }
+  else: { titre: if et else, ancre: if-et-else }
+  elseif: { titre: 'Plusieurs cas : else if', ancre: plusieurs-cas--else-if }
+  combiner: { titre: Combiner des conditions, ancre: combiner-des-conditions }
+  imbriques: { titre: Les if imbriqués, ancre: les-if-imbriqués }
+  switch: { titre: L'instruction switch, ancre: linstruction-switch }
+  choisir: { titre: if ou switch, ancre: if-ou-switch }
+
+quiz:
+  - id: q-egal
+    type: qcm
+    theme: comparer
+    question: 'Quel opérateur teste si deux valeurs sont égales ?'
+    choix: ['=', '==', '!=', '=>']
+    reponse: 1
+    explication: '== compare. = range une valeur dans une variable. => n’existe pas.'
+  - id: q-au-moins
+    type: qcm
+    theme: comparer
+    question: 'Comment écrire « la vitesse est d’au moins 50 » ?'
+    choix: ['vitesse > 50', 'vitesse <= 50', 'vitesse == 50', 'vitesse >= 50']
+    reponse: 3
+    explication: '« Au moins 50 » inclut 50 : supérieur ou égal.'
+  - id: q-contraire
+    type: qcm
+    theme: comparer
+    question: 'Quel est le contraire de x < 10 ?'
+    choix: ['x >= 10', 'x > 10', 'x != 10', 'x <= 10']
+    reponse: 0
+    explication: 'Ce qui n’est pas strictement inférieur à 10 est supérieur ou égal à 10. Oublier le 10 est l’erreur de la valeur limite.'
+  - id: q-affecte
+    type: qcm
+    theme: if
+    question: 'x vaut 3. Que se passe-t-il ici ?'
+    code: 'if (x = 8) { cout << "oui"; }'
+    choix: ['Rien ne s’affiche', 'Erreur de compilation', 'oui s’affiche et x vaut 8', 'oui s’affiche et x vaut 3']
+    reponse: 2
+    explication: '= range 8 dans x, et 8 (non nul) compte comme vrai. Le programme compile : seul un avertissement apparaît.'
+  - id: q-point-virgule
+    type: qcm
+    theme: if
+    question: 'solde vaut 100. Qu’affiche ce code ?'
+    code: |-
+      if (solde < 0);
+      {
+          cout << "decouvert";
+      }
+    choix: ['Rien', 'decouvert', 'Erreur de compilation', '0']
+    reponse: 1
+    explication: 'Le ; termine le if. Le bloc entre accolades est alors une instruction ordinaire, toujours exécutée.'
+  - id: q-else
+    type: qcm
+    theme: else
+    question: 'Combien de blocs sont exécutés dans un if … else ?'
+    choix: ['Toujours un seul', 'Zéro ou un', 'Un ou deux', 'Toujours deux']
+    reponse: 0
+    explication: 'Vrai : le bloc du if. Faux : le bloc du else. Jamais les deux, jamais aucun.'
+  - id: q-premier-vrai
+    type: qcm
+    theme: elseif
+    question: 'n vaut 50. Qu’affiche ce code ?'
+    code: |-
+      if (n > 10) cout << "A";
+      else if (n > 40) cout << "B";
+      else cout << "C";
+    choix: ['AB', 'B', 'C', 'A']
+    reponse: 3
+    explication: 'On s’arrête au premier test vrai. n > 10 est vrai : A, et la suite est sautée.'
+  - id: q-intervalle
+    type: qcm
+    theme: combiner
+    question: 'Comment écrire « note entre 0 et 20 » ?'
+    choix: ['0 <= note <= 20', 'note >= 0 || note <= 20', 'note >= 0 && note <= 20', 'note == 0 && 20']
+    reponse: 2
+    explication: 'Deux comparaisons complètes reliées par ET. Avec ||, la condition serait toujours vraie.'
+  - id: q-ou
+    type: qcm
+    theme: combiner
+    question: 'Quand la condition a || b est-elle fausse ?'
+    choix: ['Quand a est fausse', 'Quand a et b sont fausses', 'Quand a et b sont vraies', 'Quand b est fausse']
+    reponse: 1
+    explication: 'OU est vrai dès qu’une des deux est vraie. Il n’est faux que si les deux sont fausses.'
+  - id: q-imbrique
+    type: qcm
+    theme: imbriques
+    question: 'À quel if se rattache un else ?'
+    choix: ['Au premier if du programme', 'Au if qui a la même indentation', 'À tous les if', 'Au if le plus proche qui n’a pas encore de else']
+    reponse: 3
+    explication: 'L’indentation ne compte pas pour le compilateur. Les accolades permettent de choisir.'
+  - id: q-break
+    type: qcm
+    theme: switch
+    question: 'Que se passe-t-il si on oublie break à la fin d’un case ?'
+    choix: ['L’exécution continue dans le case suivant', 'Erreur de compilation', 'Le switch recommence', 'Seul default est exécuté']
+    reponse: 0
+    explication: 'Les case sont des étiquettes d’arrivée. Sans break, on traverse les suivants sans regarder leur valeur.'
+  - id: q-type-switch
+    type: qcm
+    theme: choisir
+    question: 'Quel type de variable peut-on mettre dans un switch ?'
+    choix: ['string', 'float', 'char', 'double']
+    reponse: 2
+    explication: 'switch n’accepte que des entiers : int, short, char, bool. Pour un réel ou un texte, il faut des if.'
+
+test:
+  - id: t-condition
+    type: qcm
+    theme: combiner
+    question: 'a = 3, b = 8. Quelle condition est vraie ?'
+    choix: ['a > b || b % 2 == 1', '!(a < b)', 'a * 2 >= b && a < b', 'a + 5 == b && b != 3']
+    reponse: 3
+    explication: '3 + 5 == 8 est vrai et 8 != 3 est vrai. Les autres : 3 > 8 faux et 8 % 2 vaut 0 ; NON(vrai) ; 6 >= 8 faux.'
+  - id: t-toujours
+    type: qcm
+    theme: combiner
+    question: 'Quelles conditions sont TOUJOURS vraies, quelle que soit la valeur de c (char) ou n (int) ?'
+    choix: ['c == ''o'' || ''O''', 'n > 0 && n < 10', '0 <= n <= 10', 'c != ''a'' || c != ''b''']
+    reponse: [0, 2, 3]
+    explication: '''O'' seul est non nul. 0 <= n vaut 0 ou 1, donc <= 10. Une lettre est toujours différente de a ou de b.'
+  - id: t-sans-accolades
+    type: qcm
+    theme: if
+    question: 'n vaut 2. Qu’affiche ce code ?'
+    code: |-
+      if (n > 5)
+          cout << "A";
+          cout << "B";
+      cout << "C";
+    choix: ['C', 'BC', 'ABC', 'Rien']
+    reponse: 1
+    explication: 'Sans accolades, le if ne commande que cout << "A". B et C s’affichent toujours.'
+  - id: t-if-separes
+    type: qcm
+    theme: elseif
+    question: 'Qu’affiche ce code ?'
+    code: |-
+      int n = 5;
+      if (n == 5) { n = 7; cout << "A"; }
+      if (n == 7) { n = 9; cout << "B"; }
+      else        { cout << "C"; }
+      cout << n;
+    choix: ['A7', 'AC7', 'AB9', 'ABC9']
+    reponse: 2
+    explication: 'Les deux if sont séparés. Le premier change n en 7, donc le second est vrai : B, et n vaut 9. Son else est sauté.'
+  - id: t-ordre
+    type: qcm
+    theme: elseif
+    question: 'Ce code classe des températures de processeur. Pour quelle valeur affiche-t-il critique ?'
+    code: |-
+      if (t > 40)      cout << "normal";
+      else if (t > 70) cout << "chaud";
+      else if (t > 90) cout << "critique";
+      else             cout << "froid";
+    choix: ['91', '95 et plus', 'Aucune', 'Toute valeur sous 40']
+    reponse: 2
+    explication: 'Toute valeur supérieure à 90 est aussi supérieure à 40 : le premier test l’attrape. Il faut commencer par le plus restrictif (90).'
+  - id: t-else-dernier
+    type: qcm
+    theme: elseif
+    question: 'k vaut 1. Combien de mots s’affichent ?'
+    code: |-
+      if (k == 1) cout << "un ";
+      if (k == 2) cout << "deux ";
+      if (k == 3) cout << "trois ";
+      else cout << "autre ";
+    choix: ['1', '2', '3', '4']
+    reponse: 1
+    explication: '« un », puis « autre », car le else n’appartient qu’au dernier if, et k n’est pas 3.'
+  - id: t-imbrique
+    type: qcm
+    theme: imbriques
+    question: 'Pour quelles valeurs ce code affiche-t-il X ?'
+    code: |-
+      if (a > 0)
+      {
+          if (b > 0) { cout << "Y"; }
+          else       { cout << "X"; }
+      }
+    choix: ['a <= 0', 'a <= 0 et b <= 0', 'a > 0 et b > 0', 'a > 0 et b <= 0']
+    reponse: 3
+    explication: 'Le else répond au if intérieur. Il faut donc entrer dans le premier (a > 0) et échouer au second (b <= 0).'
+  - id: t-case-char
+    type: qcm
+    theme: switch
+    question: 'On tape 3. Qu’affiche ce code ?'
+    code: |-
+      char c;
+      cin >> c;
+      switch (c)
+      {
+          case 3: cout << "trois"; break;
+          default: cout << "autre";
+      }
+    choix: ['autre', 'trois', 'troisautre', 'Erreur de compilation']
+    reponse: 0
+    explication: 'c contient le caractère ''3'', qui vaut 51. Il fallait case ''3'' avec des apostrophes.'
+  - id: t-switch-refuse
+    type: qcm
+    theme: switch
+    question: 'x est un int. Quelle ligne est refusée dans switch (x) ?'
+    choix: ['case 1:', 'case -4:', 'case ''a'':', 'case x > 5:']
+    reponse: 3
+    explication: 'Après case, il faut une constante. -4 convient, et ''a'' est un petit entier (97). Une condition se teste avec un if.'
+  - id: t-paresseux
+    type: qcm
+    theme: combiner
+    question: 'n vaut 0. Que se passe-t-il ?'
+    code: 'if (n != 0 && 100 / n > 5) { cout << "A"; } else { cout << "B"; }'
+    choix: ['Le programme plante (division par zéro)', 'A s’affiche', 'B s’affiche', 'Erreur de compilation']
+    reponse: 2
+    explication: 'n != 0 est faux, donc le && est faux sans calculer la suite. La division n’a pas lieu : c’est une protection.'
+  - id: t-choix-structure
+    type: qcm
+    theme: choisir
+    question: 'Pour quels problèmes un switch convient-il ?'
+    choix: ['Une touche parmi a, b, c', 'Un poids entre 0 et 30 kg (réel)', 'Un numéro de jour de 1 à 7', 'Un mot de passe (string)']
+    reponse: [0, 2]
+    explication: 'switch compare un entier ou un caractère à des valeurs précises. Intervalles, réels et textes demandent des if.'
+  - id: t-aff-elseif
+    type: saisie
+    theme: elseif
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int n = 18;
+      if (n > 20) { cout << "A"; }
+      else if (n >= 18) { cout << "B"; n = n - 10; }
+      else if (n > 5) { cout << "C"; }
+      if (n > 5) { cout << "D"; }
+      cout << n;
+    placeholder: 'affichage'
+    casse: true
+    reponses: ['BD8']
+    solution: 'BD8'
+    explication: '18 >= 18 est vrai : B, et n devient 8. Le else if suivant est sauté. Le dernier if est séparé : 8 > 5, D. Puis 8.'
+  - id: t-aff-switch
+    type: saisie
+    theme: switch
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int n = 14;
+      switch (n % 4)
+      {
+          case 0: cout << "zero ";
+          case 1: cout << "un ";
+          case 2: cout << "deux ";
+          case 3: cout << "trois "; break;
+          default: cout << "autre ";
+      }
+      cout << "fin";
+    placeholder: 'affichage'
+    reponses: ['deux trois fin']
+    solution: 'deux trois fin'
+    explication: '14 % 4 vaut 2 : on saute à case 2. Pas de break, on continue dans case 3, qui en a un. Puis fin.'
+  - id: t-aff-bool
+    type: saisie
+    theme: comparer
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int a = 7, b = 7;
+      bool p = (a >= b);
+      bool q = (a != b);
+      cout << p << q << (p && !q);
+    placeholder: 'affichage'
+    reponses: ['101']
+    solution: '101'
+    explication: 'Vrai s’affiche 1, faux s’affiche 0. 7 >= 7 vrai, 7 != 7 faux, et vrai ET (NON faux) est vrai.'
+  - id: t-aff-imbrique
+    type: saisie
+    theme: imbriques
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int x = 12, y = 5;
+      if (x % y == 2)
+      {
+          if (x / y > 2) { cout << "A"; }
+          else { cout << "B"; y = x; }
+      }
+      else { cout << "C"; }
+      if (x == y) { cout << "D"; }
+    placeholder: 'affichage'
+    casse: true
+    reponses: ['BD']
+    solution: 'BD'
+    explication: '12 % 5 = 2, on entre. 12 / 5 = 2, et 2 > 2 est faux : B, y devient 12. Enfin 12 == 12 : D.'
+  - id: t-ecrire-intervalle
+    type: saisie
+    theme: combiner
+    question: 'Écris la condition (sans if ni parenthèses) : temp est comprise entre 18 et 27, bornes incluses.'
+    placeholder: 'temp …'
+    casse: true
+    reponses: ['temp >= 18 && temp <= 27']
+    motifs:
+      - '^\(?\s*\(?\s*(temp\s*>=\s*18|18\s*<=\s*temp)\s*\)?\s*&&\s*\(?\s*(temp\s*<=\s*27|27\s*>=\s*temp)\s*\)?\s*\)?$'
+      - '^\(?\s*\(?\s*(temp\s*<=\s*27|27\s*>=\s*temp)\s*\)?\s*&&\s*\(?\s*(temp\s*>=\s*18|18\s*<=\s*temp)\s*\)?\s*\)?$'
+      - '^\(?\s*temp\s*>\s*17\s*&&\s*temp\s*<\s*28\s*\)?$'
+    solution: 'temp >= 18 && temp <= 27'
+    explication: 'Deux comparaisons complètes reliées par &&, avec >= et <= car les bornes sont incluses.'
+  - id: t-ecrire-pair
+    type: saisie
+    theme: comparer
+    question: 'Écris la ligne if (sans le bloc ni l’accolade) qui teste si la variable port est paire.'
+    placeholder: 'if (…)'
+    casse: true
+    reponses: ['if (port % 2 == 0)']
+    motifs:
+      - '^if\s*\(\s*\(?\s*port\s*%\s*2\s*\)?\s*==\s*0\s*\)$'
+      - '^if\s*\(\s*\(?\s*port\s*%\s*2\s*\)?\s*!=\s*1\s*\)$'
+      - '^if\s*\(\s*!\s*\(\s*port\s*%\s*2\s*\)\s*\)$'
+    solution: 'if (port % 2 == 0)'
+    explication: 'Un nombre pair a un reste nul dans la division par 2. Attention au double égal.'
+  - id: t-ecrire-quitter
+    type: saisie
+    theme: else
+    question: 'Écris l’instruction qui termine immédiatement main avec le code d’erreur -1.'
+    placeholder: '…;'
+    casse: true
+    reponses: ['return -1;']
+    motifs:
+      - '^return\s*\(?\s*-\s*1\s*\)?\s*;$'
+    solution: 'return -1;'
+    explication: 'return termine la fonction tout de suite. Sous Linux, echo $? affichera 255, car le code tient sur un octet.'

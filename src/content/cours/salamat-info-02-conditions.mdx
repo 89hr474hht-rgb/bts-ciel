@@ -1,0 +1,685 @@
+---
+titre: "Faire des choix : if, else, switch"
+matiere: Informatique
+prof: salamat-info
+chapitre: 2
+date: 2026-12-03
+duree: 50 min
+resume: "Comparer, combiner des conditions et choisir le bon chemin : if, else, else if, if imbriqués et switch, avec des organigrammes à parcourir."
+objectifs:
+  - Écrire une condition avec les opérateurs de comparaison
+  - Combiner des conditions avec et, ou, non
+  - Choisir entre deux cas (if, else) ou plusieurs (else if, if imbriqués)
+  - Utiliser switch, case, break et default sans piège
+  - Choisir entre if et switch, et dérouler un programme à la main
+tags: [c++, if, else, switch, conditions]
+tp: [1, 2, 3, 4]
+fichiers:
+  - nom: Cours complet (PDF)
+    chemin: cours/salamat-info/02-conditions-complet.pdf
+    role: complet
+    origine: refait
+  - nom: Fiche de révision (PDF)
+    chemin: cours/salamat-info/02-conditions-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Exercices (PDF)
+    chemin: cours/salamat-info/02-conditions-exercices.pdf
+    origine: refait
+  - nom: Exercices corrigés (PDF)
+    chemin: cours/salamat-info/02-conditions-corriges.pdf
+    origine: refait
+---
+
+<Complet>
+
+Jusqu'ici, tes programmes exécutaient toutes leurs lignes, toujours les mêmes. Dans la vie comme en programmation, il faut souvent **choisir** : s'il pleut, je prends un parapluie, sinon je prends mes lunettes. Ce chapitre apprend à l'ordinateur à choisir.
+
+Tout repose sur une seule question, à laquelle l'ordinateur répond par **vrai** ou **faux**.
+
+## Comparer : vrai ou faux
+
+Une **condition** est une expression dont le résultat est un **booléen** (type `bool`) : `true` ou `false`. On l'obtient le plus souvent avec un **opérateur de comparaison**.
+
+| Opérateur | Se lit | Exemple avec `x = 10` | Résultat |
+|---|---|---|---|
+| `<` | strictement inférieur | `x < 10` | faux |
+| `<=` | inférieur **ou égal** | `x <= 10` | vrai |
+| `>` | strictement supérieur | `x > 10` | faux |
+| `>=` | supérieur **ou égal** | `x >= 10` | vrai |
+| `==` | égal à | `x == 10` | vrai |
+| `!=` | différent de | `x != 10` | faux |
+
+Pour l'ordinateur, faux vaut **0** et vrai vaut **1**. Tout nombre différent de 0 compte comme vrai.
+
+<Cpp
+  titre="comparer.cpp"
+  clavier={['10']}
+  aide="Change la valeur tapée : 9, 10, 11."
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int x = 0;
+    cout << "Valeur : ";
+    cin >> x;
+    cout << "x < 10  : " << (x < 10) << endl;
+    cout << "x <= 10 : " << (x <= 10) << endl;
+    cout << "x == 10 : " << (x == 10) << endl;
+    bool different = (x != 10);
+    cout << "x != 10 : " << different << endl;
+    return 0;
+}`}
+/>
+
+Les parenthèses autour de la comparaison sont obligatoires dans un `cout` : sans elles, `<<` passe avant `<` et le compilateur se trompe.
+
+### La valeur limite
+
+La moitié des erreurs vient de là : `<` ou `<=` ? Pose-toi toujours la question **« et si c'est exactement égal ? »**. Pour « moins de 10 », 10 n'est pas compris : `x < 10`. Pour « 10 ou moins », il est compris : `x <= 10`. « Au moins 10 » s'écrit `x >= 10`.
+
+Quand tu testes un programme, essaie trois valeurs : **juste en dessous, pile dessus, juste au-dessus**.
+
+<Retenir type="attention">
+`=` **range** une valeur, `==` **compare**. `if (x = 5)` ne compare rien : il met 5 dans x, et comme 5 n'est pas 0, la condition est toujours vraie.
+</Retenir>
+
+<Verifie question="Écris la condition : « la température est d'au moins 80 », « le stock n'est pas vide », « la note est strictement sous 10 ».">
+`temperature >= 80`, `stock != 0` (ou `stock > 0`), `note < 10`.
+</Verifie>
+
+## L'instruction if
+
+`if` veut dire **si**. Le bloc entre accolades n'est exécuté que si la condition entre parenthèses est vraie.
+
+```cpp
+if (batterie < 20)
+{
+    cout << "Batterie faible" << endl;
+}
+cout << "Suite du programme" << endl;   // exécuté dans tous les cas
+```
+
+Trois choses à regarder : les **parenthèses** autour de la condition, les **accolades** autour du bloc, et **pas de point-virgule** après la parenthèse.
+
+<Deroule
+  mode="si"
+  variable="batterie"
+  valeurs={['12', '20', '85']}
+  tests={[{ cond: 'batterie < 20', alors: 'Batterie faible' }]}
+  titre="Un if seul"
+/>
+
+### Pourquoi toujours des accolades
+
+Sans accolades, le `if` ne commande que **la première instruction** qui suit. L'indentation ne compte pas pour le compilateur.
+
+<Cpp
+  titre="sans-accolades.cpp"
+  aide="Que va afficher ce programme ? Réponds avant de lancer."
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int batterie = 85;
+    if (batterie < 20)
+        cout << "Batterie faible" << endl;
+        cout << "Branche le chargeur" << endl;
+    return 0;
+}`}
+/>
+
+« Branche le chargeur » s'affiche alors que la batterie est à 85 : cette ligne n'est pas dans le `if`. Même genre de piège avec un `;` de trop : `if (batterie < 20);` est un `if` qui ne commande **rien**, et le bloc suivant s'exécute toujours.
+
+<Verifie question="if (solde < 0); { cout << « Découvert »; } : que se passe-t-il si solde vaut 100 ?">
+« Découvert » s'affiche quand même. Le `;` termine le if ; le bloc qui suit est indépendant.
+</Verifie>
+
+## if et else
+
+`else` veut dire **sinon**. Un des deux blocs est exécuté, **jamais les deux, jamais aucun**.
+
+<Cpp
+  titre="colis.cpp"
+  clavier={['32']}
+  aide="Teste 29, 30 et 31, en pas à pas."
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    const float POIDS_MAX = 30;
+    float poids = 0;
+    cout << "Poids du colis (kg) : ";
+    cin >> poids;
+    if (poids <= POIDS_MAX)
+    {
+        cout << "Colis accepte" << endl;
+    }
+    else
+    {
+        cout << "Colis refuse" << endl;
+    }
+    cout << "Merci" << endl;
+    return 0;
+}`}
+/>
+
+`else` n'a **pas de condition** : il prend tous les autres cas. Et il doit suivre **immédiatement** le bloc du `if`.
+
+Dans un diagramme d'activité, le `if` est un **losange** avec deux sorties, Oui et Non, qui se rejoignent ensuite. Si la branche Non est vide, c'est un `if` seul ; si elle contient quelque chose, c'est un `else`.
+
+### Quitter le programme plus tôt
+
+`return` termine `main` **tout de suite**, même au milieu. Par convention, `return 0;` signifie que tout va bien, et une autre valeur signale une erreur :
+
+```cpp
+if (quantite <= 0)
+{
+    cout << "Erreur : quantite invalide" << endl;
+    return -1;                  // rien de ce qui suit n'est exécuté
+}
+cout << "Commande enregistree" << endl;
+```
+
+Sous Linux, `echo $?` affiche ce code juste après le programme. Il tient sur un octet : `-1` s'affiche **255**.
+
+<Verifie question="Avec colis.cpp, qu'affiche-t-on pour un poids de 30 exactement ? Et si on remplace <= par < ?">
+Avec `<=` : « Colis accepte » puis « Merci ». Avec `<` : 30 n'est plus accepté, on affiche « Colis refuse » puis « Merci ».
+</Verifie>
+
+## Plusieurs cas : else if
+
+Pour plus de deux cas, on enchaîne les tests avec **else if**. L'ordinateur les essaie **dans l'ordre** et s'arrête au **premier vrai**.
+
+<Deroule
+  mode="si"
+  variable="debit"
+  valeurs={['5', '30', '100', '800']}
+  tests={[{ cond: 'debit < 10', alors: 'ADSL lent' }, { cond: 'debit < 100', alors: 'ADSL / VDSL' }, { cond: 'debit < 500', alors: 'fibre' }]}
+  sinon="fibre rapide"
+  titre="Quelle connexion ?"
+  legende="Pour 30, le premier test est faux, le deuxième est vrai : le troisième n'est même pas regardé."
+/>
+
+Remarque : on écrit `debit < 100` et pas « entre 10 et 100 ». Si on arrive au deuxième test, c'est que le premier était faux, donc `debit` vaut **déjà** au moins 10. L'ordre fait une partie du travail.
+
+<Cpp
+  titre="debit.cpp"
+  clavier={['30']}
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    float debit = 0;
+    cout << "Debit en Mb/s : ";
+    cin >> debit;
+    if (debit < 10)
+    {
+        cout << "ADSL lent" << endl;
+    }
+    else if (debit < 100)
+    {
+        cout << "ADSL / VDSL" << endl;
+    }
+    else if (debit < 500)
+    {
+        cout << "fibre" << endl;
+    }
+    else
+    {
+        cout << "fibre rapide" << endl;
+    }
+    return 0;
+}`}
+/>
+
+### L'ordre des tests compte
+
+Mets `debit < 500` en premier : 5, 30 et 100 donnent tous « fibre », et les autres tests ne servent plus jamais. Règle : du plus **restrictif** au plus large.
+
+### Des if séparés ou un else if ?
+
+Avec des `if` **séparés**, tous les tests sont faits, les uns après les autres, même si le premier était vrai. Avec `else if`, on s'arrête au premier vrai. Compare :
+
+<Cpp
+  titre="separes.cpp"
+  aide="Avance pas à pas, puis remplace le 2e if par else if."
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int points = 80;
+    if (points >= 50)
+    {
+        points = points - 50;
+        cout << "Bon de reduction" << endl;
+    }
+    if (points < 50)
+    {
+        cout << "Encore un effort" << endl;
+    }
+    cout << "Reste : " << points << endl;
+    return 0;
+}`}
+/>
+
+Les deux messages s'affichent : le premier bloc a **modifié** `points`, et le deuxième test est fait ensuite sur la nouvelle valeur. Avec `else if`, un seul message. Autre différence : un `else` placé après une suite de `if` séparés ne répond qu'au **dernier** `if`. Pour t'en convaincre, suis le diagramme **au doigt** avec une valeur précise.
+
+<Verifie question="Une suite de trois if séparés (a == 1, a == 2, a == 3), puis un else après le troisième qui affiche « inconnu ». Que se passe-t-il si a vaut 1 ?">
+Le bloc du premier if s'exécute, puis le troisième test est faux, donc son else s'exécute : « inconnu » s'affiche aussi. L'else n'appartient qu'au troisième if.
+</Verifie>
+
+## Combiner des conditions
+
+Les **opérateurs booléens** relient plusieurs conditions.
+
+| Opérateur | Se lit | Vrai quand… |
+|---|---|---|
+| `&&` | ET | les **deux** sont vraies |
+| `\|\|` | OU | **au moins une** est vraie |
+| `!` | NON | la condition est fausse |
+
+| A | B | `A && B` | `A \|\| B` | `!A` |
+|---|---|---|---|---|
+| faux | faux | faux | faux | vrai |
+| faux | vrai | faux | **vrai** | vrai |
+| vrai | faux | faux | **vrai** | faux |
+| vrai | vrai | **vrai** | **vrai** | faux |
+
+Image : `&&`, ce sont deux portes **à la suite** (il faut passer les deux). `||`, ce sont deux portes **côte à côte** (une suffit).
+
+```cpp
+if (note >= 0 && note <= 20)            // la note est dans l'intervalle
+if (reponse == 'o' || reponse == 'O')   // minuscule ou majuscule
+if (!(note >= 0 && note <= 20))         // la note est hors de l'intervalle
+if (note < 0 || note > 20)              // la même chose, plus lisible
+```
+
+### Trois erreurs classiques
+
+1. `if (0 <= note <= 20)` **compile** mais ne marche pas : `0 <= note` vaut 0 ou 1, et 0 ou 1 est toujours `<= 20`. Il faut deux comparaisons reliées par `&&`.
+2. `if (c == 'o' || 'O')` est **toujours vrai** : `'O'` tout seul est un nombre non nul. Il faut répéter `c ==`.
+3. « Pas entre 0 et 20 » s'écrit avec `||`, pas `&&` : aucune note n'est à la fois sous 0 **et** au-dessus de 20.
+
+L'évaluation est **paresseuse** : dans `a && b`, si `a` est faux, `b` n'est pas calculé. C'est utile pour se protéger : `if (n != 0 && total / n > 10)` ne divise jamais par zéro. Priorités : `!`, puis les comparaisons, puis `&&`, puis `||`. En cas de doute, mets des parenthèses.
+
+<Cpp
+  titre="pin.cpp"
+  clavier={['2580', '2']}
+  aide="Essaie un mauvais code, puis 3 essais."
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    const int CODE_PIN = 2580;
+    int saisie = 0;
+    int essais = 0;
+    cout << "Code : ";
+    cin >> saisie;
+    cout << "Essais deja faits : ";
+    cin >> essais;
+    if (saisie == CODE_PIN && essais < 3)
+    {
+        cout << "Carte acceptee" << endl;
+    }
+    else
+    {
+        cout << "Carte refusee" << endl;
+    }
+    return 0;
+}`}
+/>
+
+<Verifie question="Le magasin ouvre de 9 h à 12 h et de 14 h à 19 h. Écris la condition « ouvert » avec une variable int heure (12 h et 19 h : fermé).">
+`(heure >= 9 && heure < 12) || (heure >= 14 && heure < 19)`
+</Verifie>
+
+<Verifie question="Simplifie !(x > 5) puis !(a == b).">
+`x <= 5` (attention, pas `<`) et `a != b`.
+</Verifie>
+
+## Les if imbriqués
+
+Un `if` peut contenir un autre `if` : on dit qu'ils sont **imbriqués**, comme des poupées russes. Le test intérieur n'est fait que si le test extérieur était vrai.
+
+<Cpp
+  titre="parking.cpp"
+  clavier={['o', '1.8']}
+  aide="Essaie n, puis o et 2.1."
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    char badge = ' ';
+    float hauteur = 0;
+    cout << "Badge (o/n) : ";
+    cin >> badge;
+    if (badge == 'o')
+    {
+        cout << "Hauteur du vehicule (m) : ";
+        cin >> hauteur;
+        if (hauteur <= 1.9)
+        {
+            cout << "Barriere ouverte" << endl;
+        }
+        else
+        {
+            cout << "Vehicule trop haut" << endl;
+        }
+    }
+    else
+    {
+        cout << "Badge obligatoire" << endl;
+    }
+    return 0;
+}`}
+/>
+
+Ici, la hauteur n'est demandée **que** si le badge est présent. Avec un simple `&&`, il aurait fallu poser les deux questions à tout le monde, et on n'aurait pas pu donner un message différent à chaque refus.
+
+Une chaîne `else if` est en fait un `if` imbriqué dans un `else`, écrit de façon aplatie. Ces deux écritures sont **identiques** :
+
+```cpp
+if (a > 0)                      if (a > 0)
+{                               {
+    cout << "positif";              cout << "positif";
+}                               }
+else                            else if (a < 0)
+{                               {
+    if (a < 0)                      cout << "negatif";
+    {                           }
+        cout << "negatif";
+    }
+}
+```
+
+Attention : un `else` se rattache toujours au `if` **le plus proche** qui n'a pas encore le sien. Les accolades évitent toute ambiguïté. Aligne verticalement chaque `}` avec son `{` : tu vois tout de suite ce qui manque.
+
+<Verifie question="Dans parking.cpp, que se passe-t-il si on tape « n » ? La question sur la hauteur est-elle posée ?">
+Non. Le test extérieur est faux, donc tout son bloc est sauté : seul « Badge obligatoire » s'affiche.
+</Verifie>
+
+## L'instruction switch
+
+Quand on compare **une seule variable** à une **liste de valeurs précises** (un menu, une touche), `switch` est plus clair qu'une longue suite de `else if`.
+
+<Cpp
+  titre="distributeur.cpp"
+  clavier={['2']}
+  aide="Essaie 1, 2, 3 puis 7."
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    char touche = ' ';
+    cout << "1 : Eau" << endl;
+    cout << "2 : Jus" << endl;
+    cout << "3 : Cafe" << endl;
+    cout << "Votre choix : ";
+    cin >> touche;
+    switch (touche)
+    {
+        case '1':
+            cout << "Eau, 0.50 euro" << endl;
+            break;
+        case '2':
+            cout << "Jus, 1.20 euro" << endl;
+            break;
+        case '3':
+            cout << "Cafe, 0.80 euro" << endl;
+            break;
+        default:
+            cout << "Touche inconnue" << endl;
+    }
+    cout << "Au revoir" << endl;
+    return 0;
+}`}
+/>
+
+Comment ça marche, pas à pas :
+
+1. L'ordinateur calcule la valeur entre parenthèses.
+2. Il **saute directement** au `case` qui a exactement cette valeur.
+3. Il exécute toutes les lignes à partir de là, jusqu'à un **`break`**.
+4. `break` fait **sortir** du switch.
+5. Si aucun `case` ne convient, il va à **`default`** (l'équivalent du `else`), s'il existe.
+
+Image : un **ascenseur**. La valeur est le bouton ; `case` est l'étage où la porte s'ouvre ; `break` est la sortie. Sans sortie, tu continues à traverser les étages suivants.
+
+### Oublier break
+
+Sans `break`, l'exécution **continue dans le case du dessous**, sans regarder sa valeur.
+
+<Deroule
+  mode="switch"
+  variable="touche"
+  type="char"
+  valeurs={["'1'", "'2'", "'3'", "'9'"]}
+  cas={[{ v: "'1'", fait: 'Eau' }, { v: "'2'", fait: 'Jus', suite: true }, { v: "'3'", fait: 'Cafe' }]}
+  defaut="Touche inconnue"
+  titre="Le break oublié après case '2'"
+  legende="Avec '2', on sert un jus… puis un café."
+/>
+
+Parfois, c'est voulu : plusieurs `case` collés partagent le même traitement.
+
+```cpp
+switch (reponse)
+{
+    case 'o':
+    case 'O':
+        cout << "Oui" << endl;
+        break;
+    case 'n':
+    case 'N':
+        cout << "Non" << endl;
+        break;
+    default:
+        cout << "Repondre o ou n" << endl;
+}
+```
+
+### Les règles du switch
+
+- La valeur testée est **entière** : `int`, `char`, `short`, `bool`. **Pas** de `float`, **pas** de `string`.
+- Après `case` : une **constante** (`1`, `'a'`, une `const int`), jamais une variable, jamais une condition comme `x > 5`.
+- Chaque valeur n'apparaît qu'une fois. Deux-points `:` après chaque `case` et après `default`.
+- Pour créer une variable **dans** un case, entoure ce case d'accolades, ou crée-la avant le switch (plus simple).
+
+### case 1 ou case '1'
+
+Si la variable est un `char` (ce que l'on a tapé), les case sont `'1'`, `'2'`… **avec apostrophes**. Si c'est un `int`, ce sont `1`, `2`… Le caractère `'1'` vaut 49 : `case 1` ne le reconnaîtra jamais. Et `'10'` n'existe pas : un `char` ne contient qu'**un** caractère.
+
+<Retenir>
+`switch (valeur) { case c1: … break; case c2: … break; default: … }` Valeur entière ou caractère, égalité seulement, un `break` par case.
+</Retenir>
+
+<Verifie question="Dans distributeur.cpp, on remplace case '2': par case 2:. Que se passe-t-il quand on tape 2 ?">
+« Touche inconnue ». La variable contient le caractère `'2'`, qui vaut 50 : aucun case ne correspond.
+</Verifie>
+
+## if ou switch
+
+| Situation | Choix |
+|---|---|
+| intervalle (`note < 10`, `debit >= 100`) | `if` / `else if` |
+| plusieurs variables, `&&`, `\|\|` | `if` |
+| nombres réels, textes (`string`) | `if` |
+| une variable entière ou char, comparée à des valeurs précises | `switch` |
+| menu à 4 choix ou plus | `switch` |
+
+Tout `switch` peut s'écrire avec des `else if`. L'inverse est faux.
+
+### Dérouler à la main
+
+Au contrôle, on te donnera un code à **lire**. Ne devine pas : fais un **tableau**, une ligne par instruction exécutée.
+
+| Ligne | x | y | Condition | Écran |
+|---|---|---|---|---|
+| `int x = 7, y = 2;` | 7 | 2 | | |
+| `if (x % y == 1)` | 7 | 2 | 7 % 2 = 1, vrai | |
+| `x = x + y;` | 9 | 2 | | |
+| `if (x > 9)` | 9 | 2 | faux | |
+| `cout << x;` | 9 | 2 | | 9 |
+
+C'est exactement ce que montre le bouton « Pas à pas ». Entraîne-toi à remplir le tableau **avant** d'appuyer.
+
+<Cpp
+  titre="derouler.cpp"
+  aide="Prévois l'affichage sur papier, puis vérifie."
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int a = 4;
+    int b = 9;
+    if (a > b || b % a == 1)
+    {
+        a = a + b;
+        cout << "A";
+    }
+    if (a > 10 && b > 10)
+    {
+        cout << "B";
+    }
+    else if (a > 10)
+    {
+        cout << "C";
+        b = 0;
+    }
+    else
+    {
+        cout << "D";
+    }
+    switch (b)
+    {
+        case 0:
+            cout << "E";
+        case 9:
+            cout << "F";
+            break;
+        default:
+            cout << "G";
+    }
+    cout << a << endl;
+    return 0;
+}`}
+/>
+
+<Verifie question="Qu'affiche derouler.cpp ?">
+`ACEF13`. 9 % 4 vaut 1 : le premier if est vrai, A, et a devient 13. b vaut 9, donc B est faux ; a > 10 est vrai : C, et b devient 0. Le switch va à case 0 (E) et, sans break, continue dans case 9 (F). Enfin 13.
+</Verifie>
+
+### Tester un programme qui choisit
+
+Un programme avec des choix n'est testé que si **chaque branche** a été exécutée au moins une fois. Prépare une valeur par branche, plus les **valeurs limites**, plus une valeur **fausse** (une touche qui n'existe pas). Note dans le compte rendu : la valeur tapée, le résultat attendu, le résultat obtenu.
+
+</Complet>
+
+<Resume>
+
+Fiche de révision : conditions, `if`, `else`, `switch`.
+
+## Comparer
+
+| Opérateur | Sens | | Opérateur | Sens |
+|---|---|---|---|---|
+| `<` | strictement inférieur | | `>=` | supérieur ou égal |
+| `<=` | inférieur ou égal | | `==` | égal |
+| `>` | strictement supérieur | | `!=` | différent |
+
+Résultat : un `bool`, vrai (1) ou faux (0). Tout nombre non nul compte comme vrai. « Moins de 10 » : `x < 10`. « Au moins 10 » : `x >= 10`.
+
+## Combiner
+
+| Opérateur | Vrai quand | Exemple |
+|---|---|---|
+| `&&` (ET) | les deux sont vraies | `note >= 0 && note <= 20` |
+| `\|\|` (OU) | au moins une est vraie | `c == 'o' \|\| c == 'O'` |
+| `!` (NON) | la condition est fausse | `!(x > 5)` équivaut à `x <= 5` |
+
+Priorités : `!`, comparaisons, `&&`, `||`. Dans `a && b`, si a est faux, b n'est pas évalué.
+
+## if, else if, else
+
+```cpp
+if (note >= 16)
+{
+    cout << "Tres bien";
+}
+else if (note >= 10)        // ici, note < 16 est déjà certain
+{
+    cout << "Recu";
+}
+else                        // pas de condition
+{
+    cout << "Refuse";
+}
+```
+
+- Tests dans l'ordre, arrêt au **premier vrai**. Un seul bloc exécuté.
+- `if` séparés : **tous** les tests sont faits ; un `else` final ne répond qu'au **dernier** if.
+- `if` imbriqué : le test intérieur n'est fait que si l'extérieur est vrai. Un `else` va avec le `if` le plus proche.
+- Sans accolades, seule **une** instruction dépend du if.
+- `return -1;` quitte `main` aussitôt (code d'erreur).
+
+## switch
+
+```cpp
+switch (touche)             // char ou int, jamais float ni string
+{
+    case '1':               // constante, avec deux-points
+        cout << "Un";
+        break;              // sortir
+    case 'q':
+    case 'Q':               // deux case pour un même traitement
+        cout << "Quitter";
+        break;
+    default:                // aucun case ne convient
+        cout << "Inconnu";
+}
+```
+
+- Sans `break`, on continue dans le case **suivant**.
+- Variable `char` : `case '1'`. Variable `int` : `case 1`.
+- Égalité uniquement : pas de `case x > 5`.
+
+## if ou switch
+
+Intervalles, réels, textes, plusieurs variables : **if**. Une variable entière ou char avec des valeurs précises (menu) : **switch**.
+
+## Les pièges
+
+1. `if (x = 5)` : affectation, toujours vrai. Écrire `==`.
+2. `if (x > 5);` : le `;` vide le if.
+3. `0 <= x <= 20` : ne marche pas, écrire `x >= 0 && x <= 20`.
+4. `c == 'o' || 'O'` : toujours vrai, répéter `c ==`.
+5. `c == "o"` : un char se compare avec des **apostrophes**.
+6. `break` oublié, `case 1` au lieu de `case '1'`.
+7. Tests dans le mauvais ordre : le plus large en premier cache les autres.
+8. Valeur limite : tester juste avant, pile, juste après.
+
+## Dérouler un code
+
+Tableau avec une colonne par variable, une colonne « condition » et une colonne « écran ». Une ligne par instruction exécutée. Ne jamais sauter d'étape.
+
+## À savoir écrire de tête
+
+- Un `if / else` avec accolades, un `else if` à trois cas.
+- Une condition d'intervalle et sa contraire.
+- « Entre 9 et 12, ou entre 14 et 19 ».
+- Pair ou impair : `n % 2 == 0`.
+- Un `switch` complet sur un `char`, avec `break` et `default`.
+- Transformer un `switch` en `else if`.
+- Refuser une valeur invalide avec un message et `return -1;`.
+
+</Resume>

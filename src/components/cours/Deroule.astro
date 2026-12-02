@@ -1,0 +1,171 @@
+---
+/**
+ * Organigramme animé : on choisit une valeur, le chemin suivi s'allume.
+ *  mode 'si'     : <Deroule mode="si" variable="age" type="int" valeurs={['8','30']} tests={[{ cond: 'age < 12', alors: 'tarif enfant' }]} sinon="plein tarif" />
+ *  mode 'switch' : <Deroule mode="switch" variable="choix" type="char" valeurs={["'1'"]} cas={[{ v: "'1'", fait: 'Solde', suite: true }]} defaut="Choix inconnu" />   (suite = pas de break)
+ *  mode 'while' | 'dowhile' : init="int n = ?;" cond="n > 0" corps={['cout << n;', 'n--;']} valeurs={['3','0']}   (? = la valeur choisie)
+ *  mode 'for'   : boucle="int i = 1; i <= ?; i++" corps={['cout << i;']}
+ * Tous les chemins sont calculés à la compilation du site avec src/lib/cpp.ts.
+ */
+import { Workflow, StepForward, Play } from '@lucide/astro';
+import { executer } from '../../lib/cpp';
+interface Props {
+  mode: 'si' | 'switch' | 'while' | 'dowhile' | 'for'; valeurs: string[]; titre?: string; legende?: string;
+  variable?: string; type?: string; tests?: { cond: string; alors: string }[]; sinon?: string;
+  cas?: { v: string; fait: string; suite?: boolean }[]; defaut?: string;
+  init?: string; cond?: string; corps?: string[]; boucle?: string;
+}
+const { mode, valeurs, titre, legende, variable = 'x', type = 'int', tests = [], sinon, cas = [], defaut, init = '', cond = '', corps = [], boucle = '' } = Astro.props;
+type F = { n: string; note: string; vars?: string; out?: string };
+const T = '#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n';
+const vrai = (v: string, c: string) => {
+  const r = executer(`${T}${type} ${variable} = ${v};\nbool r = ${c};\ncout << r;\n}`);
+  if (r.code === null) throw new Error(`Deroule : ${c} : ${r.messages[0]?.texte}`);
+  return r.texte === '1';
+};
+function chemin(v: string): F[] {
+  const f: F[] = [];
+  if (mode === 'si') {
+    for (let i = 0; i < tests.length; i++) {
+      const ok = vrai(v, tests[i].cond);
+      f.push({ n: `t${i}`, note: `${tests[i].cond} avec ${variable} = ${v} : ${ok ? 'vrai' : 'faux'}` });
+      f.push({ n: `${ok ? 'o' : 'f'}${i}`, note: ok ? 'on entre dans ce bloc, les tests suivants sont sautés' : 'on passe au test suivant' });
+      if (ok) { f.push({ n: `a${i}`, note: `exécuté : ${tests[i].alors}` }, { n: 'fin', note: 'on continue après toute la structure' }); return f; }
+    }
+    if (sinon) f.push({ n: 'a-', note: `aucun test vrai : exécuté : ${sinon}` });
+    f.push({ n: 'fin', note: sinon ? 'on continue après toute la structure' : 'aucun test vrai et pas de else : rien n’est exécuté' });
+    return f;
+  }
+  if (mode === 'switch') {
+    let i = cas.findIndex((c) => vrai(v, `${variable} == ${c.v}`));
+    f.push({ n: 'sw', note: `${variable} vaut ${v} : ${i >= 0 ? `on saute directement à case ${cas[i].v}` : defaut ? 'aucun case ne correspond, on va à default' : 'aucun case ne correspond, on sort'}` });
+    let dansDefaut = i < 0 && !!defaut;
+    for (; i >= 0 && i < cas.length; i++) {
+      f.push({ n: `a${i}`, note: `exécuté : ${cas[i].fait}` });
+      if (!cas[i].suite) { f.push({ n: `b${i}`, note: 'break : on sort du switch' }, { n: 'fin', note: 'suite du programme' }); return f; }
+      f.push({ n: `b${i}`, note: 'pas de break : on continue dans le case du dessous !' });
+      if (i === cas.length - 1) dansDefaut = !!defaut;
+    }
+    if (dansDefaut) f.push({ n: 'a-', note: `exécuté : ${defaut}` });
+    f.push({ n: 'fin', note: 'suite du programme' });
+    return f;
+  }
+  const b = corps.map((c) => `  ${c}`).join('\n');
+  const prog = mode === 'for' ? `for (${boucle.replace('?', v)}) {\n${b}\n}` : mode === 'while' ? `while (${cond}) {\n${b}\n}` : `do {\n${b}\n} while (${cond});`;
+  const l0 = 5 + (mode === 'for' && !init ? 0 : 1); // ligne du for / while / do
+  const r = executer(`${T}${mode === 'for' && !init ? '' : init.replace('?', v) + '\n'}${prog}\nreturn 0;\n}`, [], { trace: true });
+  if (r.code === null) throw new Error(`Deroule : ${r.messages[0]?.texte}`);
+  for (let i = 0; i < r.pas.length - 2; i++) {
+    const p = r.pas[i], s = r.pas[i + 1];
+    const note = p.note ?? '';
+    const n = p.ligne < l0 ? 'init' : mode === 'for' && p.ligne === l0 ? (/^création|reçoit/.test(note) ? 'init' : /^fin du tour/.test(note) ? 'pas' : 'test')
+      : p.ligne === l0 || (mode === 'dowhile' && p.ligne === l0 + corps.length + 1) ? 'test' : `c${p.ligne - l0 - 1}`;
+    const vus = new Map(s.cadres.flatMap((c) => c.vars).map((x) => [x.n, x.v]));
+    f.push({ n, note, vars: [...vus].map(([a, x]) => `${a} = ${x}`).join('   '), out: r.texte.slice(0, s.sortie) });
+  }
+  f.push({ n: 'fin', note: 'la boucle est finie, on continue après', vars: f[f.length - 1]?.vars, out: r.texte });
+  return f;
+}
+const donnees = valeurs.map(chemin);
+const boucles = ['while', 'dowhile', 'for'].includes(mode);
+const partie = boucle.split(';').map((x) => x.trim());
+const titres = { si: 'Quel chemin ?', switch: 'Quel case ?', while: 'while : tester, puis faire', dowhile: 'do … while : faire, puis tester', for: 'for : compter les tours' };
+const choix = variable !== 'x' || mode === 'si' || mode === 'switch' ? `${variable} =` : '';
+---
+
+<figure class="gr der" data-der={JSON.stringify(donnees)} data-cumul={boucles ? undefined : ''}>
+  <figcaption class="live-bar"><span class="live-title"><Workflow size={14} stroke-width={2} />{titre ?? titres[mode]}</span></figcaption>
+  <div class="der-corps">
+    <div class="mem-choix" role="group" aria-label="Valeur de départ"><span class="der-var mono">{choix}</span>{valeurs.map((v, i) => <button type="button" class="mono" data-v={i} aria-pressed="false">{v}</button>)}</div>
+
+    {mode === 'si' && (
+      <ol class="der-liste">
+        {tests.map((t, i) => (
+          <li class="der-rang"><span class="der-test mono" data-n={`t${i}`}><small>{i ? 'else if' : 'if'}</small>{t.cond}</span><span class="der-fl" data-n={`o${i}`}>vrai →</span><span class="der-act" data-n={`a${i}`}>{t.alors}</span><span class="der-bas" data-n={`f${i}`}>faux ↓</span></li>
+        ))}
+        {sinon && <li class="der-rang"><span class="der-test mono"><small>else</small>tous les autres cas</span><span class="der-fl">→</span><span class="der-act" data-n="a-">{sinon}</span></li>}
+      </ol>
+    )}
+    {mode === 'switch' && (
+      <ol class="der-liste">
+        <li class="der-rang seul"><span class="der-test mono" data-n="sw"><small>switch</small>{variable}</span></li>
+        {cas.map((c, i) => <li class="der-rang sw"><span class="der-test mono">case {c.v} :</span><span class="der-act" data-n={`a${i}`}>{c.fait}</span><span class:list={['der-brk mono', { trou: c.suite }]} data-n={`b${i}`}>{c.suite ? 'pas de break ↓' : 'break;'}</span></li>)}
+        {defaut && <li class="der-rang sw"><span class="der-test mono">default :</span><span class="der-act" data-n="a-">{defaut}</span></li>}
+      </ol>
+    )}
+    {boucles && (
+      <ol class="der-liste">
+        {(init || mode === 'for') && <li class="der-rang seul"><span class="der-act mono" data-n="init">{mode === 'for' ? partie[0] : init.replace(/\s*=\s*\?/, ' = …')}</span></li>}
+        {mode !== 'dowhile' && <li class="der-rang seul"><span class="der-test mono" data-n="test"><small>{mode}</small>{(mode === 'for' ? partie[1] : cond).replace('?', '…')}</span></li>}
+        <li class="der-boucle"><small>{mode === 'dowhile' ? 'do : le bloc, fait au moins une fois' : 'si vrai : le bloc'}</small>{corps.map((c, i) => <span class="der-act mono" data-n={`c${i}`}>{c}</span>)}{mode === 'for' && <span class="der-act mono" data-n="pas">{partie[2]}</span>}<em>{mode === 'dowhile' ? 'puis on teste ↓' : 'puis retour au test ↑'}</em></li>
+        {mode === 'dowhile' && <li class="der-rang seul"><span class="der-test mono" data-n="test"><small>while</small>{cond.replace('?', '…')}</span></li>}
+      </ol>
+    )}
+    <p class="der-fin" data-n="fin">suite du programme</p>
+    {boucles && <dl class="der-etat mono"><dt>Mémoire</dt><dd data-vars>—</dd><dt>Écran</dt><dd data-out>—</dd></dl>}
+    <p class="der-note" data-note aria-live="polite">Choisis une valeur.</p>
+    <div class="der-btns"><button type="button" class="btn btn-ink btn-sm" data-suite disabled><span>Étape suivante</span><StepForward size={15} stroke-width={2} /></button><button type="button" class="btn btn-ghost btn-sm" data-auto disabled><Play size={14} stroke-width={2} /><span>Tout dérouler</span></button></div>
+  </div>
+  {legende && <p class="gr-cap">{legende}</p>}
+</figure>
+
+<script>
+  type F = { n: string; note: string; vars?: string; out?: string };
+  function initDer(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const D: F[][] = JSON.parse(root.dataset.der!);
+    const cumul = 'cumul' in root.dataset;
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const suite = $<HTMLButtonElement>('[data-suite]'), auto = $<HTMLButtonElement>('[data-auto]');
+    let c = -1, k = -1, minuteur = 0;
+    function rendre() {
+      const chemin = D[c], f = chemin[k];
+      root.querySelectorAll<HTMLElement>('[data-n]').forEach((e) => {
+        e.classList.toggle('ici', e.dataset.n === f?.n);
+        e.classList.toggle('passe', cumul && chemin.slice(0, k + 1).some((x) => x.n === e.dataset.n));
+      });
+      $('[data-note]').textContent = f ? f.note : 'Avance étape par étape.';
+      if (f && root.querySelector('[data-vars]')) { $('[data-vars]').textContent = f.vars || '—'; $('[data-out]').textContent = f.out || '—'; }
+      const fin = k >= chemin.length - 1;
+      suite.disabled = fin; auto.disabled = false;
+      if (fin) arreter();
+    }
+    const arreter = () => { clearInterval(minuteur); minuteur = 0; };
+    root.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      arreter(); c = Number(b.dataset.v); k = 0; rendre();
+    }));
+    suite.addEventListener('click', () => { arreter(); k++; rendre(); });
+    auto.addEventListener('click', () => {
+      arreter();
+      if (k >= D[c].length - 1) { k = 0; rendre(); }
+      minuteur = window.setInterval(() => { if (!root.isConnected) return arreter(); if (k < D[c].length - 1) { k++; rendre(); } }, 850);
+    });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-der]').forEach(initDer));
+</script>
+
+<style is:global>
+  .der-corps { padding: 14px; display: grid; gap: 12px; }
+  .der .mem-choix { align-items: center; } .der-var { font-size: 13px; color: var(--muted); }
+  .prose ol.der-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .prose .der-liste li { margin: 0; }
+  .der-rang { display: grid; grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1fr); gap: 4px 8px; align-items: center; }
+  .der-rang.sw { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, .9fr); } .der-rang.seul { grid-template-columns: minmax(0, 1fr); }
+  .der-test, .der-act, .der-brk, .der-fin { padding: 8px 10px; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; min-width: 0; box-shadow: inset 0 0 0 1px var(--line-2); transition: background-color .2s, box-shadow .2s, color .2s; }
+  .der-test { border-radius: 18px; background: var(--blue-a3); text-align: center; } .der-test small, .der-boucle small { display: block; font: 11px var(--mono); color: var(--muted); }
+  .der-act { border-radius: 9px; background: var(--tile-2); } .der-brk { border-radius: 9px; text-align: center; } .der-brk.trou { color: var(--danger); }
+  .der-fl, .der-bas { font: 11.5px var(--mono); color: var(--muted); padding: 2px 4px; border-radius: 6px; } .der-bas { grid-column: 1; justify-self: center; }
+  .der-boucle { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; box-shadow: inset 0 0 0 1.5px var(--line-2); } .der-boucle em { font: normal 11.5px var(--mono); color: var(--muted); }
+  .prose .der-fin { margin: 0; border-radius: 9px; text-align: center; color: var(--muted); }
+  .der .passe { box-shadow: inset 0 0 0 2px var(--grass-9); } .der .der-fl.passe, .der .der-bas.passe { box-shadow: none; background: var(--grass-a3); color: var(--grass-11); }
+  .der .ici { background: var(--grass-a4); box-shadow: inset 0 0 0 2px var(--grass-9); color: var(--fg); }
+  .der-etat { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font-size: 13px; } .der-etat dt { font-family: var(--font); font-size: 12px; color: var(--muted); } .der-etat dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .prose .der-note { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--s3, var(--tile-2)); font-size: 14px; line-height: 1.45; min-height: 37px; overflow-wrap: anywhere; }
+  .der-btns { display: flex; flex-wrap: wrap; gap: 8px; } .der-btns .btn:disabled { opacity: .4; cursor: default; }
+  @media (max-width: 480px) { .der-test, .der-act, .der-brk { padding: 7px 8px; font-size: 12.5px; } .der-rang { gap: 4px 5px; } }
+  @media (pointer: coarse) { .der-btns .btn { height: 44px; } }
+  @media (prefers-reduced-motion: reduce) { .der-test, .der-act, .der-brk, .der-fin { transition: none; } }
+  @media print { .der .mem-choix, .der-btns, .prose .der-note, .der-etat { display: none; } .der { break-inside: avoid; } }
+</style>

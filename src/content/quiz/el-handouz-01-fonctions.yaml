@@ -1,0 +1,314 @@
+cours: el-handouz-01-fonctions
+maths: true
+themes:
+  notions: { titre: 'Comprendre une fonction', ancre: 'comprendre-une-fonction' }
+  ref: { titre: 'Fonctions de référence', ancre: 'les-fonctions-de-référence' }
+  lnexp: { titre: 'Logarithme et exponentielle', ancre: 'logarithme-et-exponentielle' }
+  signe: { titre: 'Signe d''une expression', ancre: 'signe-dune-expression' }
+  derivee: { titre: 'Dérivées', ancre: 'dériver-une-fonction' }
+  variations: { titre: 'Variations', ancre: 'sens-de-variation' }
+  limites: { titre: 'Limites', ancre: 'limites' }
+  asymptotes: { titre: 'Asymptotes', ancre: 'asymptotes' }
+  equations: { titre: 'Étude complète et équations', ancre: 'résoudre-une-équation' }
+quiz:
+  - id: q1
+    type: qcm
+    theme: notions
+    question: 'Si $f(3)=7$, alors…'
+    choix: ['$7$ est l''image de $3$', '$3$ est l''image de $7$', '$7$ est un antécédent de $3$', '$f(7)=3$']
+    reponse: 0
+    explication: 'On part de $3$ et on obtient $7$ : $7$ est l''image de $3$, et $3$ est un antécédent de $7$.'
+  - id: q2
+    type: qcm
+    theme: notions
+    question: 'Pour que $\ln(u)$ existe, il faut…'
+    choix: ['$u\geq 0$', '$u\neq 0$', '$u>0$', '$u\geq 1$']
+    reponse: 2
+    explication: 'Le logarithme n''est défini que pour un nombre strictement positif : $u>0$.'
+  - id: q3
+    type: qcm
+    theme: notions
+    question: 'Une fonction paire a une courbe symétrique par rapport à…'
+    choix: ['l''origine', 'l''axe des abscisses', 'la droite $y=x$', 'l''axe des ordonnées']
+    reponse: 3
+    explication: 'Paire : $f(-x)=f(x)$, donc symétrie par rapport à l''axe des ordonnées. Impaire : symétrie par rapport à l''origine.'
+  - id: q4
+    type: qcm
+    theme: ref
+    question: 'La période de $\sin(\omega t)$ est…'
+    choix: ['$2\pi\omega$', '$\dfrac{2\pi}{\omega}$', '$\dfrac{\omega}{2\pi}$', '$\omega$']
+    reponse: 1
+    explication: '$T=\frac{2\pi}{\omega}$ : plus la pulsation est grande, plus la période est courte.'
+  - id: q5
+    type: qcm
+    theme: ref
+    question: 'Dans $f(x)=ax+b$, le nombre $a$ est…'
+    choix: ['l''ordonnée à l''origine', 'la racine', 'le coefficient directeur (la pente)', 'le maximum']
+    reponse: 2
+    explication: '$a$ donne la pente de la droite, $b$ l''endroit où elle coupe l''axe vertical.'
+  - id: q6
+    type: qcm
+    theme: lnexp
+    question: 'Quelle égalité est toujours vraie (pour $a>0$ et $b>0$) ?'
+    choix: ['$\ln(ab)=\ln a+\ln b$', '$\ln(a+b)=\ln a+\ln b$', '$\ln(ab)=\ln a\times\ln b$', '$\ln(a-b)=\dfrac{\ln a}{\ln b}$']
+    reponse: 0
+    explication: 'Le logarithme transforme un produit en somme. Il n''y a pas de formule pour $\ln(a+b)$.'
+  - id: q7
+    type: qcm
+    theme: lnexp
+    question: 'Que peut-on dire de $e^x$ ?'
+    choix: ['elle est négative si $x<0$', 'elle est toujours strictement positive', 'elle s''annule en $0$', 'elle n''existe que si $x>0$']
+    reponse: 1
+    explication: '$e^x>0$ pour tout réel $x$. En particulier $e^0=1$ et non $0$.'
+  - id: q8
+    type: qcm
+    theme: signe
+    question: 'Le signe de $ax^2+bx+c$ quand $\Delta>0$ est…'
+    choix: ['celui de $a$ entre les racines', 'toujours positif', 'celui de $c$ partout', 'celui de $a$ à l''extérieur des racines']
+    reponse: 3
+    explication: 'Signe de $a$ à l''extérieur des racines, signe contraire entre les racines.'
+  - id: q9
+    type: qcm
+    theme: derivee
+    question: 'Le nombre $f''(a)$ représente…'
+    choix: ['l''image de $a$', 'la pente de la tangente au point d''abscisse $a$', 'l''aire sous la courbe', 'l''ordonnée à l''origine']
+    reponse: 1
+    explication: '$f''(a)$ est le coefficient directeur de la tangente à la courbe au point d''abscisse $a$.'
+  - id: q10
+    type: qcm
+    theme: derivee
+    question: 'La dérivée du produit $uv$ est…'
+    choix: ['$u''v''$', '$u''v-uv''$', '$u''v+uv''$', '$\dfrac{u''v-uv''}{v^2}$']
+    reponse: 2
+    explication: '$(uv)''=u''v+uv''$. La formule avec $v^2$ est celle du quotient.'
+  - id: q11
+    type: qcm
+    theme: derivee
+    question: 'La dérivée de $e^{u}$ est…'
+    choix: ['$u''e^{u}$', '$e^{u''}$', '$ue^{u-1}$', '$e^{u}$']
+    reponse: 0
+    explication: 'On garde l''exponentielle et on multiplie par la dérivée de l''exposant.'
+  - id: q12
+    type: qcm
+    theme: variations
+    question: 'Si $f''$ s''annule en $a$ sans changer de signe, alors en $a$…'
+    choix: ['$f$ a un maximum', '$f$ a un minimum', '$f$ n''est pas définie', '$f$ n''a pas d''extremum']
+    reponse: 3
+    explication: 'Il faut un changement de signe. Exemple : $x^3$ en $0$.'
+  - id: q13
+    type: qcm
+    theme: limites
+    question: 'Parmi ces formes, laquelle est indéterminée ?'
+    choix: ['$+\infty+\infty$', '$0\times\infty$', '$\dfrac{1}{\infty}$', '$(+\infty)\times(-\infty)$']
+    reponse: 1
+    explication: 'Les formes indéterminées : $\infty-\infty$, $0\times\infty$, $\frac\infty\infty$ et $\frac00$.'
+  - id: q14
+    type: qcm
+    theme: limites
+    question: 'Croissances comparées : en $+\infty$, qui l''emporte ?'
+    choix: ['$\ln x$ sur $x^n$', '$x^n$ sur $e^x$', '$e^x$ sur $x^n$', '$\ln x$ sur $e^x$']
+    reponse: 2
+    explication: 'Ordre de puissance en $+\infty$ : $\ln x$, puis $x^n$, puis $e^x$.'
+  - id: q15
+    type: qcm
+    theme: asymptotes
+    question: 'Si $\lim_{x\to+\infty}f(x)=4$, la courbe admet…'
+    choix: ['une asymptote horizontale $y=4$', 'une asymptote verticale $x=4$', 'une tangente $y=4$', 'un maximum égal à $4$']
+    reponse: 0
+    explication: 'Une limite finie à l''infini donne une asymptote horizontale.'
+  - id: q16
+    type: qcm
+    theme: equations
+    question: 'Pour affirmer que $f(x)=k$ a une unique solution sur un intervalle, il faut…'
+    choix: ['$f$ positive', '$f$ dérivable seulement', '$f(k)=0$', '$f$ continue, strictement monotone, et $k$ entre les valeurs aux bornes']
+    reponse: 3
+    explication: 'Les trois conditions doivent être écrites : continue, strictement monotone, $k$ compris entre les valeurs (ou limites) aux bornes.'
+test:
+  - id: t1
+    type: qcm
+    theme: variations
+    question: 'Quelle phrase décrit la courbe correspondant à ce tableau ?'
+    tableau: { x: ['-\infty', '1', '+\infty'], lignes: [{ nom: 'f(x)', var: ['b:0', 'h:+\infty||b:-\infty', 'h:3'] }] }
+    choix: ['Asymptotes : $y=1$ et $x=3$', 'Une seule asymptote : $x=1$', 'Asymptotes : $x=1$, $y=0$ à gauche et $y=3$ à droite', 'Asymptotes : $x=1$, $y=3$ à gauche et $y=0$ à droite']
+    reponse: 2
+    explication: 'Double barre en $1$ avec des limites infinies : $x=1$. En $-\infty$ la limite est $0$, en $+\infty$ c''est $3$.'
+  - id: t2
+    type: saisie
+    theme: notions
+    question: 'Sur cette courbe, quelle est l''image de $2$ ?'
+    graphe: { x: [-3, 4], y: [-4, 6], f: [{ e: 'x^2-2x-1' }], pts: [{ x: 2, y: -1 }] }
+    reponses: ['-1']
+    expr: '-1'
+    solution: '$f(2)=-1$'
+    explication: 'On part de $x=2$, on rejoint la courbe (point noir), puis on lit l''ordonnée : $-1$.'
+  - id: t3
+    type: qcm
+    theme: notions
+    question: 'Ensemble de définition de $f(x)=\dfrac{\sqrt{x+1}}{x-4}$ ?'
+    choix: ['$[-1\,;4[\,\cup\,]4\,;+\infty[$', '$]-1\,;+\infty[$', '$\mathbb R\setminus\{4\}$', '$[-1\,;+\infty[$']
+    reponse: 0
+    explication: 'Racine : $x+1\geq0$, donc $x\geq-1$ (compris). Dénominateur : $x\neq4$.'
+  - id: t4
+    type: saisie
+    theme: notions
+    question: '$f$ est définie par $f(x)=x+2$ si $x<1$ et $f(x)=-3x+6$ si $x\geq1$. Combien vaut $f(1)$ ?'
+    reponses: ['3']
+    expr: '3'
+    solution: '$f(1)=-3\times1+6=3$'
+    explication: '$1$ est dans le morceau $x\geq1$ : on utilise $-3x+6$. Ici $1+2=3$ aussi : la fonction est continue en $1$.'
+  - id: t5
+    type: saisie
+    theme: ref
+    question: 'Quelle est la période du signal $u(t)=3\sin(50\pi t)$ (en secondes) ?'
+    reponses: ['1/25', '0,04', '0.04']
+    expr: '1/25'
+    solution: '$T=\frac{2\pi}{50\pi}=\frac1{25}=0{,}04$ s'
+    explication: '$T=\frac{2\pi}{\omega}$ avec $\omega=50\pi$. L''amplitude $3$ ne change pas la période.'
+  - id: t6
+    type: saisie
+    theme: lnexp
+    question: 'Simplifier $e^{3\ln 4}$.'
+    reponses: ['64']
+    expr: '64'
+    solution: '$e^{\ln(4^3)}=64$'
+    explication: 'Le $3$ rentre en puissance : $3\ln4=\ln(4^3)=\ln64$, puis $e^{\ln64}=64$ (et non $12$).'
+  - id: t7
+    type: qcm
+    theme: lnexp
+    question: '$\ln\left(\dfrac{e^5}{\sqrt e}\right)$ est égal à…'
+    choix: ['$\dfrac52$', '$10$', '$\dfrac{11}2$', '$\dfrac92$']
+    reponse: 3
+    explication: '$\ln(e^5)-\ln(e^{1/2})=5-\frac12=\frac92$.'
+  - id: t8
+    type: saisie
+    theme: lnexp
+    question: 'Résoudre $5e^{2x}-15=0$. Écrire la valeur exacte de $x$.'
+    reponses: ['ln(3)/2']
+    expr: 'ln(3)/2'
+    placeholder: 'ex. ln(7)/4'
+    solution: '$x=\frac{\ln3}2$'
+    explication: '$e^{2x}=3$, donc $2x=\ln3$ et $x=\frac{\ln3}2\approx0{,}55$.'
+  - id: t9
+    type: qcm
+    theme: signe
+    question: 'Quel est le signe de $(x-2)(5-x)$ ?'
+    choix: ['positif à l''extérieur de $[2\,;5]$', 'positif sur $]2\,;5[$, négatif à l''extérieur', 'toujours négatif', 'positif si $x>5$']
+    reponse: 1
+    explication: 'Racines $2$ et $5$. Le coefficient de $x^2$ est $-1$ : négatif à l''extérieur, positif entre les racines.'
+  - id: t10
+    type: qcm
+    theme: signe
+    question: 'Quelle ligne est la bonne pour $\dfrac{x+4}{1-x}$ (colonnes : $]-\infty;-4[$, $]-4;1[$, $]1;+\infty[$) ?'
+    choix: ['$-\quad+\quad+$', '$+\quad-\quad+$', '$-\quad+\quad-$', '$-\quad-\quad+$']
+    reponse: 2
+    explication: '$x+4$ : $-$, $+$, $+$. $1-x$ : $+$, $+$, $-$. Quotient : $-$, $+$, $-$, avec double barre en $1$.'
+  - id: t11
+    type: qcm
+    theme: signe
+    question: 'Pour quelles valeurs de $x$ a-t-on $3\ln x-6>0$ ?'
+    choix: ['$x>2$', '$x>e^2$', '$x>\ln2$', '$0<x<e^2$']
+    reponse: 1
+    explication: '$\ln x>2$, et l''exponentielle est croissante : $x>e^2\approx7{,}39$.'
+  - id: t12
+    type: saisie
+    theme: derivee
+    question: 'Dériver $f(x)=4x^3-5x^2+7$.'
+    reponses: ['12x^2-10x']
+    expr: '12x^2-10x'
+    placeholder: 'ex. 3x^2−2x+1'
+    solution: '$f''(x)=12x^2-10x$'
+    explication: 'On dérive terme à terme ; la constante $7$ disparaît.'
+  - id: t13
+    type: saisie
+    theme: derivee
+    question: 'Dériver $f(x)=(x-4)e^x$. Donner une écriture quelconque.'
+    reponses: ['(x-3)e^x']
+    expr: '(x-3)e^x'
+    solution: '$f''(x)=(x-3)e^x$'
+    explication: '$u=x-4$, $v=e^x$ : $f''=e^x+(x-4)e^x=(x-3)e^x$.'
+  - id: t14
+    type: saisie
+    theme: derivee
+    question: 'Dériver $f(x)=\dfrac{2x-1}{x+3}$.'
+    reponses: ['7/(x+3)^2']
+    expr: '7/(x+3)^2'
+    placeholder: 'ex. 5/(x+1)^2'
+    solution: '$f''(x)=\frac{7}{(x+3)^2}$'
+    explication: '$\frac{2(x+3)-(2x-1)}{(x+3)^2}=\frac{7}{(x+3)^2}$. Attention à la parenthèse : $-(2x-1)=-2x+1$.'
+  - id: t15
+    type: saisie
+    theme: derivee
+    question: 'Dériver $f(t)=\sin(3t)+e^{-2t}$.'
+    reponses: ['3cos(3t)-2e^(-2t)']
+    expr: '3cos(3t)-2e^(-2t)'
+    solution: '$f''(t)=3\cos(3t)-2e^{-2t}$'
+    explication: 'Deux composées : on multiplie par la dérivée de l''intérieur, $3$ puis $-2$.'
+  - id: t16
+    type: saisie
+    theme: derivee
+    question: 'Donner l''expression $ax+b$ de la tangente à la courbe de $f(x)=x^2-x$ au point d''abscisse $2$.'
+    reponses: ['3x-4']
+    expr: '3x-4'
+    solution: '$y=3x-4$'
+    explication: '$f(2)=2$, $f''(x)=2x-1$ donc $f''(2)=3$. $y=3(x-2)+2=3x-4$.'
+  - id: t17
+    type: qcm
+    theme: variations
+    question: 'Voici la courbe de $f''$ (la dérivée). Sur quel intervalle $f$ est-elle décroissante ?'
+    graphe: { x: [-4, 5], y: [-6, 8], f: [{ e: '(x+1)*(x-3)' }], signe: true }
+    choix: ['$]-\infty\,;1]$', '$[1\,;+\infty[$', '$[-1\,;3]$', '$]-\infty\,;-1]$']
+    reponse: 2
+    explication: '$f$ décroît là où $f''$ est négative, donc là où la courbe de $f''$ est sous l''axe : entre $-1$ et $3$.'
+  - id: t18
+    type: saisie
+    theme: variations
+    question: 'La fonction $f(x)=xe^{-2x}$ a un maximum. Pour quelle valeur de $x$ ?'
+    reponses: ['1/2', '0,5']
+    expr: '1/2'
+    solution: '$x=\frac12$'
+    explication: '$f''(x)=e^{-2x}-2xe^{-2x}=(1-2x)e^{-2x}$, du signe de $1-2x$ : positive puis négative, maximum en $\frac12$.'
+  - id: t19
+    type: qcm
+    theme: limites
+    question: '$\displaystyle\lim_{x\to+\infty}\dfrac{4x^2-x}{1-2x^2}$ vaut…'
+    choix: ['$4$', '$-2$', '$0$', '$+\infty$']
+    reponse: 1
+    explication: 'Rapport des termes de plus haut degré : $\frac{4x^2}{-2x^2}=-2$.'
+  - id: t20
+    type: qcm
+    theme: limites
+    question: '$\displaystyle\lim_{x\to-\infty}(x^2-1)e^{x}$ vaut…'
+    choix: ['$+\infty$', '$-\infty$', '$-1$', '$0$']
+    reponse: 3
+    explication: 'Forme $\infty\times0$. Par croissances comparées, $x^2e^x\to0$ et $e^x\to0$.'
+  - id: t21
+    type: qcm
+    theme: limites
+    question: '$f(x)=\dfrac{3-x}{x-5}$. Limite en $5$ par la gauche ?'
+    choix: ['$+\infty$', '$-\infty$', '$-2$', '$0$']
+    reponse: 0
+    explication: 'Numérateur $\to-2$, dénominateur $\to0^-$ : $\frac{-2}{0^-}=+\infty$.'
+  - id: t22
+    type: qcm
+    theme: asymptotes
+    question: 'Quelle est l''asymptote oblique de $f(x)=2x-1+\dfrac{\ln x}{x}$ en $+\infty$, et où est la courbe pour $x>1$ ?'
+    choix: ['$y=2x-1$, courbe au-dessus', '$y=2x-1$, courbe en dessous', '$y=2x$, courbe au-dessus', 'il n''y en a pas']
+    reponse: 0
+    explication: '$f(x)-(2x-1)=\frac{\ln x}x\to0$, et cette différence est positive pour $x>1$ : courbe au-dessus.'
+  - id: t23
+    type: qcm
+    theme: equations
+    question: 'D''après ce tableau, combien l''équation $f(x)=0$ a-t-elle de solutions ?'
+    tableau: { x: ['-\infty', '-2', '1', '+\infty'], lignes: [{ nom: 'f(x)', var: ['b:-\infty', 'h:5', 'b:2', 'h:+\infty'] }] }
+    choix: ['aucune', 'une', 'deux', 'trois']
+    reponse: 1
+    explication: 'Sur $]-\infty;-2]$, $f$ passe de $-\infty$ à $5$ : une solution. Ensuite $f$ reste supérieure ou égale à $2$ : aucune autre.'
+  - id: t24
+    type: saisie
+    theme: equations
+    question: 'Un condensateur se charge selon $u(t)=12(1-e^{-t/5})$ ($t$ en ms). À quel instant $u=6$ V ? Valeur exacte.'
+    reponses: ['5ln(2)']
+    expr: '5ln(2)'
+    placeholder: 'ex. 3ln(4)'
+    solution: '$t=5\ln2\approx3{,}47$ ms'
+    explication: '$1-e^{-t/5}=\frac12$, donc $e^{-t/5}=\frac12$, $-\frac t5=-\ln2$ et $t=5\ln2$.'

@@ -1,0 +1,42 @@
+---
+titre: "TP1 — Calculatrice console en C++"
+matiere: Informatique
+prof: salamat-info
+date: 2026-12-03
+numero: 1
+version: original
+resume: "Premier programme C++ : comprendre sa structure, le compiler avec g++, puis construire une calculatrice en mode console, version après version."
+tags: [c++, compilation, cout, cin, if]
+fichiers:
+  - nom: "Sujet du TP1 (PDF)"
+    chemin: tp/salamat-info/TP1/01-calculatrice-console.pdf
+    origine: prof
+  - nom: TP1 (zip)
+    chemin: tp/salamat-info/TP1.zip
+    origine: prof
+---
+
+**But :** écrire, compiler et lancer ses premiers programmes, puis les améliorer par petites étapes. Le TP est évalué sur les réponses aux questions.
+
+| Partie | Ce qui est demandé, en clair |
+|---|---|
+| **1. Structure** | repérer dans le programme donné l'inclusion, `main`, les instructions, la création de variable, et relier chaque étape du diagramme à une ligne |
+| **2. Compilation** | lire le schéma source, compilateur, objet, éditeur de liens, exécutable |
+| **Q1 à Q4** | créer les dossiers, **taper** le programme dans nano, compiler, vérifier le fichier créé, lancer, relever le message |
+| **Q5 (première)** | traduire le diagramme de l'addition en C++, ligne par ligne |
+| **Q5 (seconde)** | lire tout le calcul en une seule saisie, dans trois variables, puis afficher |
+| **Q6** | choisir l'opération avec `if … else`, refuser un opérateur inconnu avec un message et `return -1` |
+
+Deux questions portent le numéro Q5 : sépare-les bien dans ton rendu.
+
+<Retenir type="attention">
+L'opérateur est un `std::string` : il se compare à un texte, entre **guillemets**. Le `return -1` quitte `main` aussitôt : réfléchis à ce qui ne doit **pas** s'exécuter après une erreur. Et pense au cas d'un diviseur nul.
+</Retenir>
+
+- Compare les rôles de `-o` et `-c` : lequel est vraiment utilisé dans la commande ?
+- Recompile après **chaque** modification.
+- Le séparateur décimal est le point. `cin` sépare les valeurs sur les espaces.
+- Suis le diagramme au doigt avec un exemple avant de coder.
+- Un nom de dossier change selon les pages : garde un seul nom, sans erreur de frappe.
+
+**À relire :** tout le [chapitre 1](../../cours/salamat-info-01-premiers-programmes/), puis « if et else » et « Plusieurs cas : else if » du chapitre 2 pour la Q6.

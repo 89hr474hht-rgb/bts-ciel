@@ -1,0 +1,243 @@
+---
+/**
+ * Éditeur de petit programme C++ : on modifie, on lance, ou on avance pas à pas
+ * (ligne en cours, variables en mémoire, console). Mini-interpréteur : src/lib/cpp.ts.
+ *   <Cpp titre="age.cpp" code={`…`} clavier={['15']} />
+ * - `clavier` : lignes tapées au clavier, dans l'ordre (modifiables) ; affiché seulement si le programme lit
+ * - `aide` : petite phrase dans la barre
+ */
+import { CodeXml, Play, RotateCcw, StepBack, StepForward, Footprints, Pause, PencilLine } from '@lucide/astro';
+
+interface Props { code: string; titre?: string; clavier?: string[]; aide?: string }
+const { code: brut, titre = 'programme.cpp', clavier, aide = 'Modifie le code, puis lance-le.' } = Astro.props;
+const code = brut.replace(/^\n/, '').replace(/\s+$/, '');
+const n = code.split('\n').length;
+const lit = Boolean(clavier) || /\bcin\b|getchar|getline/.test(code);
+---
+
+<figure class="live script cpp" data-cpp data-nom={titre}>
+  <figcaption class="live-bar">
+    <span class="live-title"><CodeXml size={14} stroke-width={2} />{titre}</span>
+    <span class="live-hint">{aide}</span>
+    <button type="button" class="term-reset" data-reset title="Revenir au code de départ" aria-label="Revenir au code de départ"><RotateCcw size={14} stroke-width={2} /></button>
+  </figcaption>
+  <div class="cpp-ed" data-editeur>
+    <pre class="cpp-nums" data-nums aria-hidden="true">{Array.from({ length: n }, (_, i) => i + 1).join('\n')}</pre>
+    <textarea data-code spellcheck="false" autocapitalize="off" autocomplete="off" aria-label={`Code C++ ${titre}`} rows={n + 1} wrap="off">{code}</textarea>
+  </div>
+  <ol class="cpp-lignes" data-lignes hidden></ol>
+  <div class="script-bar" data-barre>
+    {lit && <label class="script-clavier"><span>Clavier (une réponse par ligne)</span><textarea data-clavier rows={Math.max(1, Math.min(4, clavier?.length ?? 1))} spellcheck="false" autocapitalize="off">{(clavier ?? []).join('\n')}</textarea></label>}
+    <div class="cpp-btns">
+      <button type="button" class="btn btn-ghost btn-sm" data-pas><Footprints size={14} stroke-width={2} />Pas à pas</button>
+      <button type="button" class="btn btn-ink btn-sm" data-lancer><Play size={14} stroke-width={2} />Lancer</button>
+    </div>
+  </div>
+  <div class="cpp-pas" data-pas-zone hidden>
+    <div class="cpp-nav">
+      <button type="button" class="btn btn-ghost btn-sm" data-recule aria-label="Étape précédente"><StepBack size={15} stroke-width={2} /><span>Reculer</span></button>
+      <button type="button" class="btn btn-ink btn-sm" data-avance><span>Avancer</span><StepForward size={15} stroke-width={2} /></button>
+      <button type="button" class="btn btn-ghost btn-sm" data-auto aria-pressed="false" aria-label="Lecture automatique"><Play class="i-play" size={14} stroke-width={2} /><Pause class="i-pause" size={14} stroke-width={2} /></button>
+      <button type="button" class="btn btn-ghost btn-sm cpp-quit" data-quitter><PencilLine size={14} stroke-width={2} /><span>Modifier</span></button>
+    </div>
+    <label class="gr-sl cpp-sl"><span class="mono">étape</span><input type="range" min="0" max="1" value="0" data-curseur aria-label="Étape du programme" /><output class="mono" data-compteur></output></label>
+    <p class="cpp-note" data-note aria-live="polite"></p>
+    <div class="cpp-mem" data-mem></div>
+  </div>
+  <div class="cpp-msgs" data-msgs hidden></div>
+  <pre class="script-out" data-sortie aria-live="polite" hidden></pre>
+</figure>
+
+<script>
+  type R = import('../../lib/cpp').Resultat;
+
+  function initCpp(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const code = $<HTMLTextAreaElement>('[data-code]');
+    const clavier = root.querySelector<HTMLTextAreaElement>('[data-clavier]');
+    const nums = $('[data-nums]'), lignes = $('[data-lignes]'), sortie = $('[data-sortie]'), msgs = $('[data-msgs]'), curseur = $<HTMLInputElement>('[data-curseur]');
+    const depart = [code.value, clavier?.value ?? ''];
+    let res: R | null = null, k = 0, auto = 0;
+
+    const numeroter = () => {
+      const n = code.value.split('\n').length;
+      nums.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+      code.rows = n + 1;
+    };
+    code.addEventListener('input', () => { numeroter(); msgs.hidden = true; });
+    const saisie = () => (clavier ? (clavier.value === '' ? [] : clavier.value.replace(/\n$/, '').split('\n')) : []);
+
+    async function executer(trace: boolean) {
+      const lib = await import('../../lib/cpp');
+      const r = lib.executer(code.value, saisie(), { trace });
+      msgs.replaceChildren();
+      for (const m of r.messages) {
+        const p = document.createElement('p');
+        p.className = m.g === 'avertissement' ? 'av' : 'er';
+        p.textContent = lib.phrase(m, root.dataset.nom);
+        if (m.gpp) { const s = document.createElement('span'); s.textContent = `g++ dirait : ${m.gpp}`; p.appendChild(s); }
+        msgs.appendChild(p);
+      }
+      msgs.hidden = !r.messages.length;
+      return r;
+    }
+    const ecrire = (t: string, c = '') => { const s = document.createElement('span'); s.className = c; s.textContent = t; sortie.appendChild(s); };
+    /** Console : les `max` premiers caractères (pas à pas) ou tout. */
+    function console_(r: R, max = Infinity) {
+      sortie.replaceChildren();
+      let reste = max;
+      for (const s of r.sortie) {
+        if (reste <= 0) break;
+        ecrire(s.t.slice(0, reste), s.c === 'in' ? 'cmd' : '');
+        reste -= s.t.length;
+      }
+      sortie.hidden = false;
+    }
+    const compile = (r: R) => !r.messages.some((m) => m.g === 'erreur' || m.g === 'liens');
+
+    async function lancer() {
+      quitter();
+      const r = await executer(false);
+      if (!compile(r)) { sortie.hidden = true; return; }
+      console_(r);
+      if (r.attente) ecrire((r.sortie.length ? '\n' : '') + '[le programme attend une saisie : ajoute une ligne dans « Clavier »]', 'err');
+      else if (r.code === null) ecrire('\n[programme interrompu]', 'err');
+      else if (r.code) ecrire(`\n[programme terminé, code de retour ${r.code}${r.code > 127 ? ` : c'est ${r.code - 256} sur un octet` : ''}]`, 'muted');
+      else if (!r.sortie.length) ecrire('(rien à afficher)', 'muted');
+    }
+
+    // ---- pas à pas
+    async function pasAPas() {
+      const r = await executer(true);
+      if (!compile(r)) { sortie.hidden = true; return; }
+      res = r; k = 0;
+      lignes.replaceChildren(...code.value.split('\n').map((l) => { const li = document.createElement('li'); li.textContent = l || ' '; return li; }));
+      $('[data-editeur]').hidden = true; lignes.hidden = false;
+      $('[data-pas-zone]').hidden = false; $('[data-barre]').hidden = true;
+      curseur.max = String(r.pas.length - 1);
+      montrer(0);
+    }
+    function montrer(i: number) {
+      if (!res) return;
+      k = Math.max(0, Math.min(res.pas.length - 1, i));
+      const p = res.pas[k], avant = res.pas[k - 1];
+      const fin = k === res.pas.length - 1;
+      curseur.value = String(k);
+      $('[data-compteur]').textContent = `${k + 1}/${res.pas.length}`;
+      $<HTMLButtonElement>('[data-recule]').disabled = k === 0;
+      $<HTMLButtonElement>('[data-avance]').disabled = fin;
+      [...lignes.children].forEach((li, n) => li.classList.toggle('ici', n + 1 === p.ligne));
+      const ici = lignes.querySelector<HTMLElement>('.ici');
+      if (ici) lignes.scrollTop = ici.offsetTop - lignes.clientHeight / 2;
+      $('[data-note]').textContent = `${p.ligne ? `Ligne ${p.ligne} : ` : ''}${p.note ?? 'cette ligne va s’exécuter'}`;
+      $('[data-mem]').replaceChildren(...p.cadres.map((c, n) => {
+        const bloc = document.createElement('div');
+        bloc.className = 'cpp-cadre';
+        const t = document.createElement('p');
+        t.textContent = c.fn === 'global' ? 'Variables globales' : `Mémoire de ${c.fn}`;
+        bloc.appendChild(t);
+        const d = document.createElement('div');
+        d.className = 'mem-liste';
+        c.vars.forEach((v, m) => {
+          const old = avant?.cadres[n]?.fn === c.fn ? avant.cadres[n].vars[m] : undefined;
+          const b = document.createElement('span');
+          b.className = `mem-b${v.init ? '' : ' vide'}${!old || old.n !== v.n || old.v !== v.v ? ' neuf' : ''}`;
+          b.dataset.t = v.t;
+          for (const [cl, x] of [['mem-n', v.n], ['mem-v', v.v], ['mem-t', v.t]]) { const s = document.createElement('span'); s.className = cl; s.textContent = x; b.appendChild(s); }
+          d.appendChild(b);
+        });
+        if (!c.vars.length) { d.textContent = 'aucune variable pour l’instant'; d.classList.add('rien'); }
+        bloc.appendChild(d);
+        return bloc;
+      }));
+      console_(res, p.sortie);
+      if (!sortie.textContent) ecrire('(rien d’affiché pour l’instant)', 'muted');
+      sortie.scrollTop = sortie.scrollHeight;
+      if (fin) arreter();
+    }
+    function arreter() { clearInterval(auto); auto = 0; $('[data-auto]').setAttribute('aria-pressed', 'false'); }
+    function quitter() {
+      arreter(); res = null;
+      $('[data-editeur]').hidden = false; lignes.hidden = true;
+      $('[data-pas-zone]').hidden = true; $('[data-barre]').hidden = false;
+    }
+    $('[data-pas]').addEventListener('click', pasAPas);
+    $('[data-lancer]').addEventListener('click', lancer);
+    $('[data-avance]').addEventListener('click', () => { arreter(); montrer(k + 1); });
+    $('[data-recule]').addEventListener('click', () => { arreter(); montrer(k - 1); });
+    $('[data-quitter]').addEventListener('click', quitter);
+    $('[data-auto]').addEventListener('click', () => {
+      if (auto) return arreter();
+      if (res && k >= res.pas.length - 1) montrer(0);
+      $('[data-auto]').setAttribute('aria-pressed', 'true');
+      auto = window.setInterval(() => (root.isConnected ? montrer(k + 1) : arreter()), 900);
+    });
+    curseur.addEventListener('input', () => { arreter(); montrer(Number(curseur.value)); });
+    code.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); lancer(); }
+    });
+    $('[data-reset]').addEventListener('click', () => {
+      quitter();
+      code.value = depart[0];
+      if (clavier) clavier.value = depart[1];
+      sortie.hidden = msgs.hidden = true;
+      numeroter();
+    });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-cpp]').forEach(initCpp));
+</script>
+
+<style is:global>
+  .cpp { --cpp-fs: 13px; }
+  .cpp [hidden] { display: none !important; }
+  .cpp-ed { display: grid; grid-template-columns: auto minmax(0, 1fr); background: #151513; }
+  .prose figure.cpp pre.cpp-nums { margin: 0; padding: 12px 8px 12px 12px; border-radius: 0; background: #151513; box-shadow: none; color: #77756d; font: var(--cpp-fs)/1.6 var(--mono); text-align: right; user-select: none; -webkit-user-select: none; overflow: hidden; }
+  .script.cpp textarea[data-code] { padding: 12px 14px 12px 6px; font-size: var(--cpp-fs); line-height: 1.6; resize: none; overflow-x: auto; overflow-y: hidden; tab-size: 4; border: 0; }
+  .cpp textarea[data-code]:focus-visible { outline: 2px solid var(--m9, var(--orange-9)); outline-offset: -2px; }
+  .script.cpp .script-bar textarea { min-height: 0; border: 0; }
+  .cpp-btns { display: flex; gap: 8px; margin-left: auto; }
+  .script.cpp .script-bar .btn { margin-left: 0; }
+  .prose .cpp ol.cpp-lignes { list-style: none; counter-reset: l; margin: 0; padding: 8px 0; max-height: 340px; overflow: auto; position: relative; background: #151513; color: #e9e8e3; font: var(--cpp-fs)/1.6 var(--mono); }
+  .prose .cpp .cpp-lignes li { counter-increment: l; margin: 0; padding: 0 14px 0 0; white-space: pre; width: max-content; min-width: 100%; border-left: 3px solid transparent; transition: background-color .18s; }
+  .cpp-lignes li::before { content: counter(l); display: inline-block; width: 30px; margin-right: 10px; text-align: right; color: #77756d; }
+  .cpp-lignes li.ici { background: #3d2a12; border-left-color: #f5a524; color: #fff; }
+  .cpp-pas { padding: 10px 12px 12px; display: grid; gap: 8px; border-top: 1px solid var(--line); }
+  .cpp-pas[hidden] { display: none; }
+  .cpp-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cpp-nav .btn:disabled { opacity: .4; cursor: default; }
+  .cpp-nav .cpp-quit { margin-left: auto; }
+  .cpp-nav [aria-pressed='true'] .i-play, .cpp-nav [aria-pressed='false'] .i-pause { display: none; }
+  .cpp-sl { grid-template-columns: 44px minmax(0, 1fr) 70px; }
+  .prose .cpp-note { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--s3, var(--tile-2)); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+  .cpp-mem { display: grid; gap: 10px; }
+  .prose .cpp-cadre p { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+  .cpp-msgs { border-top: 1px solid var(--line); padding: 8px 12px; display: grid; gap: 6px; }
+  .cpp-msgs[hidden] { display: none; }
+  .prose .cpp-msgs p { margin: 0; padding: 8px 12px; border-radius: 10px; font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+  .cpp-msgs .er { background: var(--danger-soft); color: var(--danger); } .cpp-msgs .av { background: var(--now-soft); color: var(--now-fg); }
+  .cpp-msgs span { display: block; margin-top: 2px; font-size: 12px; opacity: .85; }
+  /* Boîtes-mémoire (aussi utilisées par Memoire) */
+  .mem-liste { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mem-liste.rien { font-size: 13px; color: var(--muted); }
+  .mem-b { --mc: var(--blue-9); --ms: var(--blue-a3); display: inline-grid; justify-items: center; min-width: 74px; max-width: 100%; }
+  .mem-b[data-t='float'], .mem-b[data-t='double'] { --mc: var(--violet-9); --ms: var(--violet-a3); }
+  .mem-b[data-t='char'] { --mc: var(--orange-9); --ms: var(--orange-a3); } .mem-b[data-t='bool'] { --mc: var(--red-9); --ms: var(--red-a3); } .mem-b[data-t='string'] { --mc: var(--grass-9); --ms: var(--grass-a3); }
+  .mem-n { font: 600 12.5px var(--mono); }
+  .mem-v { width: 100%; padding: 7px 10px; border-radius: 8px; background: var(--ms); box-shadow: inset 0 0 0 1.5px var(--mc); text-align: center; font: 14px/1.3 var(--mono); overflow-wrap: anywhere; }
+  .mem-b.vide .mem-v { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--muted); }
+  .mem-t { font: 11px var(--mono); color: var(--muted); margin-top: 3px; }
+  @keyframes memNeuf { from { transform: scale(.86); } 60% { transform: scale(1.06); } }
+  .mem-b.neuf .mem-v { box-shadow: inset 0 0 0 2.5px var(--mc); animation: memNeuf .32s var(--ease); }
+  @media (prefers-reduced-motion: reduce) { .mem-b.neuf .mem-v { animation: none; } .cpp-lignes li { transition: none; } }
+  @media (pointer: coarse) { .cpp { --cpp-fs: 16px; } .cpp-nav .btn { min-width: 44px; height: 44px; } .cpp-btns .btn { height: 44px; } }
+  @media (max-width: 480px) { .cpp .script-bar { flex-direction: column; align-items: stretch; } .script.cpp .script-bar label { flex: none; } .cpp-btns { margin-left: 0; } .cpp-btns .btn { flex: 1; } .cpp-nav .btn { padding-inline: 10px; } }
+  @media (max-width: 380px) { .cpp-nav .cpp-quit span { display: none; } }
+  @media print {
+    .cpp .script-bar, .cpp-pas, .cpp-msgs, .cpp .script-out { display: none !important; }
+    .cpp, .cpp-ed, .script.cpp textarea[data-code], .prose figure.cpp pre.cpp-nums { background: #fff !important; color: #111 !important; }
+    .script.cpp textarea[data-code], .prose figure.cpp pre.cpp-nums { --cpp-fs: 11.5px; font-size: 11.5px !important; line-height: 1.5 !important; }
+    .prose figure.cpp pre.cpp-nums { color: #888 !important; }
+  }
+</style>

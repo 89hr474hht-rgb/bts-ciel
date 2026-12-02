@@ -26,6 +26,9 @@
   prof: de-cecco
   titre: "Programmation web : HTML, CSS, JavaScript et PHP"
   details: "Pendant le cours. Pour réviser : chapitres 1 à 6 de la rubrique Cours, avec les résumés et les tests blancs."
+  voir:
+    - { nom: Les 6 chapitres, lien: "cours/#de-cecco", type: cours }
+    - { nom: "S'entraîner", lien: "entrainement/", type: quiz }
 
 - id: 2026-12-03-oral-anglais-sports-extremes
   type: oral
@@ -57,8 +60,8 @@
   type: devoir
   date: 2026-12-07
   matiere: Informatique
-  prof: salamat
-  titre: Rendre les TP2 et TP3 (évalués)
+  prof: salamat-info
+  titre: Rendre les TP2 et TP3 de C++ (évalués)
   details: "Si ce n'est pas déjà fait : à déposer sur l'espace de dépôt des devoirs, dans la semaine du 7 décembre."
 
 - id: 2026-12-08-oral-anglais-devices
@@ -73,8 +76,8 @@
   date: 2026-12-08
   matiere: Physique-chimie
   prof: salamat
-  titre: "Rendre le TP sur l'oscilloscope"
-  details: Complet et entièrement rempli.
+  titre: "Rendre le TP2 (oscilloscope, dipôles RC)"
+  details: "Complet et entièrement rempli : rédaction et diagramme de Bode compris."
 
 # --- Plus tard ----------------------------------------------------------------
 

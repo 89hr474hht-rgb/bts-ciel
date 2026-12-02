@@ -1,0 +1,664 @@
+---
+titre: Exercices sur les fonctions
+intro: "Cherche d'abord sur une feuille, la correction est cachée sous chaque exercice. Exercices 1 à 12 : la fiche distribuée, remise au propre et corrigée. Exercices 13 à 20 : des études complètes en plus."
+---
+
+<Serie titre="Courbes et signes" texte="Passer d'un tableau à une courbe, et d'une courbe à un tableau." />
+
+<Exo n="1" titre="Du tableau de variations à la courbe" niveau={1}>
+
+Voici le tableau de variations d'une fonction `$f$`. Tracer l'allure de sa courbe.
+
+<Variations x={['-\\infty','-4','2','5','+\\infty']} lignes={[{ nom: 'f(x)', var: ['h:2','b:-3','h:+\\infty||b:-\\infty','h:1','b:-5'] }]} />
+
+<Corrige>
+
+**On lit le tableau de gauche à droite :**
+
+- En `$-\infty$`, `$f\to2$` : **asymptote horizontale** `$y=2$`, du côté gauche.
+- En `$-4$`, minimum égal à `$-3$` : point `$(-4\,;-3)$` avec tangente horizontale.
+- En `$2$`, double barre : **asymptote verticale** `$x=2$`. À gauche la courbe monte vers `$+\infty$`, à droite elle vient de `$-\infty$`.
+- En `$5$`, maximum égal à `$1$` : point `$(5\,;1)$` avec tangente horizontale.
+- En `$+\infty$`, `$f\to-5$` : **asymptote horizontale** `$y=-5$`, du côté droit.
+
+On trace d'abord les trois droites en pointillés, puis les deux points, puis on relie.
+
+<Graphe fixe x={[-24,24]} y={[-7,7]} v={[2]} h={[2,-5]} f={[{ e: '2+180/(2-x)^2-60/(2-x)', a: 2, nom: 'f' }, { e: '-5+36/(x-2)-54/(x-2)^2', de: 2, c: 0 }]} pts={[{ x: -4, y: -3, nom: '(−4 ; −3)', pos: 'b' }, { x: 5, y: 1, nom: '(5 ; 1)', pos: 'h' }]} legende="Une courbe possible : d'autres tracés sont corrects s'ils respectent les variations et les limites." />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Tableau avec deux valeurs interdites" niveau={1}>
+
+Même consigne pour la fonction `$g$`.
+
+<Variations x={['-\\infty','-2','0','4','+\\infty']} lignes={[{ nom: 'g(x)', var: ['h:-3','b:-\\infty||b:-\\infty','h:1','b:-\\infty||b:-\\infty','h:+\\infty'] }]} />
+
+<Corrige>
+
+- En `$-\infty$`, `$g\to-3$` : asymptote horizontale `$y=-3$` (à gauche).
+- En `$-2$` : asymptote verticale `$x=-2$`. La courbe **plonge vers le bas des deux côtés**.
+- En `$0$` : maximum local `$1$`.
+- En `$4$` : asymptote verticale `$x=4$`, la courbe plonge encore des deux côtés.
+- En `$+\infty$`, `$g\to+\infty$` : pas d'asymptote horizontale à droite.
+
+<Graphe fixe x={[-12,12]} y={[-9,7]} v={[-2,4]} h={[-3]} f={[{ e: '-3+3/(x+2)', a: -2, nom: 'g' }, { e: '2.5-1/(x+2)-4/(4-x)', de: -2, a: 4, c: 0 }, { e: 'x-6-2/(x-4)', de: 4, c: 0 }]} pts={[{ x: 0, y: 1, nom: '(0 ; 1)', pos: 'h' }]} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Tracer et dresser le tableau de signes" niveau={1}>
+
+Pour chaque fonction, donner l'allure de la courbe et le tableau de signes.
+
+**1)** `$2x+3$` · **2)** `$2x-3$` · **3)** `$-2x+1$` · **4)** `$x^2$` · **5)** `$x^2-4$` · **6)** `$x^2-x-2$` · **7)** `$x^2+x-6$` · **8)** `$x^3$` · **9)** `$\frac1x$` · **10)** `$\ln x$` · **11)** `$e^x$` · **12)** `$\cos x$` · **13)** `$\sin x$` · **14)** `$\sin(2\pi x)$`
+
+**15)** `$f(x)=\begin{cases}0&\text{si }x<0\\1&\text{si }x\geq0\end{cases}$`
+
+**16)** `$f(x)=\begin{cases}0&\text{si }x<0\\1&\text{si }0\leq x<2\\-2&\text{si }2\leq x<5\\0&\text{si }x\geq5\end{cases}$`
+
+**17)** `$f(x)=\begin{cases}0&\text{si }x<0\\x&\text{si }0\leq x<1\\-2x+3&\text{si }1\leq x<3\\x-6&\text{si }3\leq x<6\\0&\text{si }x\geq6\end{cases}$`
+
+<Corrige titre="Correction : droites (1 à 3)">
+
+Racine : `$-\frac ba$`. Signe de `$a$` **à droite** de la racine.
+
+<Variations x={['-\\infty','-\\frac32','+\\infty']} lignes={[{ nom: '2x+3', signe: ['','-','0','+',''] }]} />
+<Variations x={['-\\infty','\\frac32','+\\infty']} lignes={[{ nom: '2x-3', signe: ['','-','0','+',''] }]} />
+<Variations x={['-\\infty','\\frac12','+\\infty']} lignes={[{ nom: '-2x+1', signe: ['','+','0','-',''] }]} />
+
+<Graphe fixe x={[-4,4]} y={[-5,6]} f={[{ e: '2x+3', nom: '2x+3' }, { e: '2x-3', nom: '2x-3' }, { e: '-2x+1', nom: '-2x+1' }]} legende="1) et 2) ont la même pente 2 : droites parallèles. 3) a une pente négative : elle descend." />
+
+</Corrige>
+
+<Corrige titre="Correction : paraboles et cube (4 à 8)">
+
+**4)** `$x^2\geq0$` toujours, nul en `$0$`. **5)** `$x^2-4=(x-2)(x+2)$` : racines `$-2$` et `$2$`, positif à l'extérieur.
+
+**6)** `$\Delta=1+8=9$`, racines `$\frac{1-3}2=-1$` et `$\frac{1+3}{2}=2$`. **7)** `$\Delta=1+24=25$`, racines `$\frac{-1-5}2=-3$` et `$\frac{-1+5}{2}=2$`.
+
+**8)** `$x^3$` a le signe de `$x$`.
+
+<Variations x={['-\\infty','-2','2','+\\infty']} lignes={[{ nom: 'x^2-4', signe: ['','+','0','-','0','+',''] }]} />
+<Variations x={['-\\infty','-1','2','+\\infty']} lignes={[{ nom: 'x^2-x-2', signe: ['','+','0','-','0','+',''] }]} />
+<Variations x={['-\\infty','-3','2','+\\infty']} lignes={[{ nom: 'x^2+x-6', signe: ['','+','0','-','0','+',''] }]} />
+<Variations x={['-\\infty','0','+\\infty']} lignes={[{ nom: 'x^2', signe: ['','+','0','+',''] }, { nom: 'x^3', signe: ['','-','0','+',''] }]} />
+
+<Graphe fixe x={[-4.5,4.5]} y={[-7,8]} f={[{ e: 'x^2', nom: 'x^2' }, { e: 'x^2-4', nom: 'x^2-4' }, { e: 'x^2-x-2', nom: 'x^2-x-2' }, { e: 'x^2+x-6', nom: 'x^2+x-6' }]} legende="Quatre paraboles tournées vers le haut : le signe $-$ est entre les racines." />
+<Graphe fixe x={[-3,3]} y={[-6,6]} haut={280} f={[{ e: 'x^3', nom: 'x^3' }]} />
+
+</Corrige>
+
+<Corrige titre="Correction : inverse, ln, exponentielle (9 à 11)">
+
+<Variations x={['-\\infty','0','+\\infty']} lignes={[{ nom: '\\frac1x', signe: ['','-','||','+',''] }]} />
+<Variations x={['0','1','+\\infty']} lignes={[{ nom: '\\ln x', signe: ['||','-','0','+',''] }]} />
+<Variations x={['-\\infty','+\\infty']} lignes={[{ nom: 'e^x', signe: ['','+',''] }]} />
+
+`$\ln x$` n'existe que pour `$x>0$` ; `$e^x$` n'est **jamais** nul ni négatif.
+
+<Graphe fixe x={[-4,5]} y={[-4,5]} v={[0]} f={[{ e: '1/x', nom: '\\frac1x' }, { e: 'ln(x)', nom: '\\ln x' }, { e: 'e^x', nom: 'e^x' }]} />
+
+</Corrige>
+
+<Corrige titre="Correction : fonctions trigonométriques (12 à 14)">
+
+On étudie le signe **sur une période**, puis on répète.
+
+<Variations x={['0','\\frac\\pi2','\\frac{3\\pi}2','2\\pi']} lignes={[{ nom: '\\cos x', signe: ['','+','0','-','0','+',''] }]} />
+<Variations x={['0','\\pi','2\\pi']} lignes={[{ nom: '\\sin x', signe: ['0','+','0','-','0'] }]} />
+<Variations x={['0','\\frac12','1']} lignes={[{ nom: '\\sin(2\\pi x)', signe: ['0','+','0','-','0'] }]} legende="Période $\frac{2\pi}{2\pi}=1$ : c'est $\sin$, mais comprimé." />
+
+<Graphe fixe x={[-3.5,6.6]} y={[-1.6,1.6]} pasx="pi" pasy={0.5} haut={260} f={[{ e: 'cos(x)', nom: '\\cos x' }, { e: 'sin(x)', nom: '\\sin x' }]} />
+<Graphe fixe x={[-1,3]} y={[-1.6,1.6]} pasx={0.5} pasy={0.5} haut={240} f={[{ e: 'sin(2pi*x)', nom: '\\sin(2\\pi x)' }]} />
+
+</Corrige>
+
+<Corrige titre="Correction : fonctions par morceaux (15 à 17)">
+
+**15)** C'est l'**échelon** : nul avant `$0$`, puis égal à `$1$`. Positif sur `$[0\,;+\infty[$`, nul ailleurs.
+
+**16)** Créneaux : positif sur `$[0\,;2[$`, négatif sur `$[2\,;5[$`, nul ailleurs.
+
+<Graphe fixe x={[-2,7]} y={[-3,2.5]} haut={260} f={[{ e: '0', a: 0, boutA: 'creux', nom: 'f_{16}' }, { e: '1', de: 0, a: 2, c: 0, boutDe: 'plein', boutA: 'creux' }, { e: '-2', de: 2, a: 5, c: 0, boutDe: 'plein', boutA: 'creux' }, { e: '0', de: 5, c: 0, boutDe: 'plein' }]} legende="Points pleins : valeur atteinte. Points creux : valeur exclue." />
+
+**17)** On étudie chaque morceau sur **son** intervalle :
+
+- sur `$]0\,;1[$`, `$x>0$` ; en `$0$`, `$f$` vaut `$0$` ;
+- sur `$[1\,;3[$`, `$-2x+3=0$` pour `$x=\frac32$` : positif avant, négatif après ;
+- sur `$[3\,;6[$`, `$x-6<0$`, et `$f(6)=0$`.
+
+<Variations x={['-\\infty','0','\\frac32','6','+\\infty']} lignes={[{ nom: 'f(x)', signe: ['','0','0','+','0','-','0','0',''] }]} />
+
+Aux raccords : en `$1$`, `$1$` et `$-2+3=1$` ; en `$3$`, `$-6+3=-3$` et `$3-6=-3$` ; en `$6$`, `$0$` et `$0$`. Les morceaux se rejoignent : `$f$` est **continue**.
+
+<Graphe fixe x={[-2,8]} y={[-4,2]} haut={260} f={[{ e: '0', a: 0, nom: 'f_{17}' }, { e: 'x', de: 0, a: 1, c: 0 }, { e: '-2x+3', de: 1, a: 3, c: 0 }, { e: 'x-6', de: 3, a: 6, c: 0 }, { e: '0', de: 6, c: 0 }]} pts={[{ x: 1, y: 1 }, { x: 3, y: -3 }, { x: 6, y: 0 }]} />
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Logarithme et exponentielle" />
+
+<Exo n="4" titre="Simplifier" niveau={1}>
+
+**1)** `$\ln(e^{-1})$` · **2)** `$\ln(e^{12})$` · **3)** `$\ln\frac13$` · **4)** `$\ln\frac1{e^3}$` · **5)** `$\ln\sqrt e$` · **6)** `$\ln\frac{e^3}{e^2}$`
+
+**7)** `$e^{\ln2}$` · **8)** `$e^{-\ln3}$` · **9)** `$e^{2\ln3}$` · **10)** `$e^{-2\ln3}$` · **11)** `$e^{\frac12\ln3}$` · **12)** `$e^{\ln3+\ln5}$` · **13)** `$e^{x-1}e^{-x+2}$`
+
+<Corrige>
+
+On utilise `$\ln(e^a)=a$` et `$e^{\ln a}=a$`. Quand un nombre multiplie un `$\ln$`, on le **rentre** en puissance : `$n\ln a=\ln(a^n)$`.
+
+| | Calcul | Résultat |
+|---|---|---|
+| 1 | `$\ln(e^{-1})$` | `$-1$` |
+| 2 | `$\ln(e^{12})$` | `$12$` |
+| 3 | `$\ln\frac13=\ln1-\ln3$` | `$-\ln3$` |
+| 4 | `$\ln(e^{-3})$` | `$-3$` |
+| 5 | `$\ln(e^{1/2})$` | `$\frac12$` |
+| 6 | `$\ln(e^{3-2})=\ln e$` | `$1$` |
+| 7 | `$e^{\ln2}$` | `$2$` |
+| 8 | `$e^{\ln(3^{-1})}$` | `$\frac13$` |
+| 9 | `$e^{\ln(3^2)}$` | `$9$` |
+| 10 | `$e^{\ln(3^{-2})}$` | `$\frac19$` |
+| 11 | `$e^{\ln(3^{1/2})}$` | `$\sqrt3$` |
+| 12 | `$e^{\ln(3\times5)}$` | `$15$` |
+| 13 | `$e^{(x-1)+(-x+2)}=e^1$` | `$e$` |
+
+**Erreur fréquente** : `$e^{2\ln3}=2\times3=6$`. Non : le 2 devient un **exposant**.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Signe d'une expression" />
+
+<Exo n="5" titre="Étudier le signe" niveau={1}>
+
+`$A=3x-1$` · `$B=2x+12$` · `$C=x^2-4$` · `$D=x^2-7x+12$` · `$E=2x^2-3x+1$` · `$F=\ln x$` · `$G=2\ln x+4$` · `$H=e^x$` · `$I=3e^x-6$` · `$J=(2x+1)(x-3)$` · `$K=\dfrac{2x+1}{x-3}$` · `$L=(2x-1)(3x+6)(-x+2)$` · `$M=\dfrac{e^x-2}{x+3}$` · `$N=\dfrac{\ln x-1}{x^2-9}$`
+
+<Corrige titre="Correction : A à E">
+
+- **A** : racine `$\frac13$`, négatif avant, positif après.
+- **B** : racine `$-6$`, négatif avant, positif après.
+- **C** : racines `$-2$` et `$2$`, négatif **entre** les racines, positif à l'extérieur.
+- **D** : `$\Delta=49-48=1$`, racines `$3$` et `$4$`. Négatif sur `$]3\,;4[$`, positif à l'extérieur.
+- **E** : `$\Delta=9-8=1$`, racines `$\frac{3-1}4=\frac12$` et `$\frac{3+1}4=1$`. Négatif sur `$]\frac12\,;1[$`, positif à l'extérieur.
+
+</Corrige>
+
+<Corrige titre="Correction : F à I (ln et exp)">
+
+- **F** : sur `$]0\,;+\infty[$`, négatif avant `$1$`, nul en `$1$`, positif après.
+- **G** : `$2\ln x+4>0\iff\ln x>-2\iff x>e^{-2}$`. Négatif sur `$]0\,;e^{-2}[$`, positif sur `$]e^{-2}\,;+\infty[$`.
+- **H** : toujours positif.
+- **I** : `$3e^x-6>0\iff e^x>2\iff x>\ln2$`. Négatif avant `$\ln2$`, positif après.
+
+</Corrige>
+
+<Corrige titre="Correction : J à N (produits et quotients)">
+
+<Variations x={['-\\infty','-\\frac12','3','+\\infty']} lignes={[{ nom: '2x+1', signe: ['','-','0','+','','+',''] }, { nom: 'x-3', signe: ['','-','','-','0','+',''] }, { nom: 'J', signe: ['','+','0','-','0','+',''] }, { nom: 'K', signe: ['','+','0','-','||','+',''] }]} legende="J et K ont les mêmes signes, mais 3 est une valeur interdite pour K." />
+
+**L** : racines `$\frac12$`, `$-2$`, `$2$`. Attention, `$-x+2$` est positif **avant** `$2$`.
+
+<Variations x={['-\\infty','-2','\\frac12','2','+\\infty']} lignes={[{ nom: '2x-1', signe: ['','-','','-','0','+','','+',''] }, { nom: '3x+6', signe: ['','-','0','+','','+','','+',''] }, { nom: '-x+2', signe: ['','+','','+','','+','0','-',''] }, { nom: 'L', signe: ['','+','0','-','0','+','0','-',''] }]} />
+
+**M** : numérateur positif si `$x>\ln2$`, dénominateur nul en `$-3$`.
+
+<Variations x={['-\\infty','-3','\\ln2','+\\infty']} lignes={[{ nom: 'e^x-2', signe: ['','-','','-','0','+',''] }, { nom: 'x+3', signe: ['','-','0','+','','+',''] }, { nom: 'M', signe: ['','+','||','-','0','+',''] }]} />
+
+**N** : il faut `$x>0$` et `$x\neq3$`. Numérateur nul en `$e\approx2{,}72$`, avant `$3$`.
+
+<Variations x={['0','e','3','+\\infty']} lignes={[{ nom: '\\ln x-1', signe: ['||','-','0','+','','+',''] }, { nom: 'x^2-9', signe: ['','-','','-','0','+',''] }, { nom: 'N', signe: ['||','+','0','-','||','+',''] }]} />
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Dérivées" />
+
+<Exo n="6" titre="Dix-sept dérivées" niveau={2}>
+
+**1)** `$3x^2-2$` · **2)** `$2x^5-6x^3+3x-2$` · **3)** `$-x^3+\frac1x$` · **4)** `$\frac32x^2+\ln x$` · **5)** `$\dfrac{x+1}{x+2}$` · **6)** `$\dfrac{x^2-3}{2x+1}$` · **7)** `$\dfrac{e^x}{x}$` · **8)** `$xe^x$` · **9)** `$(x^2+2)\ln x$` · **10)** `$(x^2+3)^2$` · **11)** `$(x^2+3)^5$` · **12)** `$e^{3x+2}$` · **13)** `$3xe^{x^2+1}$` · **14)** `$\cos(2x+1)$` · **15)** `$x\sin(x^2)$` · **16)** `$(2x+1)e^{-2x}$` · **17)** `$\dfrac{2x\ln x}{e^{-5x}+1}$`
+
+<Corrige titre="Correction : 1 à 4 (sommes)">
+
+On dérive terme à terme.
+
+- **1)** `$f'(x)=6x$`
+- **2)** `$f'(x)=10x^4-18x^2+3$`
+- **3)** `$f'(x)=-3x^2-\frac{1}{x^2}$`
+- **4)** `$f'(x)=3x+\frac1x$`
+
+</Corrige>
+
+<Corrige titre="Correction : 5 à 9 (produits et quotients)">
+
+**5)** `$u=x+1$`, `$v=x+2$`, `$u'=v'=1$` : `$f'(x)=\dfrac{(x+2)-(x+1)}{(x+2)^2}=\dfrac{1}{(x+2)^2}$`
+
+**6)** `$u=x^2-3$`, `$u'=2x$`, `$v=2x+1$`, `$v'=2$` : `$f'(x)=\dfrac{2x(2x+1)-2(x^2-3)}{(2x+1)^2}=\dfrac{2x^2+2x+6}{(2x+1)^2}$`
+
+**7)** `$u=u'=e^x$`, `$v=x$` : `$f'(x)=\dfrac{xe^x-e^x}{x^2}=\dfrac{(x-1)e^x}{x^2}$`
+
+**8)** Produit : `$f'(x)=e^x+xe^x=(1+x)e^x$`
+
+**9)** Produit : `$f'(x)=2x\ln x+\dfrac{x^2+2}{x}=2x\ln x+x+\dfrac2x$`
+
+</Corrige>
+
+<Corrige titre="Correction : 10 à 17 (composées)">
+
+**10)** `$u^2$` avec `$u=x^2+3$` : `$f'(x)=2\times2x(x^2+3)=4x(x^2+3)$`
+
+**11)** `$u^5$` : `$f'(x)=5\times2x(x^2+3)^4=10x(x^2+3)^4$`
+
+**12)** `$e^u$`, `$u'=3$` : `$f'(x)=3e^{3x+2}$`
+
+**13)** Produit, avec `$(e^{x^2+1})'=2xe^{x^2+1}$` : `$f'(x)=3e^{x^2+1}+3x\times2xe^{x^2+1}=3(1+2x^2)e^{x^2+1}$`
+
+**14)** `$f'(x)=-2\sin(2x+1)$`
+
+**15)** Produit, avec `$(\sin(x^2))'=2x\cos(x^2)$` : `$f'(x)=\sin(x^2)+2x^2\cos(x^2)$`
+
+**16)** `$f'(x)=2e^{-2x}-2(2x+1)e^{-2x}=(2-4x-2)e^{-2x}=-4xe^{-2x}$`
+
+**17)** `$u=2x\ln x$`, `$u'=2\ln x+2$` ; `$v=e^{-5x}+1$`, `$v'=-5e^{-5x}$` :
+
+`$$f'(x)=\frac{(2\ln x+2)(e^{-5x}+1)+10x\ln x\,e^{-5x}}{(e^{-5x}+1)^2}$$`
+
+Le signe devient `$+$` car `$-u\,v'=-2x\ln x\times(-5e^{-5x})$`.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Limites et asymptotes" />
+
+<Exo n="7" titre="Limites à l'infini" niveau={2}>
+
+Limites en `$-\infty$` et en `$+\infty$` (quand elles existent), puis interprétation graphique.
+
+**1)** `$3x-125$` · **2)** `$-3x^2+12$` · **3)** `$-3x^2+17x-36$` · **4)** `$x^3-x+1$` · **5)** `$\dfrac{3x^2+x+1}{x^2-12}$` · **6)** `$\dfrac{t^2+31}{(t+3)(t-3)}$` · **7)** `$e^t$` · **8)** `$\ln t$` · **9)** `$\frac1t+e^{-t}$` · **10)** `$\dfrac{150}{1+e^{1-x}}$` · **11)** `$xe^x$` · **12)** `$(x^2+3x-5)e^x$` · **13)** `$t\ln t$` · **14)** `$\dfrac{\ln t}{t}$`
+
+<Corrige>
+
+| | en `$-\infty$` | en `$+\infty$` | Interprétation |
+|---|---|---|---|
+| 1 | `$-\infty$` | `$+\infty$` | droite, pas d'asymptote |
+| 2 | `$-\infty$` | `$-\infty$` | aucune |
+| 3 | `$-\infty$` | `$-\infty$` | aucune |
+| 4 | `$-\infty$` | `$+\infty$` | aucune |
+| 5 | `$3$` | `$3$` | asymptote horizontale `$y=3$` des deux côtés |
+| 6 | `$1$` | `$1$` | asymptote horizontale `$y=1$` des deux côtés |
+| 7 | `$0$` | `$+\infty$` | asymptote `$y=0$` en `$-\infty$` |
+| 8 | non définie | `$+\infty$` | aucune à l'infini |
+| 9 | `$+\infty$` | `$0$` | asymptote `$y=0$` en `$+\infty$` |
+| 10 | `$0$` | `$150$` | asymptotes `$y=0$` à gauche et `$y=150$` à droite |
+| 11 | `$0$` | `$+\infty$` | asymptote `$y=0$` en `$-\infty$` |
+| 12 | `$0$` | `$+\infty$` | asymptote `$y=0$` en `$-\infty$` |
+| 13 | non définie | `$+\infty$` | aucune |
+| 14 | non définie | `$0$` | asymptote `$y=0$` en `$+\infty$` |
+
+**Justifications :**
+
+- **1 à 4** : terme de plus haut degré (`$3x$`, `$-3x^2$`, `$-3x^2$`, `$x^3$`).
+- **5** : `$\frac{3x^2}{x^2}=3$`. **6** : le dénominateur vaut `$t^2-9$`, donc `$\frac{t^2}{t^2}=1$`.
+- **9** : en `$-\infty$`, `$\frac1t\to0$` et `$e^{-t}\to+\infty$`. En `$+\infty$`, les deux termes tendent vers `$0$`.
+- **10** : en `$-\infty$`, `$1-x\to+\infty$` donc le dénominateur `$\to+\infty$` et `$f\to0$`. En `$+\infty$`, `$e^{1-x}\to0$` donc `$f\to\frac{150}{1}$`.
+- **11 et 12** : en `$-\infty$`, forme `$\infty\times0$`. **Croissances comparées** : l'exponentielle l'emporte, limite `$0$`.
+- **13** : `$+\infty\times(+\infty)$`, pas d'indétermination. **14** : croissances comparées, `$\frac{\ln t}t\to0$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="8" titre="Limites en une valeur interdite" niveau={2}>
+
+Déterminer les limites (à gauche et à droite si besoin) et interpréter.
+
+**1)** `$\dfrac{2x^2+1}{(x-3)^2}$` en `$3$` · **2)** `$\dfrac{2x-6}{(x-2)(x+2)}$` en `$2$` · **3)** `$\dfrac{x+5}{x^2-9}$` en `$-3$` · **4)** `$\ln(x+3)$` en `$-3$` · **5)** `$e^{\frac1{x-1}}$` en `$1$`
+
+<Corrige>
+
+**1)** Numérateur `$\to2\times9+1=19$`. Dénominateur : un **carré**, donc `$0^+$` des deux côtés. Limite `$+\infty$` à gauche et à droite : asymptote verticale `$x=3$`.
+
+**2)** Numérateur `$\to-2$`. Dénominateur : `$x+2\to4>0$`, donc il a le signe de `$x-2$`. À gauche : `$\frac{-2}{0^-}=+\infty$`. À droite : `$\frac{-2}{0^+}=-\infty$`. Asymptote `$x=2$`.
+
+**3)** Numérateur `$\to2$`. `$x^2-9$` est positif à l'extérieur de `$[-3\,;3]$`. À gauche de `$-3$` : `$\frac{2}{0^+}=+\infty$`. À droite : `$\frac{2}{0^-}=-\infty$`. Asymptote `$x=-3$`.
+
+**4)** Définie pour `$x>-3$` : seulement à droite. `$x+3\to0^+$` donc `$\ln(x+3)\to-\infty$`. Asymptote `$x=-3$`.
+
+**5)** À gauche : `$\frac1{x-1}\to-\infty$`, donc limite `$0$`. À droite : `$\frac{1}{x-1}\to+\infty$`, donc limite `$+\infty$`. Asymptote verticale `$x=1$`, mais **uniquement du côté droit**.
+
+<Graphe fixe x={[-3,5]} y={[-1,8]} v={[1]} f={[{ e: 'e^(1/(x-1))', a: 1, nom: 'e^{\\frac{1}{x-1}}' }, { e: 'e^(1/(x-1))', de: 1, c: 0 }]} pts={[{ x: 1, y: 0, creux: true }]} legende="Question 5 : à gauche de 1 la courbe arrive tranquillement à 0, à droite elle descend de $+\infty$." />
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Études de fonctions" texte="Les exercices de la fiche." />
+
+<Exo n="9" titre="Étude avec asymptote oblique" niveau={3} duree="25 min">
+
+`$f(x)=x-2+\dfrac4{x+2}$` sur `$]-2\,;+\infty[$`, de courbe `$\mathcal C$`.
+
+1. Calculer `$\lim_{x\to+\infty}(f(x)-(x-2))$` et interpréter.
+2. Calculer la limite de `$f$` en `$-2$` et interpréter.
+3. Calculer `$f'$` et dresser le tableau de variations.
+4. Tracer les asymptotes et l'allure de `$\mathcal C$`.
+
+<Corrige>
+
+**1.** `$f(x)-(x-2)=\frac{4}{x+2}\to0$`. La droite `$\Delta:y=x-2$` est **asymptote oblique** en `$+\infty$`. Comme `$\frac4{x+2}>0$`, la courbe est au-dessus.
+
+**2.** En `$-2^+$` : `$x-2\to-4$` et `$\frac4{x+2}\to+\infty$`, donc `$f\to+\infty$`. Asymptote verticale `$x=-2$`.
+
+**3.** `$\left(\frac4{x+2}\right)'=-\frac4{(x+2)^2}$`, donc
+
+`$$f'(x)=1-\frac{4}{(x+2)^2}=\frac{(x+2)^2-2^2}{(x+2)^2}=\frac{(x+2-2)(x+2+2)}{(x+2)^2}=\frac{x(x+4)}{(x+2)^2}$$`
+
+Sur `$]-2\,;+\infty[$`, `$x+4>0$` et `$(x+2)^2>0$` : signe de `$x$`. Et `$f(0)=-2+2=0$`.
+
+<Variations x={['-2','0','+\\infty']} lignes={[{ nom: "f'(x)", signe: ['||','-','0','+',''] }, { nom: 'f(x)', var: ['||h:+\\infty','b:0','h:+\\infty'] }]} />
+
+**4.**
+
+<Graphe fixe x={[-4,9]} y={[-4,9]} v={[-2]} o={['x-2']} f={[{ e: 'x-2+4/(x+2)', de: -2, nom: 'f' }]} pts={[{ x: 0, y: 0, nom: 'min', pos: 'b' }]} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="10" titre="Étude avec exponentielle" niveau={3} duree="20 min">
+
+`$f(t)=4-6te^{-3t}$` sur `$\mathbb R$`.
+
+1. Limites en `$-\infty$` et `$+\infty$`.
+2. Dérivée, signe, tableau de variations.
+
+<Corrige>
+
+**1.** En `$+\infty$` : `$te^{-3t}=\frac{t}{e^{3t}}\to0$` (croissances comparées), donc `$f\to4$` : asymptote `$y=4$`. En `$-\infty$` : `$-6t\to+\infty$` et `$e^{-3t}\to+\infty$`, donc `$f\to+\infty$`.
+
+**2.** Produit `$-6t\times e^{-3t}$` : `$f'(t)=-6e^{-3t}-6t\times(-3)e^{-3t}=6(3t-1)e^{-3t}$`.
+
+`$e^{-3t}>0$` : signe de `$3t-1$`, racine `$\frac13$`. `$f\left(\frac13\right)=4-2e^{-1}\approx3{,}26$`.
+
+<Variations x={['-\\infty','\\frac13','+\\infty']} lignes={[{ nom: "f'(t)", signe: ['','-','0','+',''] }, { nom: 'f(t)', var: ['h:+\\infty','b:4-\\frac2e','h:4'] }]} />
+
+<Graphe fixe var="t" x={[-0.6,3]} y={[2,8]} h={[4]} f={[{ e: '4-6t*e^(-3t)', nom: 'f' }]} pts={[{ x: 0.3333, y: 3.2642, nom: 'min', pos: 'b' }]} legende="Attention à l'échelle : l'axe vertical commence à 2." />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="11" titre="Fonction croissante et asymptote oblique" niveau={3} duree="20 min">
+
+`$f(t)=t+1-10e^{-0{,}5t}$` sur `$[0\,;+\infty[$`.
+
+1. Dérivée et sens de variation.
+2. Montrer qu'il y a une asymptote oblique `$\Delta$` et donner son équation.
+3. Tracer l'allure de la courbe.
+
+<Corrige>
+
+**1.** `$f'(t)=1-10\times(-0{,}5)e^{-0{,}5t}=1+5e^{-0{,}5t}>0$` : `$f$` est strictement croissante. `$f(0)=1-10=-9$` et `$f\to+\infty$`.
+
+**2.** `$f(t)-(t+1)=-10e^{-0{,}5t}\to0$` en `$+\infty$` : asymptote `$\Delta:y=t+1$`. La différence est négative : la courbe est **en dessous** de `$\Delta$`.
+
+**3.** On place `$(0\,;-9)$`. La pente au départ vaut `$f'(0)=6$`, puis elle diminue jusqu'à `$1$`, la pente de `$\Delta$`.
+
+<Graphe fixe var="t" x={[0,12]} y={[-10,14]} o={['t+1']} f={[{ e: 't+1-10e^(-0.5t)', de: 0, nom: 'f' }]} pts={[{ x: 0, y: -9, nom: '(0 ; −9)', pos: 'd' }]} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="12" titre="Fonction auxiliaire et étude complète" niveau={3} duree="45 min">
+
+**Partie 1.** `$g(x)=x^2-2+2\ln x$` sur `$]0\,;+\infty[$`.
+
+- a) Limites en `$0$` et `$+\infty$`. b) Dérivée et tableau de variations.
+- c) Montrer que `$g(x)=0$` a une unique solution `$\alpha$` ; valeur approchée à `$10^{-2}$`. d) Signe de `$g$`.
+
+**Partie 2.** `$f(x)=x+1-2\dfrac{\ln x}{x}$` sur `$]0\,;+\infty[$`.
+
+- a) Limite en `$0$`. b) Asymptote oblique. c) Montrer que `$f'(x)=\dfrac{g(x)}{x^2}$`, tableau de variations. d) Tracer.
+
+<Corrige titre="Correction : partie 1">
+
+**a)** En `$0^+$` : `$x^2-2\to-2$` et `$2\ln x\to-\infty$`, donc `$g\to-\infty$`. En `$+\infty$` : `$g\to+\infty$`.
+
+**b)** `$g'(x)=2x+\frac2x>0$` car `$x>0$`.
+
+<Variations x={['0','\\alpha','+\\infty']} lignes={[{ nom: "g'(x)", signe: ['||','+','','+',''] }, { nom: 'g(x)', var: ['||b:-\\infty','m:0','h:+\\infty'] }]} />
+
+**c)** `$g$` est **continue** et **strictement croissante**, de `$-\infty$` à `$+\infty$`, et `$0$` est entre les deux : une unique solution `$\alpha$`. Balayage : `$g(1{,}24)\approx-0{,}032$` et `$g(1{,}25)\approx0{,}009$`, donc `$1{,}24<\alpha<1{,}25$` (`$\alpha\approx1{,}248$`).
+
+**d)** `$g<0$` sur `$]0\,;\alpha[$`, nul en `$\alpha$`, `$g>0$` sur `$]\alpha\,;+\infty[$`.
+
+</Corrige>
+
+<Corrige titre="Correction : partie 2">
+
+**a)** En `$0^+$` : `$\ln x\to-\infty$` et `$\frac1x\to+\infty$`, donc `$\frac{\ln x}x\to-\infty$` et `$-2\frac{\ln x}x\to+\infty$`. Donc `$f\to+\infty$` : asymptote verticale `$x=0$`.
+
+**b)** `$f(x)-(x+1)=-2\frac{\ln x}x\to0$` en `$+\infty$` : asymptote `$\Delta:y=x+1$`. Si `$x<1$`, `$\ln x<0$`, la courbe est au-dessus ; si `$x>1$`, en dessous. Elles se coupent en `$(1\,;2)$`.
+
+**c)** `$\left(\frac{\ln x}x\right)'=\frac{\frac1x\times x-\ln x}{x^2}=\frac{1-\ln x}{x^2}$`, donc
+
+`$$f'(x)=1-2\,\frac{1-\ln x}{x^2}=\frac{x^2-2+2\ln x}{x^2}=\frac{g(x)}{x^2}$$`
+
+`$x^2>0$` : `$f'$` a le signe de `$g$`.
+
+<Variations x={['0','\\alpha','+\\infty']} lignes={[{ nom: "f'(x)", signe: ['||','-','0','+',''] }, { nom: 'f(x)', var: ['||h:+\\infty','b:f(\\alpha)','h:+\\infty'] }]} />
+
+`$f(\alpha)\approx1{,}89$`.
+
+**d)**
+
+<Graphe fixe x={[-0.5,6]} y={[-1,8]} v={[0]} o={['x+1']} f={[{ e: 'x+1-2*ln(x)/x', de: 0, nom: 'f' }]} pts={[{ x: 1.2479, y: 1.8931, nom: 'min', pos: 'b' }, { x: 1, y: 2, nom: '(1 ; 2)', pos: 'h' }]} />
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Études complètes en plus" texte="Huit nouvelles études, dont trois tirées de l'électronique. Plan complet à chaque fois." />
+
+<Exo n="13" titre="Fonction rationnelle sur deux intervalles" niveau={3} duree="30 min">
+
+`$f(x)=x-2+\dfrac2{x-1}$` sur `$\mathbb R\setminus\{1\}$`.
+
+1. Limites aux bornes et asymptotes (dont `$y=x-2$`), position de la courbe.
+2. Dérivée, variations, extremums.
+3. Tracer.
+
+<Corrige>
+
+**1.** En `$1^-$` : `$\frac2{x-1}\to-\infty$`, `$f\to-\infty$`. En `$1^+$` : `$f\to+\infty$`. Asymptote `$x=1$`. À l'infini, `$f(x)-(x-2)=\frac2{x-1}\to0$` : asymptote `$y=x-2$` des deux côtés. La courbe est au-dessus si `$x>1$`, en dessous si `$x<1$`.
+
+**2.** `$f'(x)=1-\frac2{(x-1)^2}=\frac{(x-1)^2-2}{(x-1)^2}$`. `$f'=0\iff(x-1)^2=2\iff x=1\pm\sqrt2$`. Positif à l'extérieur de ces deux valeurs.
+
+`$f(1-\sqrt2)=-1-\sqrt2+\frac{2}{-\sqrt2}=-1-2\sqrt2\approx-3{,}83$` et `$f(1+\sqrt2)=-1+\sqrt2+\sqrt2=2\sqrt2-1\approx1{,}83$`.
+
+<Variations x={['-\\infty','1-\\sqrt2','1','1+\\sqrt2','+\\infty']} lignes={[{ nom: "f'(x)", signe: ['','+','0','-','||','-','0','+',''] }, { nom: 'f(x)', var: ['b:-\\infty','h:-1-2\\sqrt2','b:-\\infty||h:+\\infty','b:2\\sqrt2-1','h:+\\infty'] }]} />
+
+Le maximum local est **plus petit** que le minimum local : c'est possible, car ils ne sont pas du même côté de l'asymptote.
+
+<Graphe fixe x={[-6,8]} y={[-9,9]} v={[1]} o={['x-2']} f={[{ e: 'x-2+2/(x-1)', nom: 'f' }]} pts={[{ x: -0.4142, y: -3.8284, nom: 'max', pos: 'h' }, { x: 2.4142, y: 1.8284, nom: 'min', pos: 'b' }]} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="14" titre="Produit avec exponentielle et tangente" niveau={3} duree="25 min">
+
+`$f(x)=(x+2)e^{-x}$` sur `$\mathbb R$`.
+
+1. Limites. 2. Dérivée et variations. 3. Tangente au point d'abscisse `$0$`. 4. Signe de `$f$` et tracé.
+
+<Corrige>
+
+**1.** En `$-\infty$` : `$x+2\to-\infty$`, `$e^{-x}\to+\infty$`, donc `$f\to-\infty$`. En `$+\infty$` : `$f(x)=\frac{x}{e^x}+2e^{-x}\to0$` : asymptote `$y=0$`.
+
+**2.** `$f'(x)=e^{-x}-(x+2)e^{-x}=-(x+1)e^{-x}$`. Signe de `$-(x+1)$` : positif avant `$-1$`. `$f(-1)=e$`.
+
+<Variations x={['-\\infty','-1','+\\infty']} lignes={[{ nom: "f'(x)", signe: ['','+','0','-',''] }, { nom: 'f(x)', var: ['b:-\\infty','h:e','b:0'] }]} />
+
+**3.** `$f(0)=2$`, `$f'(0)=-1$` : `$y=-x+2$`.
+
+**4.** `$e^{-x}>0$` : signe de `$x+2$`. Négative avant `$-2$`, positive après.
+
+<Graphe fixe x={[-3,6]} y={[-3,4]} h={[0]} f={[{ e: '(x+2)*e^(-x)', nom: 'f' }, { e: '-x+2', nom: 'T_0', pointille: true }]} pts={[{ x: -1, y: 2.7183, nom: '(−1 ; e)', pos: 'h' }, { x: 0, y: 2 }, { x: -2, y: 0 }]} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="15" titre="Avec un logarithme" niveau={3} duree="30 min">
+
+`$f(x)=\dfrac{1+\ln x}{x}$` sur `$]0\,;+\infty[$`.
+
+1. Limites et asymptotes. 2. Dérivée et variations. 3. Résoudre `$f(x)=0$`. 4. Combien de solutions a `$f(x)=\frac12$` ?
+
+<Corrige>
+
+**1.** En `$0^+$` : `$1+\ln x\to-\infty$` et `$\frac1x\to+\infty$` : `$f\to-\infty$`, asymptote `$x=0$`. En `$+\infty$` : `$\frac1x+\frac{\ln x}{x}\to0$`, asymptote `$y=0$`.
+
+**2.** `$f'(x)=\dfrac{\frac1x\times x-(1+\ln x)}{x^2}=\dfrac{-\ln x}{x^2}$` : positive si `$x<1$`. `$f(1)=1$`.
+
+<Variations x={['0','1','+\\infty']} lignes={[{ nom: "f'(x)", signe: ['||','+','0','-',''] }, { nom: 'f(x)', var: ['||b:-\\infty','h:1','b:0'] }]} />
+
+**3.** `$1+\ln x=0\iff x=e^{-1}\approx0{,}37$`.
+
+**4.** Sur `$]0\,;1]$`, `$f$` est continue et strictement croissante de `$-\infty$` à `$1$` : une solution. Sur `$[1\,;+\infty[$`, strictement décroissante de `$1$` à `$0$` : une autre. **Deux solutions** (`$\approx0{,}46$` et `$\approx5{,}36$`).
+
+<Graphe fixe x={[-0.3,8]} y={[-2,1.6]} v={[0]} h={[0]} f={[{ e: '(1+ln(x))/x', de: 0, nom: 'f' }, { e: '0.5', nom: 'y=\\frac12', pointille: true }]} pts={[{ x: 1, y: 1, nom: 'max', pos: 'h' }, { x: 0.3679, y: 0 }]} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="16" titre="Charge d'un condensateur" niveau={3} duree="25 min">
+
+`$u(t)=5\left(1-e^{-0{,}5t}\right)$`, `$t\geq0$` en millisecondes, `$u$` en volts.
+
+1. `$u(0)$` et limite en `$+\infty$`. Interpréter. 2. Variations. 3. Tangente à l'origine : où coupe-t-elle l'asymptote ? 4. Quand `$u$` atteint-elle `$95\,\%$` de sa valeur finale ?
+
+<Corrige>
+
+**1.** `$u(0)=5(1-1)=0$` V : le condensateur est vide. `$e^{-0{,}5t}\to0$` donc `$u\to5$` V : asymptote `$y=5$`, la tension du générateur.
+
+**2.** `$u'(t)=2{,}5e^{-0{,}5t}>0$` : strictement croissante.
+
+<Variations x={['0','+\\infty']} lignes={[{ nom: "u'(t)", signe: ['','+',''] }, { nom: 'u(t)', var: ['b:0','h:5'] }]} />
+
+**3.** `$u'(0)=2{,}5$`, tangente `$y=2{,}5t$`. Elle atteint `$5$` pour `$t=2$` ms : c'est la constante de temps `$\tau$`.
+
+**4.** `$5(1-e^{-0{,}5t})=4{,}75\iff e^{-0{,}5t}=0{,}05\iff-0{,}5t=\ln0{,}05\iff t=2\ln20\approx5{,}99$` ms, soit environ `$3\tau$`.
+
+<Graphe fixe var="t" x={[0,12]} y={[0,6]} h={[5]} f={[{ e: '5*(1-e^(-0.5t))', de: 0, nom: 'u(t)' }, { e: '2.5t', nom: 'y=2{,}5t', pointille: true }]} pts={[{ x: 2, y: 5, nom: 'τ', pos: 'h' }, { x: 5.99, y: 4.75, nom: '95 %', pos: 'b' }]} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="17" titre="Courbe en S : croissance puis saturation" niveau={3} duree="30 min">
+
+`$f(t)=\dfrac{150}{1+e^{1-t}}$`, `$t\geq0$` en jours : nombre de postes infectés par un virus dans un réseau de 150 postes.
+
+1. `$f(0)$` (arrondi à l'unité) et limite en `$+\infty$`. 2. Variations. 3. Quand la moitié des postes est-elle touchée ? 4. Quand dépasse-t-on 140 postes ?
+
+<Corrige>
+
+**1.** `$f(0)=\frac{150}{1+e}\approx40$`. En `$+\infty$`, `$e^{1-t}\to0$` donc `$f\to150$` : tous les postes finissent touchés.
+
+**2.** Forme `$\frac{k}{v}$`, dérivée `$-\frac{kv'}{v^2}$` avec `$v=1+e^{1-t}$`, `$v'=-e^{1-t}$` : `$f'(t)=\dfrac{150e^{1-t}}{(1+e^{1-t})^2}>0$`. Strictement croissante.
+
+<Variations x={['0','+\\infty']} lignes={[{ nom: "f'(t)", signe: ['','+',''] }, { nom: 'f(t)', var: ['b:\\frac{150}{1+e}','h:150'] }]} />
+
+**3.** `$f(t)=75\iff1+e^{1-t}=2\iff e^{1-t}=1\iff t=1$` jour.
+
+**4.** `$f(t)>140\iff1+e^{1-t}<\frac{15}{14}\iff e^{1-t}<\frac1{14}\iff t>1+\ln14\approx3{,}64$` : dès le 4<sup>e</sup> jour.
+
+<Graphe fixe var="t" x={[0,8]} y={[0,170]} h={[150]} f={[{ e: '150/(1+e^(1-t))', de: 0, nom: 'f' }]} pts={[{ x: 1, y: 75, nom: '(1 ; 75)', pos: 'd' }, { x: 3.639, y: 140, nom: '140', pos: 'b' }]} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="18" titre="Polynôme du troisième degré" niveau={2} duree="25 min">
+
+`$f(x)=2x^3-3x^2-12x+5$` sur `$\mathbb R$`.
+
+1. Limites. 2. Variations et extremums. 3. Nombre de solutions de `$f(x)=0$`. 4. Tangente au point d'abscisse `$0$`.
+
+<Corrige>
+
+**1.** Comme `$2x^3$` : `$-\infty$` puis `$+\infty$`.
+
+**2.** `$f'(x)=6x^2-6x-12=6(x^2-x-2)=6(x+1)(x-2)$`. `$f(-1)=-2-3+12+5=12$` et `$f(2)=16-12-24+5=-15$`.
+
+<Variations x={['-\\infty','-1','2','+\\infty']} lignes={[{ nom: "f'(x)", signe: ['','+','0','-','0','+',''] }, { nom: 'f(x)', var: ['b:-\\infty','h:12','b:-15','h:+\\infty'] }]} />
+
+**3.** Sur chacun des trois intervalles, `$f$` est continue, strictement monotone, et `$0$` est compris entre les valeurs aux bornes : **trois solutions**.
+
+**4.** `$f(0)=5$`, `$f'(0)=-12$` : `$y=-12x+5$`.
+
+<Graphe fixe x={[-3,4]} y={[-20,20]} f={[{ e: '2x^3-3x^2-12x+5', nom: 'f' }, { e: '-12x+5', nom: 'T_0', pointille: true }]} pts={[{ x: -1, y: 12, nom: '(−1 ; 12)', pos: 'h' }, { x: 2, y: -15, nom: '(2 ; −15)', pos: 'b' }]} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="19" titre="Somme de deux signaux" niveau={3} duree="25 min">
+
+`$f(t)=\sin t+\cos t$`.
+
+1. Montrer que `$f$` est périodique. 2. Variations sur `$[0\,;2\pi]$`. 3. Amplitude maximale. 4. Tracer.
+
+<Corrige>
+
+**1.** `$f(t+2\pi)=\sin(t+2\pi)+\cos(t+2\pi)=f(t)$` : période `$2\pi$`. On étudie sur `$[0\,;2\pi]$`.
+
+**2.** `$f'(t)=\cos t-\sin t$`. `$f'(t)=0\iff\cos t=\sin t\iff t=\frac\pi4$` ou `$t=\frac{5\pi}4$`. `$f'$` est positive sur `$[0\,;\frac\pi4[$` (en `$0$` elle vaut `$1$`), négative entre les deux, puis positive.
+
+`$f\left(\frac\pi4\right)=\frac{\sqrt2}2+\frac{\sqrt2}2=\sqrt2$` et `$f\left(\frac{5\pi}4\right)=-\sqrt2$`.
+
+<Variations x={['0','\\frac\\pi4','\\frac{5\\pi}4','2\\pi']} lignes={[{ nom: "f'(t)", signe: ['','+','0','-','0','+',''] }, { nom: 'f(t)', var: ['b:1','h:\\sqrt2','b:-\\sqrt2','h:1'] }]} />
+
+**3.** L'amplitude est `$\sqrt2\approx1{,}41$`, et **pas** `$2$` : les deux signaux n'atteignent pas leur maximum en même temps.
+
+<Graphe fixe var="t" x={[0,6.6]} y={[-2,2]} pasx="pi" haut={290} f={[{ e: 'sin(t)+cos(t)', nom: 'f' }, { e: 'sin(t)', nom: '\\sin t', pointille: true }, { e: 'cos(t)', nom: '\\cos t', pointille: true }]} pts={[{ x: 0.7854, y: 1.4142, nom: '√2', pos: 'h' }]} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="20" titre="Fonction auxiliaire avec exponentielle" niveau={3} duree="40 min">
+
+**Partie 1.** `$g(x)=e^x+x-2$` sur `$\mathbb R$`. Limites, variations, unique solution `$\alpha$` de `$g(x)=0$` (à `$10^{-2}$`), signe.
+
+**Partie 2.** `$f(x)=e^x+\dfrac{x^2}2-2x$`. Limites, variations ; montrer que `$f(\alpha)=\dfrac{\alpha^2}{2}-3\alpha+2$`.
+
+<Corrige>
+
+**Partie 1.** En `$-\infty$`, `$e^x\to0$` et `$x-2\to-\infty$` : `$g\to-\infty$`. En `$+\infty$` : `$+\infty$`. `$g'(x)=e^x+1>0$` : strictement croissante. `$g$` est continue, strictement croissante, de `$-\infty$` à `$+\infty$` : une unique solution. `$g(0{,}44)\approx-0{,}007$` et `$g(0{,}45)\approx0{,}018$` : `$0{,}44<\alpha<0{,}45$`. `$g<0$` avant `$\alpha$`, `$g>0$` après.
+
+**Partie 2.** En `$+\infty$`, `$e^x\to+\infty$` et `$\frac{x^2}2-2x\to+\infty$` : `$f\to+\infty$`. En `$-\infty$`, `$e^x\to0$` et `$\frac{x^2}2-2x\to+\infty$` : `$f\to+\infty$`.
+
+`$f'(x)=e^x+x-2=g(x)$` : le signe est connu.
+
+<Variations x={['-\\infty','\\alpha','+\\infty']} lignes={[{ nom: "f'(x)", signe: ['','-','0','+',''] }, { nom: 'f(x)', var: ['h:+\\infty','b:f(\\alpha)','h:+\\infty'] }]} />
+
+Comme `$g(\alpha)=0$`, on a `$e^\alpha=2-\alpha$`. Donc `$f(\alpha)=(2-\alpha)+\frac{\alpha^2}2-2\alpha=\frac{\alpha^2}2-3\alpha+2\approx0{,}77$`.
+
+<Graphe fixe x={[-3,3]} y={[-3,9]} f={[{ e: 'e^x+x^2/2-2x', nom: 'f' }, { e: 'e^x+x-2', nom: 'g', pointille: true }]} pts={[{ x: 0.4429, y: 0.7695, nom: 'min', pos: 'b' }]} />
+
+</Corrige>
+
+</Exo>

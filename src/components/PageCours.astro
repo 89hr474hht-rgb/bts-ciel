@@ -4,7 +4,7 @@
 import { render, getEntry, getCollection } from 'astro:content';
 import {
   ChevronRight, ChevronLeft, Download, ListChecks, Zap, Target, BookOpenText, AlignLeft, Clock,
-  FlaskConical, FileText, Archive, ArrowUpRight,
+  FlaskConical, FileText, Archive, ArrowUpRight, PencilRuler,
 } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import ProfIcone from './ProfIcone.astro';
@@ -17,6 +17,30 @@ import Regex from './cours/Regex.astro';
 import Requete from './cours/Requete.astro';
 import Verifie from './cours/Verifie.astro';
 import Script from './cours/Script.astro';
+import Cpp from './cours/Cpp.astro';
+import Memoire from './cours/Memoire.astro';
+import Deroule from './cours/Deroule.astro';
+import Compilation from './cours/Compilation.astro';
+import Maths from './cours/Maths.astro';
+import Graphe from './cours/Graphe.astro';
+import Variations from './cours/Variations.astro';
+import PlanComplexe from './cours/PlanComplexe.astro';
+import Exo from './cours/Exo.astro';
+import Corrige from './cours/Corrige.astro';
+import Serie from './cours/Serie.astro';
+import Oscillo from './cours/Oscillo.astro';
+import CircuitRC from './cours/CircuitRC.astro';
+import Bode from './cours/Bode.astro';
+import Dephasage from './cours/Dephasage.astro';
+import Masse from './cours/Masse.astro';
+import EchelleLog from './cours/EchelleLog.astro';
+import Decibel from './cours/Decibel.astro';
+import Signal from './cours/Signal.astro';
+import Diviseur from './cours/Diviseur.astro';
+import Facade from './cours/Facade.astro';
+import Hauteur from './cours/Hauteur.astro';
+import Reservoir from './cours/Reservoir.astro';
+import Balancoires from './cours/Balancoires.astro';
 import Fichiers from './Fichiers.astro';
 import { SECTIONS } from '../site.config';
 import { lienEntree, matiere, styleCouleur, prof, fichierUrl, url } from '../lib/utils';
@@ -29,6 +53,13 @@ const p = prof(d.prof);
 const couleur = p?.couleur ?? m.couleur;
 const { Content, headings } = await render(entree);
 const quiz = await getEntry('quiz', entree.id);
+// Maths et physique : `$…$` écrit en code devient une formule
+const composants: Record<string, any> = { Resume, Complet, Retenir, Terminal, Apercu, Regex, Requete, Verifie, Script, Graphe, Variations, PlanComplexe, Exo, Corrige, Serie, Oscillo, CircuitRC, Bode, Dephasage, Masse, EchelleLog, Decibel, Signal, Diviseur, Facade, Hauteur, Reservoir, Balancoires };
+Object.assign(composants, { Cpp, Memoire, Deroule, Compilation }); // C++
+if (['maths', 'physique'].includes(m.cle)) composants.code = Maths;
+const exercices = await getEntry('exercices', entree.id);
+const Exercices = exercices ? (await render(exercices)).Content : null;
+const nbExos = exercices ? (exercices.body?.match(/<Exo\b/g) ?? []).length : 0;
 const nbQuiz = quiz?.data.quiz.length ?? 0;
 const nbTest = quiz?.data.test.length ?? 0;
 const num = String(d.chapitre).padStart(2, '0');
@@ -129,6 +160,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
           <div class="seg seg-lg" role="tablist" aria-label="Affichage du cours">
             <button role="tab" type="button" data-mode="resume" aria-selected="true"><AlignLeft size={15} stroke-width={2} />Résumé</button>
             <button role="tab" type="button" data-mode="complet" aria-selected="false"><BookOpenText size={15} stroke-width={2} />Cours complet{d.duree && <span class="seg-info">{d.duree}</span>}</button>
+            {Exercices && <button role="tab" type="button" data-mode="exercices" aria-selected="false"><PencilRuler size={15} stroke-width={2} />Exercices<span class="seg-info">{nbExos}</span></button>}
           </div>
           {quiz && <a class="btn btn-ink btn-sm switch-train" href={lienEntrainement}><Target size={15} stroke-width={2} />S'entraîner</a>}
         </div>
@@ -154,7 +186,13 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
         </div>
 
         <article class="tile prose reveal" style="--i:3" data-cours>
-          <Content components={{ Resume, Complet, Retenir, Terminal, Apercu, Regex, Requete, Verifie, Script }} />
+          <Content components={composants} />
+          {Exercices && (
+            <div class="vue" data-vue="exercices" hidden>
+              {exercices!.data.intro && <p class="exo-intro">{exercices!.data.intro}</p>}
+              <Exercices components={composants} />
+            </div>
+          )}
         </article>
 
         {quiz && (
@@ -288,8 +326,14 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
 
     // ?pdf=complet ou ?pdf=resume : version imprimable (génération des PDF)
     const pdf = new URLSearchParams(location.search).get('pdf');
+    // Fiche d'exercices : ?pdf=enonces (corrections cachées) ou ?pdf=corriges (tout ouvert)
+    const fiche = pdf === 'enonces' || pdf === 'corriges';
+    if (pdf) document.documentElement.dataset.pdf = pdf;
+    const nomPdf = ({ enonces: "Fiche d'exercices", corriges: 'Corrigé détaillé' } as Record<string, string>)[pdf ?? ''];
+    if (nomPdf) { const h1 = document.querySelector('.cours-head h1')!; h1.textContent = `${h1.textContent} : ${nomPdf.toLowerCase()}`; document.querySelector('.cours-head .lead')?.remove(); }
+    if (pdf === 'corriges' || pdf === 'complet') cours.querySelectorAll('details').forEach((x) => (x.open = true));
     if (pdf) document.documentElement.classList.remove('dark'); // PDF toujours en clair
-    choisir(pdf ?? localStorage.getItem(CLE) ?? 'resume', false);
+    choisir((fiche ? 'exercices' : pdf) ?? localStorage.getItem(CLE) ?? 'resume', false);
     if (pdf === 'resume') document.querySelector<HTMLElement>('.overview')?.removeAttribute('hidden');
     suivreAncre(false);
 

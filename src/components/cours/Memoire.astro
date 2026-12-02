@@ -1,0 +1,69 @@
+---
+/**
+ * Variables vues comme des boîtes (nom au-dessus, valeur dedans, type en dessous).
+ *   <Memoire vars={[{ t: 'int', n: 'age', v: '18' }]} legende="…" />          boîtes fixes
+ *   <Memoire essai={['65', '3.99', "'A'"]} />   on choisit une valeur : ce que chaque type en garde
+ */
+import { Box } from '@lucide/astro';
+import { executer } from '../../lib/cpp';
+interface Props { vars?: { t: string; n: string; v: string; vide?: boolean }[]; essai?: string[]; types?: string[]; titre?: string; legende?: string }
+const { vars = [], essai, types = ['int', 'float', 'double', 'char', 'bool', 'string'], titre = 'Que garde chaque boîte ?', legende } = Astro.props;
+// Calculé à la compilation du site, avec le même interpréteur que <Cpp>
+const contenu = (t: string, v: string) => {
+  const r = executer(`#include <iostream>\nint main(){ ${t === 'string' ? 'std::string' : t} x = ${v}; return 0; }`, [], { trace: true });
+  if (r.messages.some((m) => m.g === 'erreur')) return 'refusé';
+  return r.pas[r.pas.length - 1].cadres.flatMap((c) => c.vars)[0].v;
+};
+const table = essai?.map((v) => types.map((t) => contenu(t, v)));
+const octets: Record<string, string> = { bool: '1 octet', char: '1 octet', short: '2 octets', int: '4 octets', float: '4 octets', double: '8 octets', string: 'taille variable' };
+---
+
+{essai ? (
+  <figure class="gr mem" data-mem-essai={JSON.stringify(table)}>
+    <figcaption class="live-bar"><span class="live-title"><Box size={14} stroke-width={2} />{titre}</span></figcaption>
+    <div class="mem-corps">
+      <p class="mem-aide">Choisis la valeur à ranger :</p>
+      <div class="mem-choix" role="group" aria-label="Valeur à ranger">{essai.map((v, i) => <button type="button" class="mono" data-i={i} aria-pressed={i === 0 ? 'true' : 'false'}>{v}</button>)}</div>
+      <div class="mem-liste">
+        {types.map((t, i) => <span class:list={['mem-b', { refus: table![0][i] === 'refusé' }]} data-t={t}><span class="mem-n">{t}</span><span class="mem-v">{table![0][i]}</span><span class="mem-t">{octets[t]}</span></span>)}
+      </div>
+    </div>
+    {legende && <p class="gr-cap">{legende}</p>}
+  </figure>
+) : (
+  <figure class="gr fixe mem">
+    <div class="mem-corps"><div class="mem-liste">{vars.map((v) => <span class:list={['mem-b', { vide: v.vide }]} data-t={v.t}><span class="mem-n">{v.n}</span><span class="mem-v">{v.v}</span><span class="mem-t">{v.t}</span></span>)}</div></div>
+    {legende && <p class="gr-cap">{legende}</p>}
+  </figure>
+)}
+
+<script>
+  function initMem(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const table: string[][] = JSON.parse(root.dataset.memEssai!);
+    const boites = [...root.querySelectorAll<HTMLElement>('.mem-b')];
+    root.querySelectorAll<HTMLButtonElement>('[data-i]').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll('[data-i]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      table[Number(b.dataset.i)].forEach((v, i) => {
+        boites[i].querySelector('.mem-v')!.textContent = v;
+        boites[i].classList.toggle('refus', v === 'refusé');
+        boites[i].classList.remove('neuf');
+        void boites[i].offsetWidth;
+        boites[i].classList.add('neuf');
+      });
+    }));
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-mem-essai]').forEach(initMem));
+</script>
+
+<style is:global>
+  .mem-corps { padding: 14px; display: grid; gap: 12px; }
+  .mem-choix { display: flex; flex-wrap: wrap; gap: 6px; }
+  .mem-choix button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--tile-2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); font-size: 13.5px; cursor: pointer; }
+  .mem-choix button[aria-pressed='true'] { background: var(--ink); color: var(--ink-fg); }
+  .prose .mem-aide { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .mem[data-mem-essai] .mem-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .mem-b.refus .mem-v { background: var(--danger-soft); color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+  @media (pointer: coarse) { .mem-choix button { min-height: 44px; } }
+</style>

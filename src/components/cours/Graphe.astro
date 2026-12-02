@@ -1,0 +1,114 @@
+---
+/**
+ * Courbe interactive : on déplace un point (curseur ou doigt), on lit l'image et la pente,
+ * et on peut régler des paramètres. Le dessin est déjà là sans JavaScript (et dans les PDF).
+ *   <Graphe x={[-3,3]} y={[-2,6]} f={[{ e: 'x^2', nom: 'f' }]} tangente x0={1} />
+ *   v / h / o : asymptotes verticales, horizontales, obliques · pts : points nommés
+ *   params : [{ n: 'a', min: -3, max: 3, val: 1, pas: 0.1 }] utilisables dans les expressions
+ *   fixe : image seule, sans curseur
+ */
+import { SlidersHorizontal, RotateCcw } from '@lucide/astro';
+import { dessiner, type Spec } from '../../lib/graphe';
+import { riche, tex } from '../../lib/maths';
+import 'katex/dist/katex.min.css';
+interface Props extends Spec {
+  titre?: string; aide?: string; legende?: string; tangente?: boolean; x0?: number; fixe?: boolean; haut?: number;
+  params?: { n: string; min: number; max: number; val: number; pas?: number }[];
+}
+const { titre = 'Courbe', aide, legende, tangente = false, x0, fixe = false, haut = 360, params = [], ...spec } = Astro.props;
+const p0 = Object.fromEntries(params.map((p) => [p.n, p.val]));
+const milieu = (spec.x[0] + spec.x[1]) / 2;
+const depart = fixe ? null : (x0 ?? milieu);
+const donnees = JSON.stringify({ spec, params: p0, x0: depart, tangente, haut });
+const pas = (spec.x[1] - spec.x[0]) / 400;
+---
+<figure class:list={['gr', { fixe }]} data-graphe={donnees}>
+  {!fixe && (
+    <figcaption class="live-bar">
+      <span class="live-title"><SlidersHorizontal size={14} stroke-width={2} /><Fragment set:html={riche(titre)} /></span>
+      {aide && <span class="live-hint">{aide}</span>}
+      <button type="button" class="term-reset" data-reset title="Revenir au départ" aria-label="Revenir au départ"><RotateCcw size={14} stroke-width={2} /></button>
+    </figcaption>
+  )}
+  <div class="gr-zone" data-zone set:html={dessiner(spec, 680, haut, { params: p0, x0: fixe ? null : depart, tangente })} />
+  {spec.f.some((f) => f.nom) && (
+    <ul class="gr-leg">{spec.f.map((f, i) => f.nom && <li class={`c${(f.c ?? i) % 4}`}><i /><Fragment set:html={tex(f.nom)} /></li>)}{(spec.v || spec.h || spec.o) && <li class="asy"><i />asymptote</li>}</ul>
+  )}
+  {!fixe && (
+    <div class="gr-cmd">
+      <label class="gr-sl"><span class="mono">{spec.var ?? 'x'} =</span><input type="range" min={spec.x[0]} max={spec.x[1]} step={pas} value={depart} data-x aria-label={`Valeur de ${spec.var ?? 'x'}`} /><output class="mono" data-vx></output></label>
+      {params.map((p) => (
+        <label class="gr-sl"><span class="mono">{p.n} =</span><input type="range" min={p.min} max={p.max} step={p.pas ?? 0.1} value={p.val} data-p={p.n} aria-label={`Paramètre ${p.n}`} /><output class="mono" data-vp={p.n}></output></label>
+      ))}
+      <p class="gr-lu mono" data-lu></p>
+    </div>
+  )}
+  {legende && <p class="gr-cap" set:html={riche(legende)} />}
+</figure>
+
+<script>
+  import { dessiner, echelle, evaluer, pente, nombre } from '../../lib/graphe';
+
+  function initGraphe(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const D = JSON.parse(root.dataset.graphe!);
+    const zone = root.querySelector<HTMLElement>('[data-zone]')!;
+    const curseur = root.querySelector<HTMLInputElement>('[data-x]');
+    const variable = D.spec.var ?? 'x';
+    const fs = D.spec.f.map((c: any) => evaluer(c, variable));
+    const etat = { x0: D.x0 as number | null, params: { ...D.params } as Record<string, number>, tangente: D.tangente };
+    let W = 0, H = 0;
+
+    function rendre() {
+      zone.innerHTML = dessiner(D.spec, W, H, etat);
+      if (!curseur || etat.x0 === null) return;
+      root.querySelector('[data-vx]')!.textContent = nombre(etat.x0);
+      root.querySelectorAll<HTMLElement>('[data-vp]').forEach((o) => (o.textContent = nombre(etat.params[o.dataset.vp!])));
+      const t = fs.map((f: any, i: number) => {
+        const y = f(etat.x0, etat.params);
+        const nom = (D.spec.f[i].nom ?? 'f').replace(/[\\{}]/g, '').replace(/\(.*$/, '').replace(/=.*$/, '').trim() || 'f';
+        return { nom, y, f };
+      });
+      const lignes = (etat.tangente ? t.slice(0, 1) : t).filter((l: any) => Number.isFinite(l.y)).map((l: any) => `${l.nom}(${nombre(etat.x0!)}) ≈ ${nombre(l.y)}`);
+      if (!lignes.length) lignes.push(`pas d'image pour ${variable} = ${nombre(etat.x0)}`);
+      else if (etat.tangente) {
+        const m = pente(t[0].f, etat.x0, etat.params);
+        if (Number.isFinite(m)) lignes.push(`pente de la tangente ≈ ${nombre(m)} ${Math.abs(m) < 0.02 ? '(tangente horizontale)' : m > 0 ? '(f monte)' : '(f descend)'}`);
+      }
+      root.querySelector('[data-lu]')!.textContent = lignes.join('   ·   ');
+    }
+    function mesurer() {
+      const w = Math.round(zone.clientWidth);
+      if (!w || w === W) return;
+      W = w;
+      H = Math.round(Math.min(D.haut, Math.max(230, w * 0.72)));
+      rendre();
+    }
+    new ResizeObserver(mesurer).observe(zone);
+    mesurer();
+    if (!curseur) return;
+    curseur.addEventListener('input', () => { etat.x0 = Number(curseur.value); rendre(); });
+    root.querySelectorAll<HTMLInputElement>('[data-p]').forEach((i) => i.addEventListener('input', () => { etat.params[i.dataset.p!] = Number(i.value); rendre(); }));
+    const viser = (e: PointerEvent) => {
+      const b = zone.getBoundingClientRect();
+      const x = echelle(D.spec, W, H).invX(e.clientX - b.left);
+      etat.x0 = Math.max(D.spec.x[0], Math.min(D.spec.x[1], x));
+      curseur.value = String(etat.x0);
+      rendre();
+    };
+    // touch-action: pan-y → on peut toujours faire défiler la page au doigt
+    let actif = false;
+    zone.addEventListener('pointerdown', (e) => { actif = true; zone.setPointerCapture(e.pointerId); viser(e); });
+    zone.addEventListener('pointermove', (e) => actif && viser(e));
+    for (const fin of ['pointerup', 'pointercancel'] as const) zone.addEventListener(fin, () => (actif = false));
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      etat.x0 = D.x0;
+      etat.params = { ...D.params };
+      curseur.value = String(D.x0);
+      root.querySelectorAll<HTMLInputElement>('[data-p]').forEach((i) => (i.value = String(D.params[i.dataset.p!])));
+      rendre();
+    });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-graphe]').forEach(initGraphe));
+</script>

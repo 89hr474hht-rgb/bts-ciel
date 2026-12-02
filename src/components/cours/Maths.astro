@@ -1,0 +1,13 @@
+---
+/**
+ * Formules : dans les cours de maths, `$…$` écrit en code (accents graves) devient une formule LaTeX
+ * et `$$…$$` une formule centrée. Le reste du code n'est pas touché.
+ */
+import { tex } from '../../lib/maths';
+import 'katex/dist/katex.min.css';
+const brut = (await Astro.slots.render('default')) ?? '';
+const texte = brut.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&').trim();
+const bloc = /^\$\$[\s\S]+\$\$$/.test(texte);
+const ligne = !bloc && /^\$[^$]+\$$/.test(texte);
+---
+{bloc ? <span class="m-bloc" set:html={tex(texte.slice(2, -2), true)} /> : ligne ? <Fragment set:html={tex(texte.slice(1, -1))} /> : <code {...Astro.props}><Fragment set:html={brut} /></code>}

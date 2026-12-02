@@ -1,0 +1,89 @@
+---
+/**
+ * Du code source au programme lancé : on avance étape par étape, et on peut choisir une erreur
+ * pour voir à quelle étape elle est détectée.   <Compilation nom="prix" />
+ */
+import { Hammer, RotateCcw, StepForward } from '@lucide/astro';
+interface Props { nom?: string }
+const { nom = 'prix' } = Astro.props;
+const etapes = [
+  { t: 'Code source', f: `${nom}.cpp`, d: 'Le texte que tu écris dans nano. Lisible par un humain, pas par le processeur.' },
+  { t: 'Compilateur', f: 'g++', d: 'Il lit le fichier de haut en bas, vérifie la grammaire et les types, puis traduit.' },
+  { t: 'Code objet', f: `${nom}.o`, d: 'Des instructions machine, mais incomplètes : cout est cité, son code n’est pas encore là.' },
+  { t: 'Éditeur de liens', f: 'ld (lancé par g++)', d: 'Il colle ton code objet aux autres codes objets, dont la bibliothèque standard (cout, cin…).' },
+  { t: 'Exécutable', f: nom, d: 'Le programme complet. Sous Linux il n’a pas d’extension, sous Windows c’est un .exe.' },
+  { t: 'Exécution', f: `./${nom}`, d: 'Le système charge le programme en mémoire et démarre à la première ligne de main.' },
+];
+// Scénarios : étape où l'on s'arrête, message
+const cas = [
+  { n: 'Tout est juste', e: 99, m: '' },
+  { n: '« ; » oublié', e: 1, m: 'error: expected \';\' before \'return\'. Pas de code objet, donc pas d’exécutable.' },
+  { n: 'variable non déclarée', e: 1, m: 'error: \'prixx\' was not declared in this scope. Le compilateur refuse.' },
+  { n: 'mian au lieu de main', e: 3, m: 'undefined reference to \'main\'. La grammaire est bonne, mais il manque le point de départ.' },
+  { n: 'division entière par 0', e: 5, m: 'Floating point exception. Tout a compilé : l’erreur n’apparaît qu’en lançant le programme.' },
+  { n: 'mauvaise formule', e: 98, m: 'Aucun message : le programme tourne et affiche un résultat faux. Toi seul peux le voir, en testant.' },
+];
+---
+
+<figure class="gr cmp" data-cmp={JSON.stringify(cas)}>
+  <figcaption class="live-bar">
+    <span class="live-title"><Hammer size={14} stroke-width={2} />De {nom}.cpp à ./{nom}</span>
+    <button type="button" class="term-reset" data-reset title="Recommencer" aria-label="Recommencer"><RotateCcw size={14} stroke-width={2} /></button>
+  </figcaption>
+  <div class="cmp-corps">
+    <div class="mem-choix" role="group" aria-label="Situation">{cas.map((c, i) => <button type="button" data-cas={i} aria-pressed={i === 0 ? 'true' : 'false'}>{c.n}</button>)}</div>
+    <ol class="cmp-liste">
+      {etapes.map((e, i) => <li data-e={i}><span class="cmp-t">{e.t}</span><code>{e.f}</code><span class="cmp-d">{e.d}</span>{i === 3 && <span class="cmp-autre">+ autres codes objets (bibliothèque standard)</span>}</li>)}
+    </ol>
+    <p class="cmp-msg" data-msg aria-live="polite" hidden></p>
+    <button type="button" class="btn btn-ink btn-sm" data-suite><span>Étape suivante</span><StepForward size={15} stroke-width={2} /></button>
+  </div>
+</figure>
+
+<script>
+  function initCmp(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const cas: { e: number; m: string }[] = JSON.parse(root.dataset.cmp!);
+    const li = [...root.querySelectorAll<HTMLElement>('[data-e]')];
+    const suite = root.querySelector<HTMLButtonElement>('[data-suite]')!, msg = root.querySelector<HTMLElement>('[data-msg]')!;
+    let c = 0, k = -1;
+    const fini = () => k >= Math.min(cas[c].e, li.length - 1);
+    function rendre() {
+      li.forEach((x, i) => {
+        x.classList.toggle('fait', i <= k);
+        x.classList.toggle('ici', i === k);
+        x.classList.toggle('casse', i === k && k === cas[c].e);
+      });
+      suite.querySelector('span')!.textContent = k < 0 ? 'Démarrer' : fini() ? 'Recommencer' : 'Étape suivante';
+      const t = fini() ? cas[c].m || 'Programme lancé : compilation et édition de liens ont réussi.' : '';
+      msg.hidden = !t;
+      msg.textContent = t;
+      msg.className = `cmp-msg ${cas[c].e === 99 ? 'bon' : 'faux'}`;
+    }
+    suite.addEventListener('click', () => { k = fini() ? -1 : k + 1; rendre(); });
+    root.querySelector('[data-reset]')!.addEventListener('click', () => { k = -1; rendre(); });
+    root.querySelectorAll<HTMLButtonElement>('[data-cas]').forEach((b) => b.addEventListener('click', () => {
+      root.querySelectorAll('[data-cas]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      c = Number(b.dataset.cas); k = -1; rendre();
+    }));
+    root.classList.add('actif');
+    rendre();
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-cmp]').forEach(initCmp));
+</script>
+
+<style is:global>
+  .cmp-corps { padding: 14px; display: grid; gap: 12px; justify-items: start; }
+  .cmp-corps .mem-choix button { font-family: var(--font); font-size: 13px; }
+  .prose ol.cmp-liste { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 14px; }
+  .prose .cmp-liste li { position: relative; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--tile-2); box-shadow: inset 0 0 0 1px var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; transition: opacity .25s, box-shadow .25s, background-color .25s; }
+  .cmp-liste li + li::before { content: ''; position: absolute; left: 24px; top: -14px; height: 14px; border-left: 2px solid var(--line-2); }
+  .cmp.actif .cmp-liste li { opacity: .55; } .cmp.actif .cmp-liste li.fait { opacity: 1; background: var(--s3, var(--tile-2)); box-shadow: inset 0 0 0 1px var(--s6, var(--line-2)); }
+  .cmp-liste li.ici { box-shadow: inset 0 0 0 2px var(--m9, var(--orange-9)) !important; }
+  .cmp-liste li.casse { background: var(--danger-soft) !important; box-shadow: inset 0 0 0 2px var(--danger) !important; }
+  .cmp-t { font-weight: 600; font-size: 14.5px; } .cmp-d, .cmp-autre { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.45; color: var(--muted); } .cmp-autre { font-size: 12.5px; }
+  .prose .cmp-msg { margin: 0; width: 100%; padding: 8px 12px; border-radius: 10px; font-size: 14px; line-height: 1.45; } .cmp-msg.bon { background: var(--grass-a3); color: var(--grass-11); } .cmp-msg.faux { background: var(--danger-soft); color: var(--danger); } .cmp-msg[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .prose .cmp-liste li { transition: none; } }
+  @media print { .cmp .mem-choix, .cmp [data-suite] { display: none; } .cmp.actif .cmp-liste li { opacity: 1; } .cmp-liste li { break-inside: avoid; } }
+</style>

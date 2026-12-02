@@ -1,0 +1,57 @@
+---
+/** Façade d'oscilloscope : toucher un bloc pour savoir à quoi il sert (mêmes couleurs que le sujet du TP1). <Facade /> */
+import FigPhys from './FigPhys.astro';
+interface Props { titre?: string; legende?: string }
+const { titre = 'La façade, bloc par bloc', legende } = Astro.props;
+const blocs = [
+  { k: 'ecran', n: 'Écran', b: [], t: 'Une feuille quadrillée : <b>10 carreaux</b> en largeur pour le temps, <b>8 carreaux</b> en hauteur pour la tension. Un carreau s\'appelle une <b>division</b>.' },
+  { k: 'menus', n: 'Menus', b: ['MEASURE', 'CURSOR', 'ACQUIRE', 'DISPLAY', 'SAVE', 'UTILITY'], t: 'Les outils : <b>MEASURE</b> (mesures automatiques), <b>CURSOR</b> (curseurs à déplacer), <b>ACQUIRE</b> (façon d\'enregistrer), <b>SAVE/RECALL</b> (mémoire). Les cinq touches à côté de l\'écran choisissent dans le menu affiché.' },
+  { k: 'vert', n: 'Vertical', b: ['POSITION', 'CH1 MENU', 'VOLTS/DIV'], t: 'Un bloc par voie. <b>VOLTS/DIV</b> : combien de volts vaut un carreau en hauteur. <b>POSITION</b> : monter ou descendre le zéro. <b>CH MENU</b> : afficher la voie, choisir DC ou AC, régler la sonde. <b>MATH</b> : CH1 + CH2 ou CH1 − CH2.' },
+  { k: 'hori', n: 'Horizontal', b: ['POSITION', 'SEC/DIV'], t: 'Commun aux deux voies. <b>SEC/DIV</b> : combien de temps vaut un carreau en largeur. <b>POSITION</b> : glisser la courbe à gauche ou à droite.' },
+  { k: 'trig', n: 'Trigger', b: ['LEVEL', 'TRIG MENU', 'SET 50 %'], t: 'Le déclenchement : il décide <b>quand</b> commencer à dessiner, pour que l\'image reste immobile. <b>LEVEL</b> règle le niveau à franchir ; <b>SET LEVEL TO 50 %</b> le place au milieu du signal.' },
+  { k: 'entr', n: 'Entrées', b: ['CH1', 'CH2', 'EXT'], t: 'Les prises BNC. Le fil central porte le signal, la tresse extérieure est <b>la masse</b>, commune à toutes les entrées et reliée à la terre du secteur.' },
+];
+const molette = (n: string) => ['POSITION', 'VOLTS/DIV', 'SEC/DIV', 'LEVEL'].includes(n);
+---
+<FigPhys titre={titre} legende={legende} aide="Touche un bloc." reset={false} class="fa" data-facade>
+  <div class="fa-app">
+    {blocs.map((b, i) => (
+      <button type="button" class={`fa-bloc ${b.k}`} data-choix="bloc" data-val={b.k} aria-pressed={String(i === 0)}>
+        <span class="fa-n">{b.n}</span>
+        {b.k === 'ecran'
+          ? <svg viewBox="0 0 100 80" aria-hidden="true"><path class="ph-grille fort" d="M0 10H100M0 20H100M0 30H100M0 40H100M0 50H100M0 60H100M0 70H100M10 0V80M20 0V80M30 0V80M40 0V80M50 0V80M60 0V80M70 0V80M80 0V80M90 0V80" /><path class="ph-tr a" d="M0 40C8 10 17 10 25 40S42 70 50 40S67 10 75 40S92 70 100 40" /></svg>
+          : <span class="fa-t">{b.b.map((x) => <span class:list={{ m: molette(x), p: b.k === 'entr' }}><i />{x}</span>)}</span>}
+      </button>
+    ))}
+  </div>
+  <div class="fa-txt">{blocs.map((b, i) => <p class={`ph-phrase ${b.k}`} data-bloc={b.k} hidden={i !== 0}><b>{b.n}.</b> <Fragment set:html={b.t} /></p>)}</div>
+</FigPhys>
+
+<style is:global>
+  .fa-app { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; grid-template-areas: 'ecran menus menus menus' 'ecran vert hori trig' 'ecran entr entr entr'; gap: 8px; padding: 12px; background: var(--tile-2); }
+  .fa-bloc { --f: var(--line); --fb: var(--line-2); display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; padding: 10px 6px; border: 0; border-radius: 12px; background: var(--f); box-shadow: inset 0 0 0 1px var(--fb); cursor: pointer; min-width: 0; }
+  .fa-bloc.ecran { grid-area: ecran; --f: var(--tile); } .fa-bloc.menus { grid-area: menus; --f: var(--amber-a3); --fb: var(--amber-9); } .fa-bloc.vert { grid-area: vert; --f: var(--red-a3); --fb: var(--red-9); }
+  .fa-bloc.hori { grid-area: hori; --f: var(--blue-a3); --fb: var(--blue-9); } .fa-bloc.trig { grid-area: trig; --f: var(--grass-a3); --fb: var(--grass-9); } .fa-bloc.entr { grid-area: entr; --f: var(--tile); }
+  .fa-bloc svg { width: 100%; height: auto; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line-2); }
+  .fa-bloc[aria-pressed='true'] { box-shadow: inset 0 0 0 2.5px var(--fg); }
+  .fa-n { font-size: 13px; font-weight: 600; }
+  .fa-t { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; } .fa-bloc.vert .fa-t, .fa-bloc.hori .fa-t, .fa-bloc.trig .fa-t { flex-direction: column; }
+  .fa-t span { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 500 9.5px var(--mono); color: var(--muted); }
+  .fa-t i { width: 22px; height: 9px; border-radius: 4px; background: var(--tile); box-shadow: inset 0 0 0 1.4px var(--fg); }
+  .fa-t .m i { width: 24px; height: 24px; border-radius: 50%; border-top: 5px solid var(--fg); } .fa-t .p i { width: 22px; height: 22px; border-radius: 50%; border: 5px double var(--fg); box-shadow: none; }
+  .fa-txt .ph-phrase { border-left: 4px solid var(--line-2); margin: 10px 14px 12px; padding: 0 0 0 12px; }
+  .fa-txt .menus { border-color: var(--amber-9); } .fa-txt .vert { border-color: var(--red-9); } .fa-txt .hori { border-color: var(--blue-9); } .fa-txt .trig { border-color: var(--grass-9); }
+  @container (max-width: 560px) { .fa-app { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: 'ecran ecran ecran' 'menus menus menus' 'vert hori trig' 'entr entr entr'; padding: 10px; gap: 6px; } .fa-bloc.ecran svg { max-width: 190px; } .fa-txt .ph-phrase { min-height: 7.4em; } .fa-n { font-size: 12px; } }
+  @media print { .fa-txt .ph-phrase[hidden] { display: block !important; } .fa-txt .ph-phrase { min-height: 0 !important; margin-block: 4px; } .fa-app { break-inside: avoid; } }
+</style>
+
+<script>
+  import { choix } from '../../lib/phys';
+  function initFacade(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const t = [...root.querySelectorAll<HTMLElement>('[data-bloc]')];
+    choix(root, 'bloc', (v) => t.forEach((e) => (e.hidden = e.dataset.bloc !== v)));
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-facade]').forEach(initFacade));
+</script>

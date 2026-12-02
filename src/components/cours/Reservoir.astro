@@ -1,0 +1,69 @@
+---
+/**
+ * Analogie du circuit RC : un réservoir (condensateur) relié par un tuyau (résistance).
+ * mode "remplir" : constante de temps · mode "vague" : le niveau d'entrée monte et descend (filtre passe-bas)
+ */
+import FigPhys from './FigPhys.astro';
+import { reservoir } from '../../lib/analogies';
+interface Props { mode?: 'remplir' | 'vague'; titre?: string; legende?: string }
+const { mode = 'remplir', titre = mode === 'remplir' ? 'Le réservoir et le tuyau' : 'Quand la vague va trop vite', legende } = Astro.props;
+---
+<FigPhys titre={titre} legende={legende} data-reservoir={mode}>
+  <div class="rs-zone" data-zone set:html={reservoir({ src: mode === 'remplir' ? 0.9 : 0.8, h: mode === 'remplir' ? 0.57 : 0.6, d: 2, c: 2, amp: mode === 'vague' ? 0.2 : null })} />
+  <p class="ph-phrase" data-phrase />
+  <div class="gr-cmd">
+    {mode === 'remplir' ? <div class="ph-btns"><button type="button" class="ph-btn" data-choix="niv" data-val="0.9" aria-pressed="true">Remplir</button><button type="button" class="ph-btn" data-choix="niv" data-val="0.1" aria-pressed="false">Vider</button><button type="button" class="ph-btn" data-pause aria-pressed="false">Pause</button></div>
+      : <><label class="gr-sl"><span>Vitesse</span><input type="range" min="-1" max="0.9" step="0.02" value="-0.3" data-w aria-label="Vitesse de la vague" /><output class="mono" data-vw></output></label></>}
+    <label class="gr-sl"><span>Tuyau</span><input type="range" min="1" max="4" step="0.5" value="2" data-d aria-label="Diamètre du tuyau" /><output class="mono" data-vd></output></label>
+    <label class="gr-sl"><span>Réservoir</span><input type="range" min="1" max="4" step="0.5" value="2" data-c aria-label="Largeur du réservoir" /><output class="mono" data-vc></output></label>
+    {mode === 'vague' && <div class="ph-btns"><button type="button" class="ph-btn" data-pause aria-pressed="false">Pause</button></div>}
+    <label class="gr-sl ph-instant"><span>Instant</span><input type="range" min="0" max="5" step="0.05" value="1" data-t aria-label="Instant observé" /><output class="mono" data-vt></output></label>
+  </div>
+</FigPhys>
+
+<script>
+  import { reservoir } from '../../lib/analogies';
+  import { animer, boutonPause, choix, mouvementReduit, nombre, DEUXPI } from '../../lib/phys';
+  function initReservoir(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const vague = root.dataset.reservoir === 'vague';
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const zone = $('[data-zone]'), sd = $<HTMLInputElement>('[data-d]'), sc = $<HTMLInputElement>('[data-c]'), sw = root.querySelector<HTMLInputElement>('[data-w]'), st = $<HTMLInputElement>('[data-t]');
+    let cible = 0.9, h0 = 0.1, t = mouvementReduit() ? 1.2 : 0, th = 1.1;
+    const d = () => Number(sd.value), c = () => Number(sc.value), tau = () => (1.2 * c()) / d();
+    const w = () => DEUXPI * 0.5 * 10 ** Number(sw!.value);
+    function image() {
+      if (vague) {
+        const x = w() * tau(), g = 1 / Math.hypot(1, x), p = -Math.atan(x);
+        zone.innerHTML = reservoir({ src: 0.5 + 0.34 * Math.sin(th), h: 0.5 + 0.34 * g * Math.sin(th + p), d: d(), c: c(), amp: 0.34 * g });
+      } else zone.innerHTML = reservoir({ src: cible, h: cible + (h0 - cible) * Math.exp(-t / tau()), d: d(), c: c(), amp: null });
+    }
+    function rendre() {
+      image();
+      $('[data-vd]').textContent = d() <= 1.5 ? 'fin' : d() >= 3 ? 'gros' : 'moyen';
+      $('[data-vc]').textContent = c() <= 1.5 ? 'petit' : c() >= 3 ? 'grand' : 'moyen';
+      if (vague) {
+        const g = 1 / Math.hypot(1, w() * tau());
+        $('[data-vw]').textContent = `${nombre(w() / DEUXPI, 2)} Hz`;
+        $('[data-phrase]').innerHTML = g > 0.85 ? '<b>Vague lente :</b> le réservoir suit presque parfaitement.' : g > 0.45 ? '<b>Vague plus rapide :</b> le réservoir suit, mais moins haut et avec du retard.' : '<b>Vague rapide :</b> l\'eau n\'a pas le temps de passer, le niveau bouge à peine.';
+        st.value = String(((th / DEUXPI) % 1) * 5);
+      } else {
+        $('[data-phrase]').innerHTML = `Constante de temps : <b>τ ≈ ${nombre(tau(), 1)} s</b>. Tuyau fin ou réservoir large : il faut plus de temps. Au bout de 5 τ (${nombre(5 * tau(), 1)} s), le niveau est atteint.`;
+        st.value = String(t / tau());
+      }
+      $('[data-vt]').textContent = vague ? `${nombre(Number(st.value) / 5, 2)} T` : `${nombre(Number(st.value), 1)} τ`;
+    }
+    const anim = animer(root, (dt) => {
+      if (vague) { th += w() * dt; image(); return; }
+      if (t > 7 * tau()) return;
+      t += dt; image();
+    });
+    boutonPause(root, anim, rendre);
+    choix(root, 'niv', (v) => { const h = cible + (h0 - cible) * Math.exp(-t / tau()); if (Number(v) !== cible || t > 5 * tau()) { h0 = Number(v) === cible ? 1 - cible : h; cible = Number(v); t = 0; } rendre(); });
+    for (const s of [sd, sc, sw]) s?.addEventListener('input', () => { if (!vague) { h0 = 1 - cible; t = mouvementReduit() ? tau() : 0; } rendre(); });
+    st.addEventListener('input', () => { if (vague) th = (Number(st.value) / 5) * DEUXPI; else t = Number(st.value) * tau(); rendre(); });
+    $('[data-reset]').addEventListener('click', () => { sd.value = sc.value = '2'; if (sw) sw.value = '-0.3'; t = 0; h0 = 1 - cible; rendre(); });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-reservoir]').forEach(initReservoir));
+</script>

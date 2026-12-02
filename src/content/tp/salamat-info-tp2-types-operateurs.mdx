@@ -1,0 +1,43 @@
+---
+titre: "TP2 — Types, opérateurs et instructions de contrôle"
+matiere: Informatique
+prof: salamat-info
+date: 2026-12-03
+numero: 2
+version: original
+resume: "Le cours sur les entrées-sorties, les types, les noms et les expressions, puis des programmes avec if, else et les opérateurs de comparaison."
+tags: [c++, types, variables, if, else]
+fichiers:
+  - nom: "Sujet du TP2 (PDF)"
+    chemin: tp/salamat-info/TP2/02-types-operateurs-controle.pdf
+    origine: prof
+  - nom: TP2 (zip)
+    chemin: tp/salamat-info/TP2.zip
+    origine: prof
+---
+
+**But :** connaître le vocabulaire (objet, variable, type, définition, lvalue, rvalue) et découvrir `if` et `else`. **Ce TP est évalué et à rendre.** Les pages 2 à 6 sont un vrai cours : des questions de contrôle peuvent en sortir.
+
+| Question | Ce qui est demandé, en clair |
+|---|---|
+| **Q-1** | créer le dossier, taper le programme donné avec `<`, le tester avec trois âges |
+| **Q-2** | même programme avec `<=` ; observer ce qui change pour l'âge limite |
+| **Q-3** | utiliser `>` et afficher un autre message |
+| **Q-4** | ajouter le `else`, pour avoir un message dans **tous** les cas |
+| **Q-5** | gérer **deux** limites d'âge avec des if-else **imbriqués**, dans un nouveau fichier |
+
+<Retenir type="attention">
+Tout se joue sur les **valeurs limites**. Pour chaque programme, note dans un tableau : âge testé, résultat **attendu d'après la phrase de l'énoncé**, résultat **obtenu**. S'ils diffèrent, c'est une remarque à écrire dans le rendu.
+</Retenir>
+
+- « Moins de » et « moins de ou égal » ne s'écrivent pas pareil : relis la phrase avant de choisir l'opérateur.
+- `=` range, `==` compare.
+- Accolades systématiques, indentation propre, variables **initialisées**, constantes en MAJUSCULES : le sujet en fait des règles.
+- Dans la Q-5, traite un cas à la fois et dessine d'abord le diagramme à deux losanges.
+- Colle dans le rendu chaque code source **et** la console de chaque test.
+
+<Verifie question="Autre exemple : une salle accepte de 5 à 30 personnes. Quelles valeurs tester ?">
+Juste avant, pile et juste après chaque limite : 4, 5, 6 et 29, 30, 31. Plus une valeur ordinaire, comme 15.
+</Verifie>
+
+**À relire :** le [chapitre 1](../../cours/salamat-info-01-premiers-programmes/) pour les parties 1 à 6 du sujet, et le [chapitre 2](../../cours/salamat-info-02-conditions/) (« Comparer », « if et else », « Les if imbriqués ») pour les manipulations.

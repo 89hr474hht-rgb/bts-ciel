@@ -1,0 +1,308 @@
+# Quiz du cours « Oscilloscope et GBF » (salamat-01-oscilloscope)
+cours: salamat-01-oscilloscope
+maths: true
+
+themes:
+  tension: { titre: Tension et masse, ancre: tension-et-masse }
+  signal: { titre: Les grandeurs d'un signal, ancre: le-signal-périodique }
+  gbf: { titre: Le GBF, ancre: le-gbf }
+  blocs: { titre: L'oscilloscope bloc par bloc, ancre: loscilloscope-bloc-par-bloc }
+  regler: { titre: Régler puis mesurer, ancre: régler-puis-mesurer }
+  couplage: { titre: 'Offset, AC et DC', ancre: offset-et-couplage-ac-ou-dc }
+  lent: { titre: Signaux très lents, ancre: les-signaux-très-lents }
+  brancher: { titre: Branchement et masses, ancre: brancher-un-circuit-sans-court-circuit }
+  dephasage: { titre: Déphasage, ancre: mesurer-un-déphasage }
+  bande: { titre: Bande passante et erreurs, ancre: bande-passante-et-erreurs-fréquentes }
+
+quiz:
+  - id: q-masse
+    type: qcm
+    theme: tension
+    question: 'Dans un circuit, la masse est…'
+    choix:
+      - un point où il ne passe jamais de courant
+      - 'le point de référence, auquel on attribue 0 V'
+      - la borne négative de n'importe quel composant
+      - le point de plus basse tension du circuit
+    reponse: 1
+    explication: 'La masse est un choix de référence, comme le niveau de la mer pour les altitudes. Un point peut être plus bas que la masse : sa tension est alors négative.'
+
+  - id: q-tension
+    type: qcm
+    theme: tension
+    question: 'Pourquoi une tension se mesure-t-elle avec deux fils ?'
+    choix:
+      - Parce qu'un fil sert pour l'aller du courant et l'autre pour le retour
+      - Pour doubler la précision
+      - 'Parce que c''est une différence entre deux points'
+      - Parce que le premier fil peut se couper
+    reponse: 2
+    explication: 'Une tension est une différence de potentiel : $U_{AB}=V_A-V_B$. Il faut donc toujours deux points, dont l''un est souvent la masse.'
+
+  - id: q-crete
+    type: qcm
+    theme: signal
+    question: 'Une sinusoïde centrée sur zéro a une amplitude de 2 V. Quelle est sa valeur crête à crête ?'
+    choix: ['1 V', '2 V', '2,83 V', '4 V']
+    reponse: 3
+    explication: 'Du point le plus bas ($-2$ V) au point le plus haut ($+2$ V), il y a $4$ V : la crête à crête vaut deux fois l''amplitude.'
+
+  - id: q-freq
+    type: qcm
+    theme: signal
+    question: 'Quelle relation lie la période $T$ et la fréquence $f$ ?'
+    choix: ['$f=\frac{1}{T}$', '$f=2\pi T$', '$f=T$ en changeant d''unité', '$f=\frac{T}{2}$']
+    reponse: 0
+    explication: 'La fréquence est le nombre de motifs en une seconde. Si un motif dure $T$, il y en a $\frac1T$ par seconde. Le $2\pi$ sert pour la pulsation : $\omega=2\pi f$.'
+
+  - id: q-offset
+    type: qcm
+    theme: gbf
+    question: 'Sur le GBF, que fait le réglage d''offset ?'
+    choix:
+      - Il change la fréquence
+      - Il ajoute une tension continue qui déplace tout le signal
+      - Il augmente l'amplitude
+      - Il décale le signal dans le temps
+    reponse: 1
+    explication: 'L''offset est la ligne du milieu du signal : on la monte ou on la descend, sans changer ni la forme ni l''amplitude.'
+
+  - id: q-blocs
+    type: qcm
+    theme: blocs
+    question: 'La courbe est trop serrée : on voit vingt périodes. Quel réglage modifier ?'
+    choix: ['VOLTS/DIV', 'POSITION verticale', 'LEVEL', 'SEC/DIV']
+    reponse: 3
+    explication: 'C''est un problème de largeur, donc de temps : bloc horizontal, SEC/DIV. Il faut moins de temps par division pour étaler la courbe.'
+
+  - id: q-trig
+    type: qcm
+    theme: regler
+    question: 'La courbe défile sans s''arrêter. Cause la plus probable ?'
+    choix:
+      - Le niveau de déclenchement est en dehors du signal
+      - La masse est mal choisie
+      - Le signal est trop petit
+      - Le couplage est en DC
+    reponse: 0
+    explication: 'Si le niveau n''est jamais franchi par le signal, l''appareil trace à des instants quelconques : l''image défile. On ramène LEVEL au milieu du signal.'
+
+  - id: q-acdc
+    type: qcm
+    theme: couplage
+    question: 'En couplage AC, l''oscilloscope…'
+    choix:
+      - n'affiche que les signaux sinusoïdaux
+      - affiche la valeur efficace
+      - supprime la partie continue du signal
+      - divise le signal par deux
+    reponse: 2
+    explication: 'En AC, un condensateur à l''entrée bloque la partie continue : il ne reste que les variations, recentrées sur zéro. En DC, on voit tout.'
+
+  - id: q-single
+    type: qcm
+    theme: lent
+    question: 'À quoi sert le mode Single ?'
+    choix:
+      - À n'afficher qu'une seule voie
+      - À enregistrer un seul écran, qui reste figé
+      - À mesurer une seule période
+      - À supprimer le déclenchement
+    reponse: 1
+    explication: 'Single (monocoup) attend un déclenchement, mémorise un écran puis s''arrête. C''est idéal pour un signal très lent ou un événement unique.'
+
+  - id: q-masses
+    type: qcm
+    theme: brancher
+    question: 'Pourquoi les pinces noires de CH1 et CH2 doivent-elles aller au même point ?'
+    choix:
+      - Parce qu'elles sont reliées entre elles dans l'appareil
+      - Pour que les deux courbes aient la même couleur
+      - Parce que les câbles sont trop courts
+      - Ce n'est pas nécessaire
+    reponse: 0
+    explication: 'Les masses des deux voies (et du GBF) sont reliées à la terre. Deux pinces noires à deux endroits différents relient ces endroits : c''est un court-circuit.'
+
+  - id: q-retard
+    type: qcm
+    theme: dephasage
+    question: 'Le sommet de $u_2$ est à droite de celui de $u_1$ (décalage inférieur à une demi-période). Alors $u_2$ est…'
+    choix: ['en avance, $\varphi>0$', 'en avance, $\varphi<0$', 'en retard, $\varphi>0$', 'en retard, $\varphi<0$']
+    reponse: 3
+    explication: 'Plus à droite veut dire plus tard. $u_2$ arrive après la référence : elle est en retard, et son déphasage est négatif.'
+
+  - id: q-bande
+    type: qcm
+    theme: bande
+    question: 'Au-delà de sa bande passante, un voltmètre…'
+    choix:
+      - affiche une valeur plus petite que la réalité
+      - s'éteint
+      - affiche l'amplitude au lieu de la valeur efficace
+      - diminue l'amplitude du GBF
+    reponse: 0
+    explication: 'Le signal n''a pas changé, c''est l''appareil qui n''arrive plus à suivre. Il faut vérifier sa plage de fréquences dans la notice.'
+
+test:
+  - id: t-uab
+    type: saisie
+    theme: tension
+    question: 'Le point A est à $-3$ V et le point B à $4$ V (par rapport à la masse). Que vaut $U_{AB}$, en volts ?'
+    reponses: ['-7', '-7V', '-7volts']
+    expr: '-7'
+    solution: '$-7$ V'
+    placeholder: 'valeur en V'
+    explication: '$U_{AB}=V_A-V_B=-3-4=-7$ V. Le signe moins dit que A est plus bas que B.'
+
+  - id: t-lecture-u
+    type: qcm
+    theme: regler
+    question: 'L''écran est réglé sur 2 V/div et le zéro est au milieu. L''axe vertical ci-dessous compte les divisions. Quelle est l''amplitude ?'
+    graphe: { x: [0, 10], y: [-4, 4], pasx: 1, pasy: 1, haut: 300, f: [{ e: '2.5*sin(2*pi*x/5)' }] }
+    choix: ['2,5 V', '5 V', '10 V', '1,25 V']
+    reponse: 1
+    explication: 'Du zéro au sommet, la courbe monte de $2{,}5$ divisions. Amplitude : $2{,}5\times2=5$ V. La valeur $10$ V est la crête à crête.'
+
+  - id: t-lecture-t
+    type: saisie
+    theme: regler
+    question: 'Même écran, base de temps 0,1 ms/div (l''axe horizontal compte les divisions). Quelle est la fréquence, en kHz ?'
+    graphe: { x: [0, 10], y: [-4, 4], pasx: 1, pasy: 1, haut: 300, f: [{ e: '2.5*sin(2*pi*x/5)' }] }
+    reponses: ['2', '2kHz', '2000Hz']
+    expr: '2'
+    solution: '$2$ kHz'
+    placeholder: 'valeur en kHz'
+    explication: 'Une période occupe $5$ divisions : $T=5\times0{,}1=0{,}5$ ms. Donc $f=\frac{1}{0{,}5\ \text{ms}}=2$ kHz.'
+
+  - id: t-eff
+    type: saisie
+    theme: signal
+    question: 'Un voltmètre en AC indique 5 V pour une sinusoïde centrée. Quelle est son amplitude, en volts (une décimale) ?'
+    reponses: ['7,1', '7,1V', '7,07', '7,07V']
+    motifs: ['^7[.,](1|07\d*)\s*v?$']
+    expr: '5*sqrt(2)'
+    solution: '$5\sqrt2\approx7{,}1$ V'
+    placeholder: 'valeur en V'
+    explication: 'Le voltmètre donne la valeur efficace. $\hat U=U_{eff}\times\sqrt2=5\times1{,}414\approx7{,}1$ V.'
+
+  - id: t-omega
+    type: qcm
+    theme: signal
+    question: 'La pulsation d''un signal de fréquence 500 Hz vaut environ…'
+    choix: ['$80$ rad/s', '$500$ rad/s', '$3140$ rad/s', '$0{,}002$ rad/s']
+    reponse: 2
+    explication: '$\omega=2\pi f=2\pi\times500\approx3140$ rad/s. La valeur $0{,}002$ est la période en secondes.'
+
+  - id: t-offset
+    type: qcm
+    theme: gbf
+    question: 'On veut un signal carré qui alterne entre $0$ V et $5$ V. Réglages du GBF ?'
+    choix:
+      - 'amplitude 5 V, offset 0 V'
+      - 'amplitude 5 V, offset 2,5 V'
+      - 'amplitude 2,5 V, offset 5 V'
+      - 'amplitude 2,5 V, offset 2,5 V'
+    reponse: 3
+    explication: 'Le milieu est $2{,}5$ V : c''est l''offset. Du milieu au sommet il y a $2{,}5$ V : c''est l''amplitude ($5$ V crête à crête).'
+
+  - id: t-charge
+    type: saisie
+    theme: gbf
+    question: 'Un GBF (résistance interne 50 Ω) réglé sur 6 V à vide alimente une résistance de 100 Ω. Quelle tension, en volts, reste-t-il à ses bornes ?'
+    reponses: ['4', '4V']
+    expr: '4'
+    solution: '$4$ V'
+    placeholder: 'valeur en V'
+    explication: 'La tension se partage entre les $50$ Ω internes et les $100$ Ω : $6\times\frac{100}{100+50}=4$ V. D''où l''intérêt de mesurer la tension circuit branché.'
+
+  - id: t-calibre
+    type: qcm
+    theme: regler
+    question: 'On veut afficher une sinusoïde de 1,5 V d''amplitude, le plus grand possible sans dépasser (zéro au milieu). Quel calibre ?'
+    choix: ['0,2 V/div', '0,5 V/div', '1 V/div', '2 V/div']
+    reponse: 1
+    explication: 'Il y a 4 divisions au-dessus du zéro. À $0{,}5$ V/div, il en faut $3$ : parfait. À $0{,}2$ V/div, il en faudrait $7{,}5$ : ça dépasse.'
+
+  - id: t-ac
+    type: qcm
+    theme: couplage
+    question: 'Un signal oscille entre 4 V et 10 V à 1 kHz. En passant de DC à AC, on voit un signal qui oscille entre…'
+    choix: ['$-3$ V et $3$ V', '$-7$ V et $7$ V', '$0$ V et $6$ V', '$4$ V et $10$ V']
+    reponse: 0
+    explication: 'La moyenne est $\frac{4+10}{2}=7$ V et l''amplitude $3$ V. En AC, la moyenne disparaît : il reste $-3$ V à $+3$ V.'
+
+  - id: t-moyenne
+    type: saisie
+    theme: couplage
+    question: 'La courbe (en DC) est en volts. Quelle est la valeur de l''offset, en volts ?'
+    graphe: { x: [0, 10], y: [-1, 6], pasx: 1, pasy: 1, var: 't', haut: 300, f: [{ e: '2+3*sin(2*pi*t/5)' }] }
+    reponses: ['2', '2V']
+    expr: '2'
+    solution: '$2$ V'
+    placeholder: 'valeur en V'
+    explication: 'Le point le plus haut est à $5$ V, le plus bas à $-1$ V. La moyenne est $\frac{5+(-1)}{2}=2$ V : c''est l''offset.'
+
+  - id: t-lent
+    type: qcm
+    theme: lent
+    question: 'Pour mesurer un carré à 2 Hz, quelle série de réglages convient ?'
+    choix:
+      - 'AC, 1 ms/div, déclenchement Auto'
+      - 'DC, 1 ms/div, RUN'
+      - 'AC, 250 ms/div, Single'
+      - 'DC, 250 ms/div, Single'
+    reponse: 3
+    explication: 'La période est $0{,}5$ s, soit $2$ divisions à $250$ ms/div. On reste en DC, car AC déforme les signaux lents, et Single garde l''image à l''écran.'
+
+  - id: t-math
+    type: qcm
+    theme: brancher
+    question: 'R et C en série, C côté masse. CH1 sur l''entrée, CH2 entre R et C. Comment afficher la tension de R ?'
+    choix:
+      - Déplacer la pince noire de CH2 entre R et C
+      - 'MATH : CH1 − CH2'
+      - 'MATH : CH1 + CH2'
+      - Mettre CH1 en AC
+    reponse: 1
+    explication: 'L''entrée est la somme de la tension de R et de celle de C. Donc la tension de R vaut CH1 $-$ CH2. Déplacer la pince noire court-circuiterait le condensateur.'
+
+  - id: t-cc
+    type: qcm
+    theme: brancher
+    question: 'GBF, R puis C, masse en bas. On pose la pince noire de CH2 entre R et C. Que devient la tension de C ?'
+    choix: ['Elle double', 'Elle change de signe', 'Elle devient nulle', 'Elle ne change pas']
+    reponse: 2
+    explication: 'La pince noire est reliée à la masse par la terre : les deux bornes de C sont alors au même point. C est court-circuité, sa tension est nulle.'
+
+  - id: t-phi
+    type: saisie
+    theme: dephasage
+    question: 'À l''écran : $T=10$ divisions, décalage de $2$ divisions, $u_2$ à gauche de $u_1$ (la référence). Quel est le déphasage de $u_2$, en degrés, avec son signe ?'
+    reponses: ['72', '+72', '72°', '+72°', '72degres']
+    expr: '72'
+    solution: '$+72°$'
+    placeholder: 'valeur en degrés'
+    explication: '$360\times\frac{2}{10}=72°$. À gauche veut dire plus tôt : $u_2$ est en avance, $\varphi=+72°$.'
+
+  - id: t-phi-graphe
+    type: saisie
+    theme: dephasage
+    question: 'La courbe bleue est la référence $u_1$, l''orange est $u_2$ (temps en ms). Déphasage de $u_2$ en degrés, avec son signe ?'
+    graphe: { x: [0, 12], y: [-4, 4], pasx: 1, pasy: 1, var: 't', haut: 300, f: [{ e: '3*sin(2*pi*t/8)', nom: 'u_1' }, { e: '2*sin(2*pi*(t-1)/8)', nom: 'u_2' }] }
+    reponses: ['-45', '-45°', '-45degres']
+    expr: '-45'
+    solution: '$-45°$'
+    placeholder: 'valeur en degrés'
+    explication: 'La période est $8$ ms, et l''orange coupe zéro en montant $1$ ms après la bleue : $360\times\frac18=45°$. Elle est à droite, donc en retard : $\varphi=-45°$.'
+
+  - id: t-voltmetre
+    type: qcm
+    theme: bande
+    question: 'À 50 Hz, voltmètre : 2,1 V et oscilloscope : 3 V d''amplitude. À 200 kHz, voltmètre : 0,4 V et oscilloscope : toujours 3 V. Conclusion ?'
+    choix:
+      - Le GBF faiblit à haute fréquence
+      - L'oscilloscope est faux à 50 Hz
+      - Le voltmètre est sorti de sa bande passante
+      - Les deux appareils sont faux
+    reponse: 2
+    explication: 'À 50 Hz, les deux sont d''accord : $2{,}1\times\sqrt2\approx3$ V. À 200 kHz, l''oscilloscope montre que le signal n''a pas changé, c''est donc le voltmètre qui ne suit plus.'

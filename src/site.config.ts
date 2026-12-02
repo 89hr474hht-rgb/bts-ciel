@@ -55,6 +55,8 @@ export const PROFS: { cle: string; nom: string; pronote: string; matiere: string
   { cle: 'leroy', nom: 'J. Leroy', pronote: 'LEROY J.', matiere: 'Informatique & réseaux', couleur: 'cyan', icone: 'reseau' },
   { cle: 'el-handouz', nom: 'M. El Handouz', pronote: 'EL HANDOUZ M.', matiere: 'Mathématiques', couleur: 'blue', icone: 'maths' },
   { cle: 'salamat', nom: 'A. Salamat', pronote: 'SALAMAT A.', matiere: 'Physique-chimie', couleur: 'amber', icone: 'physique' },
+  // Même prof, autre matière : clé à part pour que ses TP et chapitres d'info ne se mélangent pas à la physique
+  { cle: 'salamat-info', nom: 'A. Salamat', pronote: 'SALAMAT A.', matiere: 'Informatique — C++', couleur: 'orange', icone: 'cpp' },
   { cle: 'kyte', nom: 'R. Kyte', pronote: 'KYTE R.', matiere: 'Anglais', couleur: 'tomato', icone: 'langues' },
   { cle: 'inocencio', nom: 'A. Inocencio', pronote: 'INOCENCIO A.', matiere: 'Culture générale et expression', couleur: 'violet', icone: 'plume' },
 ];

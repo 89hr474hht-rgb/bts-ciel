@@ -41,6 +41,10 @@ const base = {
   /** Code affiché avec la question (optionnel) */
   code: z.string().optional(),
   explication: z.string(),
+  /** Figure affichée avec la question (maths) : courbe, tableau ou plan complexe */
+  graphe: z.any().optional(),
+  tableau: z.any().optional(),
+  plan: z.any().optional(),
 };
 const question = z.discriminatedUnion('type', [
   z.object({
@@ -59,6 +63,8 @@ const question = z.discriminatedUnion('type', [
     motifs: z.array(z.string()).default([]),
     /** La réponse type montrée après correction */
     solution: z.string(),
+    /** Expression attendue (maths) : toute écriture équivalente est acceptée, ex. « 3x^2-4 » */
+    expr: z.string().optional(),
     placeholder: z.string().optional(),
     /** true = respecter la casse */
     casse: z.boolean().default(false),
@@ -96,10 +102,17 @@ export const collections = {
     schema: z.object({
       /** id du cours (nom du fichier sans extension) */
       cours: z.string(),
+      /** true = les textes contiennent des formules entre $…$ et un clavier de symboles est proposé */
+      maths: z.boolean().default(false),
       themes: z.record(z.string(), z.object({ titre: z.string(), ancre: z.string().optional() })),
       quiz: z.array(question).default([]),
       test: z.array(question).default([]),
     }),
+  }),
+  /** Exercices corrigés d'un cours : même nom de fichier que le cours (onglet « Exercices ») */
+  exercices: defineCollection({
+    loader: glob({ pattern: '**/[^_]*.mdx', base: './src/content/exercices' }),
+    schema: z.object({ titre: z.string(), intro: z.string().optional() }),
   }),
   manuel: defineCollection({
     loader: file('src/data/manuel.yaml'),
@@ -115,6 +128,8 @@ export const collections = {
       points: z.array(z.string()).default([]),
       /** Liens donnés par le prof (fiche, vidéo, ressource externe) */
       liens: z.array(z.object({ nom: z.string(), url: z.string() })).optional(),
+      /** Pages du site à ouvrir (sinon trouvées automatiquement : même prof, même matière, TP ou notions cités) */
+      voir: z.array(z.object({ nom: z.string(), lien: z.string(), type: z.enum(['cours', 'tp', 'quiz']).default('cours') })).optional(),
       /** true = informations incomplètes (affiche « À préciser ») */
       apreciser: z.boolean().default(false),
     }),

@@ -1,0 +1,53 @@
+---
+/** Grandeurs d'un signal périodique : boutons pour les repérer une par une. <Signal /> */
+import FigPhys from './FigPhys.astro';
+import { signal } from '../../lib/phys-dessins';
+interface Props { titre?: string; legende?: string; a?: number; off?: number }
+const { titre = 'Les grandeurs d\'un signal périodique', legende, a = 3, off = 1 } = Astro.props;
+const bs = [['tout', 'Tout'], ['amplitude', 'Amplitude'], ['crete', 'Crête à crête'], ['periode', 'Période'], ['moyenne', 'Moyenne'], ['efficace', 'Efficace']];
+---
+<FigPhys titre={titre} legende={legende} data-signal={JSON.stringify({ a, off })}>
+  <div class="gr-zone inerte sg-zone" data-zone set:html={signal(640, a, off, 'tout')} />
+  <p class="ph-phrase" data-phrase>Choisis une grandeur pour la repérer sur la courbe.</p>
+  <div class="gr-cmd">
+    <div class="ph-btns" role="group" aria-label="Grandeur à montrer">{bs.map(([v, n]) => <button type="button" class="ph-btn" data-choix="grandeur" data-val={v} aria-pressed={String(v === 'tout')}>{n}</button>)}</div>
+    <label class="gr-sl"><span>Amplitude</span><input type="range" min="0.5" max="3" step="0.5" value={a} data-a aria-label="Amplitude en volts" /><output class="mono" data-va></output></label>
+    <label class="gr-sl"><span>Offset</span><input type="range" min="-1" max="1.5" step="0.5" value={off} data-off aria-label="Offset en volts" /><output class="mono" data-vo></output></label>
+  </div>
+</FigPhys>
+
+<style is:global>.sg-zone { padding: 8px 10px 0; }</style>
+
+<script>
+  import { signal, type Grandeur } from '../../lib/phys-dessins';
+  import { surLargeur, choix, si, nombre } from '../../lib/phys';
+  function initSignal(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const D = JSON.parse(root.dataset.signal!);
+    const zone = root.querySelector<HTMLElement>('[data-zone]')!, ph = root.querySelector<HTMLElement>('[data-phrase]')!;
+    const ia = root.querySelector<HTMLInputElement>('[data-a]')!, io = root.querySelector<HTMLInputElement>('[data-off]')!;
+    let g: Grandeur = 'tout', W = 640;
+    function rendre() {
+      const a = Number(ia.value), o = Number(io.value);
+      zone.innerHTML = signal(W, a, o, g);
+      root.querySelector('[data-va]')!.textContent = si(a, 'V');
+      root.querySelector('[data-vo]')!.textContent = si(o, 'V');
+      const T: Record<Grandeur, string> = {
+        tout: 'Choisis une grandeur pour la repérer sur la courbe.',
+        amplitude: `<b>Amplitude = ${nombre(a)} V</b> : de la ligne du milieu jusqu'au sommet. Le point le plus haut est à ${nombre(o)} + ${nombre(a)} = ${nombre(o + a)} V.`,
+        crete: `<b>Crête à crête = ${nombre(2 * a)} V</b> : du point le plus bas (${nombre(o - a)} V) au point le plus haut (${nombre(o + a)} V). C'est 2 fois l'amplitude.`,
+        periode: '<b>Période T</b> : la durée d\'un motif complet, par exemple d\'un sommet au sommet suivant. La fréquence est f = 1/T.',
+        moyenne: `<b>Moyenne = ${nombre(o)} V</b> : la ligne du milieu. C'est l'offset : il monte ou descend tout le signal sans changer sa forme.`,
+        efficace: `<b>Valeur efficace = amplitude / √2 = ${nombre(a / Math.SQRT2)} V</b> pour la partie variable : la tension continue qui chaufferait autant une résistance.`,
+      };
+      ph.innerHTML = T[g];
+    }
+    surLargeur(zone, (w) => { W = w - 20; rendre(); });
+    rendre();
+    const poser = choix(root, 'grandeur', (v) => { g = v as Grandeur; rendre(); });
+    for (const i of [ia, io]) i.addEventListener('input', rendre);
+    root.querySelector('[data-reset]')!.addEventListener('click', () => { ia.value = String(D.a); io.value = String(D.off); g = 'tout'; poser('tout'); rendre(); });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-signal]').forEach(initSignal));
+</script>

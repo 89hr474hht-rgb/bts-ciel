@@ -1,0 +1,156 @@
+---
+/**
+ * Plan complexe interactif. mode :
+ *  - 'point'    : déplacer z → formes algébrique, trigonométrique, exponentielle
+ *  - 'conjugue' : z, son conjugué et son opposé
+ *  - 'produit'  : z1, z2 et z1·z2 (les modules se multiplient, les arguments s'ajoutent)
+ *  - 'rotation' : z·e^(iθ), curseur θ
+ *  - 'equation' : racines de az²+bz+c (curseurs a, b, c)
+ *  - 'fixe'     : figure seule (pts, cercles, segments)
+ */
+import { Compass, RotateCcw } from '@lucide/astro';
+import { plan, type Z } from '../../lib/plan';
+import { riche } from '../../lib/maths';
+import 'katex/dist/katex.min.css';
+interface Props { mode?: 'point' | 'conjugue' | 'produit' | 'rotation' | 'equation' | 'fixe'; z?: [number, number]; z2?: [number, number]; max?: number; pts?: Z[]; cercles?: { re: number; im: number; r: number }[]; segments?: [number, number][]; abc?: [number, number, number]; titre?: string; legende?: string }
+const { mode = 'point', z = [2, 1], z2 = [1, 1], max = 4, pts = [], cercles = [], segments = [], abc = [1, -2, 5], titre, legende } = Astro.props;
+const titres = { point: 'Déplace le point $z$', conjugue: 'Conjugué et opposé', produit: 'Produit de deux complexes', rotation: 'Multiplier par $e^{i\\theta}$ : tourner', equation: 'Les racines de $az^2+bz+c$', fixe: '' };
+const svg = plan({ max, pts: mode === 'fixe' ? pts : [{ re: z[0], im: z[1], nom: 'z' }], cercles, segments }, 420);
+---
+<figure class:list={['gr', 'pc', { fixe: mode === 'fixe' }]} data-plan={mode === 'fixe' ? undefined : JSON.stringify({ mode, z, z2, max, abc })}>
+  {mode !== 'fixe' && (
+    <figcaption class="live-bar">
+      <span class="live-title"><Compass size={14} stroke-width={2} /><Fragment set:html={riche(titre ?? titres[mode])} /></span>
+      <button type="button" class="term-reset" data-reset title="Revenir au départ" aria-label="Revenir au départ"><RotateCcw size={14} stroke-width={2} /></button>
+    </figcaption>
+  )}
+  <div class="pc-corps">
+    <div class="pc-cadre">
+      <div class="gr-zone pc-zone" data-zone set:html={svg} />
+      {['point', 'conjugue', 'rotation', 'produit'].includes(mode) && <button type="button" class="pc-poignee" data-poignee="0" aria-label="Déplacer le point z" />}
+      {mode === 'produit' && <button type="button" class="pc-poignee" data-poignee="1" aria-label="Déplacer le point z2" />}
+    </div>
+    {mode !== 'fixe' && (
+      <div class="gr-cmd">
+        {mode === 'rotation' && <label class="gr-sl"><span class="mono">θ =</span><input type="range" min="-180" max="180" step="5" value="60" data-theta aria-label="Angle θ en degrés" /><output class="mono" data-vt></output></label>}
+        {mode === 'equation' && ['a', 'b', 'c'].map((k, i) => <label class="gr-sl"><span class="mono">{k} =</span><input type="range" min={k === 'a' ? 1 : -8} max={k === 'a' ? 4 : 8} step="1" value={abc[i]} data-k={k} aria-label={`Coefficient ${k}`} /><output class="mono" data-v={k}></output></label>)}
+        <dl class="pc-lu mono" data-lu></dl>
+      </div>
+    )}
+  </div>
+  {legende && <p class="gr-cap" set:html={riche(legende)} />}
+</figure>
+
+<script>
+  import { plan } from '../../lib/plan';
+  import { nombre } from '../../lib/graphe';
+  const alg = (a: number, b: number) => {
+    const A = nombre(a), B = nombre(Math.abs(b));
+    if (B === '0') return A;
+    const im = B === '1' ? 'i' : `${B}i`;
+    return A === '0' ? `${b < 0 ? '−' : ''}${im}` : `${A} ${b < 0 ? '−' : '+'} ${im}`;
+  };
+  // Angle : multiple simple de π si possible, sinon décimal
+  function angle(t: number) {
+    for (const d of [1, 2, 3, 4, 6, 12]) {
+      const k = (t / Math.PI) * d;
+      if (Math.abs(k - Math.round(k)) < 1e-6) {
+        const n = Math.round(k);
+        if (n === 0) return '0';
+        return `${n < 0 ? '−' : ''}${Math.abs(n) === 1 ? '' : Math.abs(n)}π${d === 1 ? '' : `/${d}`}`;
+      }
+    }
+    return `${nombre(t)} rad`;
+  }
+  function initPlan(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const D = JSON.parse(root.dataset.plan!);
+    const zone = root.querySelector<HTMLElement>('[data-zone]')!;
+    const lu = root.querySelector<HTMLElement>('[data-lu]')!;
+    const theta = root.querySelector<HTMLInputElement>('[data-theta]');
+    const poignees = [...root.querySelectorAll<HTMLElement>('[data-poignee]')];
+    let z = [...D.z], z2 = [...D.z2], T = 0, pris = 0;
+    const lignes = (l: [string, string][]) => (lu.innerHTML = l.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''));
+    const mod = (a: number[]) => Math.hypot(a[0], a[1]), arg = (a: number[]) => Math.atan2(a[1], a[0]);
+    const formes = (a: number[], nom = 'z'): [string, string][] => {
+      const r = nombre(mod(a)), t = angle(arg(a));
+      const l: [string, string][] = [['Algébrique', `${nom} = ${alg(a[0], a[1])}`], ['Module', `|${nom}| ≈ ${r}`]];
+      if (mod(a) > 1e-9) l.push(['Argument', t], ['Trigonométrique', `${r}(cos(${t}) + i sin(${t}))`], ['Exponentielle', `${r} e^(i × ${t})`]);
+      return l;
+    };
+    function rendre() {
+      let spec: any = { max: D.max, pts: [] };
+      if (D.mode === 'point') {
+        spec = { ...spec, pts: [{ re: z[0], im: z[1], nom: 'z' }], proj: true, arc: arg(z), cercles: [{ re: 0, im: 0, r: mod(z) }] };
+        lignes(formes(z));
+      } else if (D.mode === 'conjugue') {
+        spec.pts = [{ re: z[0], im: z[1], nom: 'z' }, { re: z[0], im: -z[1], nom: 'z̄' }, { re: -z[0], im: -z[1], nom: '−z' }];
+        lignes([['z', alg(z[0], z[1])], ['Conjugué', alg(z[0], -z[1])], ['Opposé', alg(-z[0], -z[1])], ['z × z̄', `${nombre(mod(z) ** 2)} = |z|²`]]);
+      } else if (D.mode === 'produit') {
+        const p = [z[0] * z2[0] - z[1] * z2[1], z[0] * z2[1] + z[1] * z2[0]];
+        spec.pts = [{ re: z[0], im: z[1], nom: 'z₁' }, { re: z2[0], im: z2[1], nom: 'z₂' }, { re: p[0], im: p[1], nom: 'z₁z₂' }];
+        const deg = (a: number) => `${nombre((a * 180) / Math.PI, 1)}°`;
+        lignes([['z₁', alg(z[0], z[1])], ['z₂', alg(z2[0], z2[1])], ['z₁ × z₂', alg(p[0], p[1])], ['Modules', `${nombre(mod(z))} × ${nombre(mod(z2))} = ${nombre(mod(p))}`], ['Arguments', `${deg(arg(z))} + ${deg(arg(z2))} = ${deg(arg(p))} (à 360° près)`]]);
+      } else if (D.mode === 'rotation') {
+        const t = (Number(theta!.value) * Math.PI) / 180;
+        const p = [z[0] * Math.cos(t) - z[1] * Math.sin(t), z[0] * Math.sin(t) + z[1] * Math.cos(t)];
+        root.querySelector('[data-vt]')!.textContent = `${theta!.value}°`;
+        spec = { ...spec, pts: [{ re: z[0], im: z[1], nom: 'z' }, { re: p[0], im: p[1], nom: 'z·e^(iθ)' }], cercles: [{ re: 0, im: 0, r: mod(z) }] };
+        lignes([['z', alg(z[0], z[1])], ['θ', angle(t)], ['z × e^(iθ)', alg(p[0], p[1])], ['Module', `${nombre(mod(z))} : il ne change pas`]]);
+      } else {
+        const v = Object.fromEntries(['a', 'b', 'c'].map((k) => [k, Number(root.querySelector<HTMLInputElement>(`[data-k="${k}"]`)!.value)]));
+        for (const k in v) root.querySelector(`[data-v="${k}"]`)!.textContent = nombre(v[k]);
+        const d = v.b ** 2 - 4 * v.a * v.c, m = -v.b / (2 * v.a), s = Math.sqrt(Math.abs(d)) / (2 * v.a);
+        const rac = d > 0 ? [[m - s, 0], [m + s, 0]] : d === 0 ? [[m, 0]] : [[m, -s], [m, s]];
+        spec.pts = rac.map((q, i) => ({ re: q[0], im: q[1], nom: rac.length > 1 ? `z${'₁₂'[i]}` : 'z₀' }));
+        spec.max = Math.max(D.max, ...rac.map((q) => Math.max(Math.abs(q[0]), Math.abs(q[1])) + 1));
+        const sg = (n: number) => (n < 0 ? `− ${nombre(-n)}` : `+ ${nombre(n)}`);
+        lignes([['Équation', `${v.a === 1 ? '' : nombre(v.a)}z² ${sg(v.b)}z ${sg(v.c)} = 0`], ['Δ = b² − 4ac', nombre(d)], ['Cas', d > 0 ? 'Δ > 0 : 2 racines réelles' : d === 0 ? 'Δ = 0 : 1 racine double' : 'Δ < 0 : 2 racines conjuguées'], ['Racines', rac.map((q) => alg(q[0], q[1])).join('  ;  ')]]);
+      }
+      zone.innerHTML = plan(spec, T);
+      poignees.forEach((h, k) => { const q = k ? z2 : z; h.style.left = `${50 + (q[0] / D.max) * 50}%`; h.style.top = `${50 - (q[1] / D.max) * 50}%`; });
+    }
+    function mesurer() {
+      const w = Math.round(zone.clientWidth);
+      if (!w || w === T) return;
+      T = w;
+      rendre();
+    }
+    new ResizeObserver(mesurer).observe(zone);
+    mesurer();
+    root.querySelectorAll('input').forEach((i) => i.addEventListener('input', rendre));
+    if (D.mode !== 'equation') {
+      const lire = (e: PointerEvent) => {
+        const b = zone.getBoundingClientRect();
+        const k = T / 2 / D.max;
+        // Aimanté sur les demi-unités
+        const a = (v: number) => Math.round(Math.max(-D.max, Math.min(D.max, v)) * 4) / 4;
+        return [a((e.clientX - b.left - T / 2) / k), a((T / 2 - (e.clientY - b.top)) / k)];
+      };
+      // Poignées : seules zones qui bloquent le défilement au doigt
+      const bouger = (k: number, p: number[]) => { if (k) z2 = p; else z = p; rendre(); };
+      poignees.forEach((h, k) => {
+        let actif = false;
+        h.addEventListener('pointerdown', (e) => { actif = true; h.setPointerCapture(e.pointerId); e.preventDefault(); });
+        h.addEventListener('pointermove', (e) => actif && bouger(k, lire(e)));
+        for (const fin of ['pointerup', 'pointercancel'] as const) h.addEventListener(fin, () => (actif = false));
+        h.addEventListener('keydown', (e) => {
+          const d = ({ ArrowLeft: [-0.25, 0], ArrowRight: [0.25, 0], ArrowUp: [0, 0.25], ArrowDown: [0, -0.25] } as Record<string, number[]>)[e.key];
+          if (!d) return;
+          e.preventDefault();
+          const q = k ? z2 : z;
+          bouger(k, [q[0] + d[0], q[1] + d[1]].map((v) => Math.max(-D.max, Math.min(D.max, v))));
+        });
+      });
+      zone.addEventListener('click', (e) => { const p = lire(e as PointerEvent); bouger(D.mode === 'produit' && Math.hypot(p[0] - z2[0], p[1] - z2[1]) < Math.hypot(p[0] - z[0], p[1] - z[1]) ? 1 : 0, p); });
+    }
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      z = [...D.z]; z2 = [...D.z2];
+      if (theta) theta.value = '60';
+      ['a', 'b', 'c'].forEach((k, i) => { const el = root.querySelector<HTMLInputElement>(`[data-k="${k}"]`); if (el) el.value = String(D.abc[i]); });
+      rendre();
+    });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-plan]').forEach(initPlan));
+</script>

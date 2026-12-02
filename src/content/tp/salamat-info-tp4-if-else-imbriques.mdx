@@ -1,0 +1,44 @@
+---
+titre: "TP4 — if-else imbriqués"
+matiere: Informatique
+prof: salamat-info
+date: 2026-12-03
+numero: 4
+version: original
+resume: "Reprendre la calculatrice du TP1 avec des if seuls, puis avec des if-else imbriqués, et comparer les deux."
+tags: [c++, if, else, conditions]
+fichiers:
+  - nom: "Sujet du TP4 (PDF)"
+    chemin: tp/salamat-info/TP4/04-if-else-imbriques.pdf
+    origine: prof
+  - nom: TP4 (zip)
+    chemin: tp/salamat-info/TP4.zip
+    origine: prof
+---
+
+**But :** sentir la différence entre des `if` **séparés**, tous testés les uns après les autres, et des `if … else` **imbriqués**, qui s'arrêtent au premier vrai. Le TP est évalué sur les réponses aux questions.
+
+| Question | Ce qui est demandé, en clair |
+|---|---|
+| **Q-1** | créer le dossier du TP |
+| **Q-2** | la calculatrice avec des `if` uniquement, en suivant le diagramme ; opérateur inconnu : message d'erreur et `return -1` |
+| **Q-3** | la même calculatrice avec des if-else imbriqués, en suivant le second diagramme |
+
+Le point de départ est la saisie en une ligne du TP1 : `std::cin >> val1 >> operateur >> val2;`.
+
+<Retenir type="attention">
+Avant de coder la Q-2, suis le diagramme **au doigt** avec une addition, jusqu'au bout. Par combien de losanges passes-tu ? Où arrives-tu au dernier ? Le texte de la question dit ce qui est attendu : si le diagramme n'y conduit pas, explique pourquoi et adapte ta condition.
+</Retenir>
+
+- Dans le second diagramme, le résultat est rangé dans une variable, puis affiché **une seule fois**, après la barre noire où les chemins se rejoignent. Fais de même.
+- `return -1` sort de `main` : on n'arrive jamais à l'affichage du résultat.
+- L'opérateur est un texte (`std::string`) : guillemets dans la comparaison.
+- Le diagramme et le texte n'emploient pas tout à fait le même nom de variable : choisis-en un.
+- Aligne chaque `}` sous son `{`, sinon l'imbrication devient illisible.
+- Teste les quatre opérations, un opérateur inconnu et une division par zéro.
+
+<Verifie question="Autre exemple : trois if séparés pour les feux r, o, v. Combien de tests pour un feu rouge ? Et avec else if ?">
+Trois tests avec des if séparés, un seul avec une chaîne else if, puisque le premier est déjà vrai.
+</Verifie>
+
+**À relire :** « Plusieurs cas : else if » et « Les if imbriqués » du [chapitre 2](../../cours/salamat-info-02-conditions/), exercices 3, 5 et 7.

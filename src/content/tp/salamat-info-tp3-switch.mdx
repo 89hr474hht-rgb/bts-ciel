@@ -1,0 +1,42 @@
+---
+titre: "TP3 — L'instruction switch-case"
+matiere: Informatique
+prof: salamat-info
+date: 2026-12-03
+numero: 3
+version: original
+resume: "Afficher un menu, lire le choix de l'utilisateur et le traiter avec switch, case, break et default."
+tags: [c++, switch, menu]
+fichiers:
+  - nom: "Sujet du TP3 (PDF)"
+    chemin: tp/salamat-info/TP3/03-instruction-switch.pdf
+    origine: prof
+  - nom: TP3 (zip)
+    chemin: tp/salamat-info/TP3.zip
+    origine: prof
+---
+
+**But :** utiliser `switch` pour traiter un menu à six choix. **Ce TP est évalué et à rendre**, sur le fonctionnement **et** sur la qualité du code (indentation, commentaires). Le sujet s'intitule « TP 5 » et son dossier commence par `05` : c'est bien celui-ci.
+
+| Question | Ce qui est demandé, en clair |
+|---|---|
+| **Q1** | créer le dossier du TP |
+| **Q2** | afficher le menu, lire un choix dans un `char`, le réafficher |
+| **Q3** | remplacer l'affichage par un `switch` : un message par touche |
+| **Q-4** | dans chaque cas, lire la température, calculer, afficher le résultat |
+
+Chaque question part du programme précédent : fais-les dans l'ordre, dans trois fichiers, et garde une copie de la console pour **trois choix** à chaque fois.
+
+<Retenir type="attention">
+Le choix est un `char` : les valeurs des `case` prennent des **apostrophes**. Chaque case se termine par `break`. Ajoute un `default` pour les touches inconnues.
+</Retenir>
+
+<Retenir type="astuce" titre="Vérifie les formules avant de coder">
+Toutes les formules imprimées dans le sujet ne sont pas d'accord entre elles. Choisis une température dont tu connais la valeur dans les trois unités, essaie **chaque** formule à la main avec cette valeur, compare au texte de la présentation, et signale dans ton compte rendu celle qui ne convient pas.
+</Retenir>
+
+- Les réels : `float` ou `double`. Attention aux parenthèses d'une fraction quand on l'écrit sur une ligne.
+- Déclare les variables **avant** le `switch`.
+- La température ne sert qu'après un choix valide.
+
+**À relire :** « L'instruction switch » et « if ou switch » du [chapitre 2](../../cours/salamat-info-02-conditions/). Les exercices 4, 8, 11 et 14 travaillent les mêmes réflexes sur d'autres sujets.

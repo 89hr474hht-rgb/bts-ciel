@@ -1,0 +1,686 @@
+---
+titre: "Exercices : boucles, menus et fonctions"
+intro: "Pour chaque boucle : initialisation, condition, évolution. Fais le tableau tour par tour sur papier, puis ouvre la correction."
+---
+
+<Serie titre="Lire et prédire" texte="Une ligne de tableau par tour." />
+
+<Exo n="1" titre="Cinq petites boucles" niveau={1} duree="10 min">
+
+Donne l'affichage de chaque ligne.
+
+```cpp
+for (int i = 0; i < 4; i++) { cout << i << " "; }
+cout << endl;
+for (int i = 2; i <= 10; i += 3) { cout << i << " "; }
+cout << endl;
+for (int i = 5; i > 0; i--) { cout << i; }
+cout << endl;
+for (int i = 1; i <= 3; i++) { cout << i * i << ","; }
+cout << endl;
+for (int i = 8; i < 5; i++) { cout << "X"; }
+cout << "fin" << endl;
+```
+
+<Corrige>
+
+```text
+0 1 2 3 
+2 5 8 
+54321
+1,4,9,
+fin
+```
+
+- Première boucle : `i < 4`, donc 4 n'est pas affiché. Quatre tours.
+- Deuxième : 2, 5, 8, puis 11 qui n'est plus `<= 10`.
+- Troisième : on descend ; aucun espace n'est demandé.
+- Dernière : 8 < 5 est faux dès le départ, **zéro** tour.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Suivre un while" niveau={1} duree="10 min">
+
+Fais le tableau, puis donne l'affichage.
+
+```cpp
+int n = 20;
+int tours = 0;
+while (n > 1)
+{
+    if (n % 2 == 0)
+    {
+        n = n / 2;
+    }
+    else
+    {
+        n = n - 1;
+    }
+    tours++;
+}
+cout << n << " " << tours;
+```
+
+<Corrige>
+
+| Tour | n au début | pair ? | n à la fin | tours |
+|---|---|---|---|---|
+| 1 | 20 | oui | 10 | 1 |
+| 2 | 10 | oui | 5 | 2 |
+| 3 | 5 | non | 4 | 3 |
+| 4 | 4 | oui | 2 | 4 |
+| 5 | 2 | oui | 1 | 5 |
+
+Puis `1 > 1` est faux : on sort.
+
+```text
+1 5
+```
+
+La boucle s'arrête forcément : à chaque tour, `n` **diminue**.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="while contre do while" niveau={1} duree="8 min">
+
+Qu'affiche ce code ?
+
+```cpp
+int a = 5;
+while (a < 5)
+{
+    cout << "A";
+    a++;
+}
+int b = 5;
+do
+{
+    cout << "B";
+    b++;
+} while (b < 5);
+cout << a << b;
+```
+
+<Corrige>
+
+```text
+B56
+```
+
+- `while` teste **avant** : 5 < 5 est faux, aucun tour, `a` reste à 5.
+- `do while` fait un tour **avant** de tester : `B` s'affiche, `b` passe à 6, puis 6 < 5 est faux.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Boucles imbriquées" niveau={2} duree="10 min">
+
+Qu'affiche ce code ?
+
+```cpp
+for (int l = 1; l <= 4; l++)
+{
+    for (int c = 1; c <= l; c++)
+    {
+        cout << c;
+    }
+    cout << "-";
+}
+```
+
+<Corrige>
+
+```text
+1-12-123-1234-
+```
+
+La boucle intérieure va de 1 à `l`, et `l` change à chaque tour extérieur : 1 tour, puis 2, 3 et 4. Au total 1 + 2 + 3 + 4 = **10** chiffres affichés. Le tiret est dans la boucle extérieure, mais en dehors de la boucle intérieure : un seul par ligne de tableau.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="break et continue" niveau={2} duree="8 min">
+
+Qu'affiche ce code ?
+
+```cpp
+int s = 0;
+for (int i = 1; i <= 100; i++)
+{
+    if (i % 3 == 0)
+    {
+        continue;
+    }
+    if (i > 8)
+    {
+        break;
+    }
+    s += i;
+    cout << i << " ";
+}
+cout << "somme " << s;
+```
+
+<Corrige>
+
+```text
+1 2 4 5 7 8 somme 27
+```
+
+`continue` saute 3, 6 et 9. À `i = 9`, le `continue` passe avant le test `i > 8` ! C'est donc à `i = 10` que le `break` arrête la boucle. Somme : 1 + 2 + 4 + 5 + 7 + 8 = 27.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Trouver les erreurs" texte="Boucle infinie, tour en trop, logique inversée." />
+
+<Exo n="6" titre="Quatre boucles malades" niveau={2} duree="12 min">
+
+Chaque boucle est fausse. Que fait-elle vraiment ? Corrige-la.
+
+**1)** Afficher 1 à 10 :
+
+```text
+int i = 1;
+while (i <= 10)
+    cout << i;
+    i++;
+```
+
+**2)** Redemander tant que la réponse n'est ni o ni n :
+
+```text
+do { cin >> r; } while (r != 'o' || r != 'n');
+```
+
+**3)** Somme de 1 à 5 :
+
+```text
+for (int i = 1; i <= 5; i++) { int s = 0; s += i; }
+cout << s;
+```
+
+**4)** Compter de 10 à 0 :
+
+```text
+for (int i = 10; i >= 0; i++); { cout << i; }
+```
+
+<Corrige>
+
+**1)** Sans accolades, seul `cout << i;` est dans la boucle : `i++` n'est jamais atteint, **boucle infinie** qui affiche 1. Ajouter `{ }`.
+
+**2)** `r` est toujours différent de `'o'` **ou** de `'n'` : la condition est toujours vraie, boucle infinie. Il faut `&&` : `while (r != 'o' && r != 'n');`.
+
+**3)** `s` est créée **dans** la boucle : elle repart de 0 à chaque tour, et n'existe plus après. `cout << s` ne compile pas. La créer avant.
+
+**4)** Deux fautes : `i++` au lieu de `i--` (i monte, la condition reste vraie), et un `;` après la parenthèse qui vide la boucle.
+
+Versions correctes réunies :
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    int i = 1;
+    while (i <= 10)
+    {
+        cout << i << " ";
+        i++;
+    }
+    cout << endl;
+    int s = 0;
+    for (int k = 1; k <= 5; k++)
+    {
+        s += k;
+    }
+    cout << s << endl;
+    for (int k = 10; k >= 0; k--)
+    {
+        cout << k << " ";
+    }
+    return 0;
+}
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="De for à while" niveau={2} duree="8 min">
+
+**a)** Réécris avec un `while` : `for (int i = 20; i >= 0; i -= 4) { cout << i << " "; }`
+**b)** Réécris avec un `for` :
+
+```cpp
+int x = 1;
+while (x < 100)
+{
+    cout << x << " ";
+    x = x * 3;
+}
+```
+
+<Corrige>
+
+**a)** L'initialisation sort avant, l'évolution va à la fin du bloc.
+
+```cpp
+int i = 20;
+while (i >= 0)
+{
+    cout << i << " ";
+    i -= 4;
+}
+```
+
+**b)** On rassemble les trois ingrédients sur une ligne.
+
+```cpp
+for (int x = 1; x < 100; x = x * 3)
+{
+    cout << x << " ";
+}
+```
+
+Les deux versions de **b)** affichent :
+
+```text
+1 3 9 27 81 
+```
+
+Une différence subtile : dans la version `for`, `x` n'existe plus après la boucle.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Écrire" texte="Un tour d'abord, la boucle ensuite." />
+
+<Exo n="8" titre="Saisie contrôlée" niveau={2} duree="10 min">
+
+Écris un programme qui demande un numéro de port entre 1 et 65535, le redemande tant qu'il est faux, puis affiche « Port N retenu apres X essai(s) ».
+
+<Corrige>
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    int port = 0;
+    int essais = 0;
+    do
+    {
+        cout << "Port (1 a 65535) : ";
+        cin >> port;
+        essais++;
+    } while (port < 1 || port > 65535);
+    cout << "Port " << port << " retenu apres " << essais << " essai(s)" << endl;
+    return 0;
+}
+```
+
+- **do…while**, car il faut demander au moins une fois.
+- On **recommence** si le port est mauvais : trop petit **ou** trop grand.
+- `essais` est un compteur : 0 avant la boucle, `++` à chaque tour.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="9" titre="Statistiques avec sentinelle" niveau={2} duree="15 min">
+
+On tape des temps de réponse en millisecondes, terminés par -1. Écris le programme qui affiche le nombre de mesures, la moyenne et le plus petit temps. S'il n'y a aucune mesure, afficher « Aucune mesure ».
+
+<Corrige>
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    int temps = 0;
+    int nb = 0;
+    int somme = 0;
+    int min = 0;
+    cout << "Temps (-1 pour finir) : ";
+    cin >> temps;
+    while (temps != -1)
+    {
+        if (nb == 0 || temps < min)
+        {
+            min = temps;
+        }
+        somme += temps;
+        nb++;
+        cin >> temps;
+    }
+    if (nb == 0)
+    {
+        cout << "Aucune mesure" << endl;
+    }
+    else
+    {
+        cout << nb << " mesures, moyenne " << (float)somme / nb << ", min " << min << endl;
+    }
+    return 0;
+}
+```
+
+- On lit une **première** fois avant la boucle, puis à la **fin** de chaque tour : la valeur -1 n'est ainsi jamais comptée.
+- `nb == 0 || temps < min` : la première mesure devient le minimum, quelle qu'elle soit. Commencer avec `min = 0` sans ce test donnerait toujours 0.
+- `(float)somme / nb` évite la division entière, et le `if` évite la division par zéro.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="10" titre="Trois essais" niveau={2} duree="12 min">
+
+Écris un programme qui laisse **trois essais** pour trouver le code 4826. Au bon code : « Ouvert ». Après trois échecs : « Bloque ». Après chaque erreur, afficher le nombre d'essais restants.
+
+<Corrige>
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    const int CODE = 4826;
+    const int MAX_ESSAIS = 3;
+    int saisie = 0;
+    int essais = 0;
+    bool trouve = false;
+    while (essais < MAX_ESSAIS && !trouve)
+    {
+        cout << "Code : ";
+        cin >> saisie;
+        essais++;
+        if (saisie == CODE)
+        {
+            trouve = true;
+        }
+        else
+        {
+            cout << "Faux, reste " << MAX_ESSAIS - essais << endl;
+        }
+    }
+    if (trouve)
+    {
+        cout << "Ouvert" << endl;
+    }
+    else
+    {
+        cout << "Bloque" << endl;
+    }
+    return 0;
+}
+```
+
+Deux raisons de s'arrêter, donc deux conditions pour **continuer**, reliées par `&&` : il reste des essais **et** on n'a pas trouvé. Le booléen `trouve` sert de drapeau : après la boucle, il dit **pourquoi** on est sorti.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="11" titre="Écrire et appeler des fonctions" niveau={2} duree="15 min">
+
+**a)** Écris une fonction `afficherEtoiles` qui reçoit un entier `n` et affiche `n` étoiles puis va à la ligne.
+**b)** Écris une fonction `estPair` qui reçoit un entier et renvoie un booléen.
+**c)** Écris une fonction `maximum` qui reçoit deux réels et renvoie le plus grand.
+**d)** Écris un `main` qui les utilise. Où placer les fonctions ?
+
+<Corrige>
+
+```cpp
+#include <iostream>
+using namespace std;
+
+void afficherEtoiles(int n)
+{
+    for (int i = 0; i < n; i++)
+    {
+        cout << "*";
+    }
+    cout << endl;
+}
+
+bool estPair(int n)
+{
+    return n % 2 == 0;
+}
+
+float maximum(float a, float b)
+{
+    if (a > b)
+    {
+        return a;
+    }
+    return b;
+}
+
+int main()
+{
+    afficherEtoiles(5);
+    if (estPair(12))
+    {
+        cout << "12 est pair" << endl;
+    }
+    cout << maximum(2.5, 7.25) << endl;
+    return 0;
+}
+```
+
+```text
+*****
+12 est pair
+7.25
+```
+
+- `afficherEtoiles` ne renvoie rien : `void`.
+- `return n % 2 == 0;` renvoie directement le résultat de la comparaison, déjà vrai ou faux. Inutile d'écrire un if.
+- Dans `maximum`, pas besoin d'`else` : le premier `return` **termine** la fonction.
+- Elles sont au-dessus de `main`. On pourrait les mettre en dessous, avec leurs trois prototypes au-dessus.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="12" titre="Copie ou original ?" niveau={2} duree="10 min">
+
+Qu'affiche ce programme ?
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int doubler(int x)
+{
+    x = x * 2;
+    cout << "dans la fonction : " << x << endl;
+    return x;
+}
+
+int main()
+{
+    int x = 5;
+    int y = 0;
+    doubler(x);
+    cout << x << " " << y << endl;
+    y = doubler(x) + 1;
+    cout << x << " " << y << endl;
+    x = doubler(doubler(3));
+    cout << x << endl;
+    return 0;
+}
+```
+
+<Corrige>
+
+```text
+dans la fonction : 10
+5 0
+dans la fonction : 10
+5 11
+dans la fonction : 6
+dans la fonction : 12
+12
+```
+
+- Le paramètre `x` de `doubler` est une **copie** : le `x` de `main` reste à 5, même s'il porte le même nom.
+- Au premier appel, le résultat n'est rangé nulle part : il est **perdu**.
+- `doubler(doubler(3))` : l'appel **intérieur** est fait d'abord (6), son résultat sert de paramètre au second (12).
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Type contrôle" texte="Sujets complets." />
+
+<Exo n="13" titre="Mini-sujet : menu de commande" niveau={3} duree="25 min">
+
+Une borne de restauration affiche un menu et **recommence** jusqu'à ce que l'on tape `p` (payer).
+
+```text
+a : Sandwich (4.50)
+b : Boisson (1.80)
+p : Payer
+```
+
+À la fin, elle affiche le nombre d'articles et le total. Une lettre inconnue affiche « Choix inconnu ». On impose une fonction `void afficherCarte()` et une fonction `float prixArticle(char choix)` qui renvoie 0 pour un choix inconnu.
+
+**a)** Quelle boucle, et pourquoi ? **b)** Quelles variables doivent être déclarées avant la boucle ? **c)** Écris le programme.
+
+<Corrige>
+
+**a)** `do…while` : la carte doit s'afficher au moins une fois.
+
+**b)** `choix` (utilisé dans la condition), `nb` et `total` (ils doivent garder leur valeur d'un tour à l'autre).
+
+**c)**
+
+```cpp
+#include <iostream>
+using namespace std;
+
+void afficherCarte()
+{
+    cout << "a : Sandwich (4.50)" << endl;
+    cout << "b : Boisson (1.80)" << endl;
+    cout << "p : Payer" << endl;
+    cout << "Choix : ";
+}
+
+float prixArticle(char choix)
+{
+    switch (choix)
+    {
+        case 'a': return 4.5;
+        case 'b': return 1.8;
+        default:  return 0;
+    }
+}
+
+int main()
+{
+    char choix = ' ';
+    int nb = 0;
+    float total = 0;
+    do
+    {
+        afficherCarte();
+        cin >> choix;
+        float prix = prixArticle(choix);
+        if (prix > 0)
+        {
+            nb++;
+            total += prix;
+        }
+        else if (choix != 'p')
+        {
+            cout << "Choix inconnu" << endl;
+        }
+    } while (choix != 'p');
+    cout << nb << " article(s), total " << total << " euros" << endl;
+    return 0;
+}
+```
+
+Avec `a`, `b`, `z`, `b`, `p` : 3 articles, total 8.1 euros, et un « Choix inconnu ».
+
+- Pas de `break` après un `return` : la fonction est déjà terminée.
+- `prix` peut être créée dans le bloc, car la condition ne s'en sert pas. `choix`, non.
+- Sans le test `choix != 'p'`, payer afficherait « Choix inconnu ».
+
+</Corrige>
+
+</Exo>
+
+<Exo n="14" titre="Mini-sujet : deviner un nombre" niveau={3} duree="20 min">
+
+Le programme contient un nombre secret (constante, 37). Le joueur propose des nombres ; on répond « Trop petit » ou « Trop grand ». À la fin : « Gagne en N coups ». Le joueur peut abandonner en tapant 0 : « Abandon ».
+
+**a)** Écris la condition pour **continuer**. **b)** Écris le programme. **c)** Donne un jeu d'essai complet et son affichage.
+
+<Corrige>
+
+**a)** On continue tant que la proposition n'est pas le secret **et** n'est pas 0 : `propose != SECRET && propose != 0`.
+
+**b)**
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    const int SECRET = 37;
+    int propose = 0;
+    int coups = 0;
+    do
+    {
+        cout << "Votre nombre : ";
+        cin >> propose;
+        if (propose != 0)
+        {
+            coups++;
+            if (propose < SECRET)
+            {
+                cout << "Trop petit" << endl;
+            }
+            else if (propose > SECRET)
+            {
+                cout << "Trop grand" << endl;
+            }
+        }
+    } while (propose != SECRET && propose != 0);
+    if (propose == SECRET)
+    {
+        cout << "Gagne en " << coups << " coups" << endl;
+    }
+    else
+    {
+        cout << "Abandon" << endl;
+    }
+    return 0;
+}
+```
+
+**c)** Saisies 20, 50, 37 : `Trop petit`, `Trop grand`, puis `Gagne en 3 coups`. Autre essai : 20 puis 0 donne `Trop petit` puis `Abandon`. L'abandon n'est pas compté comme un coup, grâce au `if (propose != 0)`.
+
+</Corrige>
+
+</Exo>

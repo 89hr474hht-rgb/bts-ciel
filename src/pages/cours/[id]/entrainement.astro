@@ -8,6 +8,11 @@ import {
 import Base from '../../../layouts/Base.astro';
 import ProfIcone from '../../../components/ProfIcone.astro';
 import { prof, matiere, styleCouleur, url, jsonSur } from '../../../lib/utils';
+import { riche, echapper } from '../../../lib/maths';
+import { dessiner } from '../../../lib/graphe';
+import { tableau } from '../../../lib/variations';
+import { plan } from '../../../lib/plan';
+import 'katex/dist/katex.min.css';
 
 export async function getStaticPaths() {
   const quiz = await getCollection('quiz');
@@ -24,12 +29,25 @@ const d = cours.data;
 const p = prof(d.prof);
 const couleur = p?.couleur ?? matiere(d.matiere).couleur;
 const lienCours = url(`cours/${cours.id}/`);
+// Textes prêts à afficher (HTML) : formules rendues à la compilation, le reste échappé
+const maths = quiz.data.maths;
+const h = (t?: string) => (t === undefined ? undefined : maths ? riche(t) : echapper(t));
+const figure = (q: any) => [
+  q.graphe && dessiner(q.graphe, 560, q.graphe.haut ?? 320),
+  q.tableau && tableau(q.tableau),
+  q.plan && `<div class="q-plan">${plan(q.plan, 360)}</div>`,
+].filter(Boolean).join('');
+const preparer = (q: any) => {
+  const { graphe, tableau: t, plan: pl, ...reste } = q;
+  return { ...reste, html: { question: h(q.question), choix: q.choix?.map(h), explication: h(q.explication), solution: h(q.solution), figure: figure(q) || undefined } };
+};
 const donnees = jsonSur({
   cours: cours.id,
   lienCours,
+  maths,
   themes: quiz.data.themes,
-  quiz: quiz.data.quiz,
-  test: quiz.data.test,
+  quiz: quiz.data.quiz.map(preparer),
+  test: quiz.data.test.map(preparer),
 });
 const nb = { quiz: quiz.data.quiz.length, test: quiz.data.test.length };
 const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
@@ -87,10 +105,10 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         <article class="tile mode reveal" style="--i:2" data-mode-carte="test">
           <div class="mode-top">
             <span class="mode-ico dark"><Target size={20} stroke-width={1.9} /></span>
-            <span class="tag mono">~{Math.max(5, Math.round(nb.test * 1.2))} min</span>
+            <span class="tag mono">~{Math.max(5, Math.round(nb.test * (maths ? 3 : 1.2)))} min</span>
           </div>
           <h2>Test blanc</h2>
-          <p>{nb.test} questions plus dures, comme un vrai contrôle{saisies ? `, dont ${saisies} où il faut taper la réponse (code, commande)` : ''}.</p>
+          <p>{nb.test} questions plus dures, comme un vrai contrôle{saisies ? `, dont ${saisies} où il faut taper la réponse (${maths ? 'calcul, expression' : 'code, commande'})` : ''}.</p>
           <p class="mode-etat mono" data-etat></p>
           <div class="mode-actions">
             <button type="button" class="btn btn-ink" data-commencer="test"><Play size={15} stroke-width={2.2} /><span data-lib>Commencer</span></button>
@@ -120,10 +138,17 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         <span class="tag" data-q-theme></span>
         <h2 class="q-text" data-q-text></h2>
         <pre class="q-code" data-q-code hidden></pre>
+        <div class="q-figure" data-q-figure hidden></div>
         <p class="q-hint muted" data-q-hint hidden></p>
         <div class="q-choix" data-q-choix></div>
         <div class="q-saisie" data-q-saisie hidden>
           <input type="text" class="mono" data-q-input spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Ta réponse" />
+          {maths && (
+            <div class="q-sym" data-sym>
+              {['^', '√(', 'π', 'e^(', 'ln(', '/', '(', ')', 'i', '∞', '−'].map((s) => <button type="button" data-ins={s}>{s}</button>)}
+            </div>
+          )}
+          {maths && <p class="q-aide muted">Écris comme sur papier : 3x^2−4, √(3)/2, e^(2x), π/3. Toute écriture équivalente est acceptée.</p>}
         </div>
         <div class="q-feedback" data-q-feedback hidden></div>
         <div class="q-actions">
@@ -180,15 +205,17 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
 
 <script>
   import { transition } from '../../../lib/anim';
+  import { equivalent, nettoyer, nonCalcule } from '../../../lib/calc';
 
   type Q = {
     id: string; type: 'qcm' | 'saisie'; theme: string; question: string; code?: string; explication: string;
     choix?: string[]; reponse?: number | number[];
-    reponses?: string[]; motifs?: string[]; solution?: string; placeholder?: string; casse?: boolean;
+    reponses?: string[]; motifs?: string[]; solution?: string; placeholder?: string; casse?: boolean; expr?: string;
+    html: { question: string; choix?: string[]; explication: string; solution?: string; figure?: string };
   };
   type Rep = { valeur: number[] | string; juste: boolean };
   type Partie = { ordre: string[]; perm: Record<string, number[]>; index: number; reponses: Record<string, Rep>; debut: number; ecoule: number; repondu?: boolean };
-  type Donnees = { cours: string; lienCours: string; themes: Record<string, { titre: string; ancre?: string }>; quiz: Q[]; test: Q[] };
+  type Donnees = { cours: string; maths: boolean; lienCours: string; themes: Record<string, { titre: string; ancre?: string }>; quiz: Q[]; test: Q[] };
 
   const NOMS = { quiz: 'Quiz rapide', test: 'Test blanc' } as const;
 
@@ -303,7 +330,10 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       $('[data-run-count]').textContent = `${partie.index + 1} / ${total}`;
       $('[data-run-prog]').style.width = `${(partie.index / total) * 100}%`;
       $('[data-q-theme]').textContent = D.themes[q.theme]?.titre ?? q.theme;
-      $('[data-q-text]').textContent = q.question;
+      $('[data-q-text]').innerHTML = q.html.question;
+      const fig = $('[data-q-figure]');
+      fig.hidden = !q.html.figure;
+      fig.innerHTML = q.html.figure ?? '';
       const code = $('[data-q-code]');
       code.hidden = !q.code;
       code.textContent = q.code ?? '';
@@ -331,7 +361,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
           b.className = 'choix';
           b.dataset.orig = String(orig);
           b.innerHTML = `<span class="choix-k mono">${k + 1}</span><span class="choix-t"></span>`;
-          b.querySelector('.choix-t')!.textContent = q.choix![orig];
+          b.querySelector('.choix-t')!.innerHTML = q.html.choix![orig];
           b.addEventListener('click', () => choisir(orig, multi));
           zoneChoix.appendChild(b);
         });
@@ -375,8 +405,11 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         const input = $<HTMLInputElement>('[data-q-input]');
         valeur = input.value;
         if (!valeur.trim()) return;
-        const n = normaliser(valeur, q.casse);
-        juste = q.reponses!.some((r) => normaliser(r, q.casse) === n)
+        // Maths : espaces, symboles et virgules sans importance
+        const norme = (s: string) => (D.maths ? nettoyer(s).replace(/\s+/g, '').toLowerCase() : normaliser(s, q.casse));
+        const n = norme(valeur);
+        juste = q.reponses!.some((r) => norme(r) === n)
+          || (!!q.expr && !nonCalcule(valeur, q.expr) && equivalent(valeur, q.expr))
           || (q.motifs ?? []).some((m) => new RegExp(m, q.casse ? '' : 'i').test(valeur.trim()));
         input.disabled = true;
       }
@@ -391,11 +424,11 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       if (!juste && q.type === 'saisie') {
         const sol = document.createElement('pre');
         sol.className = 'fb-sol';
-        sol.textContent = q.solution ?? q.reponses![0];
+        if (D.maths) sol.innerHTML = q.html.solution ?? ''; else sol.textContent = q.solution ?? q.reponses![0];
         fb.appendChild(sol);
       }
       const ex = document.createElement('p');
-      ex.textContent = q.explication;
+      ex.innerHTML = q.html.explication;
       fb.appendChild(ex);
       $('[data-valider]').hidden = true;
       $('[data-suivante]').hidden = false;
@@ -472,14 +505,16 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         const q = parId(id);
         const r = reponses[id];
         const li = document.createElement('li');
-        const ta = q.type === 'qcm' ? (r?.valeur as number[] ?? []).map((i) => q.choix![i]).join(' + ') : String(r?.valeur ?? '');
-        const bonne = q.type === 'qcm' ? bonnes(q).map((i) => q.choix![i]).join(' + ') : (q.solution ?? q.reponses![0]);
+        const esc = (t: string) => { const x = document.createElement('i'); x.textContent = t; return x.innerHTML; };
+        const ta = q.type === 'qcm' ? (r?.valeur as number[] ?? []).map((i) => q.html.choix![i]).join(' + ') : esc(String(r?.valeur ?? ''));
+        const bonne = q.type === 'qcm' ? bonnes(q).map((i) => q.html.choix![i]).join(' + ') : (q.html.solution ?? esc(q.reponses![0]));
         li.innerHTML = '<p class="er-q"></p><p class="er-r"><span class="niv ko">Ta réponse</span> <code></code></p><p class="er-r"><span class="niv ok">Réponse</span> <code></code></p><p class="muted er-ex"></p>';
-        li.querySelector('.er-q')!.textContent = q.question;
+        li.querySelector('.er-q')!.innerHTML = q.html.question;
+        if (q.html.figure) { const f = document.createElement('div'); f.className = 'q-figure'; f.innerHTML = q.html.figure; li.querySelector('.er-q')!.after(f); }
         const codes = li.querySelectorAll('code');
-        codes[0].textContent = ta || '—';
-        codes[1].textContent = bonne;
-        li.querySelector('.er-ex')!.textContent = q.explication;
+        codes[0].innerHTML = ta || '—';
+        codes[1].innerHTML = bonne;
+        li.querySelector('.er-ex')!.innerHTML = q.html.explication;
         ol.appendChild(li);
       }
       changer(() => ecran('resultats'), 'ecran').then(() => celebrer(pct));
@@ -554,6 +589,18 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
     $('[data-menu]').addEventListener('click', menu);
     $<HTMLInputElement>('[data-q-input]').addEventListener('input', (e) => {
       $<HTMLButtonElement>('[data-valider]').disabled = !(e.target as HTMLInputElement).value.trim();
+    });
+
+    // Clavier de symboles (maths) : insère à l'endroit du curseur
+    racine.querySelectorAll<HTMLButtonElement>('[data-ins]').forEach((b) => {
+      b.addEventListener('pointerdown', (e) => e.preventDefault()); // garde le clavier du téléphone ouvert
+      b.addEventListener('click', () => {
+        const input = $<HTMLInputElement>('[data-q-input]');
+        if (input.disabled) return;
+        input.focus();
+        input.setRangeText(b.dataset.ins!, input.selectionStart ?? input.value.length, input.selectionEnd ?? input.value.length, 'end');
+        input.dispatchEvent(new Event('input'));
+      });
     });
 
     const clavier = (e: KeyboardEvent) => {

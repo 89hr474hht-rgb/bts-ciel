@@ -1,0 +1,333 @@
+# Quiz du cours « Répéter : boucles, menus et fonctions » (salamat-info-03-boucles)
+cours: salamat-info-03-boucles
+
+themes:
+  pourquoi: { titre: Pourquoi une boucle, ancre: pourquoi-une-boucle }
+  while: { titre: La boucle while, ancre: la-boucle-while }
+  dowhile: { titre: La boucle do while, ancre: la-boucle-do-while }
+  for: { titre: La boucle for, ancre: la-boucle-for }
+  recettes: { titre: Compter et additionner, ancre: compter-et-additionner }
+  interrompre: { titre: Interrompre et imbriquer, ancre: interrompre-et-imbriquer }
+  menu: { titre: Un menu qui revient, ancre: un-menu-qui-revient }
+  fonctions: { titre: Découper en fonctions, ancre: découper-en-fonctions }
+  choisir: { titre: Choisir la bonne boucle, ancre: choisir-la-bonne-boucle }
+
+quiz:
+  - id: q-ingredients
+    type: qcm
+    theme: pourquoi
+    question: 'Quels sont les trois ingrédients d’une boucle ?'
+    choix: ['Entrée, traitement, sortie', 'Initialisation, condition, évolution', 'Déclaration, affectation, affichage', 'if, else, switch']
+    reponse: 1
+    explication: 'On prépare, on teste, on fait évoluer. S’il en manque un, la boucle est fausse ou infinie.'
+  - id: q-while
+    type: qcm
+    theme: while
+    question: 'Quand la condition d’un while est-elle testée ?'
+    choix: ['Une seule fois, au début', 'Après chaque tour seulement', 'À chaque instruction du bloc', 'Avant chaque tour']
+    reponse: 3
+    explication: 'while teste avant chaque tour, y compris le premier : il peut donc faire zéro tour.'
+  - id: q-infinie
+    type: qcm
+    theme: while
+    question: 'Pourquoi cette boucle est-elle infinie ?'
+    code: |-
+      int n = 5;
+      while (n > 0)
+      {
+          cout << n;
+      }
+    choix: ['n ne change jamais dans le bloc', 'La condition est mal écrite', 'Il manque un ; après while', 'n est un int']
+    reponse: 0
+    explication: 'Il manque l’évolution (n--) : la condition n > 0 reste vraie pour toujours.'
+  - id: q-dowhile
+    type: qcm
+    theme: dowhile
+    question: 'Quel est le nombre minimum de tours d’un do … while ?'
+    choix: ['0', '2', '1', 'Ça dépend de la condition']
+    reponse: 2
+    explication: 'Le bloc est exécuté avant le premier test : toujours au moins un tour.'
+  - id: q-recommencer
+    type: qcm
+    theme: dowhile
+    question: 'On redemande age tant qu’il n’est pas entre 1 et 120. Quelle condition ?'
+    choix: ['while (age >= 1 && age <= 120);', 'while (age < 1 && age > 120);', 'while (age < 1 || age > 120);', 'while (1 < age < 120);']
+    reponse: 2
+    explication: 'La condition dit quand recommencer : trop petit OU trop grand. Avec &&, elle serait toujours fausse.'
+  - id: q-for-ordre
+    type: qcm
+    theme: for
+    question: 'Dans for (A; B; C), quand C est-elle exécutée ?'
+    choix: ['À la fin de chaque tour', 'Une fois, au début', 'Avant chaque tour', 'Une fois, à la fin de la boucle']
+    reponse: 0
+    explication: 'A une fois au début, B avant chaque tour, C à la fin de chaque tour.'
+  - id: q-for-tours
+    type: qcm
+    theme: for
+    question: 'Combien de tours fait cette boucle ?'
+    code: 'for (int i = 0; i < 8; i++) { cout << i; }'
+    choix: ['7', '8', '9', 'Une infinité']
+    reponse: 1
+    explication: 'i vaut 0, 1, … 7 : 8 tours. Avec i <= 8, il y en aurait 9.'
+  - id: q-somme
+    type: qcm
+    theme: recettes
+    question: 'Où faut-il écrire float somme = 0; pour additionner des valeurs lues dans une boucle ?'
+    choix: ['Au début du bloc de la boucle', 'À la fin du bloc de la boucle', 'Après la boucle', 'Avant la boucle']
+    reponse: 3
+    explication: 'Dans la boucle, la somme repartirait de 0 à chaque tour et n’existerait plus après.'
+  - id: q-break
+    type: qcm
+    theme: interrompre
+    question: 'Quelle différence entre break et continue dans une boucle ?'
+    choix: ['Aucune', 'break sort de la boucle, continue passe au tour suivant', 'continue sort de la boucle, break passe au tour suivant', 'break arrête le programme entier']
+    reponse: 1
+    explication: 'break quitte la boucle tout de suite. continue abandonne seulement le tour en cours.'
+  - id: q-menu
+    type: qcm
+    theme: menu
+    question: 'Quelle structure convient le mieux à un menu qui revient jusqu’à « quitter » ?'
+    choix: ['Un for qui contient un if', 'Un switch qui contient un for', 'Un do … while qui contient un switch', 'Un while sans condition']
+    reponse: 2
+    explication: 'do … while affiche le menu au moins une fois, et le switch traite chaque choix.'
+  - id: q-void
+    type: qcm
+    theme: fonctions
+    question: 'Que signifie void devant le nom d’une fonction ?'
+    choix: ['Elle ne renvoie aucune valeur', 'Elle n’a pas de paramètre', 'Elle est vide', 'Elle s’exécute en premier']
+    reponse: 0
+    explication: 'void est le type de retour « rien ». Une fonction void peut très bien avoir des paramètres.'
+  - id: q-choisir
+    type: qcm
+    theme: choisir
+    question: 'On veut afficher les 24 ports d’un switch réseau. Quelle boucle choisir ?'
+    choix: ['do … while', 'while', 'Aucune', 'for']
+    reponse: 3
+    explication: 'Le nombre de tours est connu (24) : for.'
+
+test:
+  - id: t-derniere
+    type: qcm
+    theme: for
+    question: 'Quelles valeurs sont affichées ?'
+    code: 'for (int i = 3; i <= 13; i += 4) { cout << i << " "; }'
+    choix: ['3 7 11', '3 7 11 15', '3 4 5 6 7 8 9 10 11 12 13', '7 11']
+    reponse: 0
+    explication: '3, 7, 11. La suivante, 15, n’est plus <= 13.'
+  - id: t-apres
+    type: qcm
+    theme: while
+    question: 'Que vaut x après cette boucle ?'
+    code: |-
+      int x = 3;
+      while (x < 40)
+      {
+          x = x * 2;
+      }
+    choix: ['40', '24', '48', '96']
+    reponse: 2
+    explication: '3, 6, 12, 24, 48. À 24 la condition est encore vraie, à 48 elle est fausse.'
+  - id: t-while-point
+    type: qcm
+    theme: while
+    question: 'Que fait ce code ?'
+    code: |-
+      int n = 3;
+      while (n > 0);
+      {
+          cout << n;
+          n--;
+      }
+    choix: ['Il affiche 321', 'Il affiche 3 puis s’arrête', 'Il ne compile pas', 'Il tourne sans fin sans rien afficher']
+    reponse: 3
+    explication: 'Le ; est le corps de la boucle : elle répète « rien » et n ne change jamais. Le bloc n’est jamais atteint.'
+  - id: t-condition-fausse
+    type: qcm
+    theme: dowhile
+    question: 'Ce programme doit s’arrêter quand on tape x ou X. Que se passe-t-il ?'
+    code: |-
+      char c = ' ';
+      do
+      {
+          cin >> c;
+      } while (c != 'x' || c != 'X');
+    choix: ['Il s’arrête sur x seulement', 'Il ne s’arrête jamais', 'Il s’arrête sur x ou X', 'Il s’arrête au premier tour']
+    reponse: 1
+    explication: 'Un caractère est toujours différent de x ou de X. Il faut && : continuer tant que ce n’est ni l’un ni l’autre.'
+  - id: t-portee
+    type: qcm
+    theme: for
+    question: 'Pourquoi ce code est-il refusé ?'
+    code: |-
+      for (int i = 0; i < 5; i++)
+      {
+          cout << i;
+      }
+      cout << i;
+    choix: ['Il manque un ; après le for', 'i n’existe que dans la boucle', 'i vaut 5 après la boucle', 'On ne peut pas afficher i']
+    reponse: 1
+    explication: 'Une variable créée dans le for disparaît à la fin de la boucle. Pour la garder, il faut la déclarer avant.'
+  - id: t-imbriquees
+    type: qcm
+    theme: interrompre
+    question: 'Combien d’étoiles sont affichées ?'
+    code: |-
+      for (int a = 0; a < 3; a++)
+      {
+          for (int b = a; b < 4; b++)
+          {
+              cout << "*";
+          }
+      }
+    choix: ['12', '7', '9', '10']
+    reponse: 2
+    explication: 'a = 0 : 4 étoiles ; a = 1 : 3 ; a = 2 : 2. Total 9.'
+  - id: t-break-switch
+    type: qcm
+    theme: menu
+    question: 'Le break de case 2 est dans un switch, lui-même dans un while. De quoi sort-il ?'
+    choix: ['Du programme', 'Du while', 'Du switch et du while', 'Du switch seulement']
+    reponse: 3
+    explication: 'break sort de la structure la plus proche : le switch. La boucle du menu continue.'
+  - id: t-getchar
+    type: qcm
+    theme: menu
+    question: 'Dans une boucle de menu, c = getchar(); lit un choix. L’utilisateur tape 2 puis Entrée. Que lit le getchar du tour suivant ?'
+    choix: ['Le retour à la ligne', 'Encore le 2', 'Il attend une nouvelle frappe', 'Rien : il renvoie 0']
+    reponse: 0
+    explication: 'Entrée ajoute un caractère ''\n'', que getchar lit comme les autres. cin >> c, lui, saute les retours à la ligne.'
+  - id: t-copie
+    type: qcm
+    theme: fonctions
+    question: 'Qu’affiche ce programme ?'
+    code: |-
+      void ajouter(int n)
+      {
+          n = n + 10;
+      }
+      int main()
+      {
+          int n = 5;
+          ajouter(n);
+          cout << n;
+          return 0;
+      }
+    choix: ['15', '5', '10', 'Erreur de compilation']
+    reponse: 1
+    explication: 'Le paramètre est une copie : seule la copie passe à 15. Le n de main ne change pas.'
+  - id: t-prototype
+    type: qcm
+    theme: fonctions
+    question: 'Une fonction float prix(int n) est définie sous main. Que faut-il écrire au-dessus de main ?'
+    choix: ['prix(n);', 'float prix(int n)', 'float prix(int n);', 'void prix();']
+    reponse: 2
+    explication: 'Le prototype est l’en-tête suivi d’un point-virgule. Il annonce la fonction au compilateur, qui lit de haut en bas.'
+  - id: t-affiche-void
+    type: qcm
+    theme: fonctions
+    question: 'La fonction void titre() affiche un titre. Quelle ligne de main est correcte ?'
+    choix: ['titre();', 'cout << titre();', 'int t = titre();', 'titre;']
+    reponse: 0
+    explication: 'Une fonction void s’appelle seule, avec ses parenthèses. Elle n’a pas de valeur à afficher ni à ranger.'
+  - id: t-aff-while
+    type: saisie
+    theme: while
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int n = 17;
+      int s = 0;
+      while (n > 0)
+      {
+          s += n % 10;
+          n = n / 10;
+      }
+      cout << s << " " << n;
+    placeholder: '… …'
+    reponses: ['8 0']
+    solution: '8 0'
+    explication: 'n % 10 donne le dernier chiffre et n / 10 l’enlève : 7, puis 1. Somme 8, et n finit à 0.'
+  - id: t-aff-for
+    type: saisie
+    theme: recettes
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int p = 1;
+      int nb = 0;
+      for (int i = 2; i <= 8; i += 2)
+      {
+          p *= i;
+          if (p > 40) { nb++; }
+      }
+      cout << p << " " << nb;
+    placeholder: '… …'
+    reponses: ['384 2']
+    solution: '384 2'
+    explication: 'p : 2, 8, 48, 384. Il dépasse 40 deux fois (48 et 384).'
+  - id: t-aff-do
+    type: saisie
+    theme: dowhile
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int a = 10;
+      do
+      {
+          cout << a << " ";
+          a -= 4;
+      } while (a > 0);
+      cout << a;
+    placeholder: 'affichage'
+    reponses: ['10 6 2 -2']
+    solution: '10 6 2 -2'
+    explication: '10, 6, 2 sont affichés dans la boucle. a devient −2, la condition est fausse, puis −2 est affiché.'
+  - id: t-aff-fonction
+    type: saisie
+    theme: fonctions
+    question: 'Écris exactement ce qu’affiche ce programme.'
+    code: |-
+      int f(int x)
+      {
+          if (x > 5) { return x - 5; }
+          return x * 3;
+      }
+      int main()
+      {
+          cout << f(4) << " " << f(f(4)) << " " << f(2) + f(6);
+          return 0;
+      }
+    placeholder: '… … …'
+    reponses: ['12 7 7']
+    solution: '12 7 7'
+    explication: 'f(4) = 12 ; f(12) = 12 − 5 = 7 ; f(2) + f(6) = 6 + 1 = 7.'
+  - id: t-ecrire-for
+    type: saisie
+    theme: for
+    question: 'Écris l’en-tête d’un for (sans le bloc) avec une variable int i qui va de 1 à 20 inclus, de 1 en 1.'
+    placeholder: 'for (…)'
+    casse: true
+    reponses: ['for (int i = 1; i <= 20; i++)']
+    motifs:
+      - '^for\s*\(\s*int\s+i\s*=\s*1\s*;\s*(i\s*<=\s*20|i\s*<\s*21)\s*;\s*(i\s*\+\+|\+\+\s*i|i\s*\+=\s*1|i\s*=\s*i\s*\+\s*1)\s*\)$'
+    solution: 'for (int i = 1; i <= 20; i++)'
+    explication: 'Initialisation ; condition pour continuer ; évolution. i <= 20 (ou i < 21) pour inclure 20. Pas de ; à la fin.'
+  - id: t-ecrire-fin
+    type: saisie
+    theme: menu
+    question: 'Écris la dernière ligne d’un do, après l’accolade (while …), pour recommencer tant que l’entier choix est différent de 0.'
+    placeholder: 'while …'
+    casse: true
+    reponses: ['while (choix != 0);', '} while (choix != 0);']
+    motifs:
+      - '^\}?\s*while\s*\(\s*(choix\s*!=\s*0|0\s*!=\s*choix|choix)\s*\)\s*;$'
+    solution: 'while (choix != 0);'
+    explication: 'On recommence tant que ce n’est pas 0. Le point-virgule final est obligatoire après un do … while.'
+  - id: t-ecrire-fonction
+    type: saisie
+    theme: fonctions
+    question: 'Écris le prototype d’une fonction versMiles qui reçoit un float nommé km et renvoie un float.'
+    placeholder: '…;'
+    casse: true
+    reponses: ['float versMiles(float km);']
+    motifs:
+      - '^float\s+versMiles\s*\(\s*float(\s+km)?\s*\)\s*;$'
+    solution: 'float versMiles(float km);'
+    explication: 'Type de retour, nom, paramètre avec son type, et point-virgule : c’est la promesse faite au compilateur.'

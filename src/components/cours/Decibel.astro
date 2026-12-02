@@ -1,0 +1,42 @@
+---
+/** Du rapport Vs/Ve au décibel : barres, réglette et valeurs à connaître. <Decibel /> */
+import FigPhys from './FigPhys.astro';
+import { decibel } from '../../lib/phys-dessins';
+interface Props { titre?: string; legende?: string }
+const { titre = 'Du rapport au décibel', legende } = Astro.props;
+const vals = [['1', '1'], ['0.70711', '0,707'], ['0.5', '0,5'], ['0.1', '0,1'], ['0.01', '0,01']];
+---
+<FigPhys titre={titre} legende={legende} data-decibel>
+  <div class="gr-zone inerte db-zone" data-zone set:html={decibel(560, 0.5)} />
+  <p class="ph-phrase" data-phrase>Vs vaut la moitié de Ve : 20 × log(0,5) = <b>−6 dB</b>.</p>
+  <div class="gr-cmd">
+    <label class="gr-sl"><span>Vs / Ve</span><input type="range" min="-2" max="0" step="0.01" value="-0.301" data-g aria-label="Rapport Vs sur Ve" /><output class="mono" data-vg></output></label>
+    <div class="ph-btns">{vals.map(([v, n]) => <button type="button" class="ph-btn" data-fixe={v}>{n}</button>)}</div>
+  </div>
+</FigPhys>
+
+<style is:global>.db-zone { padding: 10px; }</style>
+
+<script>
+  import { decibel } from '../../lib/phys-dessins';
+  import { surLargeur, dB, nombre } from '../../lib/phys';
+  function initDecibel(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const zone = root.querySelector<HTMLElement>('[data-zone]')!, s = root.querySelector<HTMLInputElement>('[data-g]')!;
+    let W = 560, g = 0.5;
+    function rendre() {
+      zone.innerHTML = decibel(W, g);
+      root.querySelector('[data-vg]')!.textContent = nombre(g, 3);
+      const d = nombre(dB(g), 1);
+      root.querySelector('[data-phrase]')!.innerHTML = `${g > 0.99 ? 'Vs est aussi grande que Ve' : `Sur 1 V à l'entrée, il reste ${nombre(g, 3)} V à la sortie`} : 20 × log(${nombre(g, 3)}) = <b>${d} dB</b>.`;
+    }
+    surLargeur(zone, (w) => { W = w - 20; rendre(); });
+    rendre();
+    s.addEventListener('input', () => { g = 10 ** Number(s.value); rendre(); });
+    const poser = (v: number) => { g = v; s.value = String(Math.log10(v)); rendre(); };
+    root.querySelectorAll<HTMLElement>('[data-fixe]').forEach((b) => b.addEventListener('click', () => poser(Number(b.dataset.fixe))));
+    root.querySelector('[data-reset]')!.addEventListener('click', () => poser(0.5));
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-decibel]').forEach(initDecibel));
+</script>

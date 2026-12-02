@@ -1,0 +1,540 @@
+---
+titre: "Exercices : premiers programmes C++"
+intro: "Cherche d'abord sur papier, sans lancer le code. Au contrôle, il n'y a pas de compilateur. La correction est cachée sous chaque exercice."
+---
+
+<Serie titre="Lire et prédire" texte="Écris exactement ce qui s'affiche, espaces compris." />
+
+<Exo n="1" titre="Texte ou calcul" niveau={1} duree="5 min">
+
+Qu'affiche ce programme ?
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    cout << "10 + 5" << endl;
+    cout << 10 + 5 << endl;
+    cout << "10" << "5" << endl;
+    cout << 10 << 5 << endl;
+    cout << "Total : " << 10 * 2 + 5;
+    cout << " euros" << endl;
+    return 0;
+}
+```
+
+<Corrige>
+
+```text
+10 + 5
+15
+105
+105
+Total : 25 euros
+```
+
+- Entre guillemets, c'est un **texte** : `10 + 5` est recopié tel quel.
+- Sans guillemets, c'est un **calcul** : 15.
+- `cout` n'ajoute **jamais** d'espace entre deux morceaux : `"10"` puis `"5"` donnent `105`. Pareil avec les nombres.
+- Les deux derniers `cout` écrivent sur la même ligne, car le premier n'a pas de `endl`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Suivre les boîtes" niveau={1} duree="8 min">
+
+Remplis un tableau avec une colonne par variable, puis donne l'affichage.
+
+```cpp
+int a = 5;
+int b = 12;
+int c = a + b;
+a = b;
+b = c - a;
+c = c + 1;
+cout << a << " " << b << " " << c;
+```
+
+<Corrige>
+
+| Instruction | a | b | c |
+|---|---|---|---|
+| `int a = 5;` | 5 | | |
+| `int b = 12;` | 5 | 12 | |
+| `int c = a + b;` | 5 | 12 | 17 |
+| `a = b;` | **12** | 12 | 17 |
+| `b = c - a;` | 12 | **5** | 17 |
+| `c = c + 1;` | 12 | 5 | **18** |
+
+```text
+12 5 18
+```
+
+L'erreur classique : croire que `c` change quand `a` change. `c = a + b` est calculé **une fois**, au moment où la ligne s'exécute. Ce n'est pas une formule de tableur.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Division entière et reste" niveau={1} duree="8 min">
+
+Donne l'affichage de chaque ligne.
+
+```cpp
+cout << 19 / 4 << endl;
+cout << 19 % 4 << endl;
+cout << 19 / 4.0 << endl;
+cout << 3 / 5 << endl;
+cout << 3 % 5 << endl;
+cout << 2 + 10 / 4 * 2 << endl;
+cout << (float)9 / 2 << endl;
+cout << (float)(9 / 2) << endl;
+```
+
+<Corrige>
+
+```text
+4
+3
+4.75
+0
+3
+6
+4.5
+4
+```
+
+- `19 / 4` : deux entiers, on garde la partie entière, 4. Le reste est 19 − 4 × 4 = 3.
+- `3 / 5` vaut **0** (5 ne « rentre » pas une seule fois dans 3), et il reste 3.
+- `2 + 10 / 4 * 2` : d'abord `10 / 4` = 2 (entier !), puis `2 * 2` = 4, puis 2 + 4 = **6**.
+- `(float)9 / 2` : on convertit 9, puis on divise : 4.5.
+- `(float)(9 / 2)` : on divise d'abord (4), puis on convertit : 4. **La conversion arrive trop tard.**
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Quel type garde quoi ?" niveau={1} duree="8 min">
+
+Qu'affiche ce code ?
+
+```cpp
+int a = 7.9;
+float b = 7 / 2;
+double c = 7 / 2.0;
+bool d = 25;
+char e = 'A';
+int f = 'A';
+e = e + 2;
+cout << a << " " << b << " " << c << " " << d << " " << e << " " << f;
+```
+
+<Corrige>
+
+```text
+7 3 3.5 1 C 65
+```
+
+- `int a = 7.9;` : un int **coupe** les décimales, 7 (pas d'arrondi).
+- `float b = 7 / 2;` : le calcul se fait entre deux entiers (3), puis 3 est rangé dans le float.
+- `7 / 2.0` : un des nombres est réel, le résultat est 3.5.
+- Un `bool` vaut 0 (faux) ou 1 (vrai) : tout nombre non nul devient 1.
+- `'A'` a pour code 65. `e + 2` vaut 67, le code de `'C'`. Rangé dans un `char`, il s'affiche comme un caractère ; rangé dans un `int`, comme un nombre.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Trouver les erreurs" texte="Pour chaque erreur : le numéro de ligne, la cause, la correction." />
+
+<Exo n="5" titre="Six erreurs de compilation" niveau={2} duree="10 min">
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    int 2colis = 4;
+    float poids = 1.5
+    const int MAX = 30;
+    char lettre = "B";
+    MAX = 40;
+    std::cout >> "Poids : " << poids << std::endl;
+    cout << Poids << std::endl;
+    return 0;
+}
+```
+
+<Corrige>
+
+| Ligne | Erreur | Correction |
+|---|---|---|
+| 5 | un nom ne commence pas par un chiffre | `int colis2 = 4;` |
+| 6 | `;` oublié (g++ l'annonce à la ligne suivante) | `float poids = 1.5;` |
+| 8 | `"B"` est un texte, un char prend des apostrophes | `char lettre = 'B';` |
+| 9 | `MAX` est une constante | supprimer la ligne |
+| 10 | chevrons à l'envers | `std::cout << "Poids : "` |
+| 11 | `cout` sans `std::`, et `Poids` n'est pas `poids` | `std::cout << poids << std::endl;` |
+
+La ligne 11 contient deux erreurs : compte-les bien au contrôle. Version corrigée :
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    int colis2 = 4;
+    float poids = 1.5;
+    const int MAX = 30;
+    char lettre = 'B';
+    std::cout << "Poids : " << poids << std::endl;
+    std::cout << colis2 << lettre << MAX << std::endl;
+    return 0;
+}
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="6" titre="Il compile, mais il est faux" niveau={2} duree="10 min">
+
+Ce programme compile sans erreur. Pourtant, avec 15 et 12, il affiche `Moyenne : 13`. Le résultat attendu est 13,5. Trouve l'erreur et donne **deux** corrections différentes.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    int note1 = 0;
+    int note2 = 0;
+    float moyenne = 0;
+    cout << "Deux notes : ";
+    cin >> note1 >> note2;
+    moyenne = (note1 + note2) / 2;
+    cout << "Moyenne : " << moyenne << endl;
+    return 0;
+}
+```
+
+<Corrige>
+
+`(note1 + note2) / 2` : entier divisé par entier. 27 / 2 donne **13**, et c'est seulement après que 13 est rangé dans le float. C'est une erreur de **logique** : aucun message.
+
+**Correction 1**, diviser par un réel :
+
+```cpp
+moyenne = (note1 + note2) / 2.0;
+```
+
+**Correction 2**, convertir la somme :
+
+```cpp
+moyenne = (float)(note1 + note2) / 2;
+```
+
+On peut aussi déclarer `note1` et `note2` en `float`, ce qui permet en plus des notes à virgule. En revanche `(float)((note1 + note2) / 2)` ne marche pas : la division est déjà faite.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Remettre dans l'ordre" niveau={1} duree="6 min">
+
+Remets ces lignes dans l'ordre pour obtenir un programme qui demande un rayon et affiche le périmètre d'un cercle.
+
+```text
+A   std::cin >> rayon;
+B   return 0;
+C   #include <iostream>
+D   double perimetre = 2 * PI * rayon;
+E   {
+F   std::cout << "Rayon : ";
+G   int main()
+H   }
+I   const double PI = 3.14;
+J   std::cout << "Perimetre : " << perimetre << std::endl;
+K   double rayon = 0.0;
+```
+
+<Corrige>
+
+Un ordre correct : **C, I, G, E, K, F, A, D, J, B, H**.
+
+```cpp
+#include <iostream>
+const double PI = 3.14;
+int main()
+{
+    double rayon = 0.0;
+    std::cout << "Rayon : ";
+    std::cin >> rayon;
+    double perimetre = 2 * PI * rayon;
+    std::cout << "Perimetre : " << perimetre << std::endl;
+    return 0;
+}
+```
+
+Ce qui est obligatoire : `K` avant `A` (la boîte doit exister avant d'y ranger quelque chose), `A` avant `D` (sinon on calcule avec 0), `F` avant `A` (poser la question avant de lire), `D` avant `J`. `I` peut aussi se mettre dans `main`, avant `D`.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Compléter et écrire" texte="Suis le plan : déclarer, demander, lire, calculer, afficher." />
+
+<Exo n="8" titre="Compléter un programme" niveau={2} duree="8 min">
+
+Remplace chaque `____` pour que le programme convertisse un débit en mégabits par seconde (Mb/s) en mégaoctets par seconde (1 octet = 8 bits).
+
+```text
+#include <____>
+
+int main()
+{
+    ____ int BITS_PAR_OCTET = 8;
+    float mbps = 0;
+    std::cout ____ "Debit en Mb/s : ";
+    std::cin ____ mbps;
+    ____ mos = mbps / ____;
+    std::cout << mbps << " Mb/s = " << ____ << " Mo/s" << std::____;
+    return ____;
+}
+```
+
+<Corrige>
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    const int BITS_PAR_OCTET = 8;
+    float mbps = 0;
+    std::cout << "Debit en Mb/s : ";
+    std::cin >> mbps;
+    float mos = mbps / BITS_PAR_OCTET;
+    std::cout << mbps << " Mb/s = " << mos << " Mo/s" << std::endl;
+    return 0;
+}
+```
+
+`mbps` est un `float`, donc la division est réelle même si `BITS_PAR_OCTET` est un entier : 100 Mb/s donnent 12.5 Mo/s.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="9" titre="Durée en heures et minutes" niveau={2} duree="12 min">
+
+Écris un programme qui lit une durée en minutes (entier) et l'affiche en heures et minutes. Exemple : `135` donne `2 h 15 min`.
+
+<Corrige>
+
+**Réfléchir d'abord.** Combien de fois 60 dans 135 ? 2 fois : c'est la division entière. Que reste-t-il ? 15 : c'est le reste.
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    int duree = 0;
+    std::cout << "Duree en minutes : ";
+    std::cin >> duree;
+    int heures = duree / 60;      // division entiere
+    int minutes = duree % 60;     // reste
+    std::cout << heures << " h " << minutes << " min" << std::endl;
+    return 0;
+}
+```
+
+Teste 0 (0 h 0 min), 59 (0 h 59 min), 60 (1 h 0 min) et 135. Ici, la division entière n'est pas un piège : c'est exactement ce qu'il nous faut.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="10" titre="Rendre la monnaie" niveau={2} duree="15 min">
+
+Un automate rend une somme entière en billets de 20 et 10 euros, puis en pièces de 2 et 1 euro, en donnant le moins de pièces possible. Écris le programme. Exemple : `57` donne 2 billets de 20, 1 billet de 10, 3 pièces de 2, 1 pièce de 1.
+
+<Corrige>
+
+À chaque étape : combien **entier** de fois la valeur rentre, puis on garde le **reste**.
+
+| reste à rendre | calcul | nombre | nouveau reste |
+|---|---|---|---|
+| 57 | 57 / 20 | 2 | 57 % 20 = 17 |
+| 17 | 17 / 10 | 1 | 17 % 10 = 7 |
+| 7 | 7 / 2 | 3 | 7 % 2 = 1 |
+| 1 | 1 | 1 | 0 |
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    int reste = 0;
+    cout << "Somme a rendre : ";
+    cin >> reste;
+    int b20 = reste / 20;
+    reste = reste % 20;
+    int b10 = reste / 10;
+    reste = reste % 10;
+    int p2 = reste / 2;
+    reste = reste % 2;
+    cout << "Billets de 20 : " << b20 << endl;
+    cout << "Billets de 10 : " << b10 << endl;
+    cout << "Pieces de 2 : " << p2 << endl;
+    cout << "Pieces de 1 : " << reste << endl;
+    return 0;
+}
+```
+
+On réutilise la variable `reste` : après chaque `%`, l'ancienne valeur ne sert plus.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="11" titre="Lire trois valeurs d'un coup" niveau={2} duree="10 min">
+
+On tape sur une seule ligne un prénom, un âge et une taille en mètres, par exemple `Lina 19 1.68`. Écris un programme qui lit les trois avec un seul `cin`, puis affiche `Lina a 19 ans et mesure 168 cm`. Attention : la taille affichée est un entier.
+
+<Corrige>
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main()
+{
+    std::string prenom = "";
+    int age = 0;
+    double taille = 0.0;
+    std::cout << "Prenom age taille : ";
+    std::cin >> prenom >> age >> taille;
+    int cm = taille * 100 + 0.5;
+    std::cout << prenom << " a " << age << " ans et mesure " << cm << " cm" << std::endl;
+    return 0;
+}
+```
+
+- L'ordre des variables dans le `cin` doit être **le même** que l'ordre de la saisie.
+- Pourquoi `+ 0.5` ? Un réel est rarement exact : 1.68 × 100 peut valoir 167,99999. Rangé dans un `int`, il serait **coupé** à 167. Ajouter 0,5 avant de couper revient à **arrondir**.
+- Un prénom composé avec un espace casserait tout : `cin >> prenom` s'arrête au premier espace.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="12" titre="Échange sans filet" niveau={2} duree="8 min">
+
+Trois variables `a`, `b` et `c` contiennent 1, 2 et 3. Écris les instructions pour que `a` reçoive la valeur de `b`, `b` celle de `c` et `c` l'ancienne valeur de `a`. Combien de variables supplémentaires faut-il ?
+
+<Corrige>
+
+Une seule suffit. On met de côté la valeur qui va être écrasée **en premier**.
+
+```cpp
+int a = 1, b = 2, c = 3;
+int temp = a;
+a = b;
+b = c;
+c = temp;
+cout << a << b << c;
+```
+
+```text
+231
+```
+
+Vérifie avec un tableau : temp = 1, puis a = 2, b = 3, c = 1. Si on commence par `a = b` sans `temp`, la valeur 1 est perdue pour toujours.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Type contrôle" texte="Questions de cours et petits sujets complets." />
+
+<Exo n="13" titre="Questions de cours" niveau={3} duree="12 min">
+
+**a)** Donne les étapes qui mènent de `reseau.cpp` au programme qui tourne, avec l'outil et le fichier produit à chaque étape.
+**b)** Quelle commande compile `reseau.cpp` en un exécutable nommé `reseau` ? Et pour le lancer ?
+**c)** Quelle différence entre une déclaration et une définition ?
+**d)** Dans `total = prix * 3;`, quelle est la lvalue ? la rvalue ? l'opérateur d'affectation ?
+**e)** Pourquoi écrire `const int NB_PORTS = 24;` plutôt que 24 partout ?
+**f)** `3 = x;` : pourquoi est-ce refusé ?
+
+<Corrige>
+
+**a)** L'éditeur (nano) produit le **code source** `reseau.cpp`. Le **compilateur** (g++) le traduit en **code objet** `reseau.o`. L'**éditeur de liens** l'assemble avec les autres codes objets (bibliothèque standard) et produit l'**exécutable** `reseau`, que le système lance.
+
+**b)** `g++ reseau.cpp -o reseau`, puis `./reseau`.
+
+**c)** Déclarer, c'est annoncer un nom et son type. Définir, c'est faire exister l'objet, donc réserver sa mémoire.
+
+**d)** lvalue : `total` (un emplacement modifiable). rvalue : `prix * 3` (une valeur). Opérateur d'affectation : `=`.
+
+**e)** Le nom explique le nombre, la valeur se change à **un seul** endroit, et le compilateur interdit de la modifier par erreur.
+
+**f)** À gauche du `=`, il faut une lvalue, c'est-à-dire un emplacement en mémoire. 3 est une valeur, pas une boîte.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="14" titre="Mini-sujet : la facture d'impression" niveau={3} duree="20 min">
+
+Une imprimerie facture 0,15 euro la page en noir, 0,40 euro la page en couleur, plus un forfait de 2 euros.
+
+**a)** Quelles sont les entrées, les sorties et les constantes ?
+**b)** Calcule à la main le prix de 10 pages noires et 5 pages couleur.
+**c)** Écris le programme : il demande les deux nombres de pages et affiche le prix total et le prix moyen d'une page.
+
+<Corrige>
+
+**a)** Entrées : nombre de pages noires, nombre de pages couleur (entiers). Sorties : prix total, prix moyen (réels). Constantes : prix noir, prix couleur, forfait.
+
+**b)** 10 × 0,15 + 5 × 0,40 + 2 = 1,50 + 2,00 + 2,00 = **5,50 euros**. Moyenne : 5,50 / 15 = 0,3667 euro.
+
+**c)**
+
+```cpp
+#include <iostream>
+using namespace std;
+
+const double PRIX_NOIR = 0.15;
+const double PRIX_COULEUR = 0.40;
+const double FORFAIT = 2.0;
+
+int main()
+{
+    int noir = 0;
+    int couleur = 0;
+    cout << "Pages noires : ";
+    cin >> noir;
+    cout << "Pages couleur : ";
+    cin >> couleur;
+    double total = noir * PRIX_NOIR + couleur * PRIX_COULEUR + FORFAIT;
+    double moyenne = total / (noir + couleur);
+    cout << "Total : " << total << " euros" << endl;
+    cout << "Prix moyen : " << moyenne << " euro" << endl;
+    return 0;
+}
+```
+
+Avec 10 et 5, l'écran affiche `Total : 5.5 euros` puis `Prix moyen : 0.366667 euro`.
+
+- Les **parenthèses** autour de `noir + couleur` sont indispensables : sans elles, on calculerait `total / noir + couleur`.
+- La division est réelle, car `total` est un `double`.
+- Limite : avec 0 page au total, on divise par zéro. Le chapitre 2 permet d'éviter ce cas avec un `if`.
+
+</Corrige>
+
+</Exo>

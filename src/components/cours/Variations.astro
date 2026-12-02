@@ -1,0 +1,8 @@
+---
+/** Tableau de signes / de variations (voir src/lib/variations.ts pour le format). */
+import { tableau, type Ligne } from '../../lib/variations';
+import 'katex/dist/katex.min.css';
+interface Props { x: string[]; lignes: Ligne[]; col?: number; legende?: string }
+const { x, lignes, col, legende } = Astro.props;
+---
+<figure class="tv-fig"><Fragment set:html={tableau({ x, lignes, col })} />{legende && <figcaption>{legende}</figcaption>}</figure>

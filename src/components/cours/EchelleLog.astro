@@ -1,0 +1,89 @@
+---
+/**
+ * Échelle logarithmique.
+ *   <EchelleLog />                 passer d'un axe linéaire à un axe log (animation)
+ *   <EchelleLog mode="papier" />   placer et lire un point sur du papier semi-log (avec exercice de lecture)
+ */
+import FigPhys from './FigPhys.astro';
+import { echelle, papier } from '../../lib/phys-dessins';
+interface Props { mode?: 'axe' | 'papier'; titre?: string; legende?: string; modules?: number; debut?: number; f?: number; g?: number }
+const { mode = 'axe', titre = mode === 'axe' ? 'Même axe, deux graduations' : 'Le papier semi-logarithmique', legende, modules = 3, debut = 1, f = 300, g = -8 } = Astro.props;
+---
+<FigPhys titre={titre} legende={legende} data-echelle={JSON.stringify({ mode, modules, debut, f, g })}>
+  {mode === 'axe' ? (
+    <div class="el-zone" data-zones>
+      <div class="gr-zone inerte" data-zone set:html={echelle(600, 1, f)} />
+      <div class="gr-cmd">
+        <div class="ph-btns" role="group" aria-label="Graduation">{[['0', 'Échelle linéaire'], ['1', 'Échelle log']].map(([v, n]) => <button type="button" class="ph-btn" data-choix="ech" data-val={v} aria-pressed={String(v === '1')}>{n}</button>)}</div>
+        <label class="gr-sl"><span>Fréquence</span><input type="range" min="0" max="4" step="0.01" value={Math.log10(f)} data-f aria-label="Fréquence" /><output class="mono" data-vf></output></label>
+      </div>
+    </div>
+  ) : (
+    <div class="el-zone">
+      <div class="gr-zone inerte" data-zone set:html={papier(600, { debut, modules, f, g })} />
+      <p class="ph-phrase" data-phrase>Le point est dans le {['1er', '2e', '3e', '4e'][Math.floor(Math.log10(f)) - debut]} module.</p>
+      <div class="gr-cmd">
+        <label class="gr-sl"><span>Fréquence</span><input type="range" min="0" max={modules * 9 - 1} step="1" value="0" data-f aria-label="Fréquence, de trait en trait" /><output class="mono" data-vf></output></label>
+        <label class="gr-sl"><span>Gain</span><input type="range" min="-40" max="10" step="2" value={g} data-g aria-label="Gain en décibels" /><output class="mono" data-vg></output></label>
+        <div class="ph-btns"><button type="button" class="ph-btn" data-exo>Point mystère</button><button type="button" class="ph-btn" data-voir hidden>Voir la réponse</button></div>
+      </div>
+    </div>
+  )}
+</FigPhys>
+
+<style is:global>.el-zone > .gr-zone { padding: 10px 10px 4px; }</style>
+
+<script>
+  import { echelle, papier } from '../../lib/phys-dessins';
+  import { surLargeur, choix, si, nombre, mouvementReduit } from '../../lib/phys';
+  function initEchelle(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const D = JSON.parse(root.dataset.echelle!);
+    const zone = root.querySelector<HTMLElement>('[data-zone]')!, sf = root.querySelector<HTMLInputElement>('[data-f]')!;
+    const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+    let W = 600;
+    if (D.mode === 'axe') {
+      let m = 1, cible = 1, f = D.f;
+      const rendre = () => { zone.innerHTML = echelle(W, m, f); $('[data-vf]').textContent = si(f, 'Hz', 2); };
+      const pas = () => {
+        if (!root.isConnected) return;
+        m += (cible - m) * 0.16;
+        if (Math.abs(cible - m) < 0.004) m = cible;
+        rendre();
+        if (m !== cible) requestAnimationFrame(pas);
+      };
+      const aller = (v: number) => { cible = v; if (mouvementReduit()) { m = v; rendre(); } else requestAnimationFrame(pas); };
+      surLargeur(zone, (w) => { W = w - 20; rendre(); });
+      rendre();
+      const poser = choix(root, 'ech', (v) => aller(Number(v)));
+      sf.addEventListener('input', () => { f = 10 ** Number(sf.value); rendre(); });
+      $('[data-reset]').addEventListener('click', () => { f = D.f; sf.value = String(Math.log10(f)); poser('1'); aller(1); });
+      return;
+    }
+    // Papier : la fréquence se place de trait en trait (1, 2, … 9 puis module suivant)
+    const val = (k: number) => ((k % 9) + 1) * 10 ** (D.debut + Math.floor(k / 9));
+    const rang = (f: number) => { const p = Math.floor(Math.log10(f) + 1e-9); return (p - D.debut) * 9 + Math.round(f / 10 ** p) - 1; };
+    const sg = root.querySelector<HTMLInputElement>('[data-g]')!, voir = $('[data-voir]');
+    let k = rang(D.f), g = D.g, cache = false;
+    const ord = ['1er', '2e', '3e', '4e', '5e'];
+    function rendre() {
+      const f = val(k), n = (k % 9) + 1, mod = Math.floor(k / 9), p = D.debut + mod;
+      zone.innerHTML = papier(W, { debut: D.debut, modules: D.modules, f, g, cache });
+      sf.value = String(k); sg.value = String(g);
+      $('[data-vf]').textContent = cache ? '?' : si(f, 'Hz', 2);
+      $('[data-vg]').textContent = cache ? '?' : `${nombre(g)} dB`;
+      $('[data-phrase]').innerHTML = cache ? 'Dans quel module est le point ? Sur quel trait ? Lis sa fréquence et son gain, puis vérifie.'
+        : `Le point est dans le <b>${ord[mod]} module</b>, qui commence à ${si(10 ** p, 'Hz')}, sur le <b>trait ${n}</b> : f = ${n} × ${si(10 ** p, 'Hz')} = <b>${si(f, 'Hz')}</b>.`;
+      voir.hidden = !cache;
+    }
+    surLargeur(zone, (w) => { W = w - 20; rendre(); });
+    rendre();
+    sf.addEventListener('input', () => { k = Number(sf.value); cache = false; rendre(); });
+    sg.addEventListener('input', () => { g = Number(sg.value); cache = false; rendre(); });
+    $('[data-exo]').addEventListener('click', () => { k = Math.floor(Math.random() * (D.modules * 9 - 1)) + 1; g = -2 * Math.floor(Math.random() * 18); cache = true; rendre(); });
+    voir.addEventListener('click', () => { cache = false; rendre(); });
+    $('[data-reset]').addEventListener('click', () => { k = rang(D.f); g = D.g; cache = false; rendre(); });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-echelle]').forEach(initEchelle));
+</script>

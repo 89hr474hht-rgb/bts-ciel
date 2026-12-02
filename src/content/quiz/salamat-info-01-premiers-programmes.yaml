@@ -1,0 +1,287 @@
+# Quiz du cours « Premiers programmes C++ » (salamat-info-01-premiers-programmes)
+cours: salamat-info-01-premiers-programmes
+
+themes:
+  structure: { titre: La structure d'un programme, ancre: la-structure-dun-programme }
+  compilation: { titre: De ton code à l'exécutable, ancre: de-ton-code-à-lexécutable }
+  cout: { titre: Afficher avec cout, ancre: afficher-avec-cout }
+  types: { titre: Les variables et leurs types, ancre: les-variables-et-leurs-types }
+  cin: { titre: Lire le clavier avec cin, ancre: lire-le-clavier-avec-cin }
+  noms: { titre: Bien nommer ses variables, ancre: bien-nommer-ses-variables }
+  calcul: { titre: Calculer avec les opérateurs, ancre: calculer-avec-les-opérateurs }
+  expressions: { titre: Expressions et instructions, ancre: expressions-et-instructions }
+  erreurs: { titre: Lire les erreurs du compilateur, ancre: lire-les-erreurs-du-compilateur }
+
+quiz:
+  - id: q-main
+    type: qcm
+    theme: structure
+    question: 'Où commence l’exécution d’un programme C++ ?'
+    choix: ['À la première ligne du fichier', 'À la fonction main', 'À la ligne #include', 'À la première variable']
+    reponse: 1
+    explication: 'Quel que soit le fichier, l’exécution commence toujours par la première instruction de main.'
+  - id: q-include
+    type: qcm
+    theme: structure
+    question: 'À quoi sert #include <iostream> ?'
+    choix: ['À lancer le programme', 'À créer la fonction main', 'À pouvoir utiliser cout, cin et endl', 'À écrire un commentaire']
+    reponse: 2
+    explication: 'iostream (input output stream) contient les outils d’entrée et de sortie : cout, cin et endl.'
+  - id: q-return
+    type: qcm
+    theme: structure
+    question: 'Que signifie return 0; à la fin de main ?'
+    choix: ['Le programme s’est terminé sans erreur', 'Le programme recommence', 'Toutes les variables valent 0', 'Le programme n’a rien affiché']
+    reponse: 0
+    explication: '0 est le code de retour « tout va bien ». Une autre valeur, comme -1, signale une erreur.'
+  - id: q-compilateur
+    type: qcm
+    theme: compilation
+    question: 'Quel est le rôle du compilateur ?'
+    choix: ['Exécuter le programme ligne par ligne', 'Corriger les fautes du programmeur', 'Relier plusieurs codes objets entre eux', 'Traduire le code source en code objet']
+    reponse: 3
+    explication: 'Le compilateur traduit le code source (.cpp) en code objet (.o). Relier les codes objets, c’est l’édition de liens.'
+  - id: q-o
+    type: qcm
+    theme: compilation
+    question: 'Dans g++ prix.cpp -o prix, que fait -o prix ?'
+    choix: ['Il donne le nom du fichier produit', 'Il ouvre le fichier prix', 'Il optimise le programme', 'Il compile sans lier']
+    reponse: 0
+    explication: '-o choisit le nom de l’exécutable (sinon a.out). Compiler sans lier, c’est l’option -c.'
+  - id: q-endl
+    type: qcm
+    theme: cout
+    question: 'Qu’affichent ces deux lignes ?'
+    code: |-
+      cout << "Bon";
+      cout << "jour";
+    choix: ['Bon puis jour sur deux lignes', 'Bon jour', 'Bonjour', '"Bon""jour"']
+    reponse: 2
+    explication: 'Sans endl ni \n, on reste sur la même ligne, et cout n’ajoute aucun espace : Bonjour.'
+  - id: q-type
+    type: qcm
+    theme: types
+    question: 'Quel type choisir pour stocker la touche o ou n tapée par l’utilisateur ?'
+    choix: ['int', 'char', 'float', 'bool']
+    reponse: 1
+    explication: 'Un seul caractère : char. Un bool contient vrai ou faux, pas une lettre.'
+  - id: q-couper
+    type: qcm
+    theme: types
+    question: 'Que contient x après cette ligne ?'
+    code: 'int x = 8.9;'
+    choix: ['8.9', '9', 'Rien : erreur de compilation', '8']
+    reponse: 3
+    explication: 'Un int ne garde que la partie entière. Les décimales sont coupées, sans arrondi.'
+  - id: q-sens
+    type: qcm
+    theme: cin
+    question: 'Quelle ligne lit une valeur au clavier et la range dans age ?'
+    choix: ['cin << age;', 'cout >> age;', 'cin >> age;', 'cin >> "age";']
+    reponse: 2
+    explication: 'Les chevrons suivent la donnée : du clavier (cin) vers la variable. Pas de guillemets autour d’un nom de variable.'
+  - id: q-nom
+    type: qcm
+    theme: noms
+    question: 'Quel nom de variable est accepté et respecte la convention ?'
+    choix: ['2emeNote', 'nombreDeClients', 'nombre de clients', 'return']
+    reponse: 1
+    explication: 'Pas de chiffre au début, pas d’espace, pas de mot réservé. La convention : minuscule, puis une majuscule à chaque mot.'
+  - id: q-division
+    type: qcm
+    theme: calcul
+    question: 'Que vaut 9 / 2 en C++ ?'
+    choix: ['4', '4.5', '5', '1']
+    reponse: 0
+    explication: 'Deux entiers : division entière, 4. Le reste, 9 % 2, vaut 1. Pour obtenir 4.5, il faut écrire 9 / 2.0.'
+  - id: q-recoit
+    type: qcm
+    theme: expressions
+    question: 'a vaut 2 et b vaut 7. Que se passe-t-il avec a = b; ?'
+    choix: ['On teste si a et b sont égaux', 'a et b échangent leurs valeurs', 'b reçoit 2', 'a reçoit 7, b ne change pas']
+    reponse: 3
+    explication: '= se lit « reçoit » : la valeur de droite est copiée dans la variable de gauche. La droite n’est pas modifiée.'
+
+test:
+  - id: t-instructions
+    type: qcm
+    theme: structure
+    question: 'Combien d’instructions contient cette fonction main ?'
+    code: |-
+      int main()
+      {
+          int a = 3;           // une boite
+          int b = 4;
+          cout << a * b;       /* le produit */
+          return 0;
+      }
+    choix: ['3', '4', '6', '7']
+    reponse: 1
+    explication: 'Deux définitions, un affichage et un return : 4 points-virgules, 4 instructions. Les commentaires ne comptent pas.'
+  - id: t-liens
+    type: qcm
+    theme: compilation
+    question: 'Le fichier contient int mian() au lieu de int main(). Qui signale l’erreur ?'
+    choix: ['Le compilateur, pendant la traduction', 'Personne : le programme se lance', 'Le système, pendant l’exécution', 'L’éditeur de liens']
+    reponse: 3
+    explication: 'mian est une fonction correcte, donc la compilation réussit. L’éditeur de liens cherche main pour fabriquer l’exécutable : undefined reference to main.'
+  - id: t-recompiler
+    type: qcm
+    theme: compilation
+    question: 'Après une modification, g++ affiche une erreur. Tu tapes quand même ./prog, déjà compilé hier. Que se passe-t-il ?'
+    choix: ['La version d’hier s’exécute', 'Le système refuse, car le code a une erreur', 'Le programme s’exécute jusqu’à l’erreur', 'L’exécutable a été supprimé']
+    reponse: 0
+    explication: 'Quand la compilation échoue, l’ancien exécutable reste en place. C’est un piège classique : on croit tester la nouvelle version.'
+  - id: t-affichage
+    type: qcm
+    theme: cout
+    question: 'Qu’affiche cette ligne ?'
+    code: 'cout << "4 + 2 = " << 4 + 2 << 1;'
+    choix: ['4 + 2 = 7', '4 + 2 = 421', '4 + 2 = 61', '6 = 61']
+    reponse: 2
+    explication: 'Le texte est recopié, 4 + 2 est calculé (6), puis 1 est affiché juste après, sans espace.'
+  - id: t-char-code
+    type: qcm
+    theme: types
+    question: 'Qu’affiche ce code ? (le code de ''A'' est 65)'
+    code: |-
+      char c = 'A';
+      int n = c + 3;
+      c = c + 1;
+      cout << n << c;
+    choix: ['68B', 'D66', '6866', 'DB']
+    reponse: 0
+    explication: 'n est un int : 65 + 3 = 68. c est un char : 66 s’affiche comme un caractère, B.'
+  - id: t-moyenne
+    type: qcm
+    theme: calcul
+    question: 'a et b sont deux int. Quelles écritures donnent la vraie moyenne dans un float ?'
+    choix: ['float m = (a + b) / 2;', 'float m = (a + b) / 2.0;', 'float m = (float)(a + b) / 2;', 'float m = (float)((a + b) / 2);']
+    reponse: [1, 2]
+    explication: 'Il faut qu’un des deux nombres de la division soit réel avant de diviser. Dans la dernière, la division entière est déjà faite.'
+  - id: t-cin-virgule
+    type: qcm
+    theme: cin
+    question: 'prix est un float. L’utilisateur tape 12,5 (avec une virgule). Que contient prix ?'
+    choix: ['12.5', '12', '125', '0']
+    reponse: 1
+    explication: 'cin lit 12 et s’arrête à la virgule, qui reste dans la file d’attente. Le séparateur décimal du C++ est le point.'
+  - id: t-cin-mots
+    type: qcm
+    theme: cin
+    question: 'ville est un string. On exécute cin >> ville; et on tape Le Havre. Que contient ville ?'
+    choix: ['Le Havre', 'Havre', 'LeHavre', 'Le']
+    reponse: 3
+    explication: 'cin >> s’arrête au premier espace. Pour lire toute la ligne : getline(cin, ville);.'
+  - id: t-lvalue
+    type: qcm
+    theme: expressions
+    question: 'Quelle instruction est refusée par le compilateur ?'
+    choix: ['total = total + 1;', 'total = 3 * total - 2;', 'total + 1 = total;', 'total = total;']
+    reponse: 2
+    explication: 'À gauche du =, il faut une lvalue, un emplacement modifiable. total + 1 est une valeur calculée, pas une boîte.'
+  - id: t-message
+    type: qcm
+    theme: erreurs
+    question: 'g++ annonce : prog.cpp:9: error: expected '';'' before ''std''. La ligne 9 semble juste. Que fais-tu ?'
+    choix: ['Je supprime la ligne 9', 'Je regarde la fin de la ligne du dessus', 'J’ajoute un ; au début de la ligne 9', 'Je relance g++ sans rien changer']
+    reponse: 1
+    explication: 'Le compilateur ne remarque l’oubli qu’en lisant le mot suivant. Le ; manque à la fin de l’instruction précédente.'
+  - id: t-trois-erreurs
+    type: qcm
+    theme: erreurs
+    question: 'Combien de lignes de ce programme contiennent une erreur de compilation ?'
+    code: |-
+      #include <iostream>
+      int main()
+      {
+          const int MAX = 5;
+          int x = 2
+          char c = 'z';
+          MAX = x;
+          cout << c;
+          return 0;
+      }
+    choix: ['1', '2', '4', '3']
+    reponse: 3
+    explication: 'Trois lignes : le ; oublié après 2, la constante MAX modifiée, et cout sans std::.'
+  - id: t-quotient-reste
+    type: saisie
+    theme: calcul
+    question: 'Écris exactement ce qu’affiche cette ligne.'
+    code: 'cout << 23 / 4 << " " << 23 % 4 << " " << 23 / 2.0;'
+    placeholder: '… … …'
+    reponses: ['5 3 11.5']
+    solution: '5 3 11.5'
+    explication: '23 = 5 × 4 + 3 : quotient 5, reste 3. La dernière division contient un réel : 11.5.'
+  - id: t-suite
+    type: saisie
+    theme: expressions
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int a = 4;
+      int b = 10;
+      a = b - a;
+      b += a;
+      a++;
+      cout << a << " " << b;
+    placeholder: '… …'
+    reponses: ['7 16']
+    solution: '7 16'
+    explication: 'a = 10 − 4 = 6, puis b = 10 + 6 = 16, puis a passe à 7.'
+  - id: t-float-int
+    type: saisie
+    theme: types
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      float f = 11 / 4;
+      int n = 2.99 + 2.5;
+      cout << f << " " << n;
+    placeholder: '… …'
+    reponses: ['2 5']
+    solution: '2 5'
+    explication: '11 / 4 est une division entière : 2, rangé dans f et affiché 2. 2.99 + 2.5 = 5.49, coupé à 5 dans un int.'
+  - id: t-const
+    type: saisie
+    theme: noms
+    question: 'Écris la ligne qui définit une constante entière MAXIMUM valant 50.'
+    placeholder: '…;'
+    casse: true
+    reponses: ['const int MAXIMUM = 50;']
+    motifs:
+      - '^(const\s+int|int\s+const)\s+MAXIMUM\s*(=\s*50|\{\s*50\s*\}|\(\s*50\s*\))\s*;$'
+    solution: 'const int MAXIMUM = 50;'
+    explication: 'const, le type, le nom en majuscules, la valeur, et le point-virgule. Sans valeur initiale, le compilateur refuse.'
+  - id: t-gpp
+    type: saisie
+    theme: compilation
+    question: 'Écris la commande qui compile reseau.cpp et produit un exécutable nommé reseau.'
+    placeholder: 'g++ …'
+    casse: true
+    reponses: ['g++ reseau.cpp -o reseau', 'g++ -o reseau reseau.cpp', 'g++ ./reseau.cpp -o reseau', 'g++ reseau.cpp -o ./reseau']
+    motifs:
+      - '^g\+\+(\s+-Wall)?\s+(reseau\.cpp\s+-o\s*reseau|-o\s*reseau\s+reseau\.cpp)(\s+-Wall)?$'
+    solution: 'g++ reseau.cpp -o reseau'
+    explication: '-o est suivi du nom de l’exécutable. On lance ensuite avec ./reseau.'
+  - id: t-lire-deux
+    type: saisie
+    theme: cin
+    question: 'largeur et hauteur sont deux variables. Écris la ligne (avec std::) qui lit les deux, dans cet ordre, en une seule instruction.'
+    placeholder: 'std::cin …;'
+    casse: true
+    reponses: ['std::cin >> largeur >> hauteur;']
+    motifs:
+      - '^(std::)?cin\s*>>\s*largeur\s*>>\s*hauteur\s*;$'
+    solution: 'std::cin >> largeur >> hauteur;'
+    explication: 'On enchaîne les variables avec >>. Une virgule (cin >> largeur, hauteur) compilerait, mais ne lirait que la première.'
+  - id: t-afficher
+    type: saisie
+    theme: cout
+    question: 'Écris la ligne (avec std::) qui affiche Prix : suivi d’un espace, puis la valeur de la variable prix, puis va à la ligne avec endl.'
+    placeholder: 'std::cout …;'
+    casse: true
+    reponses: ['std::cout << "Prix : " << prix << std::endl;']
+    motifs:
+      - '^(std::)?cout\s*<<\s*"Prix ?: "\s*<<\s*prix\s*<<\s*(std::)?endl\s*;$'
+    solution: 'std::cout << "Prix : " << prix << std::endl;'
+    explication: 'Le texte est entre guillemets (avec son espace final), la variable sans guillemets, chaque morceau après <<.'

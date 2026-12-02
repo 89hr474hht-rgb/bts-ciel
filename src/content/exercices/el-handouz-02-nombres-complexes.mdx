@@ -1,0 +1,1202 @@
+---
+titre: Exercices sur les nombres complexes
+intro: "Cherche d'abord par toi-même, sur papier : la correction est cachée sous chaque exercice. Les énoncés sont originaux et couvrent tous les types de la fiche distribuée en classe."
+---
+
+<Serie titre="Série A : forme algébrique" texte="Additionner, multiplier, conjuguer, diviser. Le but : ne plus faire d'erreur de signe." />
+
+<Exo n="1" titre="Calculer avec la forme algébrique" niveau={1} duree="10 min">
+
+Écris chaque nombre sous la forme `$a+ib$`.
+
+- **a)** `$(3+4i)+(5-2i)$`
+- **b)** `$(-1+6i)-(4+2i)$`
+- **c)** `$(7-i)+(2i-3)$`
+- **d)** `$4(1-2i)+3(2+5i)$`
+- **e)** `$5(2-i)-2(3-4i)$`
+- **f)** `$-2(-1+3i)-(4-i)$`
+- **g)** `$(2+3i)(4-i)$`
+- **h)** `$(3-2i)^2$`
+- **i)** `$(1+i)^3$`
+
+<Corrige>
+
+**Méthode.** On développe, on remplace `$i^2$` par `$-1$`, on regroupe les réels d'un côté et les termes en `$i$` de l'autre.
+
+**a)** `$(3+5)+(4-2)i=8+2i$`.
+
+**b)** Le moins change les deux signes : `$-1+6i-4-2i=-5+4i$`.
+
+**c)** `$7-i+2i-3=4+i$`. On remet dans l'ordre : `$2i-3=-3+2i$`.
+
+**d)** `$4-8i+6+15i=10+7i$`.
+
+**e)** `$10-5i-6+8i=4+3i$`. Piège : `$-2\times(-4i)=+8i$`.
+
+**f)** `$2-6i-4+i=-2-5i$`.
+
+**g)** `$8-2i+12i-3i^2=8+10i+3=11+10i$`.
+
+**h)** `$9-2\times3\times2i+(2i)^2=9-12i+4i^2=9-12i-4=5-12i$`. Piège : `$(2i)^2=-4$`, pas `$+4$`.
+
+**i)** On commence par le carré : `$(1+i)^2=1+2i+i^2=2i$`. Puis `$(1+i)^3=2i(1+i)=2i+2i^2=-2+2i$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Trouver un conjugué" niveau={1} duree="5 min">
+
+Donne le conjugué de chaque nombre, sous forme algébrique.
+
+- **a)** `$4-3i$`
+- **b)** `$-2+5i$`
+- **c)** `$\sqrt2+i$`
+- **d)** `$6i$`
+- **e)** `$-7$`
+- **f)** `$-3-i\sqrt5$`
+- **g)** `$3i(2-i)$`
+- **h)** `$(1+3i)(2-i)$`
+
+<Corrige>
+
+**Méthode.** On change le signe de la partie imaginaire, et seulement celui-là. Si le nombre n'est pas sous forme algébrique, on développe d'abord.
+
+**a)** `$4+3i$`. **b)** `$-2-5i$` (le `$-2$` ne change pas). **c)** `$\sqrt2-i$`.
+
+**d)** `$6i=0+6i$`, donc le conjugué est `$-6i$`.
+
+**e)** `$-7$` est réel : son conjugué est lui-même, `$-7$`.
+
+**f)** `$-3+i\sqrt5$`.
+
+**g)** `$3i(2-i)=6i-3i^2=3+6i$`. Le conjugué est `$3-6i$`.
+
+Vérification avec la propriété du produit : `$\overline{3i}\times\overline{(2-i)}=-3i(2+i)=-6i-3i^2=3-6i$`.
+
+**h)** `$(1+3i)(2-i)=2-i+6i-3i^2=5+5i$`. Le conjugué est `$5-5i$`.
+
+Vérification : `$(1-3i)(2+i)=2+i-6i-3i^2=5-5i$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Écrire un quotient sous forme algébrique" niveau={1} duree="15 min">
+
+Écris chaque nombre sous la forme `$a+ib$`.
+
+- **a)** `$\dfrac{3+4i}{1+2i}$`
+- **b)** `$\dfrac{-1-3i}{2+i}$`
+- **c)** `$\dfrac{\sqrt3+i}{\sqrt3-i}$`
+- **d)** `$\dfrac{1+i\sqrt3}{1-i}$`
+- **e)** `$\dfrac{1-i}{1+i}$`
+- **f)** `$\dfrac{(1+2i)(3-i)}{i(2+i)}$`
+- **g)** `$\dfrac1{3-2i}$`
+
+<Corrige>
+
+**Méthode.** On multiplie en haut et en bas par le conjugué du dénominateur. En bas, `$(a+ib)(a-ib)=a^2+b^2$`.
+
+**a)** `$\dfrac{(3+4i)(1-2i)}{1^2+2^2}=\dfrac{3-6i+4i-8i^2}5=\dfrac{11-2i}5=\dfrac{11}5-\dfrac25i$`.
+
+**b)** `$\dfrac{(-1-3i)(2-i)}{4+1}=\dfrac{-2+i-6i+3i^2}5=\dfrac{-5-5i}5=-1-i$`.
+
+**c)** `$\dfrac{(\sqrt3+i)^2}{3+1}=\dfrac{3+2i\sqrt3-1}4=\dfrac{2+2i\sqrt3}4=\dfrac12+\dfrac{\sqrt3}2i$`.
+
+**d)** `$\dfrac{(1+i\sqrt3)(1+i)}{1+1}=\dfrac{1+i+i\sqrt3-\sqrt3}2=\dfrac{1-\sqrt3}2+\dfrac{1+\sqrt3}2i$`.
+
+**e)** `$\dfrac{(1-i)^2}2=\dfrac{1-2i-1}2=-i$`.
+
+**f)** On développe d'abord le haut et le bas :
+
+- en haut : `$(1+2i)(3-i)=3-i+6i-2i^2=5+5i$` ;
+- en bas : `$i(2+i)=2i+i^2=-1+2i$`.
+
+Puis `$\dfrac{(5+5i)(-1-2i)}{1+4}=(1+i)(-1-2i)=-1-2i-i-2i^2=1-3i$`.
+
+Vérification : `$(1-3i)(-1+2i)=-1+2i+3i-6i^2=5+5i$`, c'est bien le haut.
+
+**g)** `$\dfrac{3+2i}{9+4}=\dfrac3{13}+\dfrac2{13}i$`. L'erreur à éviter : `$\dfrac1{3-2i}$` n'est pas `$\dfrac13-\dfrac1{2i}$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Les puissances de $i$" niveau={1} duree="10 min">
+
+- **a)** Calcule `$i^6$`, `$i^7$`, `$i^8$` et `$i^9$`.
+- **b)** Explique comment trouver `$i^n$` avec le reste de `$n$` par 4.
+- **c)** Écris `$Z=5i^{2026}-2i^{2027}$` sous forme algébrique.
+- **d)** Calcule `$i^{-1}$`, puis `$i^{-3}$`.
+- **e)** Calcule la somme `$S=1+i+i^2+\dots+i^{2026}$`.
+
+<Corrige>
+
+**a)** `$i^6=i^4\times i^2=-1$`, `$i^7=i^4\times i^3=-i$`, `$i^8=(i^4)^2=1$`, `$i^9=i^8\times i=i$`.
+
+**b)** On écrit `$n=4q+r$` avec `$r$` égal à 0, 1, 2 ou 3. Alors `$i^n=(i^4)^q\times i^r=1^q\times i^r=i^r$`. Donc `$i^n$` vaut `$1$`, `$i$`, `$-1$` ou `$-i$` selon que `$r$` vaut 0, 1, 2 ou 3.
+
+**c)** `$2026=4\times506+2$`, donc `$i^{2026}=-1$`. `$2027=4\times506+3$`, donc `$i^{2027}=-i$`. Alors `$Z=5\times(-1)-2\times(-i)=-5+2i$`.
+
+**d)** `$i^{-1}=\dfrac1i=\dfrac{1\times(-i)}{i\times(-i)}=-i$`. Et `$i^{-3}=\dfrac1{i^3}=\dfrac1{-i}=i$`.
+
+**e)** Quatre puissances qui se suivent s'annulent : `$1+i-1-i=0$`. Il y a 2027 termes (de 0 à 2026) et `$2027=4\times506+3$`. Il reste donc 3 termes : `$S=1+i+i^2=1+i-1=i$`.
+
+Autre méthode, avec la somme géométrique : `$S=\dfrac{1-i^{2027}}{1-i}=\dfrac{1+i}{1-i}=\dfrac{(1+i)^2}2=i$`.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Série B : module et argument" texte="Longueur et angle. Pense à faire un petit schéma à chaque fois." />
+
+<Exo n="5" titre="Calculer un module" niveau={1} duree="10 min">
+
+Calcule le module de chaque nombre. Simplifie les racines.
+
+- **a)** `$3+4i$`
+- **b)** `$2-2i$`
+- **c)** `$-1+2i$`
+- **d)** `$5-12i$`
+- **e)** `$\sqrt7$`
+- **f)** `$-3i$`
+- **g)** `$-8$`
+- **h)** `$-2\sqrt3+2i$`
+- **i)** `$-i\sqrt{11}$`
+- **j)** `$-\sqrt{10}-i\sqrt6$`
+- **k)** `$6i-2$`
+
+<Corrige>
+
+**Méthode.** `$|a+ib|=\sqrt{a^2+b^2}$`. Le `$i$` n'entre pas dans le calcul et les signes disparaissent avec les carrés.
+
+**a)** `$\sqrt{9+16}=\sqrt{25}=5$`.
+
+**b)** `$\sqrt{4+4}=\sqrt8=2\sqrt2$`.
+
+**c)** `$\sqrt{1+4}=\sqrt5$`.
+
+**d)** `$\sqrt{25+144}=\sqrt{169}=13$`.
+
+**e)** Réel positif : `$|\sqrt7|=\sqrt7$`.
+
+**f)** `$\sqrt{0+9}=3$`.
+
+**g)** `$|-8|=8$` : pour un réel, le module est la valeur absolue.
+
+**h)** `$\sqrt{(2\sqrt3)^2+2^2}=\sqrt{12+4}=4$`. Attention : `$(2\sqrt3)^2=4\times3=12$`.
+
+**i)** `$\sqrt{11}$`.
+
+**j)** `$\sqrt{10+6}=\sqrt{16}=4$`.
+
+**k)** `$6i-2=-2+6i$` : `$\sqrt{4+36}=\sqrt{40}=2\sqrt{10}$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="6" titre="Démontrer les propriétés du module" niveau={2} duree="15 min">
+
+On rappelle que `$|z|=\sqrt{a^2+b^2}$` si `$z=a+ib$`, et que `$|z|^2=z\,\overline z$`. Démontre chaque égalité (les dénominateurs sont non nuls, `$n$` est un entier naturel).
+
+- **a)** L'opposé et le conjugué de `$z$` ont le même module que `$z$`.
+- **b)** Le module d'un produit est le produit des modules.
+- **c)** Le module de l'inverse est l'inverse du module.
+- **d)** Le module d'un quotient est le quotient des modules.
+- **e)** `$|z^n|=|z|^n$`.
+
+<Corrige>
+
+**a)** `$-z=-a-ib$`, donc `$|-z|=\sqrt{(-a)^2+(-b)^2}=\sqrt{a^2+b^2}=|z|$`. Et `$\overline z=a-ib$`, donc `$|\overline z|=\sqrt{a^2+(-b)^2}=|z|$`.
+
+**b)** On passe par le carré :
+
+`$$|z_1z_2|^2=(z_1z_2)\,\overline{z_1z_2}=z_1\overline{z_1}\;z_2\overline{z_2}=|z_1|^2|z_2|^2$$`
+
+Les modules sont positifs, donc `$|z_1z_2|=|z_1|\,|z_2|$`.
+
+**c)** On a `$z\times\dfrac1z=1$`. Avec **b)** : `$|z|\times\left|\dfrac1z\right|=|1|=1$`. Donc `$\left|\dfrac1z\right|=\dfrac1{|z|}$`.
+
+**d)** `$\dfrac{z_1}{z_2}=z_1\times\dfrac1{z_2}$`. Avec **b)** puis **c)** : `$\left|\dfrac{z_1}{z_2}\right|=|z_1|\times\dfrac1{|z_2|}=\dfrac{|z_1|}{|z_2|}$`.
+
+**e)** Par récurrence. Pour `$n=0$` : `$|z^0|=|1|=1=|z|^0$`. Si `$|z^n|=|z|^n$`, alors avec **b)** `$|z^{n+1}|=|z^n|\,|z|=|z|^n\,|z|=|z|^{n+1}$`. La propriété est vraie au départ et se transmet : elle est vraie pour tout `$n$`.
+
+**À retenir** : on démontre le produit, tout le reste en découle.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Modules sans tout développer" niveau={2} duree="10 min">
+
+Calcule le module avec les propriétés, sans développer.
+
+- **a)** `$(2+i)(3-4i)$`
+- **b)** `$\dfrac{-2+i}{1-3i}$`
+- **c)** `$(\sqrt7+3i)^2$`
+- **d)** `$(1-2i)(2+3i)(3+i)$`
+- **e)** `$(3+4i)^3(1-i)^2$`
+- **f)** `$\dfrac{-2-6i}{1+i}$`
+- **g)** `$\dfrac{(1+i)^{10}}{(2i)^3}$`
+
+<Corrige>
+
+**a)** `$|2+i|\times|3-4i|=\sqrt5\times5=5\sqrt5$`.
+
+**b)** `$\dfrac{\sqrt5}{\sqrt{10}}=\dfrac1{\sqrt2}=\dfrac{\sqrt2}2$`.
+
+**c)** `$|\sqrt7+3i|=\sqrt{7+9}=4$`, donc `$4^2=16$`.
+
+**d)** `$\sqrt5\times\sqrt{13}\times\sqrt{10}=\sqrt{650}=\sqrt{25\times26}=5\sqrt{26}$`.
+
+**e)** `$5^3\times(\sqrt2)^2=125\times2=250$`.
+
+**f)** `$\dfrac{\sqrt{4+36}}{\sqrt2}=\dfrac{\sqrt{40}}{\sqrt2}=\sqrt{20}=2\sqrt5$`.
+
+**g)** `$\dfrac{(\sqrt2)^{10}}{2^3}=\dfrac{2^5}{2^3}=4$`. On utilise `$(\sqrt2)^{10}=\left((\sqrt2)^2\right)^5=2^5$`.
+
+Contrôle du **a)** par le développement : `$(2+i)(3-4i)=10-5i$`, de module `$\sqrt{100+25}=\sqrt{125}=5\sqrt5$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="8" titre="Lire un argument" niveau={1} duree="10 min">
+
+Donne un argument dans `$]-\pi\,;\pi]$`.
+
+- **a)** `$\dfrac{\sqrt3}2+\dfrac12i$`
+- **b)** `$\dfrac{\sqrt2}2+\dfrac{\sqrt2}2i$`
+- **c)** `$-\dfrac{\sqrt3}2+\dfrac12i$`
+- **d)** `$-\dfrac12-\dfrac{\sqrt3}2i$`
+- **e)** `$\dfrac{\sqrt3}2-\dfrac12i$`
+- **f)** `$-\dfrac{\sqrt2}2+\dfrac{\sqrt2}2i$`
+- **g)** `$12$`
+- **h)** `$-5$`
+- **i)** `$4i$`
+- **j)** `$-\dfrac i3$`
+
+<Corrige>
+
+**Méthode.** Les nombres **a)** à **f)** ont pour module 1 : la partie réelle est directement `$\cos\theta$` et la partie imaginaire `$\sin\theta$`. Les autres sont sur un axe : on regarde où est le point.
+
+| | Angle de base | Quadrant ou axe | Argument |
+|---|---|---|---|
+| a | `$\frac\pi6$` | en haut à droite | `$\frac\pi6$` |
+| b | `$\frac\pi4$` | en haut à droite | `$\frac\pi4$` |
+| c | `$\frac\pi6$` | en haut à gauche | `$\pi-\frac\pi6=\frac{5\pi}6$` |
+| d | `$\frac\pi3$` | en bas à gauche | `$-\pi+\frac\pi3=-\frac{2\pi}3$` |
+| e | `$\frac\pi6$` | en bas à droite | `$-\frac\pi6$` |
+| f | `$\frac\pi4$` | en haut à gauche | `$\pi-\frac\pi4=\frac{3\pi}4$` |
+| g | — | réel positif | `$0$` |
+| h | — | réel négatif | `$\pi$` |
+| i | — | vers le haut | `$\frac\pi2$` |
+| j | — | vers le bas | `$-\frac\pi2$` |
+
+<PlanComplexe mode="fixe" max={1.5} cercles={[{ re: 0, im: 0, r: 1 }]} pts={[{ re: 0.866, im: 0.5, nom: 'a' }, { re: 0.7071, im: 0.7071, nom: 'b' }, { re: -0.866, im: 0.5, nom: 'c' }, { re: -0.5, im: -0.866, nom: 'd' }, { re: 0.866, im: -0.5, nom: 'e' }, { re: -0.7071, im: 0.7071, nom: 'f' }]} legende="Les six nombres de module 1 sont sur le cercle trigonométrique." />
+
+Piège : l'argument de `$-5$` est `$\pi$`, pas `$0$`. Le signe moins compte comme un demi-tour.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="9" titre="Démontrer les propriétés de l'argument" niveau={2} duree="15 min">
+
+`$z$`, `$z_1$` et `$z_2$` sont non nuls. On écrit `$z=r(\cos\theta+i\sin\theta)$`. Toutes les égalités sont vraies à `$2\pi$` près.
+
+- **a)** Montre que l'argument d'un produit est la somme des arguments. On pourra utiliser `$\cos(a+b)=\cos a\cos b-\sin a\sin b$` et `$\sin(a+b)=\sin a\cos b+\cos a\sin b$`.
+- **b)** Déduis-en `$\arg\left(\dfrac1z\right)$`, puis l'argument d'un quotient.
+- **c)** Montre que `$\arg(\overline z)=-\arg(z)$` et que `$\arg(-z)=\arg(z)+\pi$`.
+- **d)** Montre que `$\arg(z^n)=n\arg(z)$` pour tout entier naturel `$n$`.
+
+<Corrige>
+
+**a)** On pose `$z_1=r_1(\cos a+i\sin a)$` et `$z_2=r_2(\cos b+i\sin b)$`. On développe :
+
+`$$z_1z_2=r_1r_2\big[(\cos a\cos b-\sin a\sin b)+i(\sin a\cos b+\cos a\sin b)\big]$$`
+
+Avec les deux formules : `$z_1z_2=r_1r_2\big[\cos(a+b)+i\sin(a+b)\big]$`. Comme `$r_1r_2>0$`, c'est une vraie forme trigonométrique. Donc `$\arg(z_1z_2)=a+b=\arg(z_1)+\arg(z_2)$`.
+
+**b)** `$z\times\dfrac1z=1$` et `$\arg(1)=0$`. Avec **a)** : `$\arg(z)+\arg\left(\dfrac1z\right)=0$`, donc `$\arg\left(\dfrac1z\right)=-\arg(z)$`.
+
+Puis `$\dfrac{z_1}{z_2}=z_1\times\dfrac1{z_2}$`, donc `$\arg\left(\dfrac{z_1}{z_2}\right)=\arg(z_1)-\arg(z_2)$`.
+
+**c)** `$\overline z=r(\cos\theta-i\sin\theta)=r\big(\cos(-\theta)+i\sin(-\theta)\big)$`, car le cosinus est pair et le sinus impair. Donc `$\arg(\overline z)=-\theta$`.
+
+`$-z=(-1)\times z$` et `$\arg(-1)=\pi$`. Avec **a)** : `$\arg(-z)=\pi+\theta$`.
+
+**d)** Par récurrence. `$n=0$` : `$z^0=1$`, d'argument `$0$`. Si `$\arg(z^n)=n\theta$`, alors `$\arg(z^{n+1})=\arg(z^n)+\arg(z)=n\theta+\theta=(n+1)\theta$`. C'est vrai pour tout `$n$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="10" titre="Arguments sans tout développer" niveau={2} duree="15 min">
+
+Donne un argument dans `$]-\pi\,;\pi]$`, sans développer.
+
+- **a)** `$\left(\dfrac{\sqrt3}2+\dfrac12i\right)^4$`
+- **b)** `$\left(\dfrac{\sqrt2}2+\dfrac{\sqrt2}2i\right)^5$`
+- **c)** `$\left(\dfrac12+\dfrac{\sqrt3}2i\right)\left(\dfrac{\sqrt3}2-\dfrac12i\right)$`
+- **d)** `$\dfrac{-\frac{\sqrt3}2+\frac12i}{\frac{\sqrt2}2+\frac{\sqrt2}2i}$`
+- **e)** `$(-3)^5$`
+- **f)** `$(2i)^7$`
+- **g)** `$\left(-\dfrac12-\dfrac{\sqrt3}2i\right)^8$`
+- **h)** `$\left(\dfrac{\sqrt3}2-\dfrac12i\right)^3\left(-\dfrac{\sqrt2}2+\dfrac{\sqrt2}2i\right)^2$`
+
+<Corrige>
+
+**Méthode.** Produit : on ajoute. Quotient : on soustrait. Puissance : on multiplie par `$n$`. Puis on retire (ou on ajoute) des tours `$2\pi$` pour revenir dans `$]-\pi\,;\pi]$`.
+
+**a)** `$4\times\dfrac\pi6=\dfrac{2\pi}3$`.
+
+**b)** `$5\times\dfrac\pi4=\dfrac{5\pi}4$`, trop grand : `$\dfrac{5\pi}4-2\pi=-\dfrac{3\pi}4$`.
+
+**c)** `$\dfrac\pi3+\left(-\dfrac\pi6\right)=\dfrac\pi6$`.
+
+**d)** `$\dfrac{5\pi}6-\dfrac\pi4=\dfrac{10\pi-3\pi}{12}=\dfrac{7\pi}{12}$`.
+
+**e)** `$5\pi=\pi+2\times2\pi$`, donc `$\pi$`. (`$(-3)^5$` est un réel négatif, c'est cohérent.)
+
+**f)** `$7\times\dfrac\pi2=\dfrac{7\pi}2$`, et `$\dfrac{7\pi}2-4\pi=-\dfrac\pi2$`.
+
+**g)** `$8\times\left(-\dfrac{2\pi}3\right)=-\dfrac{16\pi}3$`. On ajoute trois tours : `$-\dfrac{16\pi}3+\dfrac{18\pi}3=\dfrac{2\pi}3$`.
+
+**h)** `$3\times\left(-\dfrac\pi6\right)+2\times\dfrac{3\pi}4=-\dfrac\pi2+\dfrac{3\pi}2=\pi$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="11" titre="Module et argument" niveau={1} duree="15 min">
+
+Calcule le module et un argument dans `$]-\pi\,;\pi]$`.
+
+- **a)** `$\sqrt3+i$`
+- **b)** `$3-3i$`
+- **c)** `$-2+2i\sqrt3$`
+- **d)** `$-\sqrt3-3i$`
+- **e)** `$\dfrac52i$`
+- **f)** `$-\sqrt7$`
+- **g)** `$-4\sqrt2+4i\sqrt2$`
+- **h)** `$\dfrac14-\dfrac{\sqrt3}4i$`
+- **i)** `$-\sqrt6-i\sqrt2$`
+
+<Corrige>
+
+**Méthode.** On calcule `$r$`, puis `$\cos\theta=\dfrac ar$` et `$\sin\theta=\dfrac br$`, puis on regarde le quadrant.
+
+**a)** `$r=\sqrt{3+1}=2$`. `$\cos\theta=\dfrac{\sqrt3}2$`, `$\sin\theta=\dfrac12$` : `$\theta=\dfrac\pi6$`.
+
+**b)** `$r=\sqrt{18}=3\sqrt2$`. `$\cos\theta=\dfrac3{3\sqrt2}=\dfrac{\sqrt2}2$`, `$\sin\theta=-\dfrac{\sqrt2}2$` : `$\theta=-\dfrac\pi4$`.
+
+**c)** `$r=\sqrt{4+12}=4$`. `$\cos\theta=-\dfrac12$`, `$\sin\theta=\dfrac{\sqrt3}2$`. En haut à gauche : `$\theta=\pi-\dfrac\pi3=\dfrac{2\pi}3$`.
+
+**d)** `$r=\sqrt{3+9}=\sqrt{12}=2\sqrt3$`. `$\cos\theta=\dfrac{-\sqrt3}{2\sqrt3}=-\dfrac12$`, `$\sin\theta=\dfrac{-3}{2\sqrt3}=-\dfrac{\sqrt3}2$`. En bas à gauche : `$\theta=-\pi+\dfrac\pi3=-\dfrac{2\pi}3$`.
+
+**e)** `$r=\dfrac52$`, sur l'axe vertical vers le haut : `$\theta=\dfrac\pi2$`.
+
+**f)** `$r=\sqrt7$`, réel négatif : `$\theta=\pi$`.
+
+**g)** `$r=\sqrt{32+32}=8$`. `$\cos\theta=-\dfrac{\sqrt2}2$`, `$\sin\theta=\dfrac{\sqrt2}2$` : `$\theta=\dfrac{3\pi}4$`.
+
+**h)** `$r=\sqrt{\dfrac1{16}+\dfrac3{16}}=\dfrac12$`. `$\cos\theta=\dfrac12$`, `$\sin\theta=-\dfrac{\sqrt3}2$` : `$\theta=-\dfrac\pi3$`.
+
+**i)** `$r=\sqrt{6+2}=2\sqrt2$`. `$\cos\theta=-\dfrac{\sqrt6}{2\sqrt2}=-\dfrac{\sqrt3}2$`, `$\sin\theta=-\dfrac{\sqrt2}{2\sqrt2}=-\dfrac12$`. En bas à gauche : `$\theta=-\pi+\dfrac\pi6=-\dfrac{5\pi}6$`.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Série C : formes trigonométrique et exponentielle" texte="Passer d'une écriture à l'autre, dans les deux sens, et déjouer les fausses formes." />
+
+<Exo n="12" titre="De la forme algébrique aux deux autres" niveau={1} duree="15 min">
+
+Écris chaque nombre sous forme trigonométrique, puis exponentielle.
+
+- **a)** `$-6$`
+- **b)** `$1-i$`
+- **c)** `$3+i\sqrt3$`
+- **d)** `$7i$`
+- **e)** `$-2\sqrt2-2i\sqrt2$`
+- **f)** `$-\dfrac12\left(\sqrt3-i\right)$`
+- **g)** `$\dfrac{\sqrt3}4(1+i\sqrt3)$`
+- **h)** `$2-2i\sqrt3$`
+
+<Corrige>
+
+**a)** `$r=6$`, `$\theta=\pi$` : `$6(\cos\pi+i\sin\pi)=6e^{i\pi}$`. On n'écrit pas `$-6e^{i0}$` : un module est positif.
+
+**b)** `$r=\sqrt2$`, `$\theta=-\dfrac\pi4$` : `$\sqrt2\left(\cos\left(-\dfrac\pi4\right)+i\sin\left(-\dfrac\pi4\right)\right)=\sqrt2\,e^{-i\pi/4}$`.
+
+**c)** `$r=\sqrt{9+3}=2\sqrt3$`, `$\cos\theta=\dfrac3{2\sqrt3}=\dfrac{\sqrt3}2$`, `$\sin\theta=\dfrac12$` : `$2\sqrt3\left(\cos\dfrac\pi6+i\sin\dfrac\pi6\right)=2\sqrt3\,e^{i\pi/6}$`.
+
+**d)** `$7\left(\cos\dfrac\pi2+i\sin\dfrac\pi2\right)=7e^{i\pi/2}$`.
+
+**e)** `$r=\sqrt{8+8}=4$`, `$\cos\theta=\sin\theta=-\dfrac{\sqrt2}2$` : `$$4\left(\cos\left(-\dfrac{3\pi}4\right)+i\sin\left(-\dfrac{3\pi}4\right)\right)=4e^{-3i\pi/4}$$`.
+
+**f)** On développe d'abord le signe : `$-\dfrac{\sqrt3}2+\dfrac12i$`. Module 1, en haut à gauche : `$\cos\dfrac{5\pi}6+i\sin\dfrac{5\pi}6=e^{5i\pi/6}$`.
+
+**g)** `$1+i\sqrt3=2e^{i\pi/3}$`, donc le nombre vaut `$\dfrac{\sqrt3}4\times2e^{i\pi/3}=\dfrac{\sqrt3}2e^{i\pi/3}$`, soit `$\dfrac{\sqrt3}2\left(\cos\dfrac\pi3+i\sin\dfrac\pi3\right)$`.
+
+**h)** `$r=\sqrt{4+12}=4$`, `$\cos\theta=\dfrac12$`, `$\sin\theta=-\dfrac{\sqrt3}2$` : `$4\left(\cos\left(-\dfrac\pi3\right)+i\sin\left(-\dfrac\pi3\right)\right)=4e^{-i\pi/3}$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="13" titre="Repérer les fausses formes trigonométriques" niveau={2} duree="15 min">
+
+Aucune de ces écritures n'est une forme trigonométrique correcte. Donne la bonne forme trigonométrique, avec un argument dans `$]-\pi\,;\pi]$`.
+
+- **a)** `$-4\left(\cos\dfrac\pi5+i\sin\dfrac\pi5\right)$`
+- **b)** `$3\left(\cos\dfrac\pi7-i\sin\dfrac\pi7\right)$`
+- **c)** `$2\left(\sin\dfrac\pi6+i\cos\dfrac\pi6\right)$`
+- **d)** `$-5e^{i\pi/4}$`
+- **e)** `$i\sqrt2\left(\cos\dfrac\pi3+i\sin\dfrac\pi3\right)$`
+- **f)** `$-2i\left(\cos\dfrac\pi8-i\sin\dfrac\pi8\right)$`
+- **g)** `$e^{-i\pi/9}$`
+
+<Corrige>
+
+**Idée.** Il faut `$r>0$`, le cosinus en premier, un plus devant `$i\sin$`, et le **même** angle dans les deux. On corrige en passant par l'exponentielle : `$-1=e^{i\pi}$`, `$i=e^{i\pi/2}$`, `$-i=e^{-i\pi/2}$`.
+
+**a)** `$4e^{i\pi}e^{i\pi/5}=4e^{6i\pi/5}$`, et `$\dfrac{6\pi}5-2\pi=-\dfrac{4\pi}5$`. Réponse : `$4\left(\cos\left(-\dfrac{4\pi}5\right)+i\sin\left(-\dfrac{4\pi}5\right)\right)$`.
+
+**b)** `$\cos\theta-i\sin\theta=\cos(-\theta)+i\sin(-\theta)$`. Réponse : `$3\left(\cos\left(-\dfrac\pi7\right)+i\sin\left(-\dfrac\pi7\right)\right)$`.
+
+**c)** Les deux fonctions sont échangées. On utilise `$\sin\alpha=\cos\left(\dfrac\pi2-\alpha\right)$` et `$\cos\alpha=\sin\left(\dfrac\pi2-\alpha\right)$` : l'angle devient `$\dfrac\pi2-\dfrac\pi6=\dfrac\pi3$`. Réponse : `$2\left(\cos\dfrac\pi3+i\sin\dfrac\pi3\right)$`.
+
+**d)** `$5e^{i\pi}e^{i\pi/4}=5e^{5i\pi/4}=5e^{-3i\pi/4}$`. Réponse : `$5\left(\cos\left(-\dfrac{3\pi}4\right)+i\sin\left(-\dfrac{3\pi}4\right)\right)$`.
+
+**e)** `$\sqrt2\,e^{i\pi/2}e^{i\pi/3}=\sqrt2\,e^{5i\pi/6}$`. Réponse : `$\sqrt2\left(\cos\dfrac{5\pi}6+i\sin\dfrac{5\pi}6\right)$`.
+
+**f)** `$-2i=2e^{-i\pi/2}$` et la parenthèse vaut `$e^{-i\pi/8}$`. Argument : `$-\dfrac\pi2-\dfrac\pi8=-\dfrac{5\pi}8$`. Réponse : `$2\left(\cos\left(-\dfrac{5\pi}8\right)+i\sin\left(-\dfrac{5\pi}8\right)\right)$`.
+
+**g)** Forme exponentielle correcte, il suffit de traduire : `$\cos\left(-\dfrac\pi9\right)+i\sin\left(-\dfrac\pi9\right)$`, avec `$r=1$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="14" titre="Revenir à la forme algébrique" niveau={1} duree="10 min">
+
+Écris chaque nombre sous la forme `$a+ib$`.
+
+- **a)** `$4\left(\cos\dfrac\pi3+i\sin\dfrac\pi3\right)$`
+- **b)** `$2\left(\cos\dfrac{3\pi}4+i\sin\dfrac{3\pi}4\right)$`
+- **c)** `$6e^{i\pi/6}$`
+- **d)** `$\sqrt2\,e^{-i\pi/4}$`
+- **e)** `$$\sqrt3\left(\cos\left(-\dfrac{5\pi}6\right)+i\sin\left(-\dfrac{5\pi}6\right)\right)$$`
+- **f)** `$\dfrac12e^{2i\pi/3}$`
+- **g)** `$5e^{i\pi}$`
+- **h)** `$3e^{-i\pi/2}$`
+- **i)** `$2e^{-\pi/3}$` (lis bien l'exposant)
+
+<Corrige>
+
+**Méthode.** On remplace le cosinus et le sinus par leurs valeurs, puis on distribue `$r$`.
+
+**a)** `$4\left(\dfrac12+\dfrac{\sqrt3}2i\right)=2+2i\sqrt3$`.
+
+**b)** `$2\left(-\dfrac{\sqrt2}2+\dfrac{\sqrt2}2i\right)=-\sqrt2+i\sqrt2$`.
+
+**c)** `$6\left(\dfrac{\sqrt3}2+\dfrac12i\right)=3\sqrt3+3i$`.
+
+**d)** `$\sqrt2\left(\dfrac{\sqrt2}2-\dfrac{\sqrt2}2i\right)=1-i$`.
+
+**e)** `$\sqrt3\left(-\dfrac{\sqrt3}2-\dfrac12i\right)=-\dfrac32-\dfrac{\sqrt3}2i$`.
+
+**f)** `$\dfrac12\left(-\dfrac12+\dfrac{\sqrt3}2i\right)=-\dfrac14+\dfrac{\sqrt3}4i$`.
+
+**g)** `$5\times(-1)=-5$`.
+
+**h)** `$3\times(-i)=-3i$`.
+
+**i)** Il n'y a **pas** de `$i$` dans l'exposant : c'est un nombre réel, `$2e^{-\pi/3}\approx0{,}70$`. Sa partie imaginaire est nulle. Ne le confonds pas avec `$2e^{-i\pi/3}=1-i\sqrt3$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="15" titre="Écrire un produit sous forme exponentielle" niveau={2} duree="15 min">
+
+Donne la forme exponentielle, avec un argument dans `$]-\pi\,;\pi]$`.
+
+- **a)** `$i(1-i\sqrt3)$`
+- **b)** `$-3(1+i)$`
+- **c)** `$i\sqrt3(-1+i)$`
+- **d)** `$3e^{i\pi/5}\times4i\,e^{i\pi/10}$`
+- **e)** `$$2\left(\cos\dfrac\pi6+i\sin\dfrac\pi6\right)\times5\left(\cos\left(-\dfrac{3\pi}4\right)+i\sin\left(-\dfrac{3\pi}4\right)\right)$$`
+- **f)** `$-2i\,e^{i\pi/3}\times\sqrt2\,e^{-i\pi/4}$`
+- **g)** `$\dfrac{6e^{i\pi/3}}{2e^{-i\pi/6}}$`
+
+<Corrige>
+
+**Méthode.** On écrit chaque facteur sous forme exponentielle. On multiplie les modules, on ajoute les arguments.
+
+**a)** `$i=e^{i\pi/2}$` et `$1-i\sqrt3=2e^{-i\pi/3}$`. Argument : `$\dfrac\pi2-\dfrac\pi3=\dfrac\pi6$`. Réponse : `$2e^{i\pi/6}$`. Contrôle : `$i(1-i\sqrt3)=\sqrt3+i$`, c'est bien `$2e^{i\pi/6}$`.
+
+**b)** `$-3=3e^{i\pi}$` et `$1+i=\sqrt2e^{i\pi/4}$`. Argument : `$\pi+\dfrac\pi4=\dfrac{5\pi}4$`, soit `$-\dfrac{3\pi}4$`. Réponse : `$3\sqrt2\,e^{-3i\pi/4}$`.
+
+**c)** `$i\sqrt3=\sqrt3e^{i\pi/2}$` et `$-1+i=\sqrt2e^{3i\pi/4}$`. Module `$\sqrt6$`. Argument : `$\dfrac\pi2+\dfrac{3\pi}4=\dfrac{5\pi}4$`, soit `$-\dfrac{3\pi}4$`. Réponse : `$\sqrt6\,e^{-3i\pi/4}$`.
+
+**d)** `$4i=4e^{i\pi/2}$`. Argument : `$\dfrac\pi5+\dfrac\pi{10}+\dfrac\pi2=\dfrac{2\pi+\pi+5\pi}{10}=\dfrac{4\pi}5$`. Réponse : `$12e^{4i\pi/5}$`.
+
+**e)** Argument : `$\dfrac\pi6-\dfrac{3\pi}4=\dfrac{2\pi-9\pi}{12}=-\dfrac{7\pi}{12}$`. Réponse : `$10e^{-7i\pi/12}$`.
+
+**f)** `$-2i=2e^{-i\pi/2}$`. Argument : `$-\dfrac\pi2+\dfrac\pi3-\dfrac\pi4=\dfrac{-6\pi+4\pi-3\pi}{12}=-\dfrac{5\pi}{12}$`. Réponse : `$2\sqrt2\,e^{-5i\pi/12}$`.
+
+**g)** Modules : `$\dfrac62=3$`. Arguments : `$\dfrac\pi3-\left(-\dfrac\pi6\right)=\dfrac\pi2$`. Réponse : `$3e^{i\pi/2}$` (qui vaut `$3i$`). Piège : soustraire un nombre négatif, c'est ajouter.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="16" titre="Grandes puissances" niveau={2} duree="10 min">
+
+On pose `$z=\sqrt3-i$`.
+
+- **a)** Écris `$z$` sous forme exponentielle.
+- **b)** Calcule `$z^3$` et `$z^{12}$` sous forme algébrique.
+- **c)** Écris `$z^{2027}$` sous forme exponentielle, puis sous forme algébrique.
+- **d)** Pour quels entiers naturels `$n$` le nombre `$z^n$` est-il réel ?
+- **e)** Calcule `$(1+i)^{20}$`.
+
+<Corrige>
+
+**a)** `$r=\sqrt{3+1}=2$`, `$\cos\theta=\dfrac{\sqrt3}2$`, `$\sin\theta=-\dfrac12$` : `$z=2e^{-i\pi/6}$`.
+
+**b)** `$z^3=2^3e^{-3i\pi/6}=8e^{-i\pi/2}=-8i$`. Et `$z^{12}=2^{12}e^{-12i\pi/6}=4096\,e^{-2i\pi}=4096$`.
+
+**c)** Un tour complet correspond à 12 fois `$\dfrac\pi6$`. On divise : `$2027=12\times168+11$`. Donc l'argument est `$-\dfrac{11\pi}6$`, soit `$-\dfrac{11\pi}6+2\pi=\dfrac\pi6$`.
+
+`$$z^{2027}=2^{2027}e^{i\pi/6}=2^{2027}\left(\frac{\sqrt3}2+\frac12i\right)=2^{2026}\left(\sqrt3+i\right)$$`
+
+On laisse la puissance de 2 : le nombre a plus de 600 chiffres.
+
+**d)** `$z^n$` est réel quand son argument `$-\dfrac{n\pi}6$` est un multiple de `$\pi$`, donc quand `$n$` est un multiple de 6.
+
+**e)** `$1+i=\sqrt2e^{i\pi/4}$`, donc `$(1+i)^{20}=(\sqrt2)^{20}e^{20i\pi/4}=2^{10}e^{5i\pi}=1024\times(-1)=-1024$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="17" titre="Retrouver des formules de trigonométrie" niveau={2} duree="20 min">
+
+`$a$`, `$b$` et `$x$` sont des réels.
+
+- **a)** Écris `$e^{ia}\times e^{ib}$` de deux façons : avec les formes trigonométriques développées, puis avec une seule exponentielle. Retrouve `$\cos(a+b)$` et `$\sin(a+b)$`.
+- **b)** Avec la formule de Moivre pour `$n=2$`, exprime `$\cos2x$` et `$\sin2x$`.
+- **c)** Avec les formules d'Euler, montre que `$\sin^2x=\dfrac{1-\cos2x}2$`.
+- **d)** Utilise **a)** pour donner la valeur exacte de `$\cos\dfrac{7\pi}{12}$` (remarque que `$\dfrac{7\pi}{12}=\dfrac\pi3+\dfrac\pi4$`).
+- **e)** Un mélangeur multiplie deux signaux. Montre que `$\cos a\cos b=\dfrac12\big[\cos(a+b)+\cos(a-b)\big]$`.
+
+<Corrige>
+
+**a)** Première façon :
+
+`$$\begin{aligned}&(\cos a+i\sin a)(\cos b+i\sin b)\\&=(\cos a\cos b-\sin a\sin b)+i(\sin a\cos b+\cos a\sin b)\end{aligned}$$`
+
+Deuxième façon : `$e^{i(a+b)}=\cos(a+b)+i\sin(a+b)$`.
+
+Les parties réelles sont égales, les parties imaginaires aussi :
+
+`$$\cos(a+b)=\cos a\cos b-\sin a\sin b\qquad\sin(a+b)=\sin a\cos b+\cos a\sin b$$`
+
+**b)** `$(\cos x+i\sin x)^2=\cos2x+i\sin2x$`. En développant : `$\cos^2x-\sin^2x+2i\sin x\cos x$`. Donc `$\cos2x=\cos^2x-\sin^2x$` et `$\sin2x=2\sin x\cos x$`.
+
+**c)** `$\sin^2x=\left(\dfrac{e^{ix}-e^{-ix}}{2i}\right)^2=\dfrac{e^{2ix}-2+e^{-2ix}}{-4}$`. Au numérateur, `$e^{2ix}+e^{-2ix}=2\cos2x$`. Donc `$\sin^2x=\dfrac{2\cos2x-2}{-4}=\dfrac{1-\cos2x}2$`. Piège : `$(2i)^2=-4$`.
+
+**d)** `$\cos\dfrac{7\pi}{12}=\cos\dfrac\pi3\cos\dfrac\pi4-\sin\dfrac\pi3\sin\dfrac\pi4=\dfrac12\times\dfrac{\sqrt2}2-\dfrac{\sqrt3}2\times\dfrac{\sqrt2}2=\dfrac{\sqrt2-\sqrt6}4\approx-0{,}259$`.
+
+**e)** Avec Euler :
+
+`$$\begin{aligned}\cos a\cos b&=\frac{(e^{ia}+e^{-ia})(e^{ib}+e^{-ib})}4\\[4pt]&=\frac{e^{i(a+b)}+e^{-i(a+b)}+e^{i(a-b)}+e^{-i(a-b)}}4\end{aligned}$$`
+
+On reconnaît `$2\cos(a+b)+2\cos(a-b)$` au numérateur, d'où le résultat. Multiplier deux signaux crée donc la somme et la différence des fréquences : c'est le principe de la modulation.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Série D : points du plan et calculs d'affixes" texte="Les complexes servent à faire de la géométrie par le calcul. Le paragraphe « transformations » n'est pas exigible au CCF : ici, une application est un simple calcul." />
+
+<Exo n="18" titre="Une application avec $z$ et $\overline z$" niveau={2} duree="15 min">
+
+À chaque point `$M$` d'affixe `$z$`, on associe le point `$M'$` d'affixe `$z'=\dfrac{(1+2i)z+3\overline z}4$`.
+
+- **a)** Calcule les affixes des points associés à `$A(2+i)$`, `$B(4)$` et `$C(-2i)$`.
+- **b)** On pose `$z=x+iy$`. Exprime la partie réelle et la partie imaginaire de `$z'$` avec `$x$` et `$y$`.
+- **c)** Vérifie le résultat de **a)** avec la formule de **b)**.
+- **d)** Pour quels points `$M$` le nombre `$z'$` est-il réel ?
+
+<Corrige>
+
+**a)**
+
+- Point `$A$` : `$(1+2i)(2+i)=2+i+4i-2=5i$` et `$3\overline{z_A}=6-3i$`. Donc `$z'_A=\dfrac{6+2i}4=\dfrac32+\dfrac12i$`.
+- Point `$B$` : `$(1+2i)\times4+3\times4=16+8i$`. Donc `$z'_B=4+2i$`.
+- Point `$C$` : `$(1+2i)(-2i)=-2i-4i^2=4-2i$` et `$3\overline{z_C}=6i$`. Donc `$z'_C=\dfrac{4+4i}4=1+i$`.
+
+**b)** On calcule chaque morceau :
+
+- `$(1+2i)(x+iy)=x+iy+2ix-2y=(x-2y)+i(2x+y)$` ;
+- `$3\overline z=3x-3iy$`.
+
+La somme vaut `$(4x-2y)+i(2x-2y)$`. En divisant par 4 :
+
+`$$\operatorname{Re}(z')=x-\frac y2\qquad\operatorname{Im}(z')=\frac{x-y}2$$`
+
+**c)** `$A$` : `$x=2$`, `$y=1$`, on trouve `$\dfrac32$` et `$\dfrac12$`. `$B$` : `$4$` et `$2$`. `$C$` : `$x=0$`, `$y=-2$`, on trouve `$1$` et `$1$`. Tout est d'accord.
+
+**d)** `$z'$` est réel quand sa partie imaginaire est nulle : `$x-y=0$`. C'est la droite d'équation `$y=x$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="19" titre="Un quotient pour reconnaître un triangle" niveau={2} duree="15 min">
+
+On donne `$A$`, `$B$` et `$C$` d'affixes `$z_A=3+2i$`, `$z_B=3i$` et `$z_C=1+i$`.
+
+- **a)** Place les trois points.
+- **b)** Calcule `$q=\dfrac{z_B-z_C}{z_A-z_C}$` sous forme algébrique.
+- **c)** Donne le module et un argument de `$q$`. Que peux-tu dire du triangle `$ABC$` ?
+- **d)** Retrouve le résultat en calculant les longueurs des trois côtés.
+
+<Corrige>
+
+**a)**
+
+<PlanComplexe mode="fixe" max={4} pts={[{ re: 3, im: 2, nom: 'A', vecteur: false }, { re: 0, im: 3, nom: 'B', vecteur: false }, { re: 1, im: 1, nom: 'C', vecteur: false }]} segments={[[0,1],[1,2],[0,2]]} legende="Le triangle $ABC$ semble rectangle en $C$." />
+
+**b)** `$z_B-z_C=3i-1-i=-1+2i$` et `$z_A-z_C=3+2i-1-i=2+i$`.
+
+`$$q=\frac{-1+2i}{2+i}=\frac{(-1+2i)(2-i)}{4+1}=\frac{-2+i+4i-2i^2}5=\frac{5i}5=i$$`
+
+**c)** `$|q|=1$`, donc `$|z_B-z_C|=|z_A-z_C|$`, c'est-à-dire `$CB=CA$`. `$\arg(q)=\dfrac\pi2$`, donc l'angle `$(\overrightarrow{CA},\overrightarrow{CB})$` vaut `$\dfrac\pi2$`. Le triangle est **rectangle isocèle en `$C$`**.
+
+**d)** `$CA=|2+i|=\sqrt5$`, `$CB=|-1+2i|=\sqrt5$`, `$AB=|z_B-z_A|=|-3+i|=\sqrt{10}$`. On a `$CA=CB$` et `$CA^2+CB^2=5+5=10=AB^2$` : rectangle isocèle en `$C$`, d'après la réciproque de Pythagore.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="20" titre="Du quotient à la forme exponentielle" niveau={2} duree="15 min">
+
+On donne `$z_A=1+i$` et `$z_B=(1+\sqrt3)+i(1-\sqrt3)$`.
+
+- **a)** Donne la forme exponentielle de `$z_A$`.
+- **b)** Écris `$\dfrac{z_B}{z_A}$` sous forme algébrique.
+- **c)** Montre que `$\dfrac{z_B}{z_A}=2e^{-i\pi/3}$`. Déduis-en la forme exponentielle de `$z_B$`.
+- **d)** Donne la valeur exacte de `$\cos\dfrac\pi{12}$` et de `$\sin\dfrac\pi{12}$`.
+
+<Corrige>
+
+**a)** `$|z_A|=\sqrt2$` et `$\arg(z_A)=\dfrac\pi4$` : `$z_A=\sqrt2\,e^{i\pi/4}$`.
+
+**b)** On multiplie en haut et en bas par `$1-i$` :
+
+`$$\begin{aligned}\big[(1+\sqrt3)+i(1-\sqrt3)\big](1-i)&=(1+\sqrt3)-i(1+\sqrt3)+i(1-\sqrt3)+(1-\sqrt3)\\[4pt]&=2-2i\sqrt3\end{aligned}$$`
+
+Le dénominateur vaut `$(1+i)(1-i)=2$`. Donc `$\dfrac{z_B}{z_A}=1-i\sqrt3$`.
+
+**c)** `$|1-i\sqrt3|=2$`, `$\cos\theta=\dfrac12$`, `$\sin\theta=-\dfrac{\sqrt3}2$`, donc `$\theta=-\dfrac\pi3$`. On a bien `$2e^{-i\pi/3}$`. Alors
+
+`$$z_B=2e^{-i\pi/3}\times\sqrt2\,e^{i\pi/4}=2\sqrt2\,e^{i(-4\pi+3\pi)/12}=2\sqrt2\,e^{-i\pi/12}$$`
+
+**d)** `$$z_B=2\sqrt2\left(\cos\left(-\dfrac\pi{12}\right)+i\sin\left(-\dfrac\pi{12}\right)\right)=2\sqrt2\left(\cos\dfrac\pi{12}-i\sin\dfrac\pi{12}\right)$$`. On compare avec la forme algébrique :
+
+- `$2\sqrt2\cos\dfrac\pi{12}=1+\sqrt3$`, donc `$\cos\dfrac\pi{12}=\dfrac{1+\sqrt3}{2\sqrt2}=\dfrac{\sqrt2+\sqrt6}4$` ;
+- `$-2\sqrt2\sin\dfrac\pi{12}=1-\sqrt3$`, donc `$\sin\dfrac\pi{12}=\dfrac{\sqrt3-1}{2\sqrt2}=\dfrac{\sqrt6-\sqrt2}4$`.
+
+Contrôle : `$\cos\dfrac\pi{12}\approx0{,}966$` et `$\sin\dfrac\pi{12}\approx0{,}259$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="21" titre="Une application avec un inverse" niveau={2} duree="15 min">
+
+À tout point `$M$` d'affixe `$z\neq0$`, on associe `$M'$` d'affixe `$z'=z+\dfrac1z-1$`.
+
+- **a)** Calcule les affixes `$a'$`, `$b'$` et `$c'$` associées à `$a=i$`, `$b=e^{i\pi/3}$` et `$c=1+i$`.
+- **b)** Calcule `$\dfrac{c'}c$`. Que peux-tu dire du point `$C'$` ?
+- **c)** Montre que si `$z=e^{i\theta}$` (avec `$\theta$` réel), alors `$z'=2\cos\theta-1$`.
+- **d)** Où se trouvent tous les points `$M'$` quand `$M$` parcourt le cercle de centre `$O$` et de rayon 1 ?
+
+<Corrige>
+
+**a)**
+
+- `$\dfrac1i=-i$`, donc `$a'=i-i-1=-1$`.
+- `$\dfrac1b=e^{-i\pi/3}$`, donc `$b+\dfrac1b=2\cos\dfrac\pi3=1$` et `$b'=1-1=0$`.
+- `$\dfrac1c=\dfrac{1-i}2$`, donc `$c'=1+i+\dfrac12-\dfrac12i-1=\dfrac12+\dfrac12i$`.
+
+**b)** `$c'=\dfrac12(1+i)=\dfrac12c$`, donc `$\dfrac{c'}c=\dfrac12$`. C'est un réel : `$O$`, `$C$` et `$C'$` sont alignés, et `$C'$` est le milieu de `$[OC]$`.
+
+**c)** Si `$z=e^{i\theta}$`, alors `$\dfrac1z=e^{-i\theta}$`. Avec la formule d'Euler : `$z+\dfrac1z=2\cos\theta$`. Donc `$z'=2\cos\theta-1$`.
+
+**d)** `$z'$` est toujours réel : `$M'$` est sur l'axe des réels. Comme `$-1\leqslant\cos\theta\leqslant1$`, on a `$-3\leqslant z'\leqslant1$`. Le cosinus prend toutes les valeurs entre `$-1$` et `$1$`, donc `$M'$` parcourt tout le segment entre `$-3$` et `$1$`.
+
+Contrôle : `$a$` et `$b$` sont sur ce cercle. Pour `$\theta=\dfrac\pi2$`, `$z'=-1$` ; pour `$\theta=\dfrac\pi3$`, `$z'=0$`. C'est bien **a)**.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="22" titre="Conjugué, opposé et multiplication par $e^{i\theta}$" niveau={2} duree="15 min">
+
+On pose `$z_1=4\left(\cos\dfrac\pi3+i\sin\dfrac\pi3\right)$`, puis `$z_2=\overline{z_1}$`, `$z_3=-z_1$` et `$z_4=z_1\,e^{i\pi/3}$`. On note `$M_1$`, `$M_2$`, `$M_3$`, `$M_4$` leurs images.
+
+- **a)** Donne la forme algébrique de `$z_1$`, `$z_2$` et `$z_3$`.
+- **b)** Donne le module et un argument de `$z_2$` et de `$z_3$`.
+- **c)** Donne la forme exponentielle, puis algébrique, de `$z_4$`.
+- **d)** Compare `$z_4$` et `$z_2$`. Quelle est la nature du quadrilatère `$M_1M_4M_3M_2$` ?
+
+<Corrige>
+
+**a)** `$z_1=4\left(\dfrac12+\dfrac{\sqrt3}2i\right)=2+2i\sqrt3$`. Donc `$z_2=2-2i\sqrt3$` et `$z_3=-2-2i\sqrt3$`.
+
+**b)** Le conjugué et l'opposé gardent le module 4.
+
+- `$\arg(z_2)=-\arg(z_1)=-\dfrac\pi3$`.
+- `$\arg(z_3)=\dfrac\pi3+\pi=\dfrac{4\pi}3$`, soit `$-\dfrac{2\pi}3$`.
+
+**c)** `$z_4=4e^{i\pi/3}\times e^{i\pi/3}=4e^{2i\pi/3}=4\left(-\dfrac12+\dfrac{\sqrt3}2i\right)=-2+2i\sqrt3$`.
+
+**d)** `$z_4=-z_2$` : `$M_4$` est le symétrique de `$M_2$` par rapport à `$O$`. De même `$M_3$` est le symétrique de `$M_1$`. Les diagonales `$[M_1M_3]$` et `$[M_2M_4]$` ont le même milieu `$O$`, et la même longueur 8. C'est un **rectangle**.
+
+Longueurs des côtés : `$|z_1-z_4|=4$` et `$|z_1-z_2|=4\sqrt3$`.
+
+<PlanComplexe mode="fixe" max={5} cercles={[{ re: 0, im: 0, r: 4 }]} pts={[{ re: 2, im: 3.4641, nom: 'M₁' }, { re: -2, im: 3.4641, nom: 'M₄' }, { re: -2, im: -3.4641, nom: 'M₃' }, { re: 2, im: -3.4641, nom: 'M₂' }]} segments={[[0,1],[1,2],[2,3],[3,0]]} legende="Les quatre points sont sur le cercle de centre $O$ et de rayon 4." />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="23" titre="Ensembles de points" niveau={2} duree="15 min">
+
+Détermine l'ensemble des points `$M$` d'affixe `$z$`.
+
+- **a)** `$|z-2+i|=3$`
+- **b)** `$|z-1|=|z-3i|$` (donne aussi une équation)
+- **c)** `$|2z-4|=6$`
+- **d)** `$|\overline z-3+i|=2$`
+- **e)** `$z\,\overline z=25$`
+- **f)** `$z+\overline z=6$`
+- **g)** `$\arg(z-1)=\dfrac\pi2\;[2\pi]$`
+
+<Corrige>
+
+**Méthode.** On fait apparaître `$|z-a|$` : c'est la distance de `$M(z)$` à `$A(a)$`.
+
+**a)** `$z-2+i=z-(2-i)$`. C'est `$AM=3$` avec `$A(2-i)$` : **cercle** de centre `$2-i$` et de rayon 3.
+
+**b)** `$AM=BM$` avec `$A(1)$` et `$B(3i)$` : **médiatrice** de `$[AB]$`. Équation, avec `$z=x+iy$` :
+
+`$$(x-1)^2+y^2=x^2+(y-3)^2\iff-2x+1=-6y+9\iff x-3y+4=0$$`
+
+Contrôle : le milieu de `$[AB]$`, d'affixe `$\dfrac12+\dfrac32i$`, vérifie `$\dfrac12-\dfrac92+4=0$`.
+
+**c)** `$|2z-4|=2|z-2|$`, donc `$|z-2|=3$` : **cercle** de centre `$2$` et de rayon 3.
+
+**d)** Un nombre et son conjugué ont le même module : `$|\overline z-3+i|=|z-3-i|$`. Donc `$|z-(3+i)|=2$` : **cercle** de centre `$3+i$` et de rayon 2. Piège : le conjugué change aussi le signe de `$i$` dans le centre.
+
+**e)** `$z\overline z=|z|^2$`, donc `$|z|=5$` : **cercle** de centre `$O$` et de rayon 5.
+
+**f)** `$z+\overline z=2x$`, donc `$x=3$` : **droite** verticale d'équation `$x=3$`.
+
+**g)** L'angle entre l'axe des réels et `$\overrightarrow{AM}$`, avec `$A(1)$`, est droit : **demi-droite** d'origine `$A$`, verticale vers le haut, **sans** le point `$A$`. (En `$A$`, `$z-1=0$` n'a pas d'argument.)
+
+<PlanComplexe mode="fixe" max={6} cercles={[{ re: 2, im: -1, r: 3 }, { re: 3, im: 1, r: 2 }]} pts={[{ re: 2, im: -1, nom: 'a)', vecteur: false }, { re: 3, im: 1, nom: 'd)', vecteur: false }]} legende="Les cercles des questions a) et d), avec leurs centres." />
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Série E : équations et impédances" texte="Premier degré, second degré, puis une première application en électronique." />
+
+<Exo n="24" titre="Équations du premier degré, avec $z$ et $\overline z$" niveau={2} duree="20 min">
+
+Résous dans `$\mathbb{C}$`. Donne les solutions sous forme algébrique.
+
+- **a)** `$z+4-i=0$`
+- **b)** `$2z-6i+5=0$`
+- **c)** `$3-4z+2i=0$`
+- **d)** `$iz-3+i=0$`
+- **e)** `$(1+i)z=4-2i$`
+- **f)** `$2iz+1=z-3i$`
+- **g)** `$z+3\overline z=8-4i$`
+- **h)** `$3z-i\,\overline z=1+5i$`
+- **i)** `$z-\overline z=4i$`
+- **j)** `$iz+\overline z=2$`
+
+<Corrige>
+
+**a)** `$z=-4+i$`.
+
+**b)** `$2z=-5+6i$`, donc `$z=-\dfrac52+3i$`.
+
+**c)** `$4z=3+2i$`, donc `$z=\dfrac34+\dfrac12i$`.
+
+**d)** `$iz=3-i$`, donc `$z=\dfrac{3-i}i=-i(3-i)=-3i+i^2=-1-3i$`.
+
+**e)** `$z=\dfrac{4-2i}{1+i}=\dfrac{(4-2i)(1-i)}2=\dfrac{4-4i-2i-2}2=\dfrac{2-6i}2=1-3i$`.
+
+**f)** On regroupe les `$z$` : `$z(2i-1)=-1-3i$`. Donc
+
+`$$\begin{aligned}z&=\frac{-1-3i}{-1+2i}\\[4pt]&=\frac{(-1-3i)(-1-2i)}{1+4}\\[4pt]&=\frac{1+2i+3i-6}5\\[4pt]&=\frac{-5+5i}5\\[4pt]&=-1+i\end{aligned}$$`
+
+Vérification : `$2i(-1+i)+1=-1-2i$` et `$(-1+i)-3i=-1-2i$`.
+
+**Avec `$\overline z$`**, on pose `$z=x+iy$`.
+
+**g)** `$x+iy+3x-3iy=4x-2iy=8-4i$`. Donc `$4x=8$` et `$-2y=-4$` : `$x=2$`, `$y=2$`. Solution : `$z=2+2i$`.
+
+**h)** `$-i\,\overline z=-i(x-iy)=-ix-y$`. L'équation devient `$(3x-y)+i(3y-x)=1+5i$`. Système : `$3x-y=1$` et `$-x+3y=5$`. De la première, `$y=3x-1$`. On remplace : `$-x+9x-3=5$`, donc `$x=1$` et `$y=2$`. Solution : `$z=1+2i$`.
+
+Vérification : `$3(1+2i)-i(1-2i)=3+6i-i-2=1+5i$`.
+
+**i)** `$z-\overline z=2iy$`, donc `$2iy=4i$` et `$y=2$`. Le réel `$x$` est quelconque : il y a une **infinité** de solutions, `$z=x+2i$` (une droite horizontale).
+
+**j)** `$i(x+iy)+x-iy=(x-y)+i(x-y)$`. Il faut `$x-y=2$` **et** `$x-y=0$` : impossible. **Aucune solution.**
+
+À retenir : avec `$z$` et `$\overline z$`, il peut y avoir une seule solution, aucune, ou une infinité. Le système le dit.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="25" titre="Équations du second degré et factorisation" niveau={2} duree="25 min">
+
+Résous dans `$\mathbb{C}$`, puis factorise le premier membre.
+
+- **a)** `$z^2-4z+13=0$`
+- **b)** `$2z^2-2z+1=0$`
+- **c)** `$z^2+9=0$`
+- **d)** `$z^2-6z+9=0$`
+- **e)** `$z^2+z-6=0$`
+- **f)** `$z^2-2\sqrt3\,z+4=0$` (donne aussi la forme exponentielle des solutions)
+- **g)** `$z^2+z+1=0$`
+- **h)** `$z^4+3z^2-4=0$` (pose `$Z=z^2$`)
+- **i)** On pose `$P(z)=z^3-5z^2+17z-13$`. Calcule `$P(1)$`, trouve `$a,b,c$` tels que `$P(z)=(z-1)(az^2+bz+c)$`, puis résous `$P(z)=0$`.
+- **j)** Écris une équation du second degré à coefficients réels qui a pour solution `$1+4i$`.
+
+<Corrige>
+
+**a)** `$\Delta=16-52=-36$`. Solutions : `$\dfrac{4\pm6i}2=2\pm3i$`. Factorisation : `$(z-2-3i)(z-2+3i)$`. Contrôle : somme `$4$`, produit `$4+9=13$`.
+
+**b)** `$\Delta=4-8=-4$`. Solutions : `$\dfrac{2\pm2i}4=\dfrac12\pm\dfrac12i$`. Factorisation : `$2\left(z-\dfrac12-\dfrac12i\right)\left(z-\dfrac12+\dfrac12i\right)$`. N'oublie pas le facteur `$a=2$`.
+
+**c)** `$z^2=-9=(3i)^2$`. Solutions : `$\pm3i$`. Factorisation : `$(z-3i)(z+3i)$`.
+
+**d)** `$\Delta=36-36=0$`. Solution double : `$3$`. Factorisation : `$(z-3)^2$`.
+
+**e)** `$\Delta=1+24=25$`. Solutions réelles : `$\dfrac{-1\pm5}2$`, soit `$2$` et `$-3$`. Factorisation : `$(z-2)(z+3)$`.
+
+**f)** `$\Delta=12-16=-4$`. Solutions : `$\dfrac{2\sqrt3\pm2i}2=\sqrt3\pm i$`. Module 2, `$\cos\theta=\dfrac{\sqrt3}2$`, `$\sin\theta=\pm\dfrac12$` : `$2e^{i\pi/6}$` et `$2e^{-i\pi/6}$`. Factorisation : `$(z-\sqrt3-i)(z-\sqrt3+i)$`.
+
+**g)** `$\Delta=1-4=-3$`. Solutions : `$\dfrac{-1\pm i\sqrt3}2$`. Factorisation : `$\left(z+\dfrac12-\dfrac{\sqrt3}2i\right)\left(z+\dfrac12+\dfrac{\sqrt3}2i\right)$`.
+
+**h)** `$Z^2+3Z-4=0$` : `$\Delta=9+16=25$`, donc `$Z=1$` ou `$Z=-4$`. Puis `$z^2=1$` donne `$\pm1$`, et `$z^2=-4$` donne `$\pm2i$`. Quatre solutions : `$1,\,-1,\,2i,\,-2i$`. Factorisation : `$(z-1)(z+1)(z-2i)(z+2i)$`.
+
+**i)** `$P(1)=1-5+17-13=0$`. On développe `$(z-1)(az^2+bz+c)=az^3+(b-a)z^2+(c-b)z-c$`. On compare : `$a=1$`, `$b-a=-5$` donc `$b=-4$`, `$c-b=17$` donc `$c=13$`, et `$-c=-13$` est vérifié. Ainsi `$P(z)=(z-1)(z^2-4z+13)$`. Avec **a)** : les solutions sont `$1$`, `$2+3i$` et `$2-3i$`.
+
+**j)** Les coefficients sont réels, donc l'autre solution est le conjugué `$1-4i$`. Somme : `$2$`. Produit : `$1+16=17$`. Une équation : `$z^2-2z+17=0$`.
+
+<PlanComplexe mode="fixe" max={4} pts={[{ re: 1, im: 0, nom: 'z₀' }, { re: 2, im: 3, nom: 'z₁' }, { re: 2, im: -3, nom: 'z₂' }]} legende="Les trois solutions de la question i) : deux sont conjuguées, donc symétriques par rapport à l'axe réel." />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="26" titre="Impédances en série et en parallèle" niveau={2} duree="20 min">
+
+On note `$j^2=-1$`. Rappel : `$\underline Z_R=R$`, `$\underline Z_L=jL\omega$`, `$\underline Z_C=\dfrac1{jC\omega}$`.
+
+- **a)** Une résistance de 40 Ω est en série avec une bobine de 0,1 H, à la pulsation `$\omega=300$` rad/s. Calcule `$\underline Z$`, son module et son argument (en degrés, arrondi au degré).
+- **b)** La tension a une amplitude de 10 V. Quelle est l'amplitude du courant ? La tension est-elle en avance ou en retard sur le courant ?
+- **c)** Une résistance de 30 Ω est en série avec un condensateur de 50 µF, à `$\omega=500$` rad/s. Mêmes questions que **a)**.
+- **d)** Une résistance de 100 Ω est en parallèle avec une bobine telle que `$L\omega=100\ \Omega$`. Calcule l'impédance équivalente sous forme algébrique, puis exponentielle.
+
+<Corrige>
+
+**a)** `$L\omega=0{,}1\times300=30\ \Omega$`. Donc `$\underline Z=40+30j$`. Module : `$\sqrt{1600+900}=50\ \Omega$`. Argument : `$\cos\theta=0{,}8$`, `$\sin\theta=0{,}6$`, donc `$\theta=\arctan\dfrac{30}{40}\approx0{,}64$` rad, soit environ 37°.
+
+**b)** `$I=\dfrac U{|\underline Z|}=\dfrac{10}{50}=0{,}2$` A. L'argument de `$\underline Z$` est positif : la tension est **en avance** d'environ 37° sur le courant.
+
+**c)** `$C\omega=50\times10^{-6}\times500=0{,}025$`, donc `$\dfrac1{C\omega}=40\ \Omega$`. Et `$\underline Z_C=\dfrac1{jC\omega}=-40j$`. Donc `$\underline Z=30-40j$`.
+
+Module : `$\sqrt{900+1600}=50\ \Omega$`. Argument : `$-\arctan\dfrac{40}{30}\approx-0{,}93$` rad, soit environ −53°. La tension est en **retard** sur le courant. Avec 10 V, l'amplitude du courant est encore 0,2 A.
+
+Piège : `$\dfrac1j=-j$`. La partie imaginaire d'un condensateur est négative.
+
+**d)** `$\underline Z=\dfrac{100\times100j}{100+100j}=\dfrac{100j}{1+j}=\dfrac{100j(1-j)}2=\dfrac{100j+100}2=50+50j$`.
+
+Module : `$50\sqrt2\approx70{,}7\ \Omega$`. Argument : `$\dfrac\pi4$`. Donc `$\underline Z=50\sqrt2\,e^{j\pi/4}$`.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Série F : type examen" texte="Six sujets complets. Compte 20 à 30 minutes chacun, sans regarder le cours." />
+
+<Exo n="27" titre="Valeurs exactes de $\cos\frac{5\pi}{12}$ et $\sin\frac{5\pi}{12}$" niveau={3} duree="20 min">
+
+On pose `$z_1=-\sqrt2+i\sqrt6$`, `$z_2=1+i$` et `$Z=\dfrac{z_1}{z_2}$`.
+
+- **1.** Écris `$Z$` sous forme algébrique.
+- **2.** Donne le module et un argument de `$z_1$` et de `$z_2$`.
+- **3.** Déduis-en la forme exponentielle de `$Z$`, puis sa forme trigonométrique.
+- **4.** Déduis-en les valeurs exactes de `$\cos\dfrac{5\pi}{12}$` et `$\sin\dfrac{5\pi}{12}$`.
+- **5.** Écris `$Z^{12}$` sous forme algébrique, puis `$Z^{2028}$` (on laissera une puissance de 2).
+
+<Corrige>
+
+**1.** On multiplie en haut et en bas par `$1-i$` :
+
+`$$\begin{aligned}Z&=\frac{(-\sqrt2+i\sqrt6)(1-i)}2\\[4pt]&=\frac{-\sqrt2+i\sqrt2+i\sqrt6+\sqrt6}2\\[4pt]&=\frac{\sqrt6-\sqrt2}2+\frac{\sqrt6+\sqrt2}2\,i\end{aligned}$$`
+
+**2.** `$|z_1|=\sqrt{2+6}=2\sqrt2$`. `$\cos\theta_1=-\dfrac{\sqrt2}{2\sqrt2}=-\dfrac12$` et `$\sin\theta_1=\dfrac{\sqrt6}{2\sqrt2}=\dfrac{\sqrt3}2$`, donc `$\theta_1=\dfrac{2\pi}3$`.
+
+`$|z_2|=\sqrt2$` et `$\theta_2=\dfrac\pi4$`.
+
+**3.** `$|Z|=\dfrac{2\sqrt2}{\sqrt2}=2$` et `$\arg(Z)=\dfrac{2\pi}3-\dfrac\pi4=\dfrac{8\pi-3\pi}{12}=\dfrac{5\pi}{12}$`.
+
+Donc `$Z=2e^{5i\pi/12}=2\left(\cos\dfrac{5\pi}{12}+i\sin\dfrac{5\pi}{12}\right)$`.
+
+**4.** On compare avec **1.** : `$2\cos\dfrac{5\pi}{12}=\dfrac{\sqrt6-\sqrt2}2$` et `$2\sin\dfrac{5\pi}{12}=\dfrac{\sqrt6+\sqrt2}2$`. Donc
+
+`$$\cos\frac{5\pi}{12}=\frac{\sqrt6-\sqrt2}4\approx0{,}259\qquad\sin\frac{5\pi}{12}=\frac{\sqrt6+\sqrt2}4\approx0{,}966$$`
+
+Contrôle : `$\dfrac{5\pi}{12}$` vaut 75°, un angle presque droit. Un petit cosinus et un grand sinus, c'est normal.
+
+**5.** `$Z^{12}=2^{12}e^{12\times5i\pi/12}=4096\,e^{5i\pi}=-4096$`.
+
+`$2028=12\times169$`, donc `$Z^{2028}=(Z^{12})^{169}=(-2^{12})^{169}=-2^{2028}$`, car 169 est impair.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="28" titre="Multiplier par $e^{i\pi/6}$ et en tirer des valeurs exactes" niveau={3} duree="25 min">
+
+On donne `$z_A=-3+3i$` et `$z_B=z_A\,e^{i\pi/6}$`. On note `$A$` et `$B$` les images.
+
+- **1.** Donne le module et un argument de `$z_A$`.
+- **2.** Écris `$z_B$` sous forme exponentielle. Quel est le module de `$z_B$` ?
+- **3.** Écris `$e^{i\pi/6}$`, puis `$z_B$`, sous forme algébrique.
+- **4.** Déduis-en `$\cos\dfrac{11\pi}{12}$` et `$\sin\dfrac{11\pi}{12}$`.
+- **5.** Calcule `$|z_A|^2$`, `$|z_B|^2$` et `$|z_B-z_A|^2$`. Quelle est la nature du triangle `$OAB$` ?
+- **6.** On pose `$z_C=z_A\,e^{i\pi/3}$`. Montre que `$OAC$` est équilatéral.
+
+<Corrige>
+
+**1.** `$|z_A|=\sqrt{9+9}=3\sqrt2$`. `$\cos\theta=-\dfrac{\sqrt2}2$`, `$\sin\theta=\dfrac{\sqrt2}2$` : `$\theta=\dfrac{3\pi}4$`.
+
+**2.** `$z_B=3\sqrt2\,e^{3i\pi/4}\times e^{i\pi/6}=3\sqrt2\,e^{i(9\pi+2\pi)/12}=3\sqrt2\,e^{11i\pi/12}$`. Son module est `$3\sqrt2$` : multiplier par `$e^{i\theta}$` ne change pas le module.
+
+**3.** `$e^{i\pi/6}=\dfrac{\sqrt3}2+\dfrac12i$`. Donc
+
+`$$\begin{aligned}z_B&=\frac{(-3+3i)(\sqrt3+i)}2\\[4pt]&=\frac{-3\sqrt3-3i+3i\sqrt3-3}2\\[4pt]&=-\frac{3(\sqrt3+1)}2+\frac{3(\sqrt3-1)}2\,i\end{aligned}$$`
+
+**4.** On compare avec `$3\sqrt2\left(\cos\dfrac{11\pi}{12}+i\sin\dfrac{11\pi}{12}\right)$` :
+
+`$$\cos\frac{11\pi}{12}=-\frac{\sqrt3+1}{2\sqrt2}=-\frac{\sqrt6+\sqrt2}4\qquad\sin\frac{11\pi}{12}=\frac{\sqrt3-1}{2\sqrt2}=\frac{\sqrt6-\sqrt2}4$$`
+
+Contrôle : `$\dfrac{11\pi}{12}$` vaut 165°, donc cosinus proche de `$-1$` (`$\approx-0{,}966$`) et petit sinus (`$\approx0{,}259$`).
+
+**5.** `$|z_A|^2=|z_B|^2=18$`. Pour la différence :
+
+`$$\begin{aligned}z_B-z_A&=\left(-\frac{3\sqrt3+3}2+3\right)+i\left(\frac{3\sqrt3-3}2-3\right)\\[4pt]&=\frac{3-3\sqrt3}2+i\,\frac{3\sqrt3-9}2\end{aligned}$$`
+
+`$$\begin{aligned}|z_B-z_A|^2&=\frac{(3-3\sqrt3)^2+(3\sqrt3-9)^2}4\\[4pt]&=\frac{(36-18\sqrt3)+(108-54\sqrt3)}4\\[4pt]&=36-18\sqrt3\end{aligned}$$`
+
+(environ `$4{,}82$`). On a `$OA=OB=3\sqrt2$` : le triangle est **isocèle en `$O$`**, d'angle `$\dfrac\pi6$`.
+
+**6.** `$|z_C|=|z_A|\times1=3\sqrt2$`, donc `$OC=OA$`. L'angle `$(\overrightarrow{OA},\overrightarrow{OC})$` vaut `$\arg\left(\dfrac{z_C}{z_A}\right)=\dfrac\pi3$`. Un triangle isocèle avec un angle de 60° au sommet est équilatéral.
+
+<PlanComplexe mode="fixe" max={5} cercles={[{ re: 0, im: 0, r: 4.2426 }]} pts={[{ re: -3, im: 3, nom: 'A' }, { re: -4.098, im: 1.098, nom: 'B' }, { re: -4.098, im: -1.098, nom: 'C' }]} segments={[[0,1],[0,2]]} legende="$A$, $B$ et $C$ sont sur le même cercle de centre $O$." />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="29" titre="Une suite géométrique complexe" niveau={3} duree="25 min">
+
+On pose `$z_0=8$` et, pour tout entier naturel `$n$`, `$z_{n+1}=\dfrac{1+i\sqrt3}4\,z_n$`. On note `$A_n$` le point d'affixe `$z_n$`.
+
+- **1.** Calcule `$z_1$`, `$z_2$` et `$z_3$`. Vérifie que `$z_3$` est réel.
+- **2.** Écris `$q=\dfrac{1+i\sqrt3}4$` sous forme exponentielle. Déduis-en `$z_n$` en fonction de `$n$`.
+- **3.** On pose `$u_n=|z_n|$`. Montre que `$(u_n)$` est géométrique et donne `$u_n$`.
+- **4.** À partir de quel rang a-t-on `$|z_n|<0{,}01$` ?
+- **5.** Montre que `$\dfrac{z_{n+1}-z_n}{z_{n+1}}=i\sqrt3$`. Que peux-tu dire du triangle `$OA_nA_{n+1}$` ?
+- **6.** On note `$\ell_n=A_0A_1+A_1A_2+\dots+A_{n-1}A_n$`. Exprime `$\ell_n$` en fonction de `$n$` et donne sa limite.
+
+<Corrige>
+
+**1.** `$z_1=\dfrac{1+i\sqrt3}4\times8=2+2i\sqrt3$`.
+
+`$z_2=\dfrac{(1+i\sqrt3)(2+2i\sqrt3)}4=\dfrac{2(1+i\sqrt3)^2}4=\dfrac{1+2i\sqrt3-3}2=-1+i\sqrt3$`.
+
+`$z_3=\dfrac{(1+i\sqrt3)(-1+i\sqrt3)}4=\dfrac{(i\sqrt3)^2-1}4=\dfrac{-3-1}4=-1$`. C'est un réel.
+
+**2.** `$|1+i\sqrt3|=2$` et son argument est `$\dfrac\pi3$`, donc `$q=\dfrac12e^{i\pi/3}$`. La suite est géométrique de raison `$q$` :
+
+`$$z_n=z_0\,q^n=8\left(\frac12\right)^ne^{in\pi/3}$$`
+
+Contrôle : `$z_3=8\times\dfrac18\,e^{i\pi}=-1$`.
+
+**3.** `$u_{n+1}=|q|\,|z_n|=\dfrac12u_n$`. La suite est géométrique de raison `$\dfrac12$` et de premier terme `$u_0=8$` : `$u_n=8\left(\dfrac12\right)^n$`.
+
+**4.** `$\dfrac8{2^n}<0{,}01\iff2^n>800$`. Or `$2^9=512$` et `$2^{10}=1024$`. Donc à partir de `$n=10$` (`$u_9\approx0{,}0156$` et `$u_{10}\approx0{,}0078$`). Avec le logarithme : `$n>\dfrac{\ln800}{\ln2}\approx9{,}64$`.
+
+**5.** `$\dfrac{z_{n+1}-z_n}{z_{n+1}}=1-\dfrac{z_n}{z_{n+1}}=1-\dfrac1q=1-\dfrac4{1+i\sqrt3}$`. Or `$\dfrac4{1+i\sqrt3}=\dfrac{4(1-i\sqrt3)}4=1-i\sqrt3$`. Donc le quotient vaut `$1-(1-i\sqrt3)=i\sqrt3$`.
+
+Il est imaginaire pur : les vecteurs `$\overrightarrow{A_nA_{n+1}}$` et `$\overrightarrow{OA_{n+1}}$` sont perpendiculaires. Le triangle `$OA_nA_{n+1}$` est **rectangle en `$A_{n+1}$`**.
+
+**6.** Avec **5.** : `$A_nA_{n+1}=\sqrt3\,|z_{n+1}|=\sqrt3\times8\left(\dfrac12\right)^{n+1}=4\sqrt3\left(\dfrac12\right)^n$`.
+
+C'est une suite géométrique de premier terme `$4\sqrt3$` et de raison `$\dfrac12$`. La somme des `$n$` premiers termes est
+
+`$$\ell_n=4\sqrt3\times\frac{1-\left(\frac12\right)^n}{1-\frac12}=8\sqrt3\left(1-\left(\frac12\right)^n\right)$$`
+
+Quand `$n$` tend vers `$+\infty$`, `$\left(\dfrac12\right)^n$` tend vers 0 : la limite est `$8\sqrt3\approx13{,}86$`. La spirale a une longueur finie.
+
+<PlanComplexe mode="fixe" max={9} pts={[{ re: 8, im: 0, nom: 'A₀' }, { re: 2, im: 3.4641, nom: 'A₁' }, { re: -1, im: 1.7321, nom: 'A₂' }, { re: -1, im: 0, nom: 'A₃' }]} segments={[[0,1],[1,2],[2,3]]} legende="Les premiers points de la spirale." />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="30" titre="L'application $z'=z^2-2z$" niveau={3} duree="25 min">
+
+À tout point `$M$` d'affixe `$z$`, on associe `$M'$` d'affixe `$z'=z^2-2z$`.
+
+- **1.** Calcule les affixes des images de `$A(2+i)$` et de `$B(-i)$`. Que remarques-tu ?
+- **2.** Trouve les points qui ont pour image le point d'affixe `$-10$`.
+- **3.** Vérifie que `$z'+1=(z-1)^2$` pour tout `$z$`.
+- **4.** Déduis-en une relation entre `$|z'+1|$` et `$|z-1|$`, puis, pour `$z\neq1$`, entre `$\arg(z'+1)$` et `$\arg(z-1)$`.
+- **5.** Soit `$E$` d'affixe `$z_E=1+3e^{i\pi/4}$`. Calcule `$z_{E'}+1$` sous forme exponentielle, puis donne `$z_{E'}$` sous forme algébrique.
+- **6.** `$M$` est sur le cercle de centre `$I(1)$` et de rayon 2. Sur quel cercle se trouve `$M'$` ?
+
+<Corrige>
+
+**1.** `$z_A^2=(2+i)^2=3+4i$`, donc `$z'_A=3+4i-4-2i=-1+2i$`.
+
+`$z_B^2=(-i)^2=-1$`, donc `$z'_B=-1+2i$`.
+
+Les deux points ont la **même image**. (`$A$` et `$B$` sont symétriques par rapport au point d'affixe 1 : `$\dfrac{2+i-i}2=1$`.)
+
+**2.** On résout `$z^2-2z=-10$`, soit `$z^2-2z+10=0$`. `$\Delta=4-40=-36$`. Solutions : `$\dfrac{2\pm6i}2=1\pm3i$`. Ce sont les points d'affixes `$1+3i$` et `$1-3i$`.
+
+**3.** `$(z-1)^2=z^2-2z+1=z'+1$`.
+
+**4.** On prend les modules : `$|z'+1|=|z-1|^2$`. On prend les arguments : `$\arg(z'+1)=2\arg(z-1)\;[2\pi]$`.
+
+**5.** `$z_E-1=3e^{i\pi/4}$`, donc `$z_{E'}+1=\left(3e^{i\pi/4}\right)^2=9e^{i\pi/2}=9i$`. Alors `$z_{E'}=-1+9i$`.
+
+Vérification directe : `$z_E=1+\dfrac{3\sqrt2}2+\dfrac{3\sqrt2}2i$`. Le calcul de `$z_E^2-2z_E$` donne bien `$-1+9i$`, mais il est beaucoup plus long : la forme exponentielle est le bon outil.
+
+**6.** `$M$` sur ce cercle signifie `$|z-1|=2$`. Alors `$|z'+1|=2^2=4$`, soit `$|z'-(-1)|=4$` : `$M'$` est sur le cercle de centre `$J(-1)$` et de rayon 4.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="31" titre="Démonstration et vrai ou faux" niveau={3} duree="25 min">
+
+**Partie A.** On sait que, pour `$z_1$` et `$z_2$` non nuls, `$|z_1z_2|=|z_1||z_2|$` et `$\arg(z_1z_2)=\arg(z_1)+\arg(z_2)\;[2\pi]$`. Soit `$z=r(\cos\theta+i\sin\theta)$` avec `$r>0$`.
+
+- **1.** Vérifie que `$\dfrac1z=\dfrac1r\big(\cos(-\theta)+i\sin(-\theta)\big)$`.
+- **2.** Déduis-en le module et un argument de `$\dfrac{z_1}{z_2}$`.
+
+**Partie B.** Vrai ou faux ? Justifie.
+
+- **1.** Si `$z=1-i$`, alors `$z^6$` est imaginaire pur.
+- **2.** Si `$z-\overline z=0$`, alors `$z=0$`.
+- **3.** Si `$z+\dfrac4z=0$`, alors `$z=2i$` ou `$z=-2i$`.
+- **4.** Si `$|z|=|z'|$`, alors `$z=z'$` ou `$z=-z'$`.
+- **5.** Pour tout `$z$`, `$|z+1|=|z|+1$`.
+- **6.** Un argument de `$-3e^{i\pi/5}$` est `$\dfrac\pi5$`.
+- **7.** Pour tout réel `$\theta$`, `$|1+e^{i\theta}|=2\left|\cos\dfrac\theta2\right|$`.
+
+<Corrige>
+
+**Partie A.**
+
+**1.** On multiplie `$z$` par le nombre proposé :
+
+`$$r(\cos\theta+i\sin\theta)\times\frac1r(\cos\theta-i\sin\theta)=\cos^2\theta+\sin^2\theta=1$$`
+
+(on a utilisé `$\cos(-\theta)=\cos\theta$` et `$\sin(-\theta)=-\sin\theta$`). Le produit vaut 1 : c'est bien l'inverse de `$z$`. Son module est `$\dfrac1r$` et son argument `$-\theta$`.
+
+**2.** `$\dfrac{z_1}{z_2}=z_1\times\dfrac1{z_2}$`. Donc `$\left|\dfrac{z_1}{z_2}\right|=\dfrac{|z_1|}{|z_2|}$` et `$\arg\left(\dfrac{z_1}{z_2}\right)=\arg(z_1)-\arg(z_2)\;[2\pi]$`.
+
+**Partie B.**
+
+**1. Vrai.** `$(1-i)^2=-2i$`, donc `$z^6=(-2i)^3=-8i^3=8i$`.
+
+**2. Faux.** `$z-\overline z=2ib=0$` donne `$b=0$` : `$z$` est réel, mais pas forcément nul. Contre-exemple : `$z=5$`.
+
+**3. Vrai.** Pour `$z\neq0$`, on multiplie par `$z$` : `$z^2+4=0$`, donc `$z^2=-4$`, et `$z=2i$` ou `$z=-2i$`.
+
+**4. Faux.** `$|1|=|i|=1$`, mais `$i\neq1$` et `$i\neq-1$`. Même module veut dire « sur le même cercle », rien de plus.
+
+**5. Faux.** Pour `$z=-1$` : `$|z+1|=0$` mais `$|z|+1=2$`.
+
+**6. Faux.** `$-3e^{i\pi/5}=3e^{i\pi}e^{i\pi/5}=3e^{6i\pi/5}$`. Un argument est `$\dfrac{6\pi}5$`, ou `$-\dfrac{4\pi}5$`.
+
+**7. Vrai.** On met `$e^{i\theta/2}$` en facteur :
+
+`$$1+e^{i\theta}=e^{i\theta/2}\left(e^{-i\theta/2}+e^{i\theta/2}\right)=2\cos\frac\theta2\;e^{i\theta/2}$$`
+
+Or `$|e^{i\theta/2}|=1$`, donc `$|1+e^{i\theta}|=2\left|\cos\dfrac\theta2\right|$`.
+
+Pour un « faux », un seul contre-exemple suffit. Pour un « vrai », il faut une démonstration.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="32" titre="Étude d'un filtre RC passe-bas" niveau={3} duree="25 min">
+
+Une résistance `$R=1\ \text{k}\Omega$` et un condensateur `$C=1\ \mu\text{F}$` sont en série. La sortie est prise aux bornes du condensateur. On note `$\underline H=\dfrac{\underline U_s}{\underline U_e}$` et `$j^2=-1$`.
+
+- **1.** Montre que `$\underline H=\dfrac1{1+jRC\omega}$`.
+- **2.** Calcule `$RC$`, puis la pulsation de coupure `$\omega_c=\dfrac1{RC}$` et la fréquence de coupure `$f_c=\dfrac{\omega_c}{2\pi}$`.
+- **3.** Pour `$\omega=\omega_c$`, donne `$\underline H$` sous forme algébrique, puis exponentielle.
+- **4.** Pour `$\omega=\sqrt3\,\omega_c$`, donne le module et l'argument de `$\underline H$`. L'entrée a une amplitude de 5 V : que vaut l'amplitude de la sortie ? Quel est son déphasage ?
+- **5.** À partir de quelle pulsation l'amplitude de sortie est-elle inférieure ou égale au dixième de l'amplitude d'entrée ? Donne la fréquence correspondante.
+
+<Corrige>
+
+**1.** C'est un diviseur de tension : `$\underline H=\dfrac{\underline Z_C}{R+\underline Z_C}$`, avec `$\underline Z_C=\dfrac1{jC\omega}$`. On multiplie en haut et en bas par `$jC\omega$` :
+
+`$$\underline H=\frac{\frac1{jC\omega}}{R+\frac1{jC\omega}}=\frac1{jRC\omega+1}$$`
+
+**2.** `$RC=10^3\times10^{-6}=10^{-3}$` s. Donc `$\omega_c=1000$` rad/s et `$f_c=\dfrac{1000}{2\pi}\approx159$` Hz.
+
+**3.** `$RC\omega_c=1$` : `$\underline H=\dfrac1{1+j}=\dfrac{1-j}2=\dfrac12-\dfrac12j$`.
+
+Forme exponentielle : `$1+j=\sqrt2\,e^{j\pi/4}$`, donc `$\underline H=\dfrac1{\sqrt2}e^{-j\pi/4}$`. Le gain vaut environ `$0{,}707$`, soit `$20\log_{10}\dfrac1{\sqrt2}\approx-3$` dB.
+
+**4.** `$RC\omega=\sqrt3$` : `$\underline H=\dfrac1{1+j\sqrt3}=\dfrac1{2e^{j\pi/3}}=\dfrac12e^{-j\pi/3}$`. Le module est `$\dfrac12$`, l'argument `$-\dfrac\pi3$`.
+
+Amplitude de sortie : `$5\times\dfrac12=2{,}5$` V. La sortie est en **retard** de `$\dfrac\pi3$` (60°) sur l'entrée.
+
+**5.** On veut `$\dfrac1{\sqrt{1+(RC\omega)^2}}\leqslant0{,}1$`, donc `$\sqrt{1+(RC\omega)^2}\geqslant10$`, soit `$(RC\omega)^2\geqslant99$` et `$RC\omega\geqslant\sqrt{99}$`.
+
+`$$\omega\geqslant\frac{\sqrt{99}}{10^{-3}}\approx9950\ \text{rad/s}\qquad f=\frac\omega{2\pi}\approx1584\ \text{Hz}$$`
+
+C'est environ dix fois la fréquence de coupure : au-delà, le gain est divisé par 10 chaque fois que la fréquence est multipliée par 10.
+
+</Corrige>
+
+</Exo>

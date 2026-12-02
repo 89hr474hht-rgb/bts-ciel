@@ -1,0 +1,41 @@
+---
+/** Analogie : tension = différence de hauteur d'eau, masse = niveau zéro. <Hauteur a={8} b={3} /> */
+import FigPhys from './FigPhys.astro';
+import { hauteur } from '../../lib/analogies';
+interface Props { titre?: string; legende?: string; a?: number; b?: number }
+const { titre = 'La tension, c\'est une différence de hauteur', legende, a = 8, b = 3 } = Astro.props;
+---
+<FigPhys titre={titre} legende={legende} data-hauteur={JSON.stringify({ a, b })}>
+  <div class="ht-zone" data-zone set:html={hauteur(a, b)} />
+  <dl class="ph-lu" data-lu />
+  <div class="gr-cmd">
+    {[['a', 'Point A', a], ['b', 'Point B', b]].map(([k, n, v]) => <label class="gr-sl"><span>{n}</span><input type="range" min="-4" max="10" step="0.5" value={v} data-k={k} aria-label={`Hauteur du ${n}`} /><output class="mono" data-v={k}></output></label>)}
+  </div>
+</FigPhys>
+
+<style is:global>
+  .ht-zone, .rs-zone, .bl-zone { max-width: 500px; margin-inline: auto; padding: 8px 12px 0; }
+  .eau { fill: var(--blue-a5); } .eau-l { stroke: var(--blue-9); stroke-width: 2.4; fill: none; }
+  .cuve { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+</style>
+
+<script>
+  import { hauteur } from '../../lib/analogies';
+  import { nombre } from '../../lib/phys';
+  function initHauteur(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const D = JSON.parse(root.dataset.hauteur!);
+    const I = [...root.querySelectorAll<HTMLInputElement>('[data-k]')];
+    function rendre() {
+      const [a, b] = I.map((i) => Number(i.value));
+      root.querySelector('[data-zone]')!.innerHTML = hauteur(a, b);
+      I.forEach((i) => (root.querySelector(`[data-v="${i.dataset.k}"]`)!.textContent = `${nombre(Number(i.value), 1)} V`));
+      root.querySelector('[data-lu]')!.innerHTML = [['Potentiel de A (A − masse)', `${nombre(a)} V`, 'a'], ['Potentiel de B (B − masse)', `${nombre(b)} V`, 'a'], ['Tension UAB = A − B', `${nombre(a)} − ${b < 0 ? `(${nombre(b)})` : nombre(b)} = ${nombre(a - b)} V`, 'b']].map(([t, d, c]) => `<div class="${c}"><dt>${t}</dt><dd>${d}</dd></div>`).join('');
+    }
+    I.forEach((i) => i.addEventListener('input', rendre));
+    root.querySelector('[data-reset]')!.addEventListener('click', () => { I.forEach((i) => (i.value = String(D[i.dataset.k!]))); rendre(); });
+    rendre();
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-hauteur]').forEach(initHauteur));
+</script>

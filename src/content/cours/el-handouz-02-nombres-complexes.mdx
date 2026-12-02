@@ -1,0 +1,651 @@
+---
+titre: Nombres complexes
+matiere: Mathématiques
+prof: el-handouz
+chapitre: 2
+date: 2026-12-03
+duree: 60 min
+resume: "Forme algébrique, plan complexe, module, argument, forme exponentielle, équations, et leur usage en électronique."
+objectifs:
+  - Calculer avec la forme algébrique (somme, produit, conjugué, quotient)
+  - Placer un nombre complexe dans le plan et utiliser son affixe
+  - Trouver le module et un argument d'un nombre complexe
+  - Passer d'une forme à l'autre (algébrique, trigonométrique, exponentielle)
+  - Résoudre des équations du premier et du second degré
+  - Calculer une impédance et comprendre un filtre RC
+tags: [complexes, module, argument, exponentielle, équations, impédance]
+fichiers:
+  - { nom: "Fiche d'exercices (original)", chemin: cours/el-handouz/02-nombres-complexes-fiche-originale.pdf, origine: prof }
+  - { nom: "Cours complet (PDF)", chemin: cours/el-handouz/02-nombres-complexes-complet.pdf, role: complet, origine: refait }
+  - { nom: "Synthèse (PDF)", chemin: cours/el-handouz/02-nombres-complexes-resume.pdf, role: resume, origine: refait }
+  - { nom: "Fiche d'exercices refaite (PDF)", chemin: cours/el-handouz/02-nombres-complexes-exercices.pdf, origine: refait }
+  - { nom: "Corrigé détaillé (PDF)", chemin: cours/el-handouz/02-nombres-complexes-corriges.pdf, origine: refait }
+---
+
+<Complet>
+
+## Pourquoi les nombres complexes
+
+L'équation `$x^2=-1$` n'a pas de solution parmi les nombres réels : un carré réel est toujours positif. Les mathématiciens ont donc ajouté un nouveau nombre, noté `$i$`, avec une seule règle :
+
+`$$i^2=-1$$`
+
+Ce nombre n'est pas sur la droite des réels. Il est « à côté » : on va voir qu'un nombre complexe est un **point d'un plan**.
+
+À quoi ça sert en BTS CIEL ? Un signal sinusoïdal a deux informations : son **amplitude** et sa **phase**. Un nombre complexe a lui aussi deux informations : sa longueur (le module) et son angle (l'argument). Un seul nombre complexe résume donc tout un signal. C'est la base des calculs sur les circuits, les filtres et les modulations.
+
+**Les puissances de `$i$`.** On calcule à la suite, en remplaçant `$i^2$` par `$-1$` :
+
+`$$i^0=1,\quad i^1=i,\quad i^2=-1,\quad i^3=i^2\times i=-i,\quad i^4=(i^2)^2=1$$`
+
+Ensuite ça recommence : les puissances se répètent de 4 en 4. Pour calculer `$i^n$`, on divise `$n$` par 4 et on regarde le **reste**.
+
+| Reste de `$n$` par 4 | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| `$i^n$` | `$1$` | `$i$` | `$-1$` | `$-i$` |
+
+**Exemple.** `$i^{87}$` : on a `$87=4\times21+3$`. Le reste est 3, donc `$i^{87}=-i$`.
+
+<Verifie maths question="Que vaut $i^{50}$ ?">
+
+`$50=4\times12+2$`. Le reste est 2, donc `$i^{50}=i^2=-1$`.
+
+</Verifie>
+
+## Forme algébrique et calculs
+
+<Retenir titre="Définition">
+
+Tout nombre complexe s'écrit **d'une seule façon** `$z=a+ib$`, avec `$a$` et `$b$` réels. C'est sa **forme algébrique**.
+
+- `$a$` est la **partie réelle** : `$\operatorname{Re}(z)=a$`.
+- `$b$` est la **partie imaginaire** : `$\operatorname{Im}(z)=b$`. C'est un nombre **réel** : il n'y a pas de `$i$` dedans.
+
+L'ensemble des nombres complexes se note `$\mathbb{C}$`.
+
+</Retenir>
+
+Deux cas particuliers :
+
+- si `$b=0$`, le nombre est **réel** (`$\mathbb{R}$` est contenu dans `$\mathbb{C}$`) ;
+- si `$a=0$`, le nombre est **imaginaire pur** (exemple : `$-3i$`).
+
+**Égalité.** Comme l'écriture est unique, deux complexes sont égaux quand leurs parties réelles sont égales **et** leurs parties imaginaires aussi. Une égalité entre complexes donne donc **deux** égalités entre réels. Cette idée revient dans beaucoup d'exercices.
+
+**Somme, différence, produit.** On calcule comme avec des lettres, puis on remplace `$i^2$` par `$-1$` et on regroupe.
+
+`$$(5-2i)+(1+6i)=6+4i$$`
+
+`$$(5-2i)-(1+6i)=5-2i-1-6i=4-8i$$`
+
+`$$(5-2i)(1+6i)=5+30i-2i-12i^2=5+28i+12=17+28i$$`
+
+Les identités remarquables marchent aussi :
+
+`$$(a+ib)^2=a^2-b^2+2iab\qquad (a+ib)(a-ib)=a^2+b^2$$`
+
+<Retenir type="attention">
+
+`$-12i^2=+12$`, car `$i^2=-1$`. Et devant une parenthèse, le signe moins change **tous** les signes : `$-(1+6i)=-1-6i$`.
+
+</Retenir>
+
+**Méthode étape par étape** pour une expression longue, par exemple `$2(3-i)-3(1-4i)$` :
+
+1. On distribue chaque facteur, avec son signe : `$6-2i-3+12i$`.
+2. On remplace `$i^2$` par `$-1$` s'il y en a.
+3. On regroupe les réels : `$6-3=3$`. On regroupe les termes en `$i$` : `$-2i+12i=10i$`.
+4. On écrit le résultat dans l'ordre : `$3+10i$`.
+
+Pour une puissance, on avance par petits pas. Par exemple `$(2+i)^3$` : d'abord `$(2+i)^2=4+4i-1=3+4i$`, puis `$(3+4i)(2+i)=6+3i+8i-4=2+11i$`.
+
+<Verifie maths question="Quelle est la partie imaginaire de $(2+i)(3-4i)$ ?">
+
+`$(2+i)(3-4i)=6-8i+3i-4i^2=6-5i+4=10-5i$`. La partie imaginaire est `$-5$` (et pas `$-5i$`).
+
+</Verifie>
+
+## Le plan complexe
+
+On prend un repère orthonormé d'origine `$O$`. Au nombre `$z=a+ib$`, on associe le point `$M(a\,;b)$`.
+
+- On dit que `$z$` est l'**affixe** de `$M$`, et que `$M$` est l'**image** de `$z$`.
+- L'axe horizontal est l'axe des réels. L'axe vertical est l'axe des imaginaires purs.
+
+`$z$` est aussi l'affixe du **vecteur** `$\overrightarrow{OM}$`.
+
+<PlanComplexe mode="fixe" max={4} pts={[{ re: 3, im: 2, nom: 'A' }, { re: -2, im: 1, nom: 'B' }, { re: 1, im: 3, nom: 'C' }]} segments={[[0,1],[0,2],[1,2]]} legende="Trois points : $z_A=3+2i$, $z_B=-2+i$ et $z_C=1+3i$. Le vecteur $\overrightarrow{OC}$ est la somme de $\overrightarrow{OA}$ et $\overrightarrow{OB}$." />
+
+<Retenir titre="Affixes à connaître">
+
+- Vecteur `$\overrightarrow{AB}$` : `$z_B-z_A$` (arrivée moins départ).
+- Milieu de `$[AB]$` : `$\dfrac{z_A+z_B}{2}$`.
+- Somme de deux vecteurs : on ajoute les affixes.
+
+</Retenir>
+
+**Exemple.** Sur la figure, `$\overrightarrow{AB}$` a pour affixe `$z_B-z_A=(-2+i)-(3+2i)=-5-i$`. Le milieu de `$[AB]$` a pour affixe `$\dfrac{1+3i}{2}=\dfrac12+\dfrac32 i$`.
+
+**Quatrième point d'un parallélogramme.** `$OACB$` est un parallélogramme quand `$\overrightarrow{OA}=\overrightarrow{BC}$`, donc quand `$z_A=z_C-z_B$`. Ici, `$z_C-z_B=3+2i=z_A$` : c'est vérifié.
+
+**À quoi sert l'affixe ?** À faire de la géométrie par le calcul. Au lieu de poser deux coordonnées et deux équations, on travaille avec un seul nombre. Trois points sont alignés, par exemple, quand `$\dfrac{z_C-z_A}{z_B-z_A}$` est un réel : les vecteurs `$\overrightarrow{AB}$` et `$\overrightarrow{AC}$` sont alors colinéaires.
+
+<Verifie maths question="$A$ a pour affixe $1-2i$ et $B$ a pour affixe $5+i$. Quelle est l'affixe de $\overrightarrow{AB}$ ?">
+
+`$z_B-z_A=(5+i)-(1-2i)=4+3i$`. On fait bien « arrivée moins départ ».
+
+</Verifie>
+
+## Conjugué et quotient
+
+Le **conjugué** de `$z=a+ib$` est `$\overline z=a-ib$`. On change **seulement** le signe de la partie imaginaire. Dans le plan, c'est le symétrique par rapport à l'axe des réels. L'**opposé** `$-z=-a-ib$` est le symétrique par rapport à `$O$`.
+
+<PlanComplexe mode="conjugue" z={[2,1.5]} max={4} legende="Déplace $z$ : son conjugué est de l'autre côté de l'axe réel, son opposé de l'autre côté de $O$." />
+
+<Retenir titre="Propriétés du conjugué">
+
+`$$\overline{z+z'}=\overline z+\overline{z'}\qquad \overline{z\,z'}=\overline z\;\overline{z'}\qquad \overline{\left(\frac{z}{z'}\right)}=\frac{\overline z}{\overline{z'}}$$`
+
+`$$z\,\overline z=a^2+b^2\qquad z+\overline z=2\operatorname{Re}(z)\qquad z-\overline z=2i\operatorname{Im}(z)$$`
+
+`$z$` est réel quand `$\overline z=z$`. `$z$` est imaginaire pur (ou nul) quand `$\overline z=-z$`.
+
+</Retenir>
+
+**Démonstration pour le produit.** On pose `$z=a+ib$` et `$z'=a'+ib'$`.
+
+- `$zz'=(aa'-bb')+i(ab'+a'b)$`, donc `$\overline{zz'}=(aa'-bb')-i(ab'+a'b)$`.
+- `$\overline z\,\overline{z'}=(a-ib)(a'-ib')=aa'-bb'-i(ab'+a'b)$`.
+
+Les deux résultats sont identiques.
+
+**Quotient : la méthode.** On ne laisse jamais de `$i$` au dénominateur.
+
+1. On repère le dénominateur et son conjugué.
+2. On multiplie **en haut et en bas** par ce conjugué.
+3. En bas, on utilise `$z\overline z=a^2+b^2$` : c'est un réel.
+4. On développe en haut, puis on sépare partie réelle et partie imaginaire.
+
+**Exemple.**
+
+`$$\frac{4+i}{2-3i}=\frac{(4+i)(2+3i)}{(2-3i)(2+3i)}=\frac{8+12i+2i-3}{4+9}=\frac{5+14i}{13}=\frac5{13}+\frac{14}{13}i$$`
+
+<Retenir type="attention">
+
+On multiplie par le conjugué du **dénominateur**, pas du numérateur. Et `$(2-3i)(2+3i)=4+9$`, avec un **plus**.
+
+</Retenir>
+
+Pour diviser par `$i$`, il y a plus rapide : `$\dfrac1i=-i$`, car `$i\times(-i)=-i^2=1$`.
+
+<Verifie maths question="Écris $\dfrac{2}{1+i}$ sous forme algébrique.">
+
+`$\dfrac{2}{1+i}=\dfrac{2(1-i)}{(1+i)(1-i)}=\dfrac{2(1-i)}{2}=1-i$`.
+
+</Verifie>
+
+## Module et distance
+
+Le **module** de `$z=a+ib$` est la distance `$OM$`. Par le théorème de Pythagore :
+
+`$$|z|=\sqrt{a^2+b^2}=\sqrt{z\,\overline z}$$`
+
+**Exemple.** `$|2-5i|=\sqrt{2^2+(-5)^2}=\sqrt{29}$`. On élève `$b=-5$` au carré, jamais `$-5i$`.
+
+<Retenir titre="Propriétés du module">
+
+`$$|zz'|=|z|\,|z'|\qquad \left|\frac{z}{z'}\right|=\frac{|z|}{|z'|}\qquad |z^n|=|z|^n$$`
+
+`$$|-z|=|z|\qquad |\overline z|=|z|\qquad |z|=0\iff z=0$$`
+
+**Distance** : `$AB=|z_B-z_A|$`.
+
+</Retenir>
+
+**Démonstration pour le produit.** On utilise `$|z|^2=z\overline z$` :
+
+`$$|zz'|^2=zz'\,\overline{zz'}=z\,\overline z\times z'\,\overline{z'}=|z|^2\,|z'|^2$$`
+
+Les modules sont positifs, donc `$|zz'|=|z||z'|$`.
+
+<Retenir type="attention">
+
+Le module d'une somme n'est **pas** la somme des modules. Exemple : `$|1+i|=\sqrt2$`, mais `$|1|+|i|=2$`. On sait seulement que `$|z+z'|\leqslant|z|+|z'|$` (inégalité triangulaire).
+
+</Retenir>
+
+**Exemple de distance.** Avec `$z_A=1+i$` et `$z_B=4-3i$` : `$z_B-z_A=3-4i$`, donc `$AB=\sqrt{9+16}=5$`.
+
+**Méthode : module d'un produit ou d'une puissance.** On ne développe pas. On calcule le module de chaque facteur, puis on les combine. Par exemple :
+
+`$$\left|\frac{(1+2i)^2}{3-i}\right|=\frac{(\sqrt5)^2}{\sqrt{10}}=\frac5{\sqrt{10}}=\frac{\sqrt{10}}2$$`
+
+**Ensembles de points.** On lit `$|z-a|$` comme une distance : celle du point `$M(z)$` au point `$A(a)$`.
+
+- `$|z-a|=r$` (avec `$r>0$`) : `$AM=r$`. C'est le **cercle** de centre `$A$` et de rayon `$r$`.
+- `$|z-a|=|z-b|$` : `$AM=BM$`. C'est la **médiatrice** de `$[AB]$`.
+
+Attention aux signes : `$|z+2-i|=|z-(-2+i)|$`, donc le centre est `$-2+i$`.
+
+<PlanComplexe mode="fixe" max={4} pts={[{ re: 1, im: 1, nom: 'A', vecteur: false }, { re: 3, im: 1, nom: 'M', vecteur: false }]} cercles={[{ re: 1, im: 1, r: 2 }]} segments={[[0,1]]} legende="$|z-1-i|=2$ : le cercle de centre $A$ d'affixe $1+i$ et de rayon 2." />
+
+<Verifie maths question="Quel est l'ensemble des points $M(z)$ tels que $|z-4i|=3$ ?">
+
+Le cercle de centre le point d'affixe `$4i$`, de rayon 3.
+
+</Verifie>
+
+## Argument et forme trigonométrique
+
+Un point peut se repérer par une distance et un **angle**. L'**argument** de `$z\neq0$` est une mesure, en radians, de l'angle entre l'axe des réels et le vecteur `$\overrightarrow{OM}$`. On le note `$\arg(z)$`.
+
+Il est connu **à un tour près** : on écrit `$\arg(z)=\theta\;[2\pi]$`. On choisit souvent la valeur dans `$]-\pi\,;\pi]$`. Le nombre 0 n'a pas d'argument.
+
+Rappel : `$\pi$` radians correspondent à 180°. Donc `$\dfrac\pi6$` vaut 30°, `$\dfrac\pi4$` vaut 45°, `$\dfrac\pi3$` vaut 60° et `$\dfrac\pi2$` vaut 90°. Les angles se comptent dans le sens inverse des aiguilles d'une montre ; dans l'autre sens, ils sont négatifs. Pour revenir dans `$]-\pi\,;\pi]$`, on ajoute ou on retire `$2\pi$` autant de fois qu'il faut.
+
+En projetant `$M$` sur les axes, on lit `$a=r\cos\theta$` et `$b=r\sin\theta$`, avec `$r=|z|$`.
+
+<Retenir titre="Forme trigonométrique">
+
+`$$z=r(\cos\theta+i\sin\theta)\quad\text{avec } r=|z|>0 \text{ et } \theta=\arg(z)\;[2\pi]$$`
+
+`$$\cos\theta=\frac{a}{r}\qquad \sin\theta=\frac{b}{r}$$`
+
+</Retenir>
+
+<PlanComplexe mode="point" z={[1,1]} max={4} legende="Déplace $z$ et regarde ses trois écritures changer." />
+
+Les valeurs à connaître par cœur :
+
+| `$\theta$` | `$0$` | `$\frac{\pi}{6}$` | `$\frac{\pi}{4}$` | `$\frac{\pi}{3}$` | `$\frac{\pi}{2}$` | `$\pi$` |
+|---|---|---|---|---|---|---|
+| `$\cos\theta$` | `$1$` | `$\frac{\sqrt3}{2}$` | `$\frac{\sqrt2}{2}$` | `$\frac12$` | `$0$` | `$-1$` |
+| `$\sin\theta$` | `$0$` | `$\frac12$` | `$\frac{\sqrt2}{2}$` | `$\frac{\sqrt3}{2}$` | `$1$` | `$0$` |
+
+Pour les autres quadrants, on cherche d'abord l'angle `$\alpha$` du premier quadrant tel que `$\cos\alpha=\dfrac{|a|}{r}$` et `$\sin\alpha=\dfrac{|b|}{r}$`. Puis les signes donnent l'argument :
+
+| Signe de `$a$` | Signe de `$b$` | Où est le point | Argument |
+|---|---|---|---|
+| `$+$` | `$+$` | en haut à droite | `$\alpha$` |
+| `$-$` | `$+$` | en haut à gauche | `$\pi-\alpha$` |
+| `$-$` | `$-$` | en bas à gauche | `$-\pi+\alpha$` |
+| `$+$` | `$-$` | en bas à droite | `$-\alpha$` |
+
+Cas sans calcul : un réel positif a pour argument `$0$`, un réel négatif `$\pi$`, `$i\,b$` avec `$b>0$` a pour argument `$\dfrac{\pi}{2}$`, et avec `$b<0$`, `$-\dfrac{\pi}{2}$`.
+
+**Méthode : trouver la forme trigonométrique.**
+
+1. On calcule `$r=\sqrt{a^2+b^2}$`.
+2. On calcule `$\cos\theta=\dfrac ar$` et `$\sin\theta=\dfrac br$`.
+3. On place le point à main levée : quel quadrant ?
+4. On conclut avec les tableaux, puis on vérifie en développant.
+
+**Exemple.** `$z=-1+i\sqrt3$`. Le module : `$r=\sqrt{1+3}=2$`. Puis `$\cos\theta=-\dfrac12$` et `$\sin\theta=\dfrac{\sqrt3}{2}$`. L'angle de base est `$\alpha=\dfrac\pi3$`, le point est en haut à gauche, donc `$\theta=\pi-\dfrac\pi3=\dfrac{2\pi}3$`.
+
+`$$z=2\left(\cos\frac{2\pi}3+i\sin\frac{2\pi}3\right)$$`
+
+<Retenir type="attention" titre="Fausses formes trigonométriques">
+
+- `$-2\left(\cos\frac\pi3+i\sin\frac\pi3\right)$` : le module ne peut pas être `$-2$`. On écrit `$-1=\cos\pi+i\sin\pi$`, ce qui ajoute `$\pi$` à l'argument.
+- `$\cos\theta-i\sin\theta$` vaut `$\cos(-\theta)+i\sin(-\theta)$` : l'argument est `$-\theta$`.
+- `$\tan\theta=\dfrac ba$` ne suffit pas : deux angles opposés sur le cercle ont la même tangente.
+
+</Retenir>
+
+**Deuxième exemple.** `$z=\sqrt6-i\sqrt2$`. Le module : `$r=\sqrt{6+2}=2\sqrt2$`. Puis `$\cos\theta=\dfrac{\sqrt6}{2\sqrt2}=\dfrac{\sqrt3}2$` et `$\sin\theta=-\dfrac{\sqrt2}{2\sqrt2}=-\dfrac12$`. Le point est en bas à droite, l'angle de base est `$\dfrac\pi6$`, donc `$\theta=-\dfrac\pi6$`. On vérifie en développant : `$2\sqrt2\left(\dfrac{\sqrt3}2-\dfrac12i\right)=\sqrt6-i\sqrt2$`.
+
+**Ensembles de points.** `$\arg(z-a)=\theta\;[2\pi]$` est une **demi-droite** d'origine `$A(a)$`, sans le point `$A$`.
+
+<Verifie maths question="Donne un argument de $-3-3i$ dans $]-\pi\,;\pi]$.">
+
+`$r=3\sqrt2$`, `$\cos\theta=\sin\theta=-\dfrac{\sqrt2}2$`. Angle de base `$\dfrac\pi4$`, en bas à gauche : `$\theta=-\pi+\dfrac\pi4=-\dfrac{3\pi}4$`.
+
+</Verifie>
+
+## Forme exponentielle
+
+On pose, pour tout réel `$\theta$` :
+
+`$$e^{i\theta}=\cos\theta+i\sin\theta$$`
+
+C'est le nombre complexe de module 1 et d'argument `$\theta$`. Tout complexe non nul s'écrit alors
+
+`$$z=r\,e^{i\theta}\quad\text{avec } r=|z|>0 \text{ et } \theta=\arg(z)\;[2\pi]$$`
+
+C'est la **forme exponentielle**. Quelques valeurs utiles : `$e^{i0}=1$`, `$e^{i\pi/2}=i$`, `$e^{i\pi}=-1$`, `$e^{-i\pi/2}=-i$`.
+
+**Pourquoi une exponentielle ?** Parce que les produits suivent la même règle. On développe :
+
+`$$\begin{aligned}&(\cos a+i\sin a)(\cos b+i\sin b)\\&=(\cos a\cos b-\sin a\sin b)+i(\sin a\cos b+\cos a\sin b)\end{aligned}$$`
+
+On reconnaît les formules d'addition : le résultat est `$\cos(a+b)+i\sin(a+b)$`. Donc `$e^{ia}e^{ib}=e^{i(a+b)}$`.
+
+<Retenir titre="Règles de calcul">
+
+`$$re^{i\theta}\times r'e^{i\theta'}=rr'\,e^{i(\theta+\theta')}\qquad \frac{re^{i\theta}}{r'e^{i\theta'}}=\frac{r}{r'}\,e^{i(\theta-\theta')}$$`
+
+`$$(re^{i\theta})^n=r^n e^{in\theta}\qquad \overline{re^{i\theta}}=re^{-i\theta}$$`
+
+Pour un **produit**, les modules se multiplient et les arguments **s'ajoutent**. Pour un **quotient**, les modules se divisent et les arguments **se soustraient**.
+
+</Retenir>
+
+On en déduit : `$\arg(zz')=\arg z+\arg z'$`, `$\arg\!\left(\dfrac1z\right)=-\arg z$`, `$\arg(z^n)=n\arg z$`, `$\arg(-z)=\arg z+\pi$`, `$\arg(\overline z)=-\arg z$`, toujours à `$2\pi$` près.
+
+<PlanComplexe mode="produit" z={[2,1]} z2={[1,1]} max={4} legende="Déplace $z_1$ et $z_2$ : les modules se multiplient, les angles s'ajoutent." />
+
+Multiplier par `$e^{i\theta}$` ne change pas le module et ajoute `$\theta$` à l'argument : le point **tourne** de `$\theta$` autour de `$O$`. Multiplier par `$i$`, c'est faire un quart de tour. (Le paragraphe « transformations » n'est pas exigible au CCF : pour nous, c'est un calcul comme un autre.)
+
+<PlanComplexe mode="rotation" z={[2,1]} max={4} />
+
+**Formule de Moivre.** C'est la règle des puissances avec `$r=1$` :
+
+`$$(\cos\theta+i\sin\theta)^n=\cos(n\theta)+i\sin(n\theta)$$`
+
+**Exemple de grande puissance.** On veut `$(1+i)^{10}$`. La forme algébrique serait très longue. Mais `$1+i=\sqrt2\,e^{i\pi/4}$`, donc
+
+`$$(1+i)^{10}=(\sqrt2)^{10}e^{10i\pi/4}=32\,e^{5i\pi/2}=32\,e^{i\pi/2}=32i$$`
+
+On a retiré un tour : `$\dfrac{5\pi}2-2\pi=\dfrac\pi2$`.
+
+**Reconnaître un triangle.** On calcule le quotient `$q=\dfrac{z_C-z_A}{z_B-z_A}$`. Son module est le rapport des longueurs `$\dfrac{AC}{AB}$`. Son argument est l'angle `$(\overrightarrow{AB},\overrightarrow{AC})$`.
+
+| Valeur de `$q$` | Triangle `$ABC$` |
+|---|---|
+| `$q=i$` ou `$q=-i$` | rectangle isocèle en `$A$` |
+| `$q$` imaginaire pur | rectangle en `$A$` |
+| `$\lvert q\rvert=1$` | isocèle en `$A$` |
+| `$q=e^{i\pi/3}$` ou `$q=e^{-i\pi/3}$` | équilatéral |
+
+**Exemple.** `$z_A=1+i$`, `$z_B=4+2i$` et `$z_C=4i$`. On a `$z_C-z_A=-1+3i$` et `$z_B-z_A=3+i$`. Comme `$i(3+i)=-1+3i$`, le quotient vaut `$i$` : le triangle est rectangle isocèle en `$A$`.
+
+**Suites géométriques complexes.** Si `$z_{n+1}=q\,z_n$`, alors `$z_n=z_0\,q^n$`, comme dans les réels. Le module `$|z_n|=|z_0|\,|q|^n$` est lui aussi une suite géométrique, et l'argument augmente de `$\arg(q)$` à chaque étape : les points dessinent une **spirale**. Par exemple, avec `$z_0=4$` et `$q=\dfrac i2$`, on obtient `$z_1=2i$`, `$z_2=-1$`, `$z_3=-\dfrac i2$`, `$z_4=\dfrac14$`. Comme `$|q|=\dfrac12<1$`, les points se rapprochent de `$O$`.
+
+**Formules d'Euler.** On ajoute ou on soustrait `$e^{i\theta}$` et `$e^{-i\theta}$` :
+
+`$$\cos\theta=\frac{e^{i\theta}+e^{-i\theta}}2\qquad \sin\theta=\frac{e^{i\theta}-e^{-i\theta}}{2i}$$`
+
+**Exemple : linéariser `$\cos^2\theta$`** (utile pour calculer une puissance moyenne).
+
+`$$\cos^2\theta=\left(\frac{e^{i\theta}+e^{-i\theta}}2\right)^2=\frac{e^{2i\theta}+2+e^{-2i\theta}}4=\frac{2\cos2\theta+2}4=\frac{1+\cos2\theta}2$$`
+
+**Valeurs exactes : la méthode des deux formes.** On veut `$\cos\dfrac\pi{12}$` et `$\sin\dfrac\pi{12}$`. On remarque que `$\dfrac\pi3-\dfrac\pi4=\dfrac\pi{12}$`. On pose `$z_1=1+i\sqrt3=2e^{i\pi/3}$` et `$z_2=1+i=\sqrt2e^{i\pi/4}$`.
+
+1. **Forme exponentielle** : `$\dfrac{z_1}{z_2}=\dfrac2{\sqrt2}e^{i(\pi/3-\pi/4)}=\sqrt2\,e^{i\pi/12}$`.
+2. **Forme algébrique** : `$\dfrac{z_1}{z_2}=\dfrac{(1+i\sqrt3)(1-i)}2=\dfrac{1+\sqrt3}2+i\,\dfrac{\sqrt3-1}2$`.
+3. **On compare** les parties réelles, puis les parties imaginaires : `$\sqrt2\cos\dfrac\pi{12}=\dfrac{1+\sqrt3}2$` et `$\sqrt2\sin\dfrac\pi{12}=\dfrac{\sqrt3-1}2$`.
+
+`$$\cos\frac\pi{12}=\frac{\sqrt6+\sqrt2}4\approx0{,}966\qquad \sin\frac\pi{12}=\frac{\sqrt6-\sqrt2}4\approx0{,}259$$`
+
+<Verifie maths question="Écris $2e^{i\pi/6}\times 3e^{i\pi/3}$ sous forme algébrique.">
+
+Modules : `$2\times3=6$`. Arguments : `$\dfrac\pi6+\dfrac\pi3=\dfrac\pi2$`. Donc `$6e^{i\pi/2}=6i$`.
+
+</Verifie>
+
+<Verifie maths question="Quelle est la forme exponentielle de $-5e^{i\pi/4}$ ?">
+
+`$-5$` n'est pas un module. On écrit `$-5=5e^{i\pi}$`, donc `$-5e^{i\pi/4}=5e^{i5\pi/4}=5e^{-3i\pi/4}$`.
+
+</Verifie>
+
+## Résoudre des équations
+
+**Premier degré.** On isole `$z$` comme d'habitude, puis on met sous forme algébrique.
+
+`$$(1-2i)z=3+4i\iff z=\frac{3+4i}{1-2i}=\frac{(3+4i)(1+2i)}5=\frac{-5+10i}5=-1+2i$$`
+
+**Avec `$z$` et `$\overline z$`.** On ne peut pas isoler `$z$`. La méthode :
+
+1. On pose `$z=x+iy$` avec `$x$` et `$y$` réels, donc `$\overline z=x-iy$`.
+2. On développe et on regroupe : partie réelle d'un côté, partie imaginaire de l'autre.
+3. On écrit deux équations réelles, on les résout.
+4. On conclut avec `$z$`, et on vérifie.
+
+**Exemple.** `$2z-\overline z=3+6i$`. On obtient `$2x+2iy-x+iy=x+3iy=3+6i$`. Donc `$x=3$` et `$3y=6$`, soit `$y=2$`. La solution est `$z=3+2i$`.
+
+**Second degré à coefficients réels.** On résout `$az^2+bz+c=0$` avec `$a,b,c$` réels et `$a\neq0$`. On calcule `$\Delta=b^2-4ac$`.
+
+| `$\Delta$` | Solutions | Factorisation |
+|---|---|---|
+| `$\Delta>0$` | `$z_{1,2}=\frac{-b\pm\sqrt\Delta}{2a}$` (réelles) | `$a(z-z_1)(z-z_2)$` |
+| `$\Delta=0$` | `$z_0=-\frac{b}{2a}$` (double) | `$a(z-z_0)^2$` |
+| `$\Delta<0$` | `$z_{1,2}=\frac{-b\pm i\sqrt{-\Delta}}{2a}$` (conjuguées) | `$a(z-z_1)(z-z_2)$` |
+
+**Pourquoi ça marche si `$\Delta<0$` ?** La forme canonique donne `$\left(z+\dfrac b{2a}\right)^2=\dfrac{\Delta}{4a^2}$`. Comme `$\Delta=i^2(-\Delta)$`, le membre de droite est le carré de `$\dfrac{i\sqrt{-\Delta}}{2a}$`. Il reste à prendre les deux racines, l'une avec `$+$`, l'autre avec `$-$`.
+
+**Exemple.** `$z^2-2z+5=0$` : `$\Delta=4-20=-16$`, donc `$\sqrt{-\Delta}=4$`. Les solutions sont `$\dfrac{2\pm4i}2=1\pm2i$`.
+
+Vérification rapide : la somme des solutions vaut `$-\dfrac ba=2$` et leur produit vaut `$\dfrac ca=5$`. On a bien `$(1+2i)(1-2i)=1+4=5$`.
+
+**Se ramener au second degré.** Deux cas reviennent souvent.
+
+- **Seulement des puissances paires** : on pose `$Z=z^2$`. Pour `$z^4-16=0$`, on obtient `$Z^2=16$`, donc `$Z=4$` ou `$Z=-4$`. Ensuite `$z^2=4$` donne `$z=\pm2$`, et `$z^2=-4$` donne `$z=\pm2i$`. Il y a quatre solutions.
+- **Degré 3 avec une solution connue** : si `$P(1)=0$`, on peut mettre `$(z-1)$` en facteur. Pour `$P(z)=z^3-z^2+z-1$`, on vérifie que `$P(1)=0$`, puis `$P(z)=(z-1)(z^2+1)$`. Les solutions sont `$1$`, `$i$` et `$-i$`.
+
+**Calculer avec une application.** Un énoncé peut associer à `$z$` un nombre `$z'$`, par exemple `$z'=iz+\overline z$`. Pour un point donné, on remplace : avec `$z=3+i$`, `$z'=i(3+i)+3-i=3i-1+3-i=2+2i$`. Dans le cas général, on pose `$z=x+iy$` et on sépare :
+
+`$$z'=i(x+iy)+x-iy=(x-y)+i(x-y)$$`
+
+Les deux parties sont égales : tous les points obtenus sont sur la droite d'équation `$y=x$`.
+
+<PlanComplexe mode="equation" abc={[1,-2,5]} max={4} legende="Change $a$, $b$ et $c$ : quand $\Delta$ devient négatif, les deux racines quittent l'axe réel et restent symétriques." />
+
+<Retenir type="attention">
+
+On n'écrit jamais `$\sqrt{-16}$` : le symbole `$\sqrt{\;}$` est réservé aux réels positifs. On écrit `$i\sqrt{16}=4i$`.
+
+</Retenir>
+
+<Verifie maths question="Résous $z^2+25=0$.">
+
+`$z^2=-25=(5i)^2$`, donc `$z=5i$` ou `$z=-5i$`. (Avec `$\Delta=-100$`, on retrouve `$\dfrac{\pm10i}2=\pm5i$`.)
+
+</Verifie>
+
+## Quelle forme choisir
+
+Le bon réflexe fait gagner beaucoup de temps.
+
+| On veut… | Forme à utiliser | Pourquoi |
+|---|---|---|
+| Ajouter, soustraire | algébrique | on regroupe réels et imaginaires |
+| Multiplier ou diviser deux nombres simples | algébrique | développer ou utiliser le conjugué |
+| Multiplier, diviser des nombres à angles connus | exponentielle | modules et arguments séparés |
+| Puissance (surtout grande) | exponentielle | `$(re^{i\theta})^n=r^ne^{in\theta}$` |
+| Milieu, vecteur, coordonnées | algébrique | on lit `$a$` et `$b$` |
+| Distance, angle, déphasage | module et argument | `$\lvert z_B-z_A\rvert$` et `$\arg$` |
+| Valeur exacte d'un cosinus | les deux | on compare les deux écritures |
+
+**Contrôler un résultat.** Quelques secondes suffisent :
+
+- un quotient : on multiplie le résultat par le dénominateur, on doit retrouver le numérateur ;
+- une forme exponentielle : on remplace par le cosinus et le sinus, on doit retrouver `$a+ib$` ;
+- une équation : on remplace `$z$` par la solution trouvée ;
+- un argument : on regarde si le point est dans le bon quadrant ;
+- à la calculatrice : on compare les valeurs décimales des deux écritures.
+
+**Passer d'une forme à l'autre.**
+
+- Algébrique vers exponentielle : on calcule le module, puis l'argument (cosinus et sinus).
+- Exponentielle vers algébrique : on remplace `$e^{i\theta}$` par `$\cos\theta+i\sin\theta$`, puis on développe.
+
+**Exemple.** `$6e^{-i\pi/6}=6\left(\dfrac{\sqrt3}2-\dfrac12i\right)=3\sqrt3-3i$`.
+
+<Verifie maths question="Pour calculer $(1-i\sqrt3)^{9}$, quelle forme prends-tu, et que trouves-tu ?">
+
+La forme exponentielle : `$1-i\sqrt3=2e^{-i\pi/3}$`. Donc `$(1-i\sqrt3)^9=2^9e^{-9i\pi/3}=512\,e^{-3i\pi}=-512$`.
+
+</Verifie>
+
+## Les complexes en électronique
+
+En électronique, la lettre `$i$` désigne déjà le courant. On note donc `$j$` le nombre tel que `$j^2=-1$`.
+
+**L'idée.** En régime sinusoïdal, une tension `$u(t)=U\cos(\omega t+\varphi)$` est remplacée par le nombre complexe `$\underline U=U\,e^{j\varphi}$`. Le module est l'amplitude, l'argument est la phase. Dériver revient à multiplier par `$j\omega$`, car la dérivée de `$e^{j\omega t}$` est `$j\omega\,e^{j\omega t}$`. Les équations différentielles deviennent de simples calculs.
+
+<Retenir titre="Impédances">
+
+La loi d'Ohm devient `$\underline U=\underline Z\;\underline I$`, avec `$\omega=2\pi f$` :
+
+`$$\underline Z_R=R\qquad \underline Z_L=jL\omega\qquad \underline Z_C=\frac1{jC\omega}=-\frac j{C\omega}$$`
+
+- En série : `$\underline Z=\underline Z_1+\underline Z_2$`.
+- En parallèle : `$\underline Z=\dfrac{\underline Z_1\,\underline Z_2}{\underline Z_1+\underline Z_2}$`.
+
+</Retenir>
+
+- `$|\underline Z|$` est le **rapport des amplitudes** `$\dfrac UI$`, en ohms.
+- `$\arg(\underline Z)$` est le **déphasage** de la tension par rapport au courant.
+
+Pour une bobine, l'argument est `$\dfrac\pi2$` : la tension est en avance d'un quart de période. Pour un condensateur, il vaut `$-\dfrac\pi2$` : elle est en retard.
+
+**Exemple.** Une résistance `$R=30\ \Omega$` en série avec une bobine telle que `$L\omega=40\ \Omega$` : `$\underline Z=30+40j$`. Donc `$|\underline Z|=\sqrt{900+1600}=50\ \Omega$` et le déphasage vaut `$\arctan\dfrac{40}{30}\approx0{,}93$` rad, soit environ 53°. (La partie réelle est positive : ici l'arc tangente suffit.)
+
+**Le filtre RC passe-bas.** La tension d'entrée est appliquée à `$R$` et `$C$` en série, la sortie est prise sur `$C$`. C'est un diviseur de tension :
+
+`$$\underline H=\frac{\underline Z_C}{R+\underline Z_C}=\frac{\frac1{jC\omega}}{R+\frac1{jC\omega}}=\frac1{1+jRC\omega}$$`
+
+(on a multiplié en haut et en bas par `$jC\omega$`). Les règles sur le module et l'argument d'un quotient donnent :
+
+`$$|\underline H|=\frac1{\sqrt{1+(RC\omega)^2}}\qquad \arg(\underline H)=-\arctan(RC\omega)$$`
+
+<Graphe x={[0,6]} y={[0,1.2]} f={[{ e: '1/sqrt(1+x^2)', nom: 'G' }]} x0={1} titre="Gain du filtre RC en fonction de $x=RC\omega$" legende="Les basses fréquences passent (gain proche de 1), les hautes fréquences sont affaiblies. Pour $x=1$, le gain vaut $\frac{1}{\sqrt2}\approx0{,}71$." />
+
+- Basses fréquences : `$|\underline H|\approx1$`, le signal passe.
+- Hautes fréquences : `$|\underline H|\approx0$`, le signal est coupé.
+- À la **pulsation de coupure** `$\omega_c=\dfrac1{RC}$` : `$\underline H=\dfrac1{1+j}$`, de module `$\dfrac1{\sqrt2}$` et d'argument `$-\dfrac\pi4$`. La sortie est en retard d'un huitième de période.
+
+**Exemple chiffré.** `$R=10\ \text{k}\Omega$` et `$C=10\ \text{nF}$`. On calcule `$RC=10^4\times10^{-8}=10^{-4}$` s. Donc `$\omega_c=10^4$` rad/s et `$f_c=\dfrac{\omega_c}{2\pi}\approx1592$` Hz. Un son grave de 100 Hz passe presque sans changement ; un sifflement de 15 kHz est fortement affaibli.
+
+**Lire un gain en décibels.** On utilise souvent `$G=20\log_{10}|\underline H|$`. À la coupure, `$|\underline H|=\dfrac1{\sqrt2}$` donne environ `$-3$` dB. Une division de l'amplitude par 10 correspond à `$-20$` dB.
+
+<Verifie maths question="Un condensateur est tel que $\frac{1}{C\omega}=20\ \Omega$, en série avec $R=20\ \Omega$. Module et argument de $\underline Z$ ?">
+
+`$\underline Z=20-20j$`. Module : `$20\sqrt2\approx28{,}3\ \Omega$`. Argument : `$-\dfrac\pi4$`. La tension est en retard d'un huitième de période sur le courant.
+
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+## Les formules
+
+**Forme algébrique** : `$z=a+ib$` avec `$i^2=-1$`, `$\operatorname{Re}(z)=a$`, `$\operatorname{Im}(z)=b$` (réel, sans `$i$`). Deux complexes sont égaux quand ils ont même partie réelle **et** même partie imaginaire.
+
+**Puissances de `$i$`** : de 4 en 4. Reste de `$n$` par 4 égal à 0, 1, 2, 3 : `$i^n$` vaut `$1,\ i,\ -1,\ -i$`.
+
+**Conjugué** : `$\overline z=a-ib$`, avec `$z\overline z=a^2+b^2$`, `$z+\overline z=2a$`, `$z-\overline z=2ib$`. Le conjugué d'un produit (ou d'un quotient) est le produit (ou le quotient) des conjugués.
+
+**Plan** : vecteur `$\overrightarrow{AB}$` d'affixe `$z_B-z_A$`, milieu d'affixe `$\dfrac{z_A+z_B}2$`, distance `$AB=|z_B-z_A|$`.
+
+| | Module | Argument (à `$2\pi$` près) |
+|---|---|---|
+| `$z=a+ib$` | `$\sqrt{a^2+b^2}$` | `$\cos\theta=\frac ar$` et `$\sin\theta=\frac br$` |
+| `$z\,z'$` | `$\lvert z\rvert\,\lvert z'\rvert$` | `$\arg z+\arg z'$` |
+| `$z/z'$` | `$\lvert z\rvert/\lvert z'\rvert$` | `$\arg z-\arg z'$` |
+| `$z^n$` | `$\lvert z\rvert^n$` | `$n\arg z$` |
+| `$\overline z$` | `$\lvert z\rvert$` | `$-\arg z$` |
+| `$-z$` | `$\lvert z\rvert$` | `$\arg z+\pi$` |
+
+**Trois écritures** : `$z=a+ib=r(\cos\theta+i\sin\theta)=re^{i\theta}$`, avec `$r>0$`.
+
+**Moivre** : `$(\cos\theta+i\sin\theta)^n=\cos n\theta+i\sin n\theta$`.
+
+**Euler** : `$\cos\theta=\dfrac{e^{i\theta}+e^{-i\theta}}2$` et `$\sin\theta=\dfrac{e^{i\theta}-e^{-i\theta}}{2i}$`.
+
+**Vocabulaire** : `$z$` est **réel** si `$b=0$`, **imaginaire pur** si `$a=0$`. `$M(a\,;b)$` est l'**image** de `$z$`, et `$z$` est l'**affixe** de `$M$`. Le module est la distance `$OM$`. L'argument est l'angle entre l'axe des réels et `$\overrightarrow{OM}$`, connu à un tour près. Le nombre 0 a pour module 0 et n'a pas d'argument.
+
+**Dans le plan** : le conjugué est le symétrique par rapport à l'axe réel, l'opposé est le symétrique par rapport à `$O$`. Multiplier par `$e^{i\theta}$` garde le module et ajoute `$\theta$` à l'argument.
+
+## Les valeurs à connaître
+
+| `$\theta$` | `$0$` | `$\frac{\pi}{6}$` | `$\frac{\pi}{4}$` | `$\frac{\pi}{3}$` | `$\frac{\pi}{2}$` | `$\pi$` |
+|---|---|---|---|---|---|---|
+| `$\cos\theta$` | `$1$` | `$\frac{\sqrt3}{2}$` | `$\frac{\sqrt2}{2}$` | `$\frac12$` | `$0$` | `$-1$` |
+| `$\sin\theta$` | `$0$` | `$\frac12$` | `$\frac{\sqrt2}{2}$` | `$\frac{\sqrt3}{2}$` | `$1$` | `$0$` |
+
+Angle de base `$\alpha$` (avec `$\lvert a\rvert$` et `$\lvert b\rvert$`), puis le quadrant :
+
+| Signes de `$(a\,;b)$` | `$(+\,;+)$` | `$(-\,;+)$` | `$(-\,;-)$` | `$(+\,;-)$` |
+|---|---|---|---|---|
+| Argument | `$\alpha$` | `$\pi-\alpha$` | `$-\pi+\alpha$` | `$-\alpha$` |
+
+Sans calcul : `$1=e^{i0}$`, `$i=e^{i\pi/2}$`, `$-1=e^{i\pi}$`, `$-i=e^{-i\pi/2}$`.
+
+## Les méthodes
+
+**Écrire un quotient sous forme algébrique**
+
+1. Multiplier en haut et en bas par le conjugué du dénominateur.
+2. Le dénominateur devient `$a^2+b^2$`.
+3. Développer en haut, séparer les deux parties.
+
+**Trouver la forme exponentielle**
+
+1. Module `$r=\sqrt{a^2+b^2}$`.
+2. `$\cos\theta=\dfrac ar$`, `$\sin\theta=\dfrac br$`.
+3. Quadrant, puis angle.
+4. Écrire `$re^{i\theta}$` et vérifier en développant.
+
+**Calculer une grande puissance**
+
+1. Forme exponentielle.
+2. `$(re^{i\theta})^n=r^ne^{in\theta}$`.
+3. Retirer des tours entiers (multiples de `$2\pi$`).
+4. Revenir à la forme algébrique.
+
+**Valeur exacte de `$\cos\frac\pi{12}$`, `$\cos\frac{5\pi}{12}$`…**
+
+1. Écrire un quotient (ou un produit) sous forme exponentielle.
+2. L'écrire aussi sous forme algébrique.
+3. Comparer parties réelles et parties imaginaires.
+
+**Équation avec `$z$` et `$\overline z$`** : poser `$z=x+iy$`, séparer les parties réelle et imaginaire, résoudre le système.
+
+**Second degré** (coefficients réels), `$\Delta=b^2-4ac$` :
+
+| `$\Delta>0$` | `$\Delta=0$` | `$\Delta<0$` |
+|---|---|---|
+| `$\frac{-b\pm\sqrt\Delta}{2a}$` | `$-\frac b{2a}$` | `$\frac{-b\pm i\sqrt{-\Delta}}{2a}$` (conjuguées) |
+
+Factorisation : `$a(z-z_1)(z-z_2)$`. Contrôle : somme `$-\dfrac ba$`, produit `$\dfrac ca$`.
+
+**Degré 3** : si une solution `$z_0$` est connue, mettre `$(z-z_0)$` en facteur, puis résoudre le second degré. **Puissances paires** : poser `$Z=z^2$`.
+
+**Application** `$z'=f(z)$` : remplacer pour un point donné ; poser `$z=x+iy$` pour trouver `$\operatorname{Re}(z')$` et `$\operatorname{Im}(z')$`.
+
+**Suite** `$z_{n+1}=q\,z_n$` : `$z_n=z_0q^n$`, `$|z_n|=|z_0|\,|q|^n$`, et l'argument augmente de `$\arg(q)$` à chaque étape.
+
+**Ensembles de points**
+
+| Condition | Ensemble |
+|---|---|
+| `$\lvert z-a\rvert=r$` | cercle de centre `$A$`, rayon `$r$` |
+| `$\lvert z-a\rvert=\lvert z-b\rvert$` | médiatrice de `$[AB]$` |
+| `$\arg(z-a)=\theta\;[2\pi]$` | demi-droite d'origine `$A$`, sans `$A$` |
+
+**Triangle** : si `$\dfrac{z_C-z_A}{z_B-z_A}=i$`, le triangle `$ABC$` est rectangle isocèle en `$A$`. Si ce quotient vaut `$e^{i\pi/3}$`, il est équilatéral.
+
+**Choisir la forme** : algébrique pour ajouter, pour un milieu ou un vecteur ; exponentielle pour un produit, un quotient ou une puissance ; les deux pour une valeur exacte de cosinus ou de sinus.
+
+## Électronique
+
+On note `$j^2=-1$`. `$\underline Z_R=R$`, `$\underline Z_L=jL\omega$`, `$\underline Z_C=\dfrac1{jC\omega}$`. En série, on ajoute. `$|\underline Z|$` est le rapport des amplitudes, `$\arg\underline Z$` le déphasage tension/courant.
+
+Filtre RC passe-bas : `$\underline H=\dfrac1{1+jRC\omega}$`, gain `$\dfrac1{\sqrt{1+(RC\omega)^2}}$`, phase `$-\arctan(RC\omega)$`. Coupure : `$\omega_c=\dfrac1{RC}$`, gain `$\dfrac1{\sqrt2}$`, phase `$-\dfrac\pi4$`.
+
+## Les erreurs fréquentes
+
+- Écrire `$\operatorname{Im}(z)=3i$` : c'est `$3$`.
+- Oublier `$i^2=-1$` dans un développement.
+- Écrire `$|a+ib|=\sqrt{a^2+(ib)^2}$` : le `$i$` ne compte pas.
+- Écrire `$|z+z'|=|z|+|z'|$` : faux en général.
+- Garder un module négatif : `$-2e^{i\theta}=2e^{i(\theta+\pi)}$`.
+- Choisir l'argument avec la tangente seule, sans regarder le quadrant.
+- Oublier le `$i$` dans l'exposant : `$e^{\pi/3}$` est un réel, pas un angle.
+- Écrire `$\sqrt{-9}$` au lieu de `$3i$`.
+- Multiplier les arguments dans un produit : ils **s'ajoutent**.
+
+</Resume>

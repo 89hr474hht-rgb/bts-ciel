@@ -1,0 +1,645 @@
+---
+titre: "Exercices : if, else, switch"
+intro: "Cherche sur papier avec un tableau de déroulement, puis ouvre la correction. Chaque exercice travaille un type de question de contrôle."
+---
+
+<Serie titre="Vrai ou faux" texte="Évaluer une condition sans se tromper." />
+
+<Exo n="1" titre="Évaluer des conditions" niveau={1} duree="8 min">
+
+On a `int a = 6, b = 10; char c = 'o';`. Pour chaque condition, dis si elle est vraie ou fausse.
+
+**1)** `a < b` · **2)** `a + 4 == b` · **3)** `a % 2 == 1` · **4)** `a <= 6` · **5)** `a > 5 && b < 10` · **6)** `a > 5 || b < 10` · **7)** `!(a == b)` · **8)** `c == 'o' && b / a == 1`
+
+<Corrige>
+
+| Condition | Détail | Résultat |
+|---|---|---|
+| `a < b` | 6 < 10 | **vrai** |
+| `a + 4 == b` | 10 == 10 | **vrai** |
+| `a % 2 == 1` | reste de 6 par 2 : 0 | **faux** |
+| `a <= 6` | 6 est égal à 6 | **vrai** |
+| `a > 5 && b < 10` | vrai ET faux | **faux** |
+| `a > 5 \|\| b < 10` | vrai OU faux | **vrai** |
+| `!(a == b)` | NON (faux) | **vrai** |
+| `c == 'o' && b / a == 1` | vrai ET (10 / 6 vaut 1) | **vrai** |
+
+Le calcul passe **avant** la comparaison, et la comparaison **avant** `&&` et `||`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Traduire du français" niveau={1} duree="10 min">
+
+Écris la condition C++ correspondante.
+
+**a)** `temp` est comprise entre 18 et 27, bornes incluses.
+**b)** `temp` n'est **pas** comprise entre 18 et 27.
+**c)** `port` est pair et plus grand que 1024.
+**d)** `touche` est une voyelle minuscule (a, e, i, o, u, y).
+**e)** `annee` est divisible par 4, mais pas par 100.
+**f)** `touche` est un chiffre.
+
+<Corrige>
+
+```cpp
+temp >= 18 && temp <= 27                                   // a
+temp < 18 || temp > 27                                     // b
+port % 2 == 0 && port > 1024                               // c
+touche == 'a' || touche == 'e' || touche == 'i'
+    || touche == 'o' || touche == 'u' || touche == 'y'     // d
+annee % 4 == 0 && annee % 100 != 0                         // e
+touche >= '0' && touche <= '9'                             // f
+```
+
+- **b)** est le contraire de **a)** : `&&` devient `||`, `>=` devient `<`, `<=` devient `>`.
+- **d)** il faut répéter `touche ==` à chaque fois.
+- **f)** les chiffres ont des codes qui se suivent (48 à 57), donc un intervalle suffit. Avec des **apostrophes** : `'0'` n'est pas `0`.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Lire et prédire" texte="Écris exactement ce qui s'affiche." />
+
+<Exo n="3" titre="Une chaîne de tests" niveau={1} duree="8 min">
+
+Qu'affiche ce code pour `n` valant 4, 10, 15 et 30 ?
+
+```cpp
+if (n > 5)
+{
+    cout << "A";
+}
+else if (n > 12)
+{
+    cout << "B";
+}
+else
+{
+    cout << "C";
+}
+if (n > 12)
+{
+    cout << "D";
+}
+```
+
+<Corrige>
+
+| n | premier if | else if | else | dernier if | Écran |
+|---|---|---|---|---|---|
+| 4 | faux | faux | exécuté | faux | `C` |
+| 10 | vrai | sauté | sauté | faux | `A` |
+| 15 | vrai | sauté | sauté | vrai | `AD` |
+| 30 | vrai | sauté | sauté | vrai | `AD` |
+
+`B` ne s'affiche **jamais** : si `n > 12`, alors `n > 5` était déjà vrai, et le `else if` n'est pas regardé. Les tests sont dans le mauvais ordre. Le dernier `if`, lui, est indépendant : il est toujours testé.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Un switch sans tous ses break" niveau={2} duree="10 min">
+
+Qu'affiche ce code ? Puis donne l'affichage si `code` vaut 1, 4 et 7.
+
+```cpp
+int code = 2;
+switch (code)
+{
+    case 1:
+        cout << "un ";
+    case 2:
+        cout << "deux ";
+    case 3:
+        cout << "trois ";
+        break;
+    case 4:
+        cout << "quatre ";
+        break;
+    default:
+        cout << "autre ";
+    case 5:
+        cout << "cinq ";
+}
+cout << "fin";
+```
+
+<Corrige>
+
+```text
+deux trois fin
+```
+
+On **saute** à `case 2`, puis on descend jusqu'au premier `break`, après « trois ».
+
+- `code = 1` : `un deux trois fin`
+- `code = 4` : `quatre fin`
+- `code = 7` : aucun case ne convient, on va à `default`. Il n'y a pas de `break` : on continue dans `case 5`. Affichage : `autre cinq fin`.
+
+Retiens : `case` n'est qu'une **étiquette d'arrivée**. Une fois entré, on ne regarde plus les valeurs.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Dérouler des if imbriqués" niveau={2} duree="10 min">
+
+Qu'affiche ce programme ?
+
+```cpp
+int x = 8, y = 3;
+if (x > y)
+{
+    x = x - y;
+    if (x > 5)
+    {
+        cout << "un ";
+    }
+    else
+    {
+        cout << "deux ";
+        y = y + 5;
+    }
+    if (y > x)
+    {
+        cout << "trois ";
+    }
+}
+else
+{
+    cout << "quatre ";
+}
+cout << x << " " << y;
+```
+
+<Corrige>
+
+| Instruction | x | y | Écran |
+|---|---|---|---|
+| `x > y` : 8 > 3, vrai | 8 | 3 | |
+| `x = x - y` | 5 | 3 | |
+| `x > 5` : 5 > 5, **faux**, on va au else | 5 | 3 | `deux` |
+| `y = y + 5` | 5 | 8 | |
+| `y > x` : 8 > 5, vrai | 5 | 8 | `trois` |
+| affichage final | 5 | 8 | `5 8` |
+
+```text
+deux trois 5 8
+```
+
+Le test `x > 5` avec x égal à 5 : c'est la **valeur limite**, l'endroit préféré des contrôles.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Trouver les erreurs" texte="Le code compile parfois, mais ne fait pas ce qui est voulu." />
+
+<Exo n="6" titre="Cinq conditions cassées" niveau={2} duree="12 min">
+
+Pour chaque ligne : compile-t-elle ? Que fait-elle vraiment ? Corrige-la.
+
+**1)** `if (reponse = 'o') { cout << "Oui"; }` (`reponse` est un char)
+**2)** `if (0 < note < 20) { cout << "Valide"; }`
+**3)** `if (choix == 'a' || 'A') { cout << "Ajouter"; }`
+**4)** `if (nom == 'Lina') { cout << "Bonjour"; }` (`nom` est un string)
+**5)** `if (stock => 1) { cout << "Disponible"; }`
+
+<Corrige>
+
+| n° | Compile ? | Ce qui se passe | Correction |
+|---|---|---|---|
+| 1 | oui (avertissement) | range 'o' dans `reponse` ; toujours vrai | `if (reponse == 'o')` |
+| 2 | oui (avertissement) | `0 < note` vaut 0 ou 1, toujours < 20 : toujours vrai | `if (note > 0 && note < 20)` |
+| 3 | oui | `'A'` seul est non nul : toujours vrai | `if (choix == 'a' \|\| choix == 'A')` |
+| 4 | **non** | `'Lina'` n'est pas un texte | `if (nom == "Lina")` |
+| 5 | **non** | `=>` n'existe pas | `if (stock >= 1)` |
+
+Les trois premières sont les plus dangereuses, car elles **compilent**. L'option `g++ -Wall` affiche les avertissements : utilise-la toujours.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Un else mal placé" niveau={2} duree="10 min">
+
+Ce programme doit afficher le nom d'un capteur, ou « capteur inconnu ». Avec `n = 1`, il affiche `temperature` **et** `capteur inconnu`. Explique, puis corrige.
+
+```cpp
+int n = 1;
+if (n == 1) { cout << "temperature" << endl; }
+if (n == 2) { cout << "humidite" << endl; }
+if (n == 3) { cout << "pression" << endl; }
+else        { cout << "capteur inconnu" << endl; }
+```
+
+<Corrige>
+
+```text
+temperature
+capteur inconnu
+```
+
+Ce sont trois `if` **séparés**. Le `else` n'appartient qu'au dernier : il s'exécute dès que `n` n'est pas 3, donc aussi pour 1 et 2. Version correcte, avec une seule chaîne :
+
+```cpp
+if (n == 1)      { cout << "temperature" << endl; }
+else if (n == 2) { cout << "humidite" << endl; }
+else if (n == 3) { cout << "pression" << endl; }
+else             { cout << "capteur inconnu" << endl; }
+```
+
+Autre avantage : dès qu'un test est vrai, les suivants ne sont plus faits. Si l'on tient à garder des `if` séparés, il faut une condition complète à la fin : `if (n != 1 && n != 2 && n != 3)`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="8" titre="Réparer un switch" niveau={2} duree="10 min">
+
+Le compilateur refuse ce programme, et une fois réparé il se trompe encore. Trouve tout.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    char feu = ' ';
+    cin >> feu;
+    switch (feu)
+        case "r":
+            cout << "Stop";
+            break;
+        case 'o'
+            cout << "Ralentir";
+        case 'v':
+            cout << "Passer";
+            break;
+        case feu == 'x':
+            cout << "Panne";
+        else:
+            cout << "Inconnu";
+    return 0;
+}
+```
+
+<Corrige>
+
+1. Il manque les **accolades** autour des case.
+2. `case "r"` : des **apostrophes** pour un char, `case 'r':`.
+3. `case 'o'` : il manque les **deux-points**.
+4. Après « Ralentir » : `break` oublié, on afficherait aussi « Passer » (faute de logique).
+5. `case feu == 'x'` : un case prend une **valeur**, pas une condition. `case 'x':`.
+6. « Panne » sans `break`.
+7. `else:` n'existe pas dans un switch : c'est **`default:`**.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    char feu = ' ';
+    cout << "Feu (r, o, v) : ";
+    cin >> feu;
+    switch (feu)
+    {
+        case 'r':
+            cout << "Stop";
+            break;
+        case 'o':
+            cout << "Ralentir";
+            break;
+        case 'v':
+            cout << "Passer";
+            break;
+        case 'x':
+            cout << "Panne";
+            break;
+        default:
+            cout << "Inconnu";
+    }
+    return 0;
+}
+```
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Écrire" texte="Prévois toujours les valeurs de test avant de coder." />
+
+<Exo n="9" titre="Tarif d'un abonnement" niveau={2} duree="12 min">
+
+Un forfait coûte 8 euros jusqu'à 20 Go inclus, 15 euros jusqu'à 100 Go inclus, 25 euros au-delà. Une quantité négative est refusée avec un message et le code de retour -1. Écris le programme et la liste des valeurs de test.
+
+<Corrige>
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    int go = 0;
+    cout << "Donnees en Go : ";
+    cin >> go;
+    if (go < 0)
+    {
+        cout << "Quantite invalide" << endl;
+        return -1;
+    }
+    if (go <= 20)
+    {
+        cout << "Forfait : 8 euros" << endl;
+    }
+    else if (go <= 100)
+    {
+        cout << "Forfait : 15 euros" << endl;
+    }
+    else
+    {
+        cout << "Forfait : 25 euros" << endl;
+    }
+    return 0;
+}
+```
+
+**Tests** : -1 (refus), 0, 20 (8 euros, limite), 21 (15 euros), 100 (15 euros, limite), 101 (25 euros).
+
+On élimine d'abord le cas invalide avec `return` : le reste du programme n'a plus à y penser. Inutile d'écrire `go > 20 && go <= 100` : arrivé là, on sait déjà que `go > 20`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="10" titre="Le plus grand de trois" niveau={2} duree="12 min">
+
+Écris un programme qui lit trois entiers et affiche le plus grand. Il doit marcher aussi quand deux valeurs sont égales.
+
+<Corrige>
+
+L'idée : on suppose que le premier est le plus grand, puis on **corrige** si on trouve mieux.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    int a = 0, b = 0, c = 0;
+    cout << "Trois entiers : ";
+    cin >> a >> b >> c;
+    int max = a;
+    if (b > max)
+    {
+        max = b;
+    }
+    if (c > max)
+    {
+        max = c;
+    }
+    cout << "Le plus grand : " << max << endl;
+    return 0;
+}
+```
+
+Ici, il faut bien deux `if` **séparés** : `c` doit être comparé même si `b` a déjà gagné. Avec `else if`, l'entrée 1, 5, 9 donnerait 5. L'autre solution, `if (a >= b && a >= c) … else if (b >= c) … else …`, marche aussi, à condition d'utiliser `>=` pour les égalités.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="11" titre="Nombre de jours d'un mois" niveau={2} duree="12 min">
+
+Écris un programme qui lit un numéro de mois (1 à 12) et affiche son nombre de jours (28 pour février), avec un `switch`. Un mois inconnu affiche « Mois invalide ».
+
+<Corrige>
+
+On **regroupe** les case qui ont le même résultat : c'est l'un des rares cas où l'absence de `break` est voulue.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    int mois = 0;
+    cout << "Numero du mois : ";
+    cin >> mois;
+    switch (mois)
+    {
+        case 2:
+            cout << "28 jours" << endl;
+            break;
+        case 4:
+        case 6:
+        case 9:
+        case 11:
+            cout << "30 jours" << endl;
+            break;
+        case 1:
+        case 3:
+        case 5:
+        case 7:
+        case 8:
+        case 10:
+        case 12:
+            cout << "31 jours" << endl;
+            break;
+        default:
+            cout << "Mois invalide" << endl;
+    }
+    return 0;
+}
+```
+
+`mois` est un `int`, donc `case 2` sans apostrophes. Un `char` ne conviendrait pas : `'12'` contient deux caractères.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="12" titre="De switch à if, et l'inverse" niveau={2} duree="12 min">
+
+**a)** Réécris ce switch avec des `if` / `else if`.
+
+```cpp
+switch (niveau)
+{
+    case 0:
+        cout << "vide";
+        break;
+    case 1:
+    case 2:
+        cout << "bas";
+        break;
+    default:
+        cout << "correct";
+}
+```
+
+**b)** Peut-on écrire avec un `switch` : `if (tension > 3.3) { cout << "haut"; } else { cout << "bas"; }` ? Pourquoi ?
+
+<Corrige>
+
+**a)**
+
+```cpp
+if (niveau == 0)
+{
+    cout << "vide";
+}
+else if (niveau == 1 || niveau == 2)
+{
+    cout << "bas";
+}
+else
+{
+    cout << "correct";
+}
+```
+
+Des case **collés** deviennent un `||`, et `default` devient `else`.
+
+**b)** Non, pour deux raisons. `tension` est un réel, or un `switch` n'accepte que des entiers ou des caractères. Et `>` est une comparaison d'intervalle, alors que `case` ne teste que l'**égalité**.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Type contrôle" texte="Sujets complets, à faire en temps limité." />
+
+<Exo n="13" titre="Mini-sujet : accès à la salle serveur" niveau={3} duree="20 min">
+
+Une serrure demande un **code** (entier) et une **heure** (0 à 23).
+
+- Code de maintenance 7410 : accès à toute heure.
+- Code du personnel 1234 : accès de 8 h (inclus) à 18 h (exclu), sinon message « Hors horaires ».
+- Autre code : « Code inconnu ».
+- Une heure hors de 0 à 23 affiche « Heure invalide » et termine le programme avec le code -1.
+
+**a)** Donne six jeux de test avec le résultat attendu. **b)** Écris le programme avec des constantes.
+
+<Corrige>
+
+**a)**
+
+| Code | Heure | Résultat attendu |
+|---|---|---|
+| 7410 | 3 | Acces autorise |
+| 1234 | 8 | Acces autorise (limite) |
+| 1234 | 18 | Hors horaires (limite) |
+| 1234 | 22 | Hors horaires |
+| 9999 | 10 | Code inconnu |
+| 1234 | 25 | Heure invalide |
+
+**b)**
+
+```cpp
+#include <iostream>
+using namespace std;
+
+const int CODE_MAINTENANCE = 7410;
+const int CODE_PERSONNEL = 1234;
+
+int main()
+{
+    int code = 0, heure = 0;
+    cout << "Code et heure : ";
+    cin >> code >> heure;
+    if (heure < 0 || heure > 23)
+    {
+        cout << "Heure invalide" << endl;
+        return -1;
+    }
+    if (code == CODE_MAINTENANCE)
+    {
+        cout << "Acces autorise" << endl;
+    }
+    else if (code == CODE_PERSONNEL)
+    {
+        if (heure >= 8 && heure < 18)
+        {
+            cout << "Acces autorise" << endl;
+        }
+        else
+        {
+            cout << "Hors horaires" << endl;
+        }
+    }
+    else
+    {
+        cout << "Code inconnu" << endl;
+    }
+    return 0;
+}
+```
+
+Le `if` **imbriqué** est nécessaire : avec `else if (code == CODE_PERSONNEL && heure >= 8 && heure < 18)`, le personnel venu à 22 h tomberait dans le dernier `else` et lirait « Code inconnu », ce qui est faux.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="14" titre="Mini-sujet : unités de stockage" niveau={3} duree="20 min">
+
+Écris un programme qui affiche ce menu, lit un choix (char), puis une taille (réel), et affiche le résultat avec son unité. Un choix inconnu affiche « Choix inconnu » **sans** demander la taille.
+
+```text
+a : octets vers bits (x 8)
+b : bits vers octets (/ 8)
+c : kilo-octets vers octets (x 1000)
+```
+
+<Corrige>
+
+Le piège est dans la dernière phrase : il faut vérifier le choix **avant** de lire la taille. Deux solutions : lire la taille dans chaque `case`, ou tester le choix d'abord. Voici la seconde.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main()
+{
+    char choix = ' ';
+    double taille = 0.0;
+    cout << "a : octets vers bits" << endl;
+    cout << "b : bits vers octets" << endl;
+    cout << "c : kilo-octets vers octets" << endl;
+    cout << "Choix : ";
+    cin >> choix;
+    if (choix < 'a' || choix > 'c')
+    {
+        cout << "Choix inconnu" << endl;
+        return -1;
+    }
+    cout << "Taille : ";
+    cin >> taille;
+    switch (choix)
+    {
+        case 'a':
+            cout << taille * 8 << " bits" << endl;
+            break;
+        case 'b':
+            cout << taille / 8 << " octets" << endl;
+            break;
+        case 'c':
+            cout << taille * 1000 << " octets" << endl;
+            break;
+    }
+    return 0;
+}
+```
+
+- `choix < 'a' || choix > 'c'` compare les **codes** des caractères, qui se suivent dans l'alphabet.
+- `taille` est déclarée avant le switch : la déclarer dans un case sans accolades serait une erreur.
+- `default` n'est plus utile, puisque les mauvais choix sont déjà éliminés. Le laisser ne serait pas une faute.
+
+</Corrige>
+
+</Exo>

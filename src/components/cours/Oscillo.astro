@@ -1,0 +1,181 @@
+---
+/**
+ * Oscilloscope simulé (écran 10 × 8 divisions).
+ *   <Oscillo voies={[{ f: 1000, a: 3 }]} sdiv={2.5e-4} reglages={['vdiv','sdiv']} />
+ *   voies : 1 ou 2 — forme ('sinus'|'carre'|'triangle'), f (Hz), a (V max), off (V), phase (degrés), dc, vdiv, pos
+ *   reglages : 'forme' 'f' 'a' 'off' 'vdiv' 'vdiv2' 'sdiv' 'pos' 'pos2' 'couplage' 'trig' 'curseurs' 'phase' 'math'
+ *   lecture : true = bouton « Montrer les mesures » · hasard : bouton « Autre signal »
+ *   lent : signal très lent (balayage point par point / mode Single)
+ */
+import FigPhys from './FigPhys.astro';
+import { ecran, bandeau, mesures, VDIV, SDIV, type Voie, type Ecran } from '../../lib/oscillo';
+type V = Partial<Voie>;
+type R = 'forme' | 'f' | 'a' | 'off' | 'vdiv' | 'vdiv2' | 'sdiv' | 'pos' | 'pos2' | 'couplage' | 'trig' | 'curseurs' | 'phase' | 'math';
+interface Props { titre?: string; aide?: string; legende?: string; voies?: V[]; sdiv?: number; niveau?: number; reglages?: R[]; curseurs?: [number, number]; lecture?: boolean; hasard?: boolean; lent?: boolean }
+const { titre = 'Oscilloscope', aide, legende, voies = [{}], sdiv = 2.5e-4, niveau = 0, reglages = ['vdiv', 'sdiv'], curseurs = [2, 6], lecture = false, hasard = false, lent = false } = Astro.props;
+const vs: Voie[] = voies.map((v) => ({ forme: 'sinus', f: 1000, a: 3, off: 0, phase: 0, dc: true, vdiv: 1, pos: 0, ...v }));
+const a = (r: R) => reglages.includes(r);
+const e: Ecran = { voies: vs, sdiv, niveau, fleche: a('trig'), curseurs: a('curseurs') ? curseurs : null };
+const formes = [['sinus', 'Sinus'], ['carre', 'Carré'], ['triangle', 'Triangle']];
+const sl = (k: string, nom: string, min: number, max: number, pas: number, val: number, label = nom) => ({ k, nom, min, max, pas, val, label });
+const curs = [
+  a('f') && sl('f', 'Fréquence', 0, 40, 1, 0),
+  a('a') && sl('a', 'Amplitude', 0.5, 8, 0.5, vs[0].a),
+  a('off') && sl('off', 'Offset', -5, 5, 0.5, vs[0].off),
+  a('phase') && sl('phase', 'Phase CH2', -180, 180, 5, vs[1]?.phase ?? 0),
+  a('vdiv') && sl('vdiv', vs.length > 1 ? 'V/div CH1' : 'V/div', 0, VDIV.length - 1, 1, VDIV.indexOf(vs[0].vdiv)),
+  a('vdiv2') && sl('vdiv2', 'V/div CH2', 0, VDIV.length - 1, 1, VDIV.indexOf(vs[1].vdiv)),
+  a('sdiv') && sl('sdiv', 's/div', 0, SDIV.length - 1, 1, SDIV.indexOf(sdiv), 'Base de temps, secondes par division'),
+  a('pos') && sl('pos', vs.length > 1 ? 'Position 1' : 'Position', -4, 4, 0.5, vs[0].pos, 'Position du zéro'),
+  a('pos2') && sl('pos2', 'Position 2', -4, 4, 0.5, vs[1]?.pos ?? 0, 'Position du zéro de la voie 2'),
+  a('trig') && sl('niveau', 'Niveau', -8, 8, 0.5, niveau, 'Niveau de déclenchement'),
+  a('curseurs') && sl('c1', 'Curseur 1', 0, 10, 0.1, curseurs[0]),
+  a('curseurs') && sl('c2', 'Curseur 2', 0, 10, 0.1, curseurs[1]),
+].filter(Boolean) as ReturnType<typeof sl>[];
+---
+<FigPhys titre={titre} aide={aide} legende={legende} class="os" data-oscillo={JSON.stringify({ e, lent, hasard })}>
+  <div class:list={['os-corps', { seul: !curs.length && !a('forme') && !a('couplage') && !a('math') && !lecture && !lent }]}>
+    <div class="os-gauche">
+      <div class:list={['gr-zone', 'os-zone', { inerte: !a('curseurs') }]} data-zone set:html={ecran(e, 480)} />
+      <div class="os-strip mono" data-strip set:html={bandeau(e)} />
+    </div>
+    <div class="gr-cmd os-cmd">
+      {a('forme') && <div class="ph-btns" role="group" aria-label="Forme du signal">{formes.map(([v, n]) => <button type="button" class="ph-btn" data-choix="forme" data-val={v} aria-pressed={String(vs[0].forme === v)}>{n}</button>)}</div>}
+      {a('couplage') && <div class="ph-btns" role="group" aria-label="Couplage"><span>Couplage</span>{['DC', 'AC'].map((v) => <button type="button" class="ph-btn" data-choix="couplage" data-val={v} aria-pressed={String((vs[0].dc ? 'DC' : 'AC') === v)}>{v}</button>)}</div>}
+      {lent && <div class="ph-btns" role="group" aria-label="Affichage">{[['normal', 'Affichage normal'], ['single', 'Mode Single']].map(([v, n]) => <button type="button" class="ph-btn" data-choix="lent" data-val={v} aria-pressed={String(v === 'normal')}>{n}</button>)}</div>}
+      {curs.map((c) => <label class="gr-sl"><span>{c.nom}</span><input type="range" min={c.min} max={c.max} step={c.pas} value={c.val} data-k={c.k} aria-label={c.label} /><output class="mono" data-v={c.k}></output></label>)}
+      {a('math') && <div class="ph-btns"><button type="button" class="ph-btn" data-math aria-pressed="false">MATH : CH1 − CH2</button></div>}
+      {(lecture || hasard) && (
+        <div class="ph-btns">
+          {lecture && <button type="button" class="ph-btn" data-lire aria-pressed="false">Montrer les mesures</button>}
+          {hasard && <button type="button" class="ph-btn" data-hasard>Autre signal</button>}
+        </div>
+      )}
+    </div>
+  </div>
+  {a('curseurs') && <dl class="ph-lu" data-cur />}
+  {lecture && <dl class="ph-lu" data-mes hidden set:html={mesures(vs[0]).map(([t, d]) => `<div class="a"><dt>${t}</dt><dd>${d}</dd></div>`).join('')} />}
+</FigPhys>
+
+<style is:global>
+  .os-corps { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); align-items: center; }
+  .os-corps.seul { grid-template-columns: minmax(0, 460px); justify-content: center; } .os-corps.seul .os-cmd { display: none; }
+  .os-gauche { padding: 12px; min-width: 0; }
+  .os-zone { border-radius: 10px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line-2), 0 0 0 1px var(--line-2); background: var(--tile); }
+  .os-strip { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 8px 2px 0; font-size: 12px; color: var(--muted); }
+  .os-strip .a { color: var(--blue-11); } .os-strip .b { color: var(--orange-11); } .os-strip .ok { color: var(--grass-11); } .os-strip .ko { color: var(--red-11); }
+  .os-cur { stroke: var(--fg); stroke-width: 1.4; stroke-dasharray: 6 4; }
+  .os-cmd .gr-sl { grid-template-columns: 76px minmax(0, 1fr) 70px; }
+  @container (max-width: 600px) { .os-corps { grid-template-columns: minmax(0, 1fr); } .os-gauche { padding: 10px 10px 4px; } }
+  @media print { .os-corps { display: block; } .os-strip { justify-content: center; } .os-zone { max-width: 270px; } }
+</style>
+
+<script>
+  import { ecran, bandeau, mesures, lireCurseurs, synchro, VDIV, SDIV, type Ecran } from '../../lib/oscillo';
+  import { si, nombre, surLargeur, animer, mouvementReduit, choix } from '../../lib/phys';
+
+  // Valeurs de fréquence « propres » : 10 par décade autour de la fréquence de départ
+  const R10 = [1, 1.25, 1.6, 2, 2.5, 3.2, 4, 5, 6.4, 8];
+  const listeF = (f0: number) => Array.from({ length: 41 }, (_, k) => R10[k % 10] * 10 ** (Math.floor(Math.log10(f0)) - 1 + Math.floor(k / 10)));
+  const lignes = (l: [string, string][], cls = '') => l.map(([t, d]) => `<div class="${cls}"><dt>${t}</dt><dd>${d}</dd></div>`).join('');
+
+  function initOscillo(root: HTMLElement) {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const D = JSON.parse(root.dataset.oscillo!);
+    let e: Ecran = structuredClone(D.e);
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s);
+    const zone = $('[data-zone]')!, strip = $('[data-strip]')!, cur = $('[data-cur]'), mes = $('[data-mes]');
+    const F = listeF(D.e.voies[0].f);
+    const entrees = [...root.querySelectorAll<HTMLInputElement>('[data-k]')];
+    let W = 480, mode = 'normal', t = 0;
+
+    const get: Record<string, () => number> = {
+      f: () => F.reduce((m, x, i) => (Math.abs(x - e.voies[0].f) < Math.abs(F[m] - e.voies[0].f) ? i : m), 0),
+      a: () => e.voies[0].a, off: () => e.voies[0].off, phase: () => e.voies[1].phase,
+      vdiv: () => VDIV.indexOf(e.voies[0].vdiv), vdiv2: () => VDIV.indexOf(e.voies[1].vdiv), sdiv: () => SDIV.indexOf(e.sdiv),
+      pos: () => e.voies[0].pos, pos2: () => e.voies[1].pos, niveau: () => e.niveau,
+      c1: () => e.curseurs![0], c2: () => e.curseurs![1],
+    };
+    const set: Record<string, (v: number) => void> = {
+      f: (v) => e.voies.forEach((x) => (x.f = F[v])), a: (v) => (e.voies[0].a = v), off: (v) => (e.voies[0].off = v), phase: (v) => (e.voies[1].phase = v),
+      vdiv: (v) => (e.voies[0].vdiv = VDIV[v]), vdiv2: (v) => (e.voies[1].vdiv = VDIV[v]), sdiv: (v) => (e.sdiv = SDIV[v]),
+      pos: (v) => (e.voies[0].pos = v), pos2: (v) => (e.voies[1].pos = v), niveau: (v) => (e.niveau = v),
+      c1: (v) => (e.curseurs![0] = v), c2: (v) => (e.curseurs![1] = v),
+    };
+    const aff: Record<string, () => string> = {
+      f: () => si(e.voies[0].f, 'Hz'), a: () => si(e.voies[0].a, 'V'), off: () => si(e.voies[0].off, 'V'), phase: () => `${nombre(e.voies[1].phase)}°`,
+      vdiv: () => si(e.voies[0].vdiv, 'V'), vdiv2: () => si(e.voies[1].vdiv, 'V'), sdiv: () => si(e.sdiv, 's'),
+      pos: () => `${nombre(e.voies[0].pos)} div`, pos2: () => `${nombre(e.voies[1].pos)} div`, niveau: () => si(e.niveau, 'V'),
+      c1: () => `${nombre(e.curseurs![0], 1)} div`, c2: () => `${nombre(e.curseurs![1], 1)} div`,
+    };
+    const dessin = () => { zone.innerHTML = ecran(e, W); };
+    function rendre() {
+      dessin();
+      strip.innerHTML = bandeau(e);
+      entrees.forEach((i) => { const k = i.dataset.k!; i.value = String(get[k]()); root.querySelector(`[data-v="${k}"]`)!.textContent = aff[k](); });
+      if (cur && e.curseurs) cur.innerHTML = lignes(lireCurseurs(e.curseurs, e.sdiv));
+      if (mes) mes.innerHTML = e.voies.map((v, i) => lignes(mesures(v), i ? 'b' : 'a')).join('');
+      if (!D.lent) anim.set(!synchro(e) && !mouvementReduit());
+    }
+    // Trace qui défile quand le déclenchement est mal réglé, ou balayage d'un signal lent
+    const anim = animer(root, (dt) => {
+      t += dt;
+      if (D.lent) {
+        const x = (t / e.sdiv) % 11.5;
+        if (mode === 'single') { e.a = Math.min(10, t / e.sdiv); e.de = 0; e.spot = e.a < 10 ? e.a : null; if (e.a >= 10) anim.set(false); }
+        else { e.spot = x <= 10 ? x : null; e.a = Math.min(10, x); e.de = Math.max(0, x - 1.4); }
+        dessin();
+      } else if (!synchro(e)) { e.glisse = (t * 0.6) / e.voies[0].f; dessin(); }
+    });
+    const lancerLent = () => {
+      t = 0;
+      if (mouvementReduit()) { e.de = mode === 'single' ? 0 : 6; e.a = mode === 'single' ? 10 : 7.4; e.spot = mode === 'single' ? null : 7.4; dessin(); }
+      else anim.set(true);
+    };
+    surLargeur(zone, (w) => { W = w; rendre(); });
+    rendre();
+    if (D.lent) lancerLent();
+
+    entrees.forEach((i) => i.addEventListener('input', () => { set[i.dataset.k!](Number(i.value)); if (synchro(e)) e.glisse = 0; rendre(); if (D.lent) lancerLent(); }));
+    const poseForme = choix(root, 'forme', (v) => { e.voies.forEach((x) => (x.forme = v as any)); rendre(); });
+    const poseCouplage = choix(root, 'couplage', (v) => { e.voies[0].dc = v === 'DC'; rendre(); });
+    const poseLent = choix(root, 'lent', (v) => { mode = v; e.de = e.a = undefined; lancerLent(); });
+    const lire = $<HTMLButtonElement>('[data-lire]');
+    const montrer = (v: boolean) => { if (!lire || !mes) return; mes.hidden = !v; lire.setAttribute('aria-pressed', String(v)); lire.textContent = v ? 'Cacher les mesures' : 'Montrer les mesures'; };
+    lire?.addEventListener('click', () => montrer(mes!.hidden));
+    const math = $<HTMLButtonElement>('[data-math]');
+    const poseMath = (v: boolean) => { e.math = v; math?.setAttribute('aria-pressed', String(v)); };
+    math?.addEventListener('click', () => { poseMath(!e.math); rendre(); });
+    $('[data-hasard]')?.addEventListener('click', () => {
+      const au = <T,>(l: T[]) => l[Math.floor(Math.random() * l.length)];
+      const v = e.voies[0];
+      v.vdiv = au([0.5, 1, 2, 5]); v.a = v.vdiv * au([1.4, 1.6, 2, 2.4, 3, 3.2, 3.6]);
+      v.forme = au(['sinus', 'sinus', 'carre', 'triangle'] as const);
+      e.sdiv = au(SDIV.slice(1, 12)); v.f = 1 / (e.sdiv * au([2, 2.5, 4, 5, 8]));
+      montrer(false);
+      rendre();
+    });
+    if (e.curseurs) {
+      let actif = -1;
+      const viser = (ev: PointerEvent) => {
+        const b = zone.getBoundingClientRect();
+        const x = Math.round(Math.max(0, Math.min(10, ((ev.clientX - b.left) / b.width) * 10)) * 10) / 10;
+        if (actif < 0) actif = Math.abs(x - e.curseurs![0]) <= Math.abs(x - e.curseurs![1]) ? 0 : 1;
+        e.curseurs![actif] = x;
+        rendre();
+      };
+      zone.addEventListener('pointerdown', (ev) => { zone.setPointerCapture(ev.pointerId); viser(ev); });
+      zone.addEventListener('pointermove', (ev) => actif >= 0 && viser(ev));
+      for (const fin of ['pointerup', 'pointercancel'] as const) zone.addEventListener(fin, () => (actif = -1));
+    }
+    $('[data-reset]')?.addEventListener('click', () => {
+      e = structuredClone(D.e);
+      poseForme(e.voies[0].forme); poseCouplage(e.voies[0].dc ? 'DC' : 'AC'); poseMath(false); montrer(false);
+      mode = 'normal'; poseLent('normal');
+      rendre();
+      if (D.lent) lancerLent();
+    });
+  }
+  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-oscillo]').forEach(initOscillo));
+</script>

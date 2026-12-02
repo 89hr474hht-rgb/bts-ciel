@@ -1,0 +1,55 @@
+---
+titre: "TP2 — Dipôles RC en régime sinusoïdal"
+matiere: Physique-chimie
+prof: salamat
+date: 2026-12-03
+numero: 2
+version: original
+resume: "Mesurer deux montages avec une résistance et un condensateur, tracer leurs diagrammes de Bode et en déduire leur rôle."
+tags: [RC, filtre, Bode]
+fichiers:
+  - nom: "Sujet : dipôles RC (PDF)"
+    chemin: tp/salamat/TP2/TP2-dipole-rc.pdf
+    origine: prof
+  - nom: Papier logarithmique (PDF)
+    chemin: tp/salamat/TP2/papier-logarithmique.pdf
+    origine: prof
+  - nom: Classeur Bode (Excel)
+    chemin: tp/salamat/TP2/Bode.xls
+    origine: prof
+  - nom: TP2 complet (zip)
+    chemin: tp/salamat/TP2.zip
+    origine: prof
+---
+
+**But** : voir comment un montage RC traite chaque fréquence, le résumer dans un diagramme de Bode, puis vérifier avec la théorie. Ce TP est **noté** : cette page explique la démarche, les mesures et les conclusions sont à faire toi-même.
+
+**Matériel** : GBF, oscilloscope à deux voies, résistances et condensateurs du sujet, papier semi-logarithmique, un tableur.
+
+| Partie | Ce qu'on te demande, en clair | À relire (chapitre 2) |
+|---|---|---|
+| **A** | À chaque fréquence : lire les deux amplitudes, calculer le rapport et les décibels, mesurer le déphasage en radians | *Amplitude et déphasage selon la fréquence*, *Le décibel* |
+| **B-1** | Placer les points sur le papier : une feuille pour le gain, une pour la phase | *L'échelle logarithmique*, *Le diagramme de Bode* |
+| **B-2** | Calculer la constante de temps avec la formule du sujet | *La constante de temps* |
+| **B-3** | Entrer les coefficients de la fonction de transfert dans le classeur, comparer aux mesures | *Comparer mesure et théorie* |
+| **B-4** | Dire ce que le montage laisse passer, et où il coupe | *Passe-bas ou passe-haut* |
+| **C** | Tout refaire en échangeant R et C | *La fonction de transfert* |
+
+La dernière page du sujet rappelle la méthode pour le déphasage, aussi expliquée au chapitre 1 (*Mesurer un déphasage*).
+
+<Retenir type="attention">
+
+- Vérifie l'amplitude d'entrée **à chaque fréquence** : elle peut changer un peu.
+- Change de calibre quand la sortie devient petite.
+- L'axe du papier est en **rad/s** : convertis tes fréquences (ω = 2πf).
+- Calculatrice : touche **log**, pas **ln** ; déphasage en **radians**, avec son signe.
+- Classeur : remets **K à 1** et efface l'exemple ; τ en **secondes**.
+- Ne relie pas les points à la règle : trace une courbe lisse.
+
+</Retenir>
+
+<Verifie question="Comment savoir si une mesure est cohérente avant de continuer ?">
+
+Les amplitudes doivent évoluer **dans un seul sens** quand la fréquence monte, le rapport ne dépasse jamais 1, et le signe du déphasage ne change pas. Un point qui s'écarte des autres est à refaire tout de suite.
+
+</Verifie>

@@ -1,0 +1,67 @@
+---
+/**
+ * Cadre commun des figures de physique (barre de titre, zone, commandes, légende).
+ * Utilisé par Oscillo, CircuitRC, Bode, Dephasage, Masse… (pas directement dans les cours).
+ */
+import { RotateCcw, Activity } from '@lucide/astro';
+import { riche } from '../../lib/maths';
+import 'katex/dist/katex.min.css';
+interface Props { titre: string; aide?: string; legende?: string; reset?: boolean; class?: string; [cle: `data-${string}`]: unknown }
+const { titre, aide, legende, reset = true, class: classe, ...reste } = Astro.props;
+---
+<figure class:list={['gr', 'ph', classe]} {...reste}>
+  <figcaption class="live-bar">
+    <span class="live-title"><Activity size={14} stroke-width={2} /><span set:html={riche(titre)} /></span>
+    {aide && <span class="live-hint">{aide}</span>}
+    {reset && <button type="button" class="term-reset" data-reset title="Revenir au départ" aria-label="Revenir au départ"><RotateCcw size={14} stroke-width={2} /></button>}
+  </figcaption>
+  <slot />
+  {legende && <p class="gr-cap" set:html={riche(legende)} />}
+</figure>
+
+<style is:global>
+  /* En-têtes de tableau en capitales : pas pour les formules (kHz, τ…) */
+  .prose th .katex { text-transform: none; }
+  .ph { container-type: inline-size; --pa: var(--blue-9); --pb: var(--orange-9); --pc: var(--grass-9); --pr: var(--red-9); }
+  .ph .live-title { min-width: 0; }
+  .ph .live-title svg { flex: none; }
+  .ph-svg { display: block; width: 100%; height: auto; overflow: hidden; font: 12px var(--font); }
+  .ph-svg text { fill: var(--fg); }
+  .ph-svg text.mu, .ph-svg .ph-num { fill: var(--muted); font-size: 11px; }
+  .ph-svg .ph-num { font-family: var(--mono); }
+  .ph-svg text.b { font-weight: 600; } .ph-svg text.halo { paint-order: stroke; stroke: var(--tile); stroke-width: 4px; stroke-linejoin: round; }
+  .ph-svg text.ca { fill: var(--blue-11); } .ph-svg text.cb { fill: var(--orange-11); } .ph-svg text.cc { fill: var(--grass-11); } .ph-svg text.cr { fill: var(--red-11); }
+  .ph-fil { stroke: var(--fg); stroke-width: 1.8; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .ph-corps-c { stroke: var(--fg); stroke-width: 1.8; fill: var(--tile); }
+  .ph-grille { stroke: var(--line); stroke-width: 1; } .ph-grille.fort { stroke: var(--line-2); }
+  .ph-axe { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+  .ph-tir { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+  .ph-tr { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .ph-tr.a { stroke: var(--pa); } .ph-tr.b { stroke: var(--pb); } .ph-tr.c { stroke: var(--pc); } .ph-tr.r { stroke: var(--pr); }
+  .ph-tr.fin { stroke-width: 1.6; stroke-dasharray: 6 5; } .ph-tr.pale { opacity: .3; }
+  .ph-pt { stroke: var(--tile); stroke-width: 2.5; } .ph-pt.a { fill: var(--pa); } .ph-pt.b { fill: var(--pb); } .ph-pt.c { fill: var(--pc); } .ph-pt.n { fill: var(--fg); }
+  .ph-cote line { stroke: var(--fg); stroke-width: 1.3; } .ph-cote path { fill: var(--fg); }
+  .ph-cote.b line { stroke: var(--pb); } .ph-cote.b path { fill: var(--pb); } .ph-cote.a line { stroke: var(--pa); } .ph-cote.a path { fill: var(--pa); }
+  .ph-cote.c line { stroke: var(--pc); } .ph-cote.c path { fill: var(--pc); }
+  .ph-btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ph-btns > span { font-size: 13px; color: var(--muted); margin-right: 2px; }
+  .ph-btn { min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--tile-2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-2); font-size: 13px; font-weight: 500; cursor: pointer; }
+  .ph-btn:hover { background: var(--hover); }
+  .ph-btn[aria-pressed='true'] { background: var(--fg); color: var(--tile); box-shadow: none; }
+  .ph .gr-cmd { gap: 6px; }
+  .ph .gr-sl { grid-template-columns: 84px minmax(0, 1fr) 78px; gap: 8px; }
+  .ph .gr-sl output { white-space: nowrap; font-size: 12.5px; }
+  .ph-lu { display: flex; flex-wrap: wrap; gap: 1px; margin: 0; background: var(--line); border-block: 1px solid var(--line); }
+  .ph-lu[hidden] { display: none; } .ph-lu > div { flex: 1 1 104px; background: var(--tile); padding: 7px 12px; min-width: 0; }
+  .ph-lu dt { font-size: 11.5px; color: var(--muted); line-height: 1.3; } .ph-lu dd { margin: 0; font-family: var(--mono); font-size: 13.5px; overflow-wrap: anywhere; line-height: 1.4; }
+  .ph-lu .a dd { color: var(--blue-11); } .ph-lu .b dd { color: var(--orange-11); } .ph-lu .c dd { color: var(--grass-11); }
+  .ph-phrase { margin: 0; padding: 9px 14px; font-size: 13.5px; min-height: 3.6em; }
+  .ph-phrase b { font-weight: 600; }
+  .ph .gr-zone.inerte { cursor: default; }
+  .ph-instant { display: none !important; } .ph.en-pause .ph-instant { display: grid !important; }
+  @container (max-width: 420px) { .ph .gr-sl { grid-template-columns: 70px minmax(0, 1fr) 70px; } .ph .gr-sl > span { font-size: 12px; }
+    /* Schémas réduits sur téléphone : textes agrandis pour rester lisibles */
+    .rc-schema .ph-svg, .ht-zone .ph-svg, .rs-zone .ph-svg, .bl-zone .ph-svg, .ms-svg { font-size: 15px; } .rc-schema .ph-svg text.mu, .ht-zone .ph-svg text.mu, .ph-svg .rc-val.rc-val { font-size: 14px; } .ph-svg text.ms-tt { font-size: 14px; } .rc-schema, .ht-zone, .rs-zone, .bl-zone { padding-inline: 6px !important; } }
+  @media (pointer: coarse) { .ph-btn { min-height: 44px; padding: 0 14px; } }
+  @media print { .ph { container-type: normal; } .ht-zone, .rs-zone, .bl-zone { max-width: 340px; } .ph-phrase { min-height: 0; } .ph-lu { break-inside: avoid; } }
+</style>

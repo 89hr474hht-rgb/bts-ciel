@@ -1,0 +1,436 @@
+---
+titre: "Oscilloscope et GBF"
+matiere: Physique-chimie
+prof: salamat
+chapitre: 1
+date: 2026-12-03
+duree: 45 min
+resume: "Produire un signal, l'afficher, le mesurer et comparer deux tensions : tout ce qu'il faut pour être à l'aise devant la paillasse."
+objectifs:
+  - Expliquer ce que sont une tension et une masse
+  - Nommer et calculer les grandeurs d'un signal périodique
+  - Régler un GBF et un oscilloscope sans tâtonner
+  - Choisir entre DC et AC, et capturer un signal très lent
+  - Brancher deux voies sans créer de court-circuit
+  - Mesurer un déphasage et donner son signe
+tags: [oscilloscope, GBF, mesure, déphasage, masse]
+tp: [1]
+fichiers:
+  - { nom: "Cours complet (PDF)", chemin: cours/salamat/01-oscilloscope-complet.pdf, role: complet, origine: refait }
+  - { nom: "Synthèse (PDF)", chemin: cours/salamat/01-oscilloscope-resume.pdf, role: resume, origine: refait }
+---
+
+<Complet>
+
+## Tension et masse
+
+Avant de toucher un bouton, il faut savoir **ce que l'on mesure**. Un oscilloscope ne mesure qu'une seule chose : une **tension**.
+
+### Une différence, jamais une valeur toute seule
+
+Imagine deux réservoirs d'eau reliés par un tuyau. Ce qui fait couler l'eau, ce n'est pas la hauteur d'un réservoir : c'est la **différence** de hauteur entre les deux. Même niveau des deux côtés ? Rien ne bouge, même si les deux sont très hauts.
+
+En électricité, c'est pareil :
+
+| L'eau | L'électricité | Unité |
+|---|---|---|
+| hauteur d'eau en un point | **potentiel** de ce point | volt (V) |
+| différence de hauteur entre deux points | **tension** entre ces deux points | volt (V) |
+| débit d'eau dans le tuyau | **courant** | ampère (A) |
+| tuyau fin qui freine | **résistance** | ohm (Ω) |
+
+La tension entre A et B se note `$U_{AB}$` et vaut `$U_{AB}=V_A-V_B$`. Une tension se mesure donc **toujours entre deux points**. Si on échange A et B, le signe change : `$U_{BA}=-U_{AB}$`.
+
+<Hauteur legende="Monte B au niveau de A : la tension devient nulle et l'eau ne circule plus. Mets B plus haut que A : la tension change de signe." />
+
+### La masse, le niveau zéro
+
+Pour dire « ce point est à 8 V », il faut un **point de départ**. En montagne, on choisit le niveau de la mer. Dans un circuit, on choisit la **masse** : c'est le point auquel on attribue 0 V.
+
+La masse n'est pas un endroit « sans électricité ». C'est seulement la **référence** : toutes les autres tensions sont comptées à partir d'elle. Une tension peut donc être négative : le point est simplement « plus bas » que la masse.
+
+<Retenir>Une tension est une **différence** entre deux points. Quand on ne cite qu'un seul point, le second est **la masse** (0 V).</Retenir>
+
+<Verifie maths question="Le point A est à $6$ V et le point B à $-2$ V. Que vaut $U_{AB}$ ?">
+
+`$U_{AB}=V_A-V_B=6-(-2)=8$` V. Attention au double signe moins : B est **en dessous** de la masse, l'écart est donc plus grand que 6 V.
+
+</Verifie>
+
+## Le signal périodique
+
+Un **signal** est une tension qui change avec le temps. Il est **périodique** quand un même motif se répète sans fin, comme une balançoire qui va et vient toujours au même rythme.
+
+<Signal legende="Touche chaque bouton : une seule grandeur à la fois. Puis change l'amplitude et l'offset pour voir ce qui bouge et ce qui ne bouge pas." />
+
+### En hauteur : les volts
+
+- **L'amplitude** : de la ligne du milieu jusqu'au sommet. C'est la « force » du balancement. On la note souvent `$\hat U$`.
+- **La valeur maximale** `$V_{max}$` : le point le plus haut, compté depuis 0 V. Si le signal est centré sur zéro, `$V_{max}$` et l'amplitude sont la même chose.
+- **La valeur crête à crête** `$U_{cc}$` : du plus bas au plus haut. C'est **deux fois** l'amplitude. C'est elle qu'on lit le plus facilement à l'écran.
+- **La valeur moyenne** : la ligne du milieu. Elle vaut 0 si le signal monte autant qu'il descend.
+- **La valeur efficace** : la tension continue qui chaufferait autant une résistance. Pour une **sinusoïde** centrée sur zéro :
+
+`$$U_{eff}=\frac{\hat U}{\sqrt 2}\approx 0{,}707\times\hat U$$`
+
+Un voltmètre en mode alternatif affiche la valeur **efficace**. L'oscilloscope montre l'**amplitude**. Les deux appareils ne donnent donc pas le même nombre, et c'est normal !
+
+### En largeur : les secondes
+
+- **La période** `$T$` : durée d'un motif complet, en secondes.
+- **La fréquence** `$f$` : nombre de motifs par seconde, en hertz (Hz).
+- **La pulsation** `$\omega$` : la fréquence comptée en radians par seconde. Un tour complet vaut `$2\pi$` radians, d'où le `$2\pi$`.
+
+`$$f=\frac1T\qquad T=\frac1f\qquad \omega=2\pi f=\frac{2\pi}{T}$$`
+
+Une sinusoïde s'écrit alors `$u(t)=\hat U\sin(\omega t+\varphi)$` : `$\hat U$` pour la hauteur, `$\omega$` pour la vitesse, `$\varphi$` pour le décalage de départ.
+
+| Fréquence | `$1\ \text{kHz}$` | `$2\ \text{kHz}$` | `$25\ \text{kHz}$` | `$100\ \text{Hz}$` |
+|---|---|---|---|---|
+| Période | 1 ms | 0,5 ms | 40 µs | 10 ms |
+
+Une **astuce** pour ne pas se tromper : des **kHz** donnent des **ms**, des **MHz** donnent des **µs**. `$\frac{1}{2\ \text{kHz}}=0{,}5\ \text{ms}$`, sans aucun zéro à compter.
+
+<Verifie maths question="Un signal sinusoïdal centré a une valeur crête à crête de $6$ V et une période de $0{,}4$ ms. Amplitude, valeur efficace, fréquence ?">
+
+Amplitude : `$6\div 2=3$` V. Valeur efficace : `$3\div\sqrt2\approx 2{,}12$` V. Fréquence : `$f=\frac{1}{0{,}4\ \text{ms}}=2{,}5$` kHz.
+
+</Verifie>
+
+## Le GBF
+
+Le **générateur basse fréquence** (GBF) fabrique le signal. C'est la personne qui pousse la balançoire : elle choisit la force et le rythme.
+
+| Réglage | Ce qu'il change | À l'écran |
+|---|---|---|
+| **Forme** | sinus, carré, triangle | la silhouette de la courbe |
+| **Fréquence** | le nombre de motifs par seconde | les motifs se serrent ou s'étalent |
+| **Amplitude** | la hauteur du motif | la courbe grandit ou rapetisse |
+| **Offset** | une tension continue ajoutée | toute la courbe monte ou descend |
+
+<Oscillo titre="Joue avec le GBF" voies={[{ f: 1000, a: 3, vdiv: 2 }]} sdiv={2.5e-4} reglages={['forme','f','a','off']} lecture legende="L'écran est réglé, tu n'agis que sur le générateur. Quel bouton change la hauteur ? Lequel change la largeur ? Lequel déplace tout ?" />
+
+### Pourquoi « sortie 50 Ω » ?
+
+Aucun générateur n'est parfait. À l'intérieur, il y a comme un petit tuyau qui freine : une résistance de **50 Ω** en série. Si le circuit demande peu de courant (grande résistance), la perte est invisible. S'il en demande beaucoup, une partie de la tension est « mangée » dans le générateur.
+
+Exemple : le GBF est réglé sur 4 V et alimente une résistance de 200 Ω. Il reste `$4\times\frac{200}{200+50}=3{,}2$` V à la sortie. Avec 10 kΩ, il resterait 3,98 V : presque rien de perdu.
+
+<Retenir type="attention">La valeur affichée par le GBF n'est pas toujours la valeur réelle (certains affichent la crête à crête, ou la tension prévue pour une charge de 50 Ω). On règle **en regardant l'oscilloscope**, circuit branché, et on mesure la tension d'entrée à chaque fois.</Retenir>
+
+<Verifie question="On veut un signal qui oscille entre 0 V et 6 V. Quelle amplitude et quel offset faut-il régler sur le GBF ?">
+
+Le milieu entre 0 et 6 est **3 V** : c'est l'offset. Du milieu au sommet il y a **3 V** : c'est l'amplitude (soit 6 V crête à crête).
+
+</Verifie>
+
+## L'oscilloscope bloc par bloc
+
+L'oscilloscope dessine une tension **en fonction du temps**. En abscisse le temps, en ordonnée la tension : c'est exactement un graphique, tracé des milliers de fois par seconde.
+
+La façade impressionne, mais elle se lit par **blocs**. Voici les mêmes couleurs que sur le sujet du TP.
+
+<Facade legende="Jaune : les menus. Rouge : le vertical (une colonne par voie). Bleu : l'horizontal. Vert : le déclenchement." />
+
+Pour t'en souvenir, pose-toi toujours ces trois questions :
+
+1. **C'est trop haut ou trop plat ?** Bloc vertical (VOLTS/DIV, POSITION).
+2. **C'est trop serré ou trop étalé ?** Bloc horizontal (SEC/DIV).
+3. **Ça bouge, ça défile ?** Bloc trigger (LEVEL).
+
+Le bouton **AUTOSET** règle tout à ta place. C'est pratique pour retrouver un signal perdu, mais il choisit parfois mal, et il ne t'apprend rien. Essaie d'abord à la main.
+
+<Verifie question="La courbe dépasse en haut et en bas de l'écran. Quel bouton, et dans quel sens ?">
+
+**VOLTS/DIV**, en **augmentant** le nombre de volts par division : chaque carreau vaut plus, la courbe paraît donc plus petite. Le signal, lui, n'a pas changé.
+
+</Verifie>
+
+## Régler puis mesurer
+
+### Étape 1 : placer le zéro
+
+À gauche de l'écran, une petite **flèche** avec le numéro de la voie montre où se trouve 0 V. Avant de lire, on la place sur une ligne de la grille (en général celle du milieu) avec **POSITION**. C'est comme mettre le zéro de la règle au bord de la feuille avant de mesurer.
+
+### Étape 2 : choisir les calibres
+
+Un **calibre** dit ce que vaut un carreau. On cherche la courbe **la plus grande possible sans dépasser** : plus elle occupe de carreaux, plus la lecture est précise.
+
+- **Vertical** : il y a 4 carreaux au-dessus du zéro. Pour un signal de 3 V, 1 V/div donne 3 carreaux : parfait. 5 V/div ne donnerait que 0,6 carreau.
+- **Horizontal** : vise **1 à 3 périodes** visibles. Pour une période de 2 ms, 0,5 ms/div donne 4 carreaux par période, donc 2 périodes et demie à l'écran.
+
+<Oscillo titre="Trouve le bon calibre" aide="Le signal ne change pas." voies={[{ f: 400, a: 1.5, vdiv: 5 }]} sdiv={5e-3} reglages={['vdiv','sdiv','pos']} legende="Au départ, l'affichage est mauvais : trop plat et trop serré. Change V/div et s/div pour voir 1 à 3 périodes bien grandes." />
+
+### Étape 3 : stabiliser avec le déclenchement
+
+L'écran est redessiné sans arrêt. Pour que l'image semble **immobile**, chaque dessin doit commencer **au même endroit du motif**. C'est le rôle du **trigger** : il attend que la tension passe un certain **niveau** en montant, et c'est seulement là qu'il trace.
+
+Analogie : tu photographies un manège. Si tu déclenches chaque fois que le cheval blanc passe devant toi, toutes les photos sont identiques. Si tu déclenches au hasard, ça défile.
+
+Si le niveau est **au-dessus ou en dessous** du signal, il n'est jamais franchi : l'oscilloscope dessine n'importe quand, et la trace défile.
+
+<Oscillo titre="Règle le niveau de déclenchement" voies={[{ f: 1000, a: 2, vdiv: 1 }]} sdiv={2.5e-4} niveau={3} reglages={['trig','a']} legende="La ligne pointillée verte est le niveau. Descends-la jusqu'à ce qu'elle coupe le signal : l'image se fige et le voyant passe à « Trig OK »." />
+
+### Étape 4 : compter les carreaux, puis multiplier
+
+Une lecture, c'est toujours **nombre de divisions × calibre** :
+
+`$$U=\text{divisions en hauteur}\times\text{V/div}\qquad \Delta t=\text{divisions en largeur}\times\text{s/div}$$`
+
+Exemple : la courbe fait 5 divisions de bas en haut en 2 V/div, et 4 divisions de large par période en 0,25 ms/div.
+
+- `$U_{cc}=5\times 2=10$` V, donc amplitude `$=5$` V.
+- `$T=4\times 0{,}25=1$` ms, donc `$f=1$` kHz.
+
+Pour la période, mesure **plusieurs motifs** et divise : l'erreur de lecture est partagée. Et mesure aux endroits où la courbe **coupe le zéro** : elle y est raide, on voit bien où. Au sommet, elle est plate et on hésite.
+
+<Oscillo titre="À toi : lis sans tricher" aide="Compte, puis vérifie." voies={[{ f: 800, a: 3.2, vdiv: 1 }]} sdiv={2.5e-4} reglages={['curseurs']} curseurs={[2.5, 5]} lecture hasard legende="Note tes réponses (Vmax, T, f), puis touche « Montrer les mesures ». Déplace les deux curseurs sur l'écran pour mesurer la période." />
+
+<Retenir titre="Les quatre gestes">**Zéro** (POSITION), **calibres** (V/div et s/div), **stabilité** (LEVEL), **lecture** (divisions × calibre). Toujours dans cet ordre.</Retenir>
+
+<Verifie maths question="Deux périodes occupent $8$ divisions en $10$ µs/div. Quelle est la fréquence ?">
+
+Une période occupe `$8\div2=4$` divisions : `$T=4\times 10=40$` µs. Donc `$f=\frac{1}{40\times10^{-6}}=25$` kHz.
+
+</Verifie>
+
+## Offset et couplage AC ou DC
+
+Un signal réel est souvent la somme de deux morceaux :
+
+`$$u(t)=\underbrace{U_0}_{\text{partie continue}}+\underbrace{\hat U\sin(\omega t)}_{\text{partie alternative}}$$`
+
+Pense à un bouchon sur l'eau : les **vagues** (partie alternative) le font monter et descendre, la **marée** (partie continue, l'offset) déplace tout le monde.
+
+Dans le menu de chaque voie, tu choisis le **couplage** :
+
+- **DC** : on montre **tout**, la marée et les vagues. C'est le mode normal.
+- **AC** : un condensateur placé à l'entrée **bloque la partie continue**. Il ne reste que les vagues, recentrées sur zéro.
+- **GND** (parfois) : l'entrée est mise à 0 V, pour repérer où se trouve le zéro.
+
+<Oscillo titre="DC ou AC ?" voies={[{ f: 1000, a: 1, off: 2, vdiv: 1 }]} sdiv={2.5e-4} reglages={['off','couplage']} lecture legende="Change l'offset en DC : la courbe se déplace. Passe en AC : l'offset n'a plus aucun effet. La forme et l'amplitude, elles, ne changent jamais." />
+
+Quand choisir AC ? Quand une **petite** variation est posée sur une **grande** tension continue. Exemple : 20 mV d'ondulation sur une alimentation de 12 V. En DC à 5 V/div, l'ondulation est invisible. En AC, on peut passer à 10 mV/div et la voir en grand.
+
+<Retenir type="attention">AC ne veut pas dire « signal alternatif ». Par défaut, on reste en **DC**. En AC, on perd la partie continue, et les signaux **très lents** (sous une dizaine de hertz) sont déformés.</Retenir>
+
+<Verifie question="Un signal varie entre 1 V et 5 V. Entre quelles valeurs le voit-on en couplage AC ?">
+
+La moyenne est 3 V, l'amplitude 2 V. En AC, la moyenne disparaît : on voit le signal entre **−2 V et +2 V**.
+
+</Verifie>
+
+## Les signaux très lents
+
+Quand la fréquence est de quelques hertz ou moins, l'image devient pénible. Pourquoi ?
+
+1. **Il faut attendre.** Pour afficher deux périodes d'un signal dont la période est une demi-seconde, il faut une seconde entière.
+2. **Le déclenchement s'impatiente.** En mode **Auto**, si rien ne se passe pendant un court instant, l'appareil trace quand même, n'importe quand : la courbe n'est plus synchronisée.
+3. **On ne voit qu'un point qui avance.** L'œil ne voit pas une courbe, mais un point qui se promène, comme sur un vieil électrocardiogramme.
+
+La solution : demander à l'oscilloscope numérique de **mémoriser**.
+
+- **Single** (monocoup) : il attend un déclenchement, enregistre **un seul** écran, puis s'arrête. La courbe reste affichée aussi longtemps qu'on veut.
+- **RUN/STOP** : figer l'affichage à la main.
+- **Roll / Scan** (défilement) : la courbe défile lentement, comme un papier sous un stylo.
+- **SAVE** : garder la courbe en mémoire, pour l'imprimer ou la comparer plus tard.
+
+<Oscillo titre="Un signal à 2 Hz" aide="Patience…" voies={[{ f: 2, a: 3, vdiv: 1 }]} sdiv={0.25} reglages={[]} lent legende="En affichage normal, on ne voit qu'un point et un bout de trace. En mode Single, l'écran se remplit une fois puis reste figé : on peut enfin mesurer." />
+
+Marche à suivre : couplage **DC**, base de temps lente (pour voir une ou deux périodes), niveau de déclenchement **au milieu** du signal, mode déclenchement **Normal**, puis bouton **Single** (sur certains appareils : menu ACQUIRE ou TRIGGER, ou RUN/STOP). Attends que l'écran se remplisse.
+
+<Verifie question="Pourquoi ne faut-il pas utiliser le couplage AC pour observer un signal à 2 Hz ?">
+
+Le condensateur d'entrée bloque le continu, mais il gêne aussi tout ce qui varie **très lentement**. À 2 Hz, l'amplitude affichée serait fausse et un carré serait déformé. On reste en **DC**.
+
+</Verifie>
+
+## Brancher un circuit sans court-circuit
+
+### Des fils qui racontent le circuit
+
+Fais d'abord un **schéma**, puis câble en le suivant. Les couleurs aident à vérifier d'un coup d'œil :
+
+| Couleur | Pour quoi |
+|---|---|
+| **Noir** | tout ce qui est relié à la **masse** |
+| **Rouge** | la **maille principale** (la boucle où passe le courant) |
+| **Vert** ou autre | les branchements **en dérivation** (les voies de l'oscilloscope, les alimentations annexes) |
+
+Méthode : d'abord la boucle principale, en partant du générateur et en y revenant. Ensuite seulement, les fils de mesure.
+
+### La masse cachée de l'oscilloscope
+
+Le câble coaxial contient **deux** conducteurs : le fil central (le signal) et la tresse (la masse). Or la tresse est reliée, à l'intérieur de l'appareil, à la **terre du secteur**. C'est vrai pour CH1, pour CH2, **et pour le GBF**. Toutes ces masses sont donc **le même point**, même si tu ne vois aucun fil entre elles.
+
+Conséquence : une pince noire posée quelque part met cet endroit **à 0 V**. Si tu poses deux pinces noires à deux endroits différents, tu relies ces deux endroits par un fil invisible.
+
+<Masse legende="Étape 2 : en voulant mesurer la tension de R, on a relié B à la masse. Le condensateur est court-circuité, la mesure n'a plus de sens." />
+
+Pour voir la tension aux bornes d'un composant qui ne touche pas la masse, deux méthodes :
+
+1. **MATH : CH1 − CH2.** Les deux pinces noires restent à la masse, l'oscilloscope fait la soustraction. Utilise le **même calibre** sur les deux voies.
+2. **Échanger la place** de R et de C : le composant à mesurer se retrouve côté masse. On ne peut alors plus voir l'autre en même temps.
+
+<Oscillo titre="La fonction MATH" voies={[{ f: 1000, a: 3, vdiv: 1 }, { f: 1000, a: 2.1, phase: -45, vdiv: 1 }]} sdiv={2.5e-4} reglages={['math']} legende="Bleu : l'entrée. Orange : la tension du condensateur. En rouge avec MATH : leur différence, c'est-à-dire la tension aux bornes de R." />
+
+<Retenir>Toutes les pinces noires (GBF, CH1, CH2) vont **au même point** : la masse du circuit. Une seule exception à cette règle suffit à créer un court-circuit.</Retenir>
+
+<Verifie question="GBF, R puis C en série, masse en bas. Où placer CH1 et CH2 pour voir l'entrée et la tension du condensateur ?">
+
+Pince rouge de **CH1** sur la sortie du GBF (avant R). Pince rouge de **CH2** entre R et C. Les **deux pinces noires** en bas, sur la masse.
+
+</Verifie>
+
+## Mesurer un déphasage
+
+Deux sinusoïdes de **même fréquence** peuvent être décalées dans le temps, comme deux balançoires qui vont au même rythme mais n'arrivent pas en haut ensemble. Ce décalage s'appelle le **déphasage**, noté `$\varphi$`.
+
+<Balancoires legende="La balançoire bleue est la référence. Change le décalage : à −90°, l'orange arrive en haut un quart de période plus tard." />
+
+### Du temps à l'angle
+
+On pourrait donner le décalage en secondes. Mais 1 ms de retard, c'est énorme à 1 kHz et minuscule à 1 Hz. On le compare donc à la **période**, et on l'exprime en angle : une période entière, c'est un **tour complet**, 360° ou `$2\pi$` radians. C'est une simple règle de trois :
+
+`$$|\varphi|=360°\times\frac{\Delta t}{T}\qquad\text{ou}\qquad|\varphi|=2\pi\times\frac{\Delta t}{T}\ \text{(rad)}$$`
+
+Exemple : `$T=2{,}4$` ms, décalage `$\Delta t=0{,}4$` ms. Alors `$|\varphi|=360\times\frac{0{,}4}{2{,}4}=60°$`, soit `$\frac{\pi}{3}\approx 1{,}05$` rad.
+
+### Avance ou retard : le signe
+
+On choisit une **référence** (le plus souvent l'entrée), `$u_1=\hat U_1\sin(\omega t)$`, et on écrit l'autre `$u_2=\hat U_2\sin(\omega t+\varphi)$`.
+
+- `$\varphi<0$` : `$u_2$` est **en retard**. Sur l'écran, son sommet est **à droite** (il arrive plus tard).
+- `$\varphi>0$` : `$u_2$` est **en avance**. Son sommet est **à gauche**.
+
+<Retenir type="attention">Le piège classique : « à droite » donne envie de dire « en avance ». Non ! Sur un oscilloscope, plus à droite veut dire **plus tard**, donc **en retard**.</Retenir>
+
+<Dephasage phi={-60} T={0.0024} legende="Δt se mesure entre deux points qui se ressemblent : deux sommets voisins, ou deux passages par zéro en montant." />
+
+### Pas à pas à l'oscilloscope
+
+1. Affiche les deux voies, **zéros superposés** sur la ligne du milieu.
+2. Étale : 1 à 2 périodes à l'écran.
+3. Menu **CURSOR**, type **temps**. Place les deux curseurs sur deux passages par zéro **montants** de la même voie : tu lis `$T$`.
+4. Laisse un curseur sur la référence, déplace l'autre sur le passage par zéro montant **le plus proche** de la deuxième voie : tu lis `$\Delta t$`.
+5. Calcule `$360\times\Delta t/T$`, puis ajoute le signe en regardant qui arrive en premier.
+
+L'appareil a aussi une mesure automatique de phase (menu **MEASURE**). Vérifie toujours **quelle voie elle prend comme référence** : si elle compare dans l'autre sens, elle donne le signe contraire.
+
+<Oscillo titre="Mesure T, puis Δt" voies={[{ f: 1000, a: 3, vdiv: 1 }, { f: 1000, a: 2, phase: -36, vdiv: 1 }]} sdiv={1e-4} reglages={['curseurs','phase']} curseurs={[5, 6]} legende="Passages par zéro montants : la voie bleue au milieu de l'écran, la voie orange un carreau plus loin. Change la phase et recommence." />
+
+<Dephasage titre="Entraîne-toi" phi={-72} T={0.005} cache legende="Calcule φ en degrés avec son signe, puis vérifie. Recommence avec d'autres exemples." />
+
+<Verifie maths question="$T=8$ divisions, $\Delta t=1$ division, $u_2$ est à droite de $u_1$. Que vaut $\varphi$ ?">
+
+`$360\times\frac18=45°$`. Comme `$u_2$` est à droite, elle est en retard : `$\varphi=-45°=-\frac{\pi}{4}$` rad, soit environ `$-0{,}79$` rad. Pas besoin de connaître le calibre : les divisions se simplifient.
+
+</Verifie>
+
+## Bande passante et erreurs fréquentes
+
+### Aucun appareil ne suit n'importe quelle vitesse
+
+Essaie de lire un texte qui défile : lentement, facile ; trop vite, tu rates des mots. Un appareil de mesure fait pareil. Sa **bande passante** est la plage de fréquences où il mesure **correctement**. Au-delà, il affiche une valeur **trop petite**, alors que le signal, lui, n'a pas changé.
+
+| Appareil | Ce qu'il affiche | Bande passante |
+|---|---|---|
+| Voltmètre numérique en AC | valeur **efficace** | petite : souvent quelques centaines de Hz à quelques kHz (voir la notice) |
+| Oscilloscope | la courbe, donc **l'amplitude** | très grande : souvent des dizaines de MHz (écrit sur la façade) |
+
+Pour la trouver soi-même : garde la **même amplitude** sur le GBF, augmente la fréquence, et regarde quel appareil décroche. À basse fréquence, pense à convertir avant de comparer : efficace × `$\sqrt2$` = amplitude (pour un sinus).
+
+### Les erreurs qui coûtent cher
+
+| Symptôme | Cause probable | Remède |
+|---|---|---|
+| Écran vide | voie éteinte, zéro hors de l'écran, couplage GND | CH MENU, POSITION |
+| Trace plate | mauvais calibre, câble débranché, pince noire sur le signal | V/div, vérifier le câblage |
+| La courbe défile | niveau de déclenchement hors du signal, mauvaise source | LEVEL, TRIG MENU : source CH1 |
+| Valeurs dix fois trop grandes | sonde réglée sur **×10** dans le menu alors que le câble est direct | CH MENU : sonde **×1** |
+| L'offset a disparu | couplage AC | repasser en DC |
+| Calcul faux d'un facteur 2 | crête à crête confondue avec amplitude | diviser par 2 |
+| Déphasage de signe faux | référence inversée | repérer qui arrive en premier |
+| Un composant ne « marche plus » | deux masses à deux endroits | une seule masse |
+
+<Verifie maths question="Le voltmètre (AC) indique $2{,}83$ V à $100$ Hz. Quelle amplitude doit montrer l'oscilloscope pour ce sinus ?">
+
+Le voltmètre donne la valeur efficace. Amplitude `$=2{,}83\times\sqrt2\approx 4$` V, soit 8 V crête à crête. S'il indique nettement moins à haute fréquence alors que l'oscilloscope montre toujours 4 V, c'est le **voltmètre** qui est sorti de sa bande passante.
+
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+## L'essentiel
+
+Une **tension** est une différence entre deux points ; la **masse** est le point choisi comme 0 V. L'oscilloscope trace une tension (par rapport à la masse) en fonction du temps. Le GBF fabrique le signal.
+
+### Les grandeurs d'un signal
+
+| Grandeur | Définition | Formule |
+|---|---|---|
+| Amplitude `$\hat U$` | du milieu au sommet | `$\hat U=\frac{U_{cc}}{2}$` |
+| Crête à crête `$U_{cc}$` | du plus bas au plus haut | `$2\hat U$` |
+| Moyenne | ligne du milieu (offset) | 0 si signal centré |
+| Efficace (sinus) | lue par le voltmètre AC | `$\frac{\hat U}{\sqrt2}$` |
+| Période `$T$` | durée d'un motif (s) | `$\frac1f$` |
+| Fréquence `$f$` | motifs par seconde (Hz) | `$\frac1T$` |
+| Pulsation `$\omega$` | en rad/s | `$2\pi f$` |
+
+Astuce : des kHz donnent des ms, des MHz donnent des µs.
+
+### Régler un oscilloscope en quatre gestes
+
+1. **Zéro** : POSITION, flèche de la voie sur une ligne de la grille.
+2. **Calibres** : V/div pour la plus grande courbe sans dépasser (4 carreaux au-dessus du zéro), s/div pour voir 1 à 3 périodes.
+3. **Stabilité** : niveau de déclenchement (LEVEL) **à l'intérieur** du signal, source CH1.
+4. **Lecture** : divisions × calibre. Mesurer les durées aux passages par zéro, sur plusieurs périodes.
+
+<Oscillo titre="Exemple de lecture" voies={[{ f: 1000, a: 3, vdiv: 1 }]} sdiv={2.5e-4} reglages={[]} legende="6 divisions de bas en haut × 1 V = 6 V crête à crête, donc 3 V d'amplitude. 4 divisions × 0,25 ms = 1 ms, donc 1 kHz." />
+
+### Le GBF
+
+Forme, fréquence, amplitude, offset. Sortie de 50 Ω : la tension baisse un peu quand le circuit demande du courant. On règle toujours **en regardant l'oscilloscope**, circuit branché.
+
+### DC, AC, signaux lents
+
+- **DC** : tout le signal, offset compris (réglage normal).
+- **AC** : la partie continue est supprimée, utile pour une petite variation sur une grande tension. Interdit pour les signaux très lents.
+- **Signal très lent** : DC, base de temps lente, déclenchement Normal, puis **Single** : un écran est mémorisé et reste figé.
+
+### Brancher
+
+- Noir : masse. Rouge : maille principale. Vert : dérivations.
+- Les masses du GBF, de CH1 et de CH2 sont **reliées par la terre** : toutes les pinces noires au **même point**.
+- Tension d'un composant qui ne touche pas la masse : **MATH CH1 − CH2**, même calibre sur les deux voies.
+
+### Déphasage
+
+`$$|\varphi|=360°\times\frac{\Delta t}{T}=2\pi\times\frac{\Delta t}{T}\ \text{(rad)}$$`
+
+- Deuxième courbe **à droite** de la référence : **retard**, `$\varphi<0$`.
+- Deuxième courbe **à gauche** : **avance**, `$\varphi>0$`.
+- Mesure automatique : vérifier quelle voie sert de référence.
+
+Méthode à l'écran : zéros superposés, une à deux périodes visibles, curseurs de temps sur deux passages par zéro montants de la même voie (c'est `$T$`), puis sur les passages voisins des deux voies (c'est `$\Delta t$`). On calcule l'angle, et on ajoute le signe en regardant qui arrive en premier.
+
+### Quel bloc pour quel problème ?
+
+| Problème | Bloc | Geste |
+|---|---|---|
+| trop haut ou trop plat | vertical (rouge) | VOLTS/DIV, POSITION |
+| trop serré ou trop étalé | horizontal (bleu) | SEC/DIV |
+| la courbe défile | trigger (vert) | LEVEL, source CH1 |
+| besoin d'une valeur précise | menus (jaune) | MEASURE ou CURSOR |
+
+### Pièges
+
+- Confondre **crête à crête** et amplitude (facteur 2), ou amplitude et valeur efficace (facteur `$\sqrt2$`).
+- Oublier de convertir les ms et les µs avant de calculer `$f=1/T$`.
+- Sonde réglée sur ×10 dans le menu : lectures dix fois trop grandes.
+- Dire « à droite = en avance » : c'est l'inverse.
+- Faire confiance au voltmètre à haute fréquence : sa **bande passante** est limitée.
+
+</Resume>

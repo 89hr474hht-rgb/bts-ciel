@@ -1,11 +1,12 @@
 ---
-import { ListTodo, PartyPopper, Paperclip, Link2, FileDown, ChevronDown } from '@lucide/astro';
+import { ListTodo, PartyPopper, Paperclip, Link2, FileDown, ChevronDown, BookOpenText, FlaskConical, Target } from '@lucide/astro';
 import { aFaire, LIBELLES, type Item } from '../lib/afaire';
 import { isoJour, libelleJour, matiere, styleMatiere, fichierUrl } from '../lib/utils';
 
 const items = await aFaire();
 const jours = [...new Set(items.map((i) => i.jour))];
 const groupes = jours.map((jour) => ({ jour, items: items.filter((i) => i.jour === jour) }));
+const icones = { cours: BookOpenText, tp: FlaskConical, quiz: Target };
 const aujBuild = isoJour(new Date());
 const nbPj = (i: Item) => (i.liens?.length ?? 0) + (i.fichiers?.length ?? 0);
 // Peu de consignes : visibles d'office. Beaucoup, texte long ou pièces jointes : la carte se déplie
@@ -44,6 +45,11 @@ const bouton = (i: Item) => {
               <p class="todo-qui">{i.matiere ? <b>{matiere(i.matiere).nom}</b> : 'Vie de classe'}{i.prof && <span> · {i.prof}</span>}</p>
               {i.details && <p class:list={['details', { clamp: long(i) }]}>{i.details}</p>}
               {i.points.length > 0 && <ul class="todo-points">{i.points.map((p) => <li>{p}</li>)}</ul>}
+              {i.voir.length > 0 && (
+                <p class="todo-voir">
+                  {i.voir.map((v) => { const I = icones[v.type]; return <a href={v.href}><I size={13} stroke-width={2} />{v.nom}</a>; })}
+                </p>
+              )}
               {nbPj(i) > 0 && (
                 <ul class="todo-pj">
                   {i.fichiers?.map((f) =>

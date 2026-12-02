@@ -1,0 +1,5 @@
+---
+import { riche } from '../../lib/maths';
+interface Props { titre: string; texte?: string }
+---
+<div class="serie"><p class="serie-t" set:html={riche(Astro.props.titre)} />{Astro.props.texte && <p class="serie-s" set:html={riche(Astro.props.texte)} />}</div>

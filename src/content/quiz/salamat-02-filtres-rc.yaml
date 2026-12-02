@@ -1,0 +1,277 @@
+# Quiz du cours « Filtres RC et diagramme de Bode » (salamat-02-filtres-rc)
+cours: salamat-02-filtres-rc
+maths: true
+
+themes:
+  composants: { titre: Résistance et condensateur, ancre: résistance-et-condensateur }
+  tau: { titre: La constante de temps, ancre: la-constante-de-temps }
+  impedance: { titre: Le condensateur et la fréquence, ancre: le-condensateur-et-la-fréquence }
+  diviseur: { titre: Le diviseur de tension, ancre: le-diviseur-de-tension }
+  coupure: { titre: Amplitude et déphasage selon f, ancre: amplitude-et-déphasage-selon-la-fréquence }
+  db: { titre: Le décibel, ancre: le-décibel }
+  log: { titre: L'échelle logarithmique, ancre: léchelle-logarithmique }
+  bode: { titre: Le diagramme de Bode, ancre: le-diagramme-de-bode }
+  nature: { titre: Passe-bas ou passe-haut, ancre: passe-bas-ou-passe-haut }
+  transfert: { titre: La fonction de transfert, ancre: la-fonction-de-transfert }
+  tableur: { titre: Comparer mesure et théorie, ancre: comparer-mesure-et-théorie }
+
+quiz:
+  - id: q-reservoir
+    type: qcm
+    theme: composants
+    question: 'La tension aux bornes d''un condensateur…'
+    choix:
+      - ne peut pas changer d'un seul coup
+      - est toujours égale à celle du générateur
+      - est toujours positive
+      - ne dépend que de la résistance
+    reponse: 0
+    explication: 'C''est un niveau de réservoir : il faut faire entrer ou sortir des charges, donc du temps, pour le changer.'
+
+  - id: q-continu
+    type: qcm
+    theme: composants
+    question: 'Longtemps après avoir branché une pile sur R et C en série, le courant est…'
+    choix: ['maximal', 'égal à $\frac{E}{R}$', 'nul', 'alternatif']
+    reponse: 2
+    explication: 'Le condensateur est plein : sa tension ne varie plus, donc plus aucun courant. En continu, il se comporte comme un fil coupé.'
+
+  - id: q-tau
+    type: qcm
+    theme: tau
+    question: 'Après une durée $\tau=RC$, un condensateur qui se charge a atteint environ…'
+    choix: ['37 % de la tension finale', '50 % de la tension finale', '100 % de la tension finale', '63 % de la tension finale']
+    reponse: 3
+    explication: '63 % après $\tau$, et on le considère plein après $5\tau$ (99 %). Les 37 % correspondent à ce qui reste après $\tau$ lors d''une décharge.'
+
+  - id: q-zc
+    type: qcm
+    theme: impedance
+    question: 'Quand la fréquence augmente, l''impédance d''un condensateur…'
+    choix: ['augmente', 'diminue', 'ne change pas', 's''annule à $f_c$']
+    reponse: 1
+    explication: '$Z_C=\frac{1}{2\pi fC}$ : la fréquence est au dénominateur. Plus elle est grande, moins le condensateur freine le courant.'
+
+  - id: q-bf
+    type: qcm
+    theme: impedance
+    question: 'À très basse fréquence, on peut remplacer mentalement le condensateur par…'
+    choix: ['un simple fil', 'une résistance égale à R', 'un fil coupé', 'un générateur']
+    reponse: 2
+    explication: 'À très basse fréquence, $Z_C$ est immense : presque aucun courant ne passe, comme dans un fil coupé.'
+
+  - id: q-pythagore
+    type: qcm
+    theme: diviseur
+    question: 'Dans un circuit RC en sinus, les amplitudes vérifient…'
+    choix: ['$V_e=V_R+V_C$', '$V_e^2=V_R^2+V_C^2$', '$V_e=V_R\times V_C$', '$V_e=V_R=V_C$']
+    reponse: 1
+    explication: 'Les tensions de R et C sont décalées d''un quart de période : leurs amplitudes forment un triangle rectangle d''hypoténuse $V_e$.'
+
+  - id: q-coupure
+    type: qcm
+    theme: coupure
+    question: 'À la fréquence de coupure d''un filtre RC, le rapport $\frac{V_s}{V_e}$ vaut…'
+    choix: ['$0{,}707$', '$0{,}5$', '$0{,}1$', '$1$']
+    reponse: 0
+    explication: 'À la coupure, $Z_C=R$ et le rapport vaut $\frac{1}{\sqrt2}\approx0{,}707$, soit $-3$ dB. Ce n''est pas la moitié, car les amplitudes ne s''ajoutent pas.'
+
+  - id: q-db
+    type: qcm
+    theme: db
+    question: 'Un rapport $\frac{V_s}{V_e}=0{,}1$ correspond à un gain de…'
+    choix: ['$-10$ dB', '$-1$ dB', '$0{,}1$ dB', '$-20$ dB']
+    reponse: 3
+    explication: '$20\log(0{,}1)=20\times(-1)=-20$ dB. Chaque division par 10 de la tension enlève $20$ dB.'
+
+  - id: q-log
+    type: qcm
+    theme: log
+    question: 'Sur un axe logarithmique, avancer d''un module, c''est…'
+    choix: ['ajouter 10', 'ajouter 100', 'multiplier par 10', 'multiplier par 2']
+    reponse: 2
+    explication: 'Chaque module (une décade) correspond à une multiplication par $10$ : 10, 100, 1000… D''où l''absence de zéro sur un axe log.'
+
+  - id: q-pente
+    type: qcm
+    theme: bode
+    question: 'Loin de la coupure, le gain d''un filtre RC varie de…'
+    choix: ['20 dB par décade', '3 dB par décade', '10 dB par décade', '45 dB par décade']
+    reponse: 0
+    explication: 'Dix fois plus de fréquence, dix fois moins (ou plus) de tension : $20$ dB par décade, ce qui revient à $6$ dB par octave.'
+
+  - id: q-nature
+    type: qcm
+    theme: nature
+    question: 'R et C en série, la sortie est prise aux bornes de R. C''est un filtre…'
+    choix: ['passe-bas', 'passe-haut', 'passe-bande', 'qui ne filtre rien']
+    reponse: 1
+    explication: 'À basse fréquence, C est un fil coupé : pas de courant dans R, $V_s=0$. À haute fréquence, C est un fil : $V_s=V_e$. Les hautes fréquences passent.'
+
+  - id: q-module
+    type: qcm
+    theme: transfert
+    question: 'Que représente l''argument de $H(j\omega)$ ?'
+    choix: ['Le rapport des amplitudes', 'La fréquence de coupure', 'Le gain en décibels', 'Le déphasage de la sortie']
+    reponse: 3
+    explication: 'Le module de $H$ est le rapport $\frac{V_s}{V_e}$, et son argument est le déphasage $\varphi$ de la sortie par rapport à l''entrée.'
+
+test:
+  - id: t-tau
+    type: saisie
+    theme: tau
+    question: '$R=6{,}8$ kΩ et $C=33$ nF. Calcule $\tau$ en µs (arrondi à l''unité).'
+    reponses: ['224', '224µs', '224us', '224,4', '224,4µs']
+    motifs: ['^22[45]([.,]\d+)?\s*([µμu]s)?$']
+    expr: '224.4'
+    solution: '$\tau\approx224$ µs'
+    placeholder: 'valeur en µs'
+    explication: 'Raccourci kΩ × nF = µs : $6{,}8\times33=224{,}4$ µs.'
+
+  - id: t-plein
+    type: qcm
+    theme: tau
+    question: 'Un circuit a $\tau=0{,}4$ s. Le condensateur, vide au départ, est considéré comme plein après environ…'
+    choix: ['0,4 s', '0,8 s', '2 s', '4 s']
+    reponse: 2
+    explication: 'On compte $5\tau$ : $5\times0{,}4=2$ s. Après une seule constante de temps, il n''est qu''à 63 %.'
+
+  - id: t-zc
+    type: saisie
+    theme: impedance
+    question: 'Un condensateur a une impédance de $1200$ Ω à $500$ Hz. Que vaut-elle à $2$ kHz, en ohms ?'
+    reponses: ['300', '300Ω', '300ohms', '300ohm']
+    expr: '300'
+    solution: '$300$ Ω'
+    placeholder: 'valeur en Ω'
+    explication: 'La fréquence est multipliée par $4$, donc $Z_C=\frac{1}{2\pi fC}$ est divisée par $4$ : $1200\div4=300$ Ω.'
+
+  - id: t-pyth
+    type: saisie
+    theme: diviseur
+    question: 'Circuit RC en sinus : $V_e=13$ V et $V_R=5$ V (amplitudes). Que vaut $V_C$, en volts ?'
+    reponses: ['12', '12V']
+    expr: '12'
+    solution: '$12$ V'
+    placeholder: 'valeur en V'
+    explication: '$V_C=\sqrt{V_e^2-V_R^2}=\sqrt{169-25}=\sqrt{144}=12$ V. Répondre $8$ V, c''est oublier que les sommets n''arrivent pas en même temps.'
+
+  - id: t-zc-r
+    type: qcm
+    theme: diviseur
+    question: 'À une certaine fréquence, $Z_C$ est cent fois plus grande que $R$. Où se trouve presque toute la tension ?'
+    choix: ['Aux bornes de C', 'Aux bornes de R', 'Moitié-moitié', 'Nulle part, elle est nulle']
+    reponse: 0
+    explication: 'Le composant qui freine le plus prend la plus grosse part. Ici c''est le condensateur : on est à basse fréquence.'
+
+  - id: t-fc
+    type: saisie
+    theme: coupure
+    question: '$R=1{,}8$ kΩ et $C=100$ nF. Calcule $f_c$ en Hz (arrondi à l''unité).'
+    reponses: ['884', '884Hz', '0,884kHz']
+    motifs: ['^88[345]([.,]\d+)?\s*(hz)?$']
+    expr: '884'
+    solution: '$f_c\approx884$ Hz'
+    placeholder: 'valeur en Hz'
+    explication: '$\tau=1{,}8\times100=180$ µs et $f_c=\frac{1}{2\pi\tau}=\frac{1}{2\pi\times180\times10^{-6}}\approx884$ Hz. Sans le $2\pi$, on obtient $\omega_0\approx5556$ rad/s.'
+
+  - id: t-phase-coupure
+    type: qcm
+    theme: coupure
+    question: 'Passe-bas RC à la coupure : $T=1$ ms. Où se trouve le sommet de $V_s$ ?'
+    choix:
+      - '0,125 ms avant celui de $V_e$'
+      - '0,125 ms après celui de $V_e$'
+      - '0,25 ms après celui de $V_e$'
+      - 'Au même instant que celui de $V_e$'
+    reponse: 1
+    explication: 'À la coupure, le déphasage est de $-45°$, soit un huitième de tour : $\Delta t=\frac{T}{8}=0{,}125$ ms, et le signe moins veut dire « en retard ».'
+
+  - id: t-db
+    type: saisie
+    theme: db
+    question: '$V_e=10$ V et $V_s=0{,}5$ V. Quel est le gain en dB (arrondi à l''unité) ?'
+    reponses: ['-26', '-26dB', '-26,02', '-26,0']
+    motifs: ['^[-−]26([.,]0\d*)?\s*(db)?$']
+    expr: '-26'
+    solution: '$-26$ dB'
+    placeholder: 'valeur en dB'
+    explication: 'Rapport : $0{,}05$. Gain : $20\log(0{,}05)\approx-26$ dB. De tête : $0{,}05=0{,}5\times0{,}1$, donc $-6-20=-26$ dB.'
+
+  - id: t-db-retour
+    type: qcm
+    theme: db
+    question: 'Un filtre a un gain de $-40$ dB à une fréquence. Avec $V_e=8$ V, que vaut $V_s$ ?'
+    choix: ['$0{,}8$ V', '$0{,}08$ V', '$0{,}2$ V', '$-32$ V']
+    reponse: 1
+    explication: '$10^{-40/20}=10^{-2}=0{,}01$. Donc $V_s=0{,}01\times8=0{,}08$ V.'
+
+  - id: t-papier
+    type: qcm
+    theme: log
+    question: 'On veut placer des points de $60$ Hz à $8$ kHz sur du papier semi-log. Combien de modules au minimum, et où commencer ?'
+    choix:
+      - '2 modules, à partir de 60 Hz'
+      - '2 modules, à partir de 100 Hz'
+      - '3 modules, à partir de 10 Hz'
+      - '4 modules, à partir de 1 Hz'
+    reponse: 2
+    explication: 'On part de la puissance de $10$ sous la plus petite valeur ($10$ Hz) et on finit au-dessus de la plus grande ($10$ kHz) : 10 → 100 → 1 k → 10 k, soit 3 modules.'
+
+  - id: t-trait
+    type: saisie
+    theme: log
+    question: 'Un module va de $100$ Hz à $1$ kHz. Le trait épais du début compte comme trait 1. Quelle fréquence, en Hz, au trait 7 ?'
+    reponses: ['700', '700Hz', '0,7kHz']
+    expr: '700'
+    solution: '$700$ Hz'
+    placeholder: 'valeur en Hz'
+    explication: 'À l''intérieur d''un module, le trait $n$ vaut $n$ fois le début : $7\times100=700$ Hz.'
+
+  - id: t-bode-lire
+    type: qcm
+    theme: bode
+    question: 'Diagramme de gain d''un filtre : $G$ en dB en fonction de $x=\log_{10}(f)$, avec $f$ en Hz ($x=3$ correspond à $1$ kHz). Quelle est la fréquence de coupure ?'
+    graphe: { x: [1, 5], y: [-50, 10], pasx: 1, pasy: 10, haut: 320, f: [{ e: '-10*ln(1+(10^(x-3))^2)/ln(10)', nom: 'G' }], h: [-3], pts: [{ x: 3, y: -3.01, nom: 'A', pos: 'd' }] }
+    choix: ['$3$ Hz', '$100$ Hz', '$1$ kHz', '$10$ kHz']
+    reponse: 2
+    explication: 'La courbe passe à $-3$ dB au point A, pour $x=3$, donc $f_c=10^3=1$ kHz. Ensuite elle descend de $20$ dB par décade.'
+
+  - id: t-bode-decade
+    type: saisie
+    theme: bode
+    question: 'Un passe-bas RC coupe à $800$ Hz. Quel gain, en dB, prévoit l''asymptote à $8$ kHz ?'
+    reponses: ['-20', '-20dB']
+    expr: '-20'
+    solution: '$-20$ dB'
+    placeholder: 'valeur en dB'
+    explication: '$8$ kHz est une décade au-dessus de la coupure : l''asymptote perd $20$ dB par décade, on est à $-20$ dB.'
+
+  - id: t-nature
+    type: qcm
+    theme: nature
+    question: 'Voici $\frac{V_s}{V_e}$ en fonction de $x=f/f_c$. Quelle est la nature du filtre ?'
+    graphe: { x: [0, 6], y: [-0.1, 1.2], pasx: 1, pasy: 0.2, haut: 280, f: [{ e: 'x/sqrt(1+x^2)' }] }
+    choix: ['Passe-haut, sortie sur R', 'Passe-haut, sortie sur C', 'Passe-bas, sortie sur C', 'Passe-bas, sortie sur R']
+    reponse: 0
+    explication: 'Le rapport est nul à basse fréquence et tend vers $1$ à haute fréquence : c''est un passe-haut, avec la sortie aux bornes de R.'
+
+  - id: t-h
+    type: qcm
+    theme: transfert
+    question: 'Pour $H=\frac{1}{1+j\tau\omega}$, quand $\omega$ tend vers l''infini…'
+    choix:
+      - 'le module tend vers $1$ et la phase vers $0$'
+      - 'le module tend vers $0$ et la phase vers $-\frac{\pi}{2}$'
+      - 'le module tend vers $0$ et la phase vers $+\frac{\pi}{2}$'
+      - 'le module tend vers $0{,}707$ et la phase vers $-\frac{\pi}{4}$'
+    reponse: 1
+    explication: 'Module $\frac{1}{\sqrt{1+(\tau\omega)^2}}\to0$ et argument $-\arctan(\tau\omega)\to-\frac{\pi}{2}$ : passe-bas, en retard d''un quart de période.'
+
+  - id: t-tableur
+    type: qcm
+    theme: tableur
+    question: 'Dans Bode.xls, la courbe de gain obtenue a la bonne forme, mais elle est $40$ dB trop haut. Cause probable ?'
+    choix: ['$\tau$ entré en millisecondes', '$f$ confondue avec $\omega$', 'K vaut encore 100', '$d_0$ et $d_1$ inversés']
+    reponse: 2
+    explication: '$20\log(100)=40$ dB : le classeur arrive avec un exemple où K vaut 100. Il faut mettre K à 1.'
