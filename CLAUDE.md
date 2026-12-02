@@ -18,6 +18,7 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 | Demande | Fichier |
 |---|---|
 | Devoir / contrôle / info / rappel ajouté à la main | `src/data/manuel.yaml` |
+| Devoir Pronote à réécrire au propre | `src/data/devoirs-reecrits.yaml` |
 | Cours (chapitre) | `src/content/cours/<prof>-<NN>-<sujet>.mdx` + quiz `src/content/quiz/<même nom>.yaml` |
 | TP (original ou mis à jour) | `src/content/tp/tpN-<sujet>.md` (De Cecco) ou `<prof>-tpN-<sujet>.mdx` |
 | Compte rendu | `src/content/comptes-rendus/<...>.md` |
@@ -74,18 +75,22 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 
 ```yaml
 - id: 2026-12-04-controle-vlan     # unique : date + sujet
-  type: controle                   # devoir | controle | info | rappel
+  type: controle                   # devoir | controle | oral | info | rappel
   date: 2026-12-04                 # date limite / du contrôle
   matiere: Réseaux                 # optionnel
   prof: leroy                      # optionnel : clé du prof (PROFS) → nom affiché
-  titre: Contrôle sur les VLAN
+  titre: Les VLAN                  # le type est affiché à part : ne pas écrire « Contrôle sur… »
   details: Revoir le TP4 et le cours 802.1Q.   # optionnel
+  points: ["Consigne 1", "Consigne 2"]          # optionnel : consignes, une par ligne
   apreciser: true                  # optionnel : infos incomplètes → étiquette « À préciser »
   liens:                           # optionnel : liens donnés par le prof
     - { nom: Fiche d'exercices, url: "https://…" }
 ```
 - Reformuler proprement ce que dit l'élève ; si une info manque, l'écrire (« contenu pas encore
   précisé ») et mettre `apreciser: true`, mais toujours signaler un contrôle.
+- Devoirs Pronote : les réécrire dans `devoirs-reecrits.yaml` (titre court, `details`, `points`), rattachés au texte
+  d'origine + la date car les identifiants changent à chaque synchro. Garder toutes les infos du prof. Texte modifié par
+  le prof = retour automatique au texte de Pronote : refaire la réécriture. Liste commune aux deux tuiles : `src/lib/afaire.ts`.
 - Devoirs Pronote : la synchro ajoute le prof, les liens et le nom des fichiers joints. Les fichiers
   ne sont PAS recopiés sur le site public (droits d'auteur) : `telechargerFichiers` reste à false.
 Les éléments passés disparaissent seuls de l'accueil ; on peut nettoyer les vieux de temps en temps.

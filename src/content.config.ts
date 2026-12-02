@@ -104,17 +104,33 @@ export const collections = {
   manuel: defineCollection({
     loader: file('src/data/manuel.yaml'),
     schema: z.object({
-      type: z.enum(['devoir', 'controle', 'info', 'rappel']),
+      type: z.enum(['devoir', 'controle', 'oral', 'info', 'rappel']),
       date: z.coerce.date(),
       matiere: z.string().optional(),
       /** Clé du prof (PROFS dans site.config.ts), affiché à côté de la matière */
       prof: z.string().optional(),
       titre: z.string(),
       details: z.string().optional(),
+      /** Consignes, une par ligne */
+      points: z.array(z.string()).default([]),
       /** Liens donnés par le prof (fiche, vidéo, ressource externe) */
       liens: z.array(z.object({ nom: z.string(), url: z.string() })).optional(),
       /** true = informations incomplètes (affiche « À préciser ») */
       apreciser: z.boolean().default(false),
+    }),
+  }),
+  /** Version claire des devoirs Pronote, rattachée au texte d'origine (voir src/lib/afaire.ts) */
+  reecrits: defineCollection({
+    loader: file('src/data/devoirs-reecrits.yaml'),
+    schema: z.object({
+      jour: z.string(),
+      origine: z.string(),
+      titre: z.string(),
+      details: z.string().optional(),
+      points: z.array(z.string()).default([]),
+      type: z.enum(['devoir', 'controle', 'oral']).default('devoir'),
+      /** id d'un ajout de manuel.yaml qui dit déjà tout */
+      couvertPar: z.string().optional(),
     }),
   }),
 };

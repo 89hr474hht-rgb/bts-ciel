@@ -1,0 +1,45 @@
+# Version claire des devoirs Pronote. Modifié uniquement via Claude.
+#
+# La synchro réécrit devoirs.json et change les identifiants à chaque fois : on rattache donc
+# chaque réécriture au texte d'origine (`origine`, copié de devoirs.json) et à la date (`jour`).
+# Si le prof modifie son texte ou la date, la réécriture ne s'applique plus et le texte de Pronote
+# revient tout seul : aucune information ne peut être masquée par une version périmée.
+#
+#   titre      court, sans répéter « devoir » ni la matière
+#   details    une ou deux phrases (optionnel)
+#   points     consignes, une par ligne (optionnel)
+#   type       devoir (défaut) | controle | oral
+#   couvertPar id d'une entrée de manuel.yaml qui dit déjà tout : le doublon Pronote est masqué
+
+- id: 2026-12-07-dm-maths
+  jour: "2026-12-07"
+  origine: "DEVOIR MAISON : Les questions 3; 5 et 6 de l'exercice 3 puis les questions 4;5 et 6 de l'exercice 2"
+  titre: "Devoir maison : nombres complexes"
+  points:
+    - "Exercice 3 : questions 3, 5 et 6"
+    - "Exercice 2 : questions 4, 5 et 6"
+
+- id: 2026-12-08-bode
+  jour: "2026-12-08"
+  origine: "Rédaction Finir le diagramme de Bode"
+  titre: Finir le diagramme de Bode
+  details: Avec la rédaction.
+
+- id: 2026-12-15-partage-fichiers
+  jour: "2026-12-15"
+  origine: "Power Point en binôme (au maximum) sur une technologie de paratage en fichier déployable rapidement en salle de cours par exemple.\n\n- Décrire la technologie (points clefs)\n\n- Ce que la personne qui dépose doit faire (quel logiciel, etc).\n\n- Ce qu'un utiilsateur doit faire (etc).\n\n- Aborder le point de vue de la sécurité (gestion des accès -> qui y a accès et des droits -> qu'est ce que la personne peut faire).\n\n- Un exemple d'outils (nom, configuration, comment on gère les points demandés).\n\n-- Avantages et inconvénients de cette solution.\n\nEn anglais, bien sûr !"
+  titre: "PowerPoint : une technologie de partage de fichiers"
+  details: "En anglais, en binôme au maximum. Choisir une technologie rapide à déployer, par exemple en salle de cours."
+  points:
+    - "La technologie : ses points clés"
+    - "Pour déposer un fichier : ce qu'il faut faire, avec quel logiciel, etc."
+    - "Pour l'utiliser : ce que doit faire l'utilisateur"
+    - "La sécurité : les accès (qui y a accès) et les droits (ce que chaque personne peut faire)"
+    - "Un exemple d'outil : nom, configuration, comment gérer les points demandés"
+    - "Les avantages et les inconvénients de la solution"
+
+- id: 2026-12-15-revision-physique
+  jour: "2026-12-15"
+  origine: "Révision Evaluation programme évaluation précédente + Bode"
+  titre: "Réviser : programme de l'évaluation précédente et diagramme de Bode"
+  couvertPar: 2026-12-15-controle-physique-salamat

@@ -223,16 +223,19 @@ a.tile:hover, .tile-link:hover { transform: translateY(-2px); box-shadow: var(--
 .due li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border-radius: 12px; background: var(--tile-2); }
 .due-when { font-family: var(--mono); font-size: 12px; font-weight: 500; text-align: center; padding: 7px 0; border-radius: 9px; background: var(--tile); box-shadow: var(--shadow); color: var(--fg); }
 .due li.soon .due-when { background: #b84a00; color: #fff; box-shadow: none; }
-.due li.controle .due-when { color: var(--danger); }
-.due li.controle.soon .due-when { background: #c4282f; color: #fff; }
-.due-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
-.due-body p { font-size: 14px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.due li:is(.controle, .oral) .due-when { color: var(--danger); }
+.due li:is(.controle, .oral).soon .due-when { background: #c4282f; color: #fff; }
+.due-titre { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.due-qui { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 2px; }
+.due-type, .todo-type { font-size: 12px; font-weight: 600; color: var(--muted); }
+.due li:is(.controle, .oral) .due-type, .todo > li:is(.controle, .oral) .todo-type { color: var(--danger); }
+.due li.rappel .due-type, .todo > li.rappel .todo-type { color: var(--now-fg); }
 .due-date { font-size: 11.5px; color: var(--faint); }
 .due-empty { padding: 14px; border-radius: 12px; background: var(--tile-2); color: var(--muted); font-size: 14px; }
 @media (max-width: 600px) {
   .due li { grid-template-columns: 78px minmax(0, 1fr); }
   .due-date { display: none; }
-  .due-body p { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .due-titre { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 }
 
 /* Profs */
@@ -275,8 +278,8 @@ a.row:hover { background: var(--hover); }
    ========================================================================== */
 .todo { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .todo .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.todo p { font-size: 14px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
-.todo .details { color: var(--muted); font-size: 13px; }
+.todo p { line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.todo .details { margin-top: 5px; color: var(--muted); font-size: 13px; }
 .todo .clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* ==========================================================================
@@ -830,33 +833,25 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .methode b { color: var(--fg); font-weight: 600; }
 .subj-prof { color: var(--faint); font-weight: 400; white-space: nowrap; }
 .tag.warn { background: var(--amber-a3); color: var(--amber-11); }
-.todo .tags { display: inline-flex; gap: 4px; flex: none; }
 
 .hero { justify-content: flex-start; }
 .hero > div:last-child { margin-top: auto; }
 
 /* Cartes « À faire » dépliables, pièces jointes et liens des profs */
-.todo .tag svg { margin-right: 1px; }
-.todo .todo-texte.clamp { -webkit-line-clamp: 3; }
-.todo li.ouvert .todo-texte.clamp { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.todo li.ouvert .details.clamp { display: block; -webkit-line-clamp: unset; overflow: visible; }
 .todo-pj { list-style: none; margin: 4px 0 0; padding: 0; display: none; gap: 4px; }
 .todo li.ouvert .todo-pj { display: grid; animation: vueIn .3s var(--ease); }
 .todo-pj a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; background: var(--tile); box-shadow: var(--shadow); font-size: 13px; font-weight: 500; transition: box-shadow .15s; }
 .todo-pj a:hover { box-shadow: var(--shadow-lift); }
 .todo-pj a svg { flex: none; color: var(--m11, var(--muted)); }
-.todo-pj a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.todo-pj a span { overflow-wrap: anywhere; line-height: 1.35; }
 .todo-plus { justify-self: start; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; padding: 3px 0; border: 0; background: none; color: var(--muted); font-size: 12.5px; font-weight: 500; cursor: pointer; }
 .todo-plus:hover { color: var(--fg); }
-.todo-plus svg { transition: transform .25s var(--ease); }
-.todo li.ouvert .todo-plus svg { transform: rotate(180deg); }
-/* Le trombone reste visible même replié : l'élève sait qu'il y a un document */
-.todo li.a-pj:not(.ouvert) .todo-plus [data-lib]::after { content: ' · documents'; }
+.todo-plus .todo-chev { transition: transform .25s var(--ease); }
+.todo li.ouvert .todo-plus .todo-chev { transform: rotate(180deg); }
 .pj-pronote { margin-left: auto; flex: none; font-style: normal; font-family: var(--mono); font-size: 10.5px; padding: 1px 6px; border-radius: 5px; background: var(--tile-2); color: var(--muted); }
-/* Ligne matière · prof + étiquettes : passe à la ligne plutôt que de couper */
-.todo .top { flex-wrap: wrap; row-gap: 4px; }
-.todo .subj { flex: 1 1 auto; min-width: 0; }
-.todo .subj-prof { white-space: normal; }
-.todo-pj a { min-width: 0; }
+.todo li.ouvert .todo-clip { display: none; }
+.todo-pj li, .todo-pj a { min-width: 0; }
 .todo-pj a span { flex: 1; min-width: 0; }
 
 /* ==========================================================================
@@ -864,7 +859,7 @@ details[open] > summary .chev { transform: rotate(90deg); }
    la date à gauche (comme les têtes de colonne), une barre couleur par matière
    ========================================================================== */
 [data-afaire] { display: flex; flex-direction: column; padding: 20px 14px 14px 20px; }
-[data-afaire] .tile-head { margin-bottom: 0; padding-right: 6px; flex-wrap: nowrap; }
+[data-afaire] .tile-head { margin-bottom: 0; padding: 0 6px 12px 0; border-bottom: 1px solid var(--line); flex-wrap: nowrap; }
 .todo-liste { min-height: 0; }
 .todo-day { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 12px; padding: 14px 0; }
 .todo-day:not([hidden]) ~ .todo-day { border-top: 1px solid var(--line); }
@@ -879,12 +874,19 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .todo > li { position: relative; min-width: 0; display: grid; gap: 3px; padding: 8px 10px 9px 15px; border-radius: 10px; transition: background-color .2s; }
 .todo > li::before { content: ''; position: absolute; left: 3px; top: 10px; bottom: 10px; width: 3px; border-radius: 3px; background: var(--m9, var(--sand-8)); }
 .todo > li:hover { background: var(--hover); }
-.todo > li.controle { background: var(--m3, var(--tile-2)); }
-.todo > li.controle:hover { background: var(--m4, var(--hover)); }
-.todo > li .subj::before { display: none; }
-.todo > li .subj { font-size: 12px; }
-.todo .todo-texte { font-weight: 500; letter-spacing: -0.005em; }
-.todo-pj { margin-top: 5px; }
+/* Contrôles et oraux : fond neutre, seul le mot « Contrôle » est en rouge */
+.todo > li:is(.controle, .oral) { background: var(--tile-2); }
+.todo > li:is(.controle, .oral):hover { background: var(--hover); }
+.todo .top { min-height: 20px; }
+.todo .top .tag { height: 20px; }
+.todo-titre { font-size: 14.5px; font-weight: 600; letter-spacing: -0.012em; text-wrap: pretty; }
+.todo-qui { font-size: 12.5px; color: var(--muted); }
+.todo-qui b { font-weight: 500; color: var(--m11, var(--muted)); }
+.todo-points { list-style: none; margin: 5px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.todo-points li { position: relative; padding-left: 13px; overflow-wrap: anywhere; }
+.todo-points li::before { content: ''; position: absolute; left: 1px; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: var(--m9, var(--sand-9)); }
+.todo > li.replie:not(.ouvert) .todo-points { display: none; }
+.todo-pj { margin-top: 5px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1021px) {
   /* Même hauteur que les deux tuiles d'à côté : la liste défile à l'intérieur,
      la tuile ne bouge pas et n'étire pas la page (contain: size) */
@@ -961,7 +963,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .prose :not(pre) > code { white-space: normal; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .prose td, .prose th { overflow-wrap: normal; min-width: 90px; }
 .prose pre { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
-.due-top { flex-wrap: wrap; row-gap: 3px; }
 .due .subj { flex: 0 1 auto; flex-wrap: wrap; row-gap: 0; }
 .due-when { white-space: nowrap; }
 .cours-outils, .todo-tout { display: none; }
@@ -976,6 +977,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .todo-liste { columns: 2; column-gap: 22px; }
   .todo-day { break-inside: avoid; }
   [data-afaire] { padding: 20px; }
+  [data-afaire] .tile-head { padding-bottom: 0; border: 0; }
   .hero { min-height: 0; }
 
   /* Documents : une colonne, la colonne de droite se répartit autour du contenu */
@@ -1015,7 +1017,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .due li { grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 12px; position: relative; }
   .due-when { justify-self: start; padding: 3px 9px; font-size: 11px; border-radius: 7px; }
   .due-date { display: block; position: absolute; right: 12px; top: 15px; }
-  .due-body p { font-size: 15px; }
+  .due-titre { font-size: 15px; }
+  .due-qui { display: block; }
+  .due-qui > *, .due-qui .subj { display: inline; line-height: 1.7; }
+  .due-qui .subj::before { display: inline-block; margin: 0 6px 0 8px; }
+  .due-qui .subj-prof { white-space: normal; }
+  .due-qui .tag { display: inline-flex; vertical-align: middle; }
   .todo-liste { columns: auto; }
   [data-afaire]:not(.tout) .plus-tard { display: none; }
   [data-afaire] { padding: 16px 14px; }

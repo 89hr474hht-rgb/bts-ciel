@@ -1,34 +1,22 @@
 ---
-import { getCollection } from 'astro:content';
 import { ListTodo, PartyPopper, Paperclip, Link2, FileDown, ChevronDown } from '@lucide/astro';
-import devoirsPronote from '../data/devoirs.json';
-import { isoJour, libelleJour, matiere, styleMatiere, nomsProfs, profDuDevoir, fichierUrl } from '../lib/utils';
+import { aFaire, LIBELLES, type Item } from '../lib/afaire';
+import { isoJour, libelleJour, matiere, styleMatiere, fichierUrl } from '../lib/utils';
 
-type Item = {
-  jour: string; type: 'devoir' | 'controle' | 'info' | 'rappel';
-  matiere?: string; prof?: string; texte: string; details?: string; source: 'Pronote' | 'Classe'; apreciser?: boolean;
-  liens?: { nom: string; url: string }[]; fichiers?: { nom: string; chemin?: string; pronote?: boolean }[]; pronote?: string;
-};
-
-const items: Item[] = [];
-for (const d of devoirsPronote.devoirs as any[]) {
-  items.push({ jour: isoJour(new Date(d.pour)), type: 'devoir', matiere: d.matiere, prof: profDuDevoir(d), texte: d.description, source: 'Pronote', liens: d.liens, fichiers: d.fichiers, pronote: d.pronote });
-}
-for (const m of await getCollection('manuel')) {
-  items.push({ jour: isoJour(m.data.date), type: m.data.type, matiere: m.data.matiere, prof: nomsProfs(m.data.prof), texte: m.data.titre, details: m.data.details, source: 'Classe', apreciser: m.data.apreciser, liens: m.data.liens });
-}
-
-const ordre = { controle: 0, devoir: 1, rappel: 2, info: 3 };
-const jours = [...new Set(items.map((i) => i.jour))].sort();
-const groupes = jours.map((jour) => ({
-  jour,
-  items: items.filter((i) => i.jour === jour).sort((a, b) => ordre[a.type] - ordre[b.type]),
-}));
+const items = await aFaire();
+const jours = [...new Set(items.map((i) => i.jour))];
+const groupes = jours.map((jour) => ({ jour, items: items.filter((i) => i.jour === jour) }));
 const aujBuild = isoJour(new Date());
-const libelles = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel', info: 'Info' };
 const nbPj = (i: Item) => (i.liens?.length ?? 0) + (i.fichiers?.length ?? 0);
-// Une carte se déplie s'il y a plus à voir : pièces jointes, liens ou long texte
-const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
+// Peu de consignes : visibles d'office. Beaucoup, texte long ou pièces jointes : la carte se déplie
+const replie = (i: Item) => i.points.length > 3;
+const long = (i: Item) => (i.details?.length ?? 0) > 220;
+const extensible = (i: Item) => nbPj(i) > 0 || replie(i) || long(i);
+const bouton = (i: Item) => {
+  const n = nbPj(i);
+  const pj = n ? `${n} ${i.fichiers?.length ? 'document' : 'lien'}${n > 1 ? 's' : ''}` : '';
+  return [replie(i) ? `${i.points.length} consignes` : long(i) ? 'Lire la suite' : '', pj].filter(Boolean).join(' · ');
+};
 ---
 
 <section class="tile span-4 row-2 reveal" style="--i:1" id="a-faire" data-afaire>
@@ -47,19 +35,15 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
         </h3>
         <ul class="todo">
           {g.items.map((i) => (
-            <li style={i.matiere ? styleMatiere(i.matiere) : undefined} class:list={[i.type, { 'a-pj': nbPj(i) > 0 }]} data-cle={`${g.jour}|${i.texte}`}>
+            <li style={i.matiere ? styleMatiere(i.matiere) : undefined} class:list={[i.type, { replie: replie(i) }]} data-cle={`${g.jour}|${i.titre}`}>
               <div class="top">
-                <span class="subj">{i.matiere ? matiere(i.matiere).nom : 'Vie de classe'}{i.prof && <span class="subj-prof"> · {i.prof}</span>}</span>
-                <span class="tags">
-                  {nbPj(i) > 0 && <span class="tag mono" title="Liens et fichiers joints"><Paperclip size={11} stroke-width={2.2} />{nbPj(i)}</span>}
-                  {i.apreciser && <span class="tag warn">À préciser</span>}
-                  {i.type !== 'devoir' && (
-                    <span class:list={['tag', { danger: i.type === 'controle', now: i.type === 'rappel' }]}>{libelles[i.type]}</span>
-                  )}
-                </span>
+                <span class="todo-type">{LIBELLES[i.type]}</span>
+                {i.apreciser && <span class="tag warn">À préciser</span>}
               </div>
-              <p class:list={['todo-texte', { clamp: extensible(i) }]}>{i.texte}</p>
-              {i.details && <p class="details">{i.details}</p>}
+              <p class="todo-titre">{i.titre}</p>
+              <p class="todo-qui">{i.matiere ? <b>{matiere(i.matiere).nom}</b> : 'Vie de classe'}{i.prof && <span> · {i.prof}</span>}</p>
+              {i.details && <p class:list={['details', { clamp: long(i) }]}>{i.details}</p>}
+              {i.points.length > 0 && <ul class="todo-points">{i.points.map((p) => <li>{p}</li>)}</ul>}
               {nbPj(i) > 0 && (
                 <ul class="todo-pj">
                   {i.fichiers?.map((f) =>
@@ -80,7 +64,7 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
               )}
               {extensible(i) && (
                 <button type="button" class="todo-plus" data-plus aria-expanded="false">
-                  <span data-lib>Voir plus</span><ChevronDown size={14} stroke-width={2} />
+                  {nbPj(i) > 0 && <Paperclip class="todo-clip" size={13} stroke-width={2} />}<span data-lib data-ferme={bouton(i)}>{bouton(i)}</span><ChevronDown class="todo-chev" size={14} stroke-width={2} />
                 </button>
               )}
             </li>
@@ -122,7 +106,8 @@ const extensible = (i: Item) => nbPj(i) > 0 || i.texte.length > 140;
         const ouvert = !li.classList.contains('ouvert');
         li.classList.toggle('ouvert', ouvert);
         b.setAttribute('aria-expanded', String(ouvert));
-        b.querySelector('[data-lib]')!.textContent = ouvert ? 'Voir moins' : 'Voir plus';
+        const lib = b.querySelector<HTMLElement>('[data-lib]')!;
+        lib.textContent = ouvert ? 'Réduire' : lib.dataset.ferme!;
       }),
     );
     const visibles = [...root.querySelectorAll<HTMLElement>('.todo-day:not([hidden])')];

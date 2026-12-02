@@ -1,32 +1,16 @@
 ---
 // Tuile d'accueil : date du jour + prochains contrôles et devoirs (avec « quand ») + stats
-import { getCollection } from 'astro:content';
-import edt from '../data/edt.json';
-import devoirs from '../data/devoirs.json';
 import { ArrowRight } from '@lucide/astro';
-import { url, isoJour, matiere, styleMatiere, libelleJour, nomsProfs, profDuDevoir } from '../lib/utils';
+import { aFaire, LIBELLES } from '../lib/afaire';
+import { url, isoJour, matiere, styleMatiere, libelleJour } from '../lib/utils';
 
 interface Props { nbTp: number; nbCours: number }
 const { nbTp, nbCours } = Astro.props;
 
-type Echeance = { jour: string; type: 'controle' | 'devoir' | 'rappel'; matiere?: string; prof?: string; texte: string; apreciser?: boolean };
-const echeances: Echeance[] = [];
-for (const d of devoirs.devoirs as any[]) {
-  echeances.push({ jour: isoJour(new Date(d.pour)), type: 'devoir', matiere: d.matiere, prof: profDuDevoir(d), texte: d.description });
-}
-for (const c of edt.cours as any[]) {
-  if (c.controle && !c.annule) echeances.push({ jour: isoJour(new Date(c.debut)), type: 'controle', matiere: c.matiere, prof: nomsProfs(c.profs), texte: 'Contrôle en cours' });
-}
-for (const m of await getCollection('manuel')) {
-  if (m.data.type === 'info') continue;
-  echeances.push({ jour: isoJour(m.data.date), type: m.data.type as Echeance['type'], matiere: m.data.matiere, prof: nomsProfs(m.data.prof), texte: m.data.titre, apreciser: m.data.apreciser });
-}
-const ordre = { controle: 0, devoir: 1, rappel: 2 };
-echeances.sort((a, b) => a.jour.localeCompare(b.jour) || ordre[a.type] - ordre[b.type]);
+const echeances = (await aFaire()).filter((e) => e.type !== 'info');
 // Au build : seules les 4 prochaines sont visibles (le script ajuste ensuite), pour que la page ne saute pas
 const aujBuild = isoJour(new Date());
 const visibles = new Set(echeances.filter((e) => e.jour >= aujBuild).slice(0, 4));
-const libelle = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel' };
 ---
 
 <section class="tile hero span-8 reveal" style="--i:0" data-avenir>
@@ -56,15 +40,15 @@ const libelle = { controle: 'Contrôle', devoir: 'Devoir', rappel: 'Rappel' };
           <li data-jour={e.jour} hidden={!visibles.has(e)} style={e.matiere ? styleMatiere(e.matiere) : undefined} class:list={[e.type]}>
             <span class="due-when" data-quand>{libelleJour(e.jour, { day: 'numeric', month: 'short' })}</span>
             <div class="due-body">
-              <div class="due-top">
-                <span class:list={['tag', { danger: e.type === 'controle', now: e.type === 'rappel' }]}>{libelle[e.type]}</span>
-                <span class="subj">{e.matiere ? matiere(e.matiere).nom : 'Classe'}{e.prof && <span class="subj-prof"> · {e.prof}</span>}</span>
+              <p class="due-titre">{e.titre}</p>
+              <p class="due-qui">
+                <span class="due-type">{LIBELLES[e.type]}</span>
+                <span class="subj">{e.matiere ? matiere(e.matiere).nom : 'Vie de classe'}{e.prof && <span class="subj-prof"> · {e.prof}</span>}</span>
                 {e.apreciser && <span class="tag warn">À préciser</span>}
-              </div>
-              <p>{e.texte}</p>
+              </p>
             </div>
             <span class="due-date mono">{libelleJour(e.jour, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
-            <a class="due-voir" href="#a-faire" data-voir={`${e.jour}|${e.texte}`} aria-label={`Voir le détail : ${e.texte}`.slice(0, 120)}></a>
+            <a class="due-voir" href="#a-faire" data-voir={`${e.jour}|${e.titre}`} aria-label={`Voir le détail : ${e.titre}`.slice(0, 120)}></a>
           </li>
         ))
       }
