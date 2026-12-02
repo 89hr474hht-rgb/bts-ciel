@@ -39,6 +39,9 @@ function decouper(brut: string, nomMatiere: string): Pick<Item, 'titre' | 'detai
   return { titre: court ? maj(textes[0]) : `Travail à faire en ${matiere(nomMatiere).nom}`, details: suite || undefined, points };
 }
 
+/** Seuls les vrais liens web sont affichés (données venant de Pronote ou tapées à la main). */
+const liensWeb = (l?: { nom: string; url: string }[]) => l?.filter((x) => /^https?:\/\//i.test(x.url));
+
 // --- Liens vers le site ---------------------------------------------------------
 const plat = (s: string) => ` ${decoder(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9+]+/g, ' ')} `;
 const VIDES = new Set(['dune', 'pour', 'avec', 'dans', 'premiers', 'premieres', 'variable', 'reelle', 'faire', 'cours', 'bases', 'introduction', 'programmes', 'programme']);
@@ -84,7 +87,7 @@ export async function aFaire(): Promise<Item[]> {
 
   for (const m of manuel) {
     const { titre, details, points, type, matiere: mat, prof, apreciser, liens, voir } = m.data;
-    const item: Item = { jour: isoJour(m.data.date), type, matiere: mat, prof: nomsProfs(prof), titre, details, points, apreciser, liens, voir: (voir ?? []).map((v: any) => ({ nom: v.nom, href: url(v.lien), type: v.type })) };
+    const item: Item = { jour: isoJour(m.data.date), type, matiere: mat, prof: nomsProfs(prof), titre, details, points, apreciser, liens: liensWeb(liens), voir: (voir ?? []).map((v: any) => ({ nom: v.nom, href: url(v.lien), type: v.type })) };
     items.push(item);
     if (!voir) cles.set(item, clesDe(prof));
   }
@@ -95,7 +98,7 @@ export async function aFaire(): Promise<Item[]> {
     // Un doublon n'est masqué que si l'ajout manuel existe à la même date et qu'il n'y a rien de joint
     if (r?.couvertPar && !joint && manuel.some((m) => m.id === r.couvertPar && isoJour(m.data.date) === jour)) continue;
     const texte = r ? { titre: r.titre, details: r.details, points: r.points } : decouper(d.description, d.matiere);
-    const item: Item = { jour, type: r?.type ?? 'devoir', matiere: d.matiere, prof: profDuDevoir(d), ...texte, liens: d.liens, fichiers: d.fichiers, pronote: d.pronote, voir: [] };
+    const item: Item = { jour, type: r?.type ?? 'devoir', matiere: d.matiere, prof: profDuDevoir(d), ...texte, liens: liensWeb(d.liens), fichiers: d.fichiers, pronote: /^https:\/\//.test(d.pronote ?? '') ? d.pronote : undefined, voir: [] };
     items.push(item);
     cles.set(item, clesDe(d.profs));
   }

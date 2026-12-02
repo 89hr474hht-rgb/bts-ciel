@@ -244,7 +244,14 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
     const cleHist = `bts-ciel:quiz-hist:${D.cours}`;
     const lire = (mode: string): Partie | null => JSON.parse(localStorage.getItem(cle(mode)) || 'null');
     const ecrire = (mode: string, p: Partie | null) => (p ? localStorage.setItem(cle(mode), JSON.stringify(p)) : localStorage.removeItem(cle(mode)));
-    const historique = (): any[] => JSON.parse(localStorage.getItem(cleHist) || '[]');
+    // Données relues du navigateur : on ne garde que des nombres et des modes connus
+    const historique = (): any[] => {
+      try {
+        return (JSON.parse(localStorage.getItem(cleHist) || '[]') as any[])
+          .filter((x) => x && (x.mode === 'quiz' || x.mode === 'test') && Number(x.total) > 0)
+          .map((x) => ({ ...x, score: Number(x.score) || 0, total: Number(x.total), date: Number(x.date) || Date.now() }));
+      } catch { return []; }
+    };
 
     let mode: 'quiz' | 'test' = 'quiz';
     let partie: Partie;

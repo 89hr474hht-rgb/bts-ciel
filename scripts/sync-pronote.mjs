@@ -186,7 +186,7 @@ const pjGardees = new Set();
 function liensDuTexte(html = '') {
   return [...html.matchAll(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
     .map(([, url, texte]) => ({ nom: texteDepuisHtml(texte) || url, url: url.replace(/&amp;/g, '&') }))
-    .filter((l) => /^https?:\/\//.test(l.url));
+    .filter((l) => /^https?:\/\//i.test(l.url));
 }
 
 async function telechargerPj(pj) {
@@ -220,7 +220,10 @@ async function piecesJointes(a) {
   for (const pj of brutes) {
     if (vus.has(pj.id)) continue;
     vus.add(pj.id);
-    if (pj.kind === pronote.AttachmentKind.Link) liens.push({ nom: pj.name || pj.url, url: pj.url });
+    if (pj.kind === pronote.AttachmentKind.Link) {
+      // Uniquement de vrais liens web (jamais « javascript: » ou autre)
+      if (/^https?:\/\//i.test(pj.url)) liens.push({ nom: pj.name || pj.url, url: pj.url });
+    }
     else {
       const f = await telechargerPj(pj);
       if (f) fichiers.push(f);

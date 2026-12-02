@@ -6,10 +6,9 @@ on:
   workflow_dispatch:
   workflow_call:
 
+# Droits minimaux : seul le job de publication peut écrire
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -18,15 +17,19 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v5
         with:
+          persist-credentials: false
           ref: main # toujours la dernière version (même après une synchro Pronote)
       - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - id: pages
         uses: actions/configure-pages@v5
       - run: npm run build
@@ -40,6 +43,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

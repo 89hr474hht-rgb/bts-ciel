@@ -8,10 +8,9 @@ on:
     - cron: '47 5,11,16 * * 1-6'
   workflow_dispatch:
 
+# Droits minimaux, donnés job par job
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: sync-pronote
@@ -20,6 +19,8 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
       changed: ${{ steps.commit.outputs.changed }}
     steps:
@@ -28,7 +29,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
 
       - name: Récupérer EDT et devoirs
         run: npm run sync:pronote
@@ -63,4 +64,8 @@ jobs:
   deploy:
     needs: sync
     if: needs.sync.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     uses: ./.github/workflows/deploy.yml
