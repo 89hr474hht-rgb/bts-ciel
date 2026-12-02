@@ -1,5 +1,5 @@
 {
-  "majLe": "2026-12-01T19:35:29.984Z",
+  "majLe": "2026-12-02T18:47:17.109Z",
   "cours": [
     {
       "debut": "2026-11-23T07:15:00.000Z",
@@ -251,15 +251,6 @@
       "couleur": "#D50130"
     },
     {
-      "debut": "2026-12-02T11:19:00.000Z",
-      "fin": "2026-12-02T12:14:00.000Z",
-      "matiere": "ACCOMPAGNEMT. PERSO.",
-      "salle": "C031",
-      "groupe": "[AP CIEL1]",
-      "profs": "DE CECCO E.",
-      "couleur": "#857D7A"
-    },
-    {
       "debut": "2026-12-03T07:15:00.000Z",
       "fin": "2026-12-03T09:08:00.000Z",
       "matiere": "PHYSIQUE-CHIMIE",
@@ -268,15 +259,6 @@
       "annule": true,
       "statut": "Absences de professeur",
       "couleur": "#7CB927"
-    },
-    {
-      "debut": "2026-12-03T09:23:00.000Z",
-      "fin": "2026-12-03T10:18:00.000Z",
-      "matiere": "ACCOMPAGNEMT. PERSO.",
-      "salle": "C031",
-      "groupe": "[AP CIEL1]",
-      "profs": "DE CECCO E.",
-      "couleur": "#857D7A"
     },
     {
       "debut": "2026-12-03T10:21:00.000Z",
@@ -327,15 +309,6 @@
       "groupe": "[CIEL1 GR2]",
       "profs": "DE CECCO E.",
       "couleur": "#D50130"
-    },
-    {
-      "debut": "2026-12-04T11:19:00.000Z",
-      "fin": "2026-12-04T12:14:00.000Z",
-      "matiere": "ACCOMPAGNEMT. PERSO.",
-      "salle": "C031",
-      "groupe": "[AP CIEL1]",
-      "profs": "DE CECCO E.",
-      "couleur": "#857D7A"
     },
     {
       "debut": "2026-12-07T07:15:00.000Z",
@@ -415,30 +388,12 @@
       "couleur": "#D50130"
     },
     {
-      "debut": "2026-12-09T11:19:00.000Z",
-      "fin": "2026-12-09T12:14:00.000Z",
-      "matiere": "ACCOMPAGNEMT. PERSO.",
-      "salle": "C031",
-      "groupe": "[AP CIEL1]",
-      "profs": "DE CECCO E.",
-      "couleur": "#857D7A"
-    },
-    {
       "debut": "2026-12-10T07:15:00.000Z",
       "fin": "2026-12-10T09:08:00.000Z",
       "matiere": "PHYSIQUE-CHIMIE",
       "salle": "C030",
       "profs": "NEOU B.",
       "couleur": "#7CB927"
-    },
-    {
-      "debut": "2026-12-10T09:23:00.000Z",
-      "fin": "2026-12-10T10:18:00.000Z",
-      "matiere": "ACCOMPAGNEMT. PERSO.",
-      "salle": "C031",
-      "groupe": "[AP CIEL1]",
-      "profs": "DE CECCO E.",
-      "couleur": "#857D7A"
     },
     {
       "debut": "2026-12-10T10:21:00.000Z",
@@ -489,15 +444,6 @@
       "groupe": "[CIEL1 GR2]",
       "profs": "DE CECCO E.",
       "couleur": "#D50130"
-    },
-    {
-      "debut": "2026-12-11T11:19:00.000Z",
-      "fin": "2026-12-11T12:14:00.000Z",
-      "matiere": "ACCOMPAGNEMT. PERSO.",
-      "salle": "C031",
-      "groupe": "[AP CIEL1]",
-      "profs": "DE CECCO E.",
-      "couleur": "#857D7A"
     },
     {
       "debut": "2026-12-14T07:15:00.000Z",
@@ -577,30 +523,12 @@
       "couleur": "#D50130"
     },
     {
-      "debut": "2026-12-16T11:19:00.000Z",
-      "fin": "2026-12-16T12:14:00.000Z",
-      "matiere": "ACCOMPAGNEMT. PERSO.",
-      "salle": "C031",
-      "groupe": "[AP CIEL1]",
-      "profs": "DE CECCO E.",
-      "couleur": "#857D7A"
-    },
-    {
       "debut": "2026-12-17T07:15:00.000Z",
       "fin": "2026-12-17T09:08:00.000Z",
       "matiere": "PHYSIQUE-CHIMIE",
       "salle": "C030",
       "profs": "NEOU B.",
       "couleur": "#7CB927"
-    },
-    {
-      "debut": "2026-12-17T09:23:00.000Z",
-      "fin": "2026-12-17T10:18:00.000Z",
-      "matiere": "ACCOMPAGNEMT. PERSO.",
-      "salle": "C031",
-      "groupe": "[AP CIEL1]",
-      "profs": "DE CECCO E.",
-      "couleur": "#857D7A"
     },
     {
       "debut": "2026-12-17T10:21:00.000Z",
@@ -653,15 +581,6 @@
       "groupe": "[CIEL1 GR2]",
       "profs": "DE CECCO E.",
       "couleur": "#D50130"
-    },
-    {
-      "debut": "2026-12-18T11:19:00.000Z",
-      "fin": "2026-12-18T12:14:00.000Z",
-      "matiere": "ACCOMPAGNEMT. PERSO.",
-      "salle": "C031",
-      "groupe": "[AP CIEL1]",
-      "profs": "DE CECCO E.",
-      "couleur": "#857D7A"
     }
   ]
 }

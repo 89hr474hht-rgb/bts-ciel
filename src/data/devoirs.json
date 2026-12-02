@@ -1,16 +1,17 @@
 {
-  "majLe": "2026-12-01T21:35:53.921Z",
+  "majLe": "2026-12-02T18:47:17.441Z",
   "devoirs": [
     {
-      "id": "147#9-jOk30uprXl0DwFuihcWMZ4A7SNcOZ4NKoZnz32uaM",
+      "id": "147#h5MqCWeFgxKg1vm1o1W6eyBb2OPhrz9d7OI1MEqvt6w",
       "matiere": "MATHEMATIQUES",
       "profs": "M. EL HANDOUZ M.",
       "pour": "2026-11-29T23:00:00.000Z",
       "description": "Exercices donné en classe",
+      "pronote": "https://0770922j.index-education.net/pronote",
       "couleur": "#F2ED82"
     },
     {
-      "id": "147#1CiA6W1OGCZ-SWacKEjH56_CE11P56um2P1HNaG2XUI",
+      "id": "147#nmGqSj6w37f1T1XPKJp8fCyua1bkcIcLiJ-pcVGRMUM",
       "matiere": "MATHEMATIQUES",
       "profs": "M. EL HANDOUZ M.",
       "pour": "2026-12-06T23:00:00.000Z",
@@ -21,31 +22,34 @@
           "pronote": true
         }
       ],
-      "couleur": "#F2ED82",
-      "pronote": "https://0770922j.index-education.net/pronote/eleve.html"
+      "pronote": "https://0770922j.index-education.net/pronote",
+      "couleur": "#F2ED82"
     },
     {
-      "id": "147#NEuSeJXP3zDTBSwAlBBOQhdtDagiEY9RYKQmmzXiuUY",
+      "id": "147#2NwC-MfFBLjr1s1Cmv66vJPtCJMvtZ0ZOttqRcKYAuY",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-07T23:00:00.000Z",
       "description": "Rédaction Finir le diagramme de Bode",
+      "pronote": "https://0770922j.index-education.net/pronote",
       "couleur": "#7CB927"
     },
     {
-      "id": "147#zacC10H8znsdoF5FjimWpazZri4Lmzu4kScyCROpxYE",
+      "id": "147#oBeoBdzF6-JQHfROY0r0PRnEuAqkH9ndU2xj3hyuYPA",
       "matiere": "ENS.SPEC. EN ANGLAIS",
       "profs": "LEROY J., KYTE R.",
       "pour": "2026-12-14T23:00:00.000Z",
       "description": "Power Point en binôme (au maximum) sur une technologie de paratage en fichier déployable rapidement en salle de cours par exemple.\n\n- Décrire la technologie (points clefs)\n\n- Ce que la personne qui dépose doit faire (quel logiciel, etc).\n\n- Ce qu&#039;un utiilsateur doit faire (etc).\n\n- Aborder le point de vue de la sécurité (gestion des accès -> qui y a accès et des droits -> qu&#039;est ce que la personne peut faire).\n\n- Un exemple d&#039;outils (nom, configuration, comment on gère les points demandés).\n\n-- Avantages et inconvénients de cette solution.\n\nEn anglais, bien sûr !",
+      "pronote": "https://0770922j.index-education.net/pronote",
       "couleur": "#FFED00"
     },
     {
-      "id": "147#t_oxUeAmxhbcPp6HO9CgQyiw6xbaVQ_PlWWqkdtn97E",
+      "id": "147#CK4z-7VyiITyNqimjkQfitGXlj6vrFStE931CPDnX3c",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-14T23:00:00.000Z",
       "description": "Révision Evaluation programme évaluation précédente + Bode",
+      "pronote": "https://0770922j.index-education.net/pronote",
       "couleur": "#7CB927"
     }
   ]
