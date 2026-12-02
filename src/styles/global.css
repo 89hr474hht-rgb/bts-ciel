@@ -222,9 +222,9 @@ a.tile:hover, .tile-link:hover { transform: translateY(-2px); box-shadow: var(--
 .due { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .due li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border-radius: 12px; background: var(--tile-2); }
 .due-when { font-family: var(--mono); font-size: 12px; font-weight: 500; text-align: center; padding: 7px 0; border-radius: 9px; background: var(--tile); box-shadow: var(--shadow); color: var(--fg); }
-.due li.soon .due-when { background: var(--now); color: #fff; box-shadow: none; }
+.due li.soon .due-when { background: #b84a00; color: #fff; box-shadow: none; }
 .due li.controle .due-when { color: var(--danger); }
-.due li.controle.soon .due-when { background: var(--red-9); color: #fff; }
+.due li.controle.soon .due-when { background: #c4282f; color: #fff; }
 .due-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
 .due-body p { font-size: 14px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .due-date { font-size: 11.5px; color: var(--faint); }
@@ -306,7 +306,7 @@ a.row:hover { background: var(--hover); }
 .cal-head { height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
 .cal-head .d { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .cal-head .n { font-size: 19px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.25; min-width: 32px; text-align: center; padding: 0 6px; border-radius: 9px; }
-.cal-day.today .cal-head .n { background: var(--now); color: #fff; }
+.cal-day.today .cal-head .n { background: #c2500a; color: #fff; }
 .cal-col { position: relative; height: var(--h); border-radius: 12px; background-color: var(--tile-2); background-image: linear-gradient(to bottom, var(--line) 1px, transparent 1px); background-size: 100% calc(var(--h) / var(--slots)); }
 .cal-day.today .cal-col { background-color: var(--orange-a2); }
 
@@ -866,7 +866,7 @@ a.stat { transition: opacity .15s; } a.stat:hover span { color: var(--fg); text-
 .edt-note { margin: -8px 0 14px; font-size: 13px; color: var(--muted); }
 .edt-note b { color: var(--fg); font-weight: 600; }
 .prof-ligne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 8px; margin-inline: -8px; border-radius: 12px; }
-.prof-ligne.vide { opacity: .6; }
+.prof-ligne.vide .prof-ico { filter: grayscale(1); opacity: .7; }
 .hub { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .hub-item { display: flex; align-items: center; gap: 20px; padding: 16px 20px; }
 .hub-item .tp-num { color: var(--m9); }
