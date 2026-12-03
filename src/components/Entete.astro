@@ -1,0 +1,93 @@
+---
+/**
+ * Haut de l'accueil : la date, trois chiffres-liens, et le point du jour
+ * (aujourd'hui ou demain, prochain contrôle, devoirs de la semaine).
+ * Rendu au build, puis recalculé dans le navigateur avec la vraie date du jour.
+ */
+import { X } from '@lucide/astro';
+import { aFaire } from '../lib/afaire';
+import { faits, type Mini } from '../lib/briefing';
+import { url, isoJour, matiere, jsonSur, libelleJour } from '../lib/utils';
+
+interface Props { nbTp: number; nbCours: number }
+const { nbTp, nbCours } = Astro.props;
+
+const mini: Mini[] = (await aFaire()).map((i) => ({ j: i.jour, t: i.type, m: i.matiere ? matiere(i.matiere).court : undefined, ti: i.titre }));
+const aujBuild = isoJour(new Date());
+const depart = faits(mini, aujBuild);
+const nbAFaire = mini.filter((i) => i.t !== 'info' && i.j >= aujBuild).length;
+const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+
+<header class="acc-tete reveal" data-entete>
+  <script type="application/json" data-mini set:html={jsonSur(mini)} />
+  <div class="acc-haut">
+    <h1 class="acc-date">
+      <span data-jour>{maj(libelleJour(aujBuild, { weekday: 'long' }))}</span>{' '}
+      <span class="acc-date-n" data-date>{libelleJour(aujBuild, { day: 'numeric', month: 'long' })}</span>
+    </h1>
+    <nav class="acc-stats" aria-label="Le site en chiffres">
+      <a href="#a-faire"><b data-stat-afaire>{nbAFaire}</b>à faire</a>
+      <a href={url('cours/')}><b>{nbCours}</b>cours</a>
+      <a href={url('tp/')}><b>{nbTp}</b>TP</a>
+    </nav>
+  </div>
+
+  <dl class="acc-faits tile" data-faits>
+    {depart.map((f) => (
+      <div class:list={['fait', f.ton]}>
+        <dt>{f.label}</dt>
+        <dd><a href="#a-faire">{f.valeur}</a>{f.note && <span class="fait-note">{f.note}</span>}</dd>
+      </div>
+    ))}
+  </dl>
+
+  <p class="acc-bienvenue" data-bienvenue>
+    <script is:inline data-astro-rerun>
+      try { if (localStorage.getItem('bts-ciel:bienvenue')) document.currentScript.parentElement.hidden = true; } catch (e) {}
+    </script>
+    <span>Nouveau sur le site ? Emploi du temps, devoirs, cours résumés et quiz : <a href={url('aide/')}>voir comment il marche</a>.</span>
+    <button type="button" class="acc-fermer" data-fermer aria-label="Masquer ce message"><X size={15} stroke-width={2} /></button>
+  </p>
+</header>
+
+<script>
+  import { faits, type Mini } from '../lib/briefing';
+  import { transition } from '../lib/anim';
+  const TZ = 'Europe/Paris';
+  const fr = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, ...o }).format(d);
+
+  function init() {
+    const el = document.querySelector<HTMLElement>('[data-entete]');
+    if (!el) return;
+    const now = new Date();
+    const auj = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(now);
+    const jour = fr(now, { weekday: 'long' });
+    el.querySelector('[data-jour]')!.textContent = jour.charAt(0).toUpperCase() + jour.slice(1);
+    el.querySelector('[data-date]')!.textContent = fr(now, { day: 'numeric', month: 'long' });
+
+    const mini: Mini[] = JSON.parse(el.querySelector('[data-mini]')!.textContent || '[]');
+    el.querySelector('[data-stat-afaire]')!.textContent = String(mini.filter((i) => i.t !== 'info' && i.j >= auj).length);
+    const dl = el.querySelector<HTMLElement>('[data-faits]')!;
+    dl.replaceChildren(...faits(mini, auj).map((f) => {
+      const div = document.createElement('div');
+      div.className = `fait ${f.ton ?? ''}`.trim();
+      const dt = document.createElement('dt');
+      dt.textContent = f.label;
+      const dd = document.createElement('dd');
+      const a = document.createElement('a');
+      a.href = '#a-faire';
+      a.textContent = f.valeur;
+      dd.append(a);
+      if (f.note) { const s = document.createElement('span'); s.className = 'fait-note'; s.textContent = f.note; dd.append(s); }
+      div.append(dt, dd);
+      return div;
+    }));
+
+    el.querySelector('[data-fermer]')?.addEventListener('click', () => {
+      try { localStorage.setItem('bts-ciel:bienvenue', '1'); } catch {}
+      transition(() => { el.querySelector<HTMLElement>('[data-bienvenue]')!.hidden = true; }, 'filtre');
+    });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

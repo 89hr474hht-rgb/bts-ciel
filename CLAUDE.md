@@ -41,6 +41,8 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - Design : Geist / Geist Mono (Fontsource), couleurs Radix (`sand` + une couleur par matière),
   icônes Lucide (`@lucide/astro`). Pas de dégradés, pas d'emoji, tuiles `.tile`. Les scripts
   des pages s'exécutent sur `astro:page-load` (transitions de page activées).
+- Accueil (`src/pages/index.astro`) : `Entete` (date, chiffres, point du jour calculé par `src/lib/briefing.ts`), `AFaire` (agenda
+  « À venir » par jour, détail dépliable), `Edt`, puis Réviser, Derniers ajouts et Profs. Peu de cadres : titres de section + tuiles cliquables.
 - Menu : Accueil, Cours, TP, S'entraîner (`/entrainement/`) ; CR et Notes n'apparaissent que s'ils
   ont du contenu. Aide : `/aide/`. Scores des quiz : `src/lib/scores.ts`. Page 404 : `404.astro`.
 - Responsive : tout est regroupé **en fin** de `global.css` (téléphone ≤ 760, tablette ≤ 1020,

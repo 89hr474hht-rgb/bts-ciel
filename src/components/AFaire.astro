@@ -1,90 +1,95 @@
 ---
-import { ListTodo, PartyPopper, Paperclip, Link2, FileDown, ChevronDown, BookOpenText, FlaskConical, Target } from '@lucide/astro';
+/**
+ * « À venir » : un agenda par jour (colonnes sur ordinateur, liste sur téléphone).
+ * Chaque élément se lit d'un coup d'œil ; le détail (consignes, documents) se déplie.
+ * Les liens vers le site (cours, TP, entraînement) restent toujours visibles.
+ */
+import { ChevronDown, Paperclip, Link2, FileDown, BookOpenText, FlaskConical, Target } from '@lucide/astro';
 import { aFaire, LIBELLES, type Item } from '../lib/afaire';
 import { isoJour, libelleJour, matiere, styleMatiere, fichierUrl } from '../lib/utils';
 
 const items = await aFaire();
 const jours = [...new Set(items.map((i) => i.jour))];
 const groupes = jours.map((jour) => ({ jour, items: items.filter((i) => i.jour === jour) }));
-const icones = { cours: BookOpenText, tp: FlaskConical, quiz: Target };
 const aujBuild = isoJour(new Date());
+const icones = { cours: BookOpenText, tp: FlaskConical, quiz: Target };
 const nbPj = (i: Item) => (i.liens?.length ?? 0) + (i.fichiers?.length ?? 0);
-// Peu de consignes : visibles d'office. Beaucoup, texte long ou pièces jointes : la carte se déplie
-const replie = (i: Item) => i.points.length > 3;
-const long = (i: Item) => (i.details?.length ?? 0) > 220;
-const extensible = (i: Item) => nbPj(i) > 0 || replie(i) || long(i);
-const bouton = (i: Item) => {
-  const n = nbPj(i);
-  const pj = n ? `${n} ${i.fichiers?.length ? 'document' : 'lien'}${n > 1 ? 's' : ''}` : '';
-  return [replie(i) ? `${i.points.length} consignes` : long(i) ? 'Lire la suite' : '', pj].filter(Boolean).join(' · ');
-};
+const aPlus = (i: Item) => !!i.details || i.points.length > 0 || nbPj(i) > 0;
+const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 ---
 
-<section class="tile span-4 row-2 reveal" style="--i:1" id="a-faire" data-afaire>
-  <div class="tile-head">
-    <h2 class="tile-title"><ListTodo size={17} stroke-width={1.9} />Tout ce qu'il y a à faire</h2>
-    <span class="tag mono" data-compte></span>
-  </div>
-  <div class="todo-liste">
-  {
-    groupes.map((g) => (
-      <div class="todo-day" data-jour={g.jour} hidden={g.jour < aujBuild}>
-        <h3 class="todo-date" aria-label={libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}>
-          <span class="d" data-d>{libelleJour(g.jour, { weekday: 'short' }).replace('.', '')}</span>
-          <span class="n">{libelleJour(g.jour, { day: 'numeric' })}</span>
-          <span class="m">{libelleJour(g.jour, { month: 'short' })}</span>
+<section class="acc-sec reveal" style="--i:1" id="a-faire" data-afaire>
+  <header class="acc-sec-head">
+    <h2>À venir<span class="acc-n" data-compte></span></h2>
+    <p class="acc-sec-aide">Touche un élément pour voir le détail.</p>
+  </header>
+
+  <div class="plan" data-plan>
+    {groupes.map((g) => (
+      <div class="plan-jour" data-jour={g.jour} hidden={g.jour < aujBuild}>
+        <h3 class="plan-date" aria-label={libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}>
+          <span class="plan-n">{libelleJour(g.jour, { day: 'numeric' })}</span>
+          <span class="plan-jm">
+            <span class="plan-j">{maj(libelleJour(g.jour, { weekday: 'long' }))}</span>
+            <span class="plan-m">{libelleJour(g.jour, { month: 'long' })}</span>
+          </span>
+          <span class="plan-rel" data-rel></span>
         </h3>
-        <ul class="todo">
-          {g.items.map((i) => (
-            <li style={i.matiere ? styleMatiere(i.matiere) : undefined} class:list={[i.type, { replie: replie(i) }]} data-cle={`${g.jour}|${i.titre}`}>
-              <div class="top">
-                <span class="todo-type">{LIBELLES[i.type]}</span>
-                {i.apreciser && <span class="tag warn">À préciser</span>}
-              </div>
-              <p class="todo-titre">{i.titre}</p>
-              <p class="todo-qui">{i.matiere ? <b>{matiere(i.matiere).nom}</b> : 'Vie de classe'}{i.prof && <span> · {i.prof}</span>}</p>
-              {i.details && <p class:list={['details', { clamp: long(i) }]}>{i.details}</p>}
-              {i.points.length > 0 && <ul class="todo-points">{i.points.map((p) => <li>{p}</li>)}</ul>}
-              {i.voir.length > 0 && (
-                <p class="todo-voir">
-                  {i.voir.map((v) => { const I = icones[v.type]; return <a href={v.href}><I size={13} stroke-width={2} />{v.nom}</a>; })}
-                </p>
-              )}
-              {nbPj(i) > 0 && (
-                <ul class="todo-pj">
-                  {i.fichiers?.map((f) =>
-                    f.chemin ? (
-                      <li><a href={fichierUrl(f.chemin)} target="_blank" rel="noopener" data-astro-reload><FileDown size={14} stroke-width={2} /><span>{f.nom}</span></a></li>
-                    ) : (
-                      <li>
-                        <a href={i.pronote ?? '#'} target="_blank" rel="noopener noreferrer" title="Fichier joint par le prof, à ouvrir dans Pronote ou Papillon">
-                          <FileDown size={14} stroke-width={2} /><span>{f.nom}</span><em class="pj-pronote">Sur Pronote</em>
-                        </a>
-                      </li>
-                    ),
-                  )}
-                  {i.liens?.map((l) => (
-                    <li><a href={l.url} target="_blank" rel="noopener noreferrer"><Link2 size={14} stroke-width={2} /><span>{l.nom}</span></a></li>
-                  ))}
-                </ul>
-              )}
-              {extensible(i) && (
-                <button type="button" class="todo-plus" data-plus aria-expanded="false">
-                  {nbPj(i) > 0 && <Paperclip class="todo-clip" size={13} stroke-width={2} />}<span data-lib data-ferme={bouton(i)}>{bouton(i)}</span><ChevronDown class="todo-chev" size={14} stroke-width={2} />
-                </button>
-              )}
-            </li>
-          ))}
+        <ul class="plan-items">
+          {g.items.map((i) => {
+            const tete = (
+              <>
+                <span class="av-l1">
+                  <span class="av-type">{LIBELLES[i.type]}</span>
+                  {i.apreciser && <span class="av-flag">À préciser</span>}
+                  {nbPj(i) > 0 && <Paperclip class="av-pj" size={13} stroke-width={2} aria-label="Document joint" />}
+                </span>
+                <span class="av-titre">{i.titre}</span>
+                <span class="av-qui">{i.matiere ? matiere(i.matiere).court : 'Vie de classe'}{i.prof && <span> · {i.prof}</span>}</span>
+              </>
+            );
+            return (
+              <li class:list={['av', i.type]} style={i.matiere ? styleMatiere(i.matiere) : undefined} data-cle={`${g.jour}|${i.titre}`}>
+                {aPlus(i) ? (
+                  <details class="av-d">
+                    <summary class="av-tete">{tete}<ChevronDown class="av-chev" size={16} stroke-width={2} /></summary>
+                    <div class="av-plus">
+                      {i.details && <p class="av-details">{i.details}</p>}
+                      {i.points.length > 0 && <ul class="av-points">{i.points.map((p) => <li>{p}</li>)}</ul>}
+                      {nbPj(i) > 0 && (
+                        <ul class="av-pjs">
+                          {i.fichiers?.map((f) =>
+                            f.chemin ? (
+                              <li><a href={fichierUrl(f.chemin)} target="_blank" rel="noopener" data-astro-reload><FileDown size={14} stroke-width={2} /><span>{f.nom}</span></a></li>
+                            ) : (
+                              <li><a href={i.pronote ?? '#'} target="_blank" rel="noopener noreferrer" title="Fichier joint par le prof, à ouvrir dans Pronote ou Papillon"><FileDown size={14} stroke-width={2} /><span>{f.nom}</span><em>Pronote</em></a></li>
+                            ),
+                          )}
+                          {i.liens?.map((l) => (
+                            <li><a href={l.url} target="_blank" rel="noopener noreferrer"><Link2 size={14} stroke-width={2} /><span>{l.nom}</span></a></li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </details>
+                ) : (
+                  <div class="av-tete">{tete}</div>
+                )}
+                {i.voir.length > 0 && (
+                  <p class="av-voir">
+                    {i.voir.map((v) => { const I = icones[v.type]; return <a href={v.href}><I size={13} stroke-width={2} />{v.nom}</a>; })}
+                  </p>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </div>
-    ))
-  }
+    ))}
   </div>
-  <button type="button" class="btn btn-ghost todo-tout" data-tout hidden>Tout afficher</button>
-  <div class="empty" data-vide hidden={groupes.length > 0}>
-    <PartyPopper size={28} stroke-width={1.5} />
-    Rien à faire pour l'instant.
-  </div>
+
+  <button type="button" class="acc-suite" data-suite hidden></button>
+  <p class="acc-vide" data-vide hidden={groupes.some((g) => g.jour >= aujBuild)}>Rien à faire pour l'instant.</p>
 </section>
 
 <script>
@@ -95,66 +100,55 @@ const bouton = (i: Item) => {
     if (!root) return;
     const f = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d);
     const auj = f(new Date());
-    const demain = f(new Date(Date.now() + 864e5));
+    const ecart = (j: string) => Math.round((Date.parse(j + 'T12:00:00Z') - Date.parse(auj + 'T12:00:00Z')) / 864e5);
     let n = 0;
-    root.querySelectorAll<HTMLElement>('.todo-day').forEach((g) => {
-      const jour = g.dataset.jour!;
-      g.hidden = jour < auj;
+    const visibles: HTMLElement[] = [];
+    root.querySelectorAll<HTMLElement>('.plan-jour').forEach((g) => {
+      const e = ecart(g.dataset.jour!);
+      g.hidden = e < 0;
       if (g.hidden) return;
-      n += g.querySelectorAll('.todo > li').length;
-      const d = g.querySelector('[data-d]')!;
-      if (jour === auj) { d.textContent = 'Auj.'; g.classList.add('auj'); }
-      else if (jour === demain) { d.textContent = 'Demain'; g.classList.add('soon'); }
+      visibles.push(g);
+      n += g.querySelectorAll('.av:not(.info)').length;
+      g.classList.toggle('auj', e === 0);
+      g.classList.toggle('proche', e === 1);
+      g.querySelector('[data-rel]')!.textContent = e === 0 ? "Aujourd'hui" : e === 1 ? 'Demain' : `Dans ${e} j`;
     });
-    root.querySelectorAll<HTMLButtonElement>('[data-plus]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const li = b.closest('li')!;
-        const ouvert = !li.classList.contains('ouvert');
-        li.classList.toggle('ouvert', ouvert);
-        b.setAttribute('aria-expanded', String(ouvert));
-        const lib = b.querySelector<HTMLElement>('[data-lib]')!;
-        lib.textContent = ouvert ? 'Réduire' : lib.dataset.ferme!;
-      }),
-    );
-    const visibles = [...root.querySelectorAll<HTMLElement>('.todo-day:not([hidden])')];
-    visibles.slice(3).forEach((g) => g.classList.add('plus-tard'));
-    const tout = root.querySelector<HTMLButtonElement>('[data-tout]')!;
-    const reste = root.querySelectorAll('.plus-tard .todo > li').length;
-    tout.hidden = reste === 0;
-    tout.textContent = `Afficher la suite (${reste})`;
-    tout.addEventListener('click', () => transition(() => { root.classList.add('tout'); tout.hidden = true; }, 'filtre'));
-    root.querySelector<HTMLElement>('[data-vide]')!.hidden = n > 0;
-    root.querySelector('[data-compte]')!.textContent = String(n);
+    root.querySelector<HTMLElement>('[data-vide]')!.hidden = visibles.length > 0;
+    root.querySelector('[data-compte]')!.textContent = n ? String(n) : '';
 
-    // « Tout voir », le compteur et les résumés : on amène à la liste et on la met en lumière
+    // Les premiers jours d'abord, la suite sur demande
+    const max = matchMedia('(max-width: 760px)').matches ? 3 : 4;
+    const plusTard = visibles.slice(max);
+    plusTard.forEach((g) => g.classList.add('plus-tard'));
+    const suite = root.querySelector<HTMLButtonElement>('[data-suite]')!;
+    const reste = plusTard.reduce((s, g) => s + g.querySelectorAll('.av').length, 0);
+    suite.hidden = reste === 0 || root.classList.contains('tout');
+    suite.textContent = `Afficher la suite · ${reste} de plus`;
+    suite.onclick = () => transition(() => { root.classList.add('tout'); suite.hidden = true; }, 'filtre');
+
+    // Arrivée par un lien « #a-faire » : on amène à la liste et on la met en lumière
     const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let eteindre: number | undefined;
-    function eclairer(...els: (HTMLElement | undefined)[]) {
-      const allumes = () => [root, ...root.querySelectorAll<HTMLElement>('.lumiere')];
+    const eclairer = () => {
       clearTimeout(eteindre);
-      allumes().forEach((e) => e.classList.remove('lumiere'));
-      void root.offsetWidth; // relance l'animation même si elle était en cours
-      els.forEach((e) => e?.classList.add('lumiere'));
-      eteindre = window.setTimeout(() => allumes().forEach((e) => e.classList.remove('lumiere')), 2600);
-    }
-    document.querySelectorAll<HTMLAnchorElement>('a[href$="#a-faire"]').forEach((a) =>
-      a.addEventListener('click', (e) => {
+      root.classList.remove('lumiere');
+      void root.offsetWidth;
+      root.classList.add('lumiere');
+      eteindre = window.setTimeout(() => root.classList.remove('lumiere'), 2600);
+    };
+    if (!(window as any).__aFaireLiens) {
+      (window as any).__aFaireLiens = true;
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href$="#a-faire"]');
+        const r = document.querySelector<HTMLElement>('[data-afaire]');
+        if (!a || !r) return;
         e.preventDefault();
-        e.stopPropagation();
-        const cle = a.dataset.voir;
-        const li = cle ? [...root.querySelectorAll<HTMLElement>('.todo > li')].find((x) => x.dataset.cle === cle) : undefined;
-        if (li?.closest('.plus-tard')) { root.classList.add('tout'); tout.hidden = true; }
-        const mode: ScrollBehavior = reduit ? 'auto' : 'smooth';
-        if (li) li.scrollIntoView({ behavior: mode, block: 'center' });
-        else {
-          root.querySelector('.todo-liste')!.scrollTo({ top: 0, behavior: mode });
-          root.scrollIntoView({ behavior: mode, block: 'start' });
-        }
-        eclairer(root, li);
-      }),
-    );
-    // Arrivée directe (page « Comment ça marche »)
-    if (location.hash === '#a-faire') eclairer(root);
+        r.scrollIntoView({ behavior: reduit ? 'auto' : 'smooth', block: 'start' });
+        r.dispatchEvent(new Event('eclairer'));
+      });
+    }
+    root.addEventListener('eclairer', eclairer);
+    if (location.hash === '#a-faire') eclairer();
   }
   document.addEventListener('astro:page-load', init);
 </script>

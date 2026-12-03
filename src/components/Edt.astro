@@ -55,9 +55,9 @@ const vues = lundis.map((lundi) => {
 });
 ---
 
-<section class="tile span-8 reveal" style="--i:2" id="edt" data-edt data-hmin={hMin} data-span={span}>
-  <div class="tile-head edt-head">
-    <h2 class="tile-title"><CalendarDays size={17} stroke-width={1.9} />Emploi du temps</h2>
+<section class="acc-sec reveal" style="--i:2" id="edt" data-edt data-hmin={hMin} data-span={span}>
+  <header class="acc-sec-head edt-head">
+    <h2>Emploi du temps</h2>
     {
       vues.length > 0 && (
         <div class="weeknav">
@@ -74,12 +74,12 @@ const vues = lundis.map((lundi) => {
         </div>
       )
     }
-  </div>
+    {demiGroupes.length === 1 && (
+      <p class="acc-sec-aide edt-note">Emploi du temps du <b>groupe {demiGroupes[0]}</b> : les cours en demi-groupe de l'autre groupe n'y sont pas.</p>
+    )}
+  </header>
 
-  {demiGroupes.length === 1 && (
-    <p class="edt-note">Emploi du temps du <b>groupe {demiGroupes[0]}</b> : les cours en demi-groupe de l'autre groupe n'y sont pas.</p>
-  )}
-
+  <div class="tile edt-corps">
   {
     vues.length === 0 ? (
       <div class="empty">
@@ -138,6 +138,7 @@ const vues = lundis.map((lundi) => {
       ))
     )
   }
+  </div>
 </section>
 
 <script>

@@ -1,8 +1,8 @@
 ---
-import { BookOpen, FlaskConical, FileText, NotebookPen, Clock, Users, ArrowUpRight, Target, X } from '@lucide/astro';
+import { BookOpen, FlaskConical, FileText, NotebookPen, ArrowUpRight, ChevronRight, Target } from '@lucide/astro';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Maintenant from '../components/Maintenant.astro';
+import Entete from '../components/Entete.astro';
 import Edt from '../components/Edt.astro';
 import AFaire from '../components/AFaire.astro';
 import ProfIcone from '../components/ProfIcone.astro';
@@ -11,19 +11,19 @@ import { entrees, lienEntree, matiere, styleMatiere, styleCouleur, fmt, url } fr
 
 const parSection = Object.fromEntries(await Promise.all(SECTION_KEYS.map(async (s) => [s, await entrees(s)])));
 const tout = SECTION_KEYS.flatMap((s) => parSection[s].map((e: any) => ({ s, e })));
-const recents = [...tout].sort((a, b) => b.e.data.date - a.e.data.date).slice(0, 5);
+const recents = [...tout].sort((a, b) => b.e.data.date - a.e.data.date).slice(0, 6);
 const icones = { cours: BookOpen, tp: FlaskConical, cr: FileText, notes: NotebookPen };
 const pl = (n: number) => (n > 1 ? 's' : '');
 const sousTitres = {
-  cours: (n: number) => (n ? `${n} cours` : 'Bientôt'),
-  tp: (n: number) => (n ? 'Sujets + fichiers' : 'Bientôt'),
+  cours: (n: number) => (n ? 'Résumés, exemples, PDF' : 'Bientôt'),
+  tp: (n: number) => (n ? 'Sujets et fichiers' : 'Bientôt'),
   cr: (n: number) => (n ? `${n} compte${pl(n)} rendu${pl(n)}` : 'Bientôt'),
   notes: (n: number) => (n ? `${n} note${pl(n)}` : 'Hors Pronote'),
 };
 const nbQuiz = (await getCollection('quiz')).length;
 // Tuiles : les rubriques qui ont du contenu + S'entraîner
 const tuiles = [
-  ...SECTION_KEYS.filter((s) => parSection[s].length).map((s) => ({ href: url(s + '/'), I: icones[s], titre: SECTIONS[s].titre, sous: s === 'cours' ? 'Résumés, exemples, PDF' : sousTitres[s](parSection[s].length), n: parSection[s].length })),
+  ...SECTION_KEYS.filter((s) => parSection[s].length).map((s) => ({ href: url(s + '/'), I: icones[s], titre: SECTIONS[s].titre, sous: sousTitres[s](parSection[s].length), n: parSection[s].length })),
   { href: url('entrainement/'), I: Target, titre: "S'entraîner", sous: 'Quiz et tests blancs', n: nbQuiz * 2 },
 ];
 // Nombre de documents par prof (toutes rubriques)
@@ -37,98 +37,72 @@ const lienProf = (cle: string) => {
 ---
 
 <Base>
-  <section class="tile accueil-aide" data-bienvenue>
-    <script is:inline data-astro-rerun>
-      try { if (localStorage.getItem('bts-ciel:bienvenue')) document.currentScript.parentElement.hidden = true; } catch (e) {}
-    </script>
-    <div>
-      <h2>Bienvenue sur le site de la classe</h2>
-      <p>Ici : ton <b>emploi du temps</b>, ce qu'il y a <b>à faire</b>, les <b>cours</b> résumés, les <b>TP</b>, et des <b>quiz</b> pour t'entraîner avant un contrôle.</p>
-    </div>
-    <div class="accueil-aide-btns">
-      <a class="btn btn-ink btn-sm" href={url('aide/')}>Comment ça marche</a>
-      <button type="button" class="icon-btn" data-fermer aria-label="Fermer ce message"><X size={18} stroke-width={2} /></button>
-    </div>
-  </section>
-
-  <div class="bento">
-    <Maintenant nbTp={parSection.tp.length} nbCours={parSection.cours.length} />
+  <div class="acc">
+    <Entete nbTp={parSection.tp.length} nbCours={parSection.cours.length} />
     <AFaire />
     <Edt />
 
-    {
-      tuiles.map((t, i) => (
-        <a class="tile sect span-4 reveal" style={`--i:${3 + i}`} href={t.href}>
-          <span class="sect-ico"><t.I size={19} stroke-width={1.8} /></span>
-          <div class="sect-bottom">
-            <div><h3>{t.titre}</h3><p class="sub">{t.sous}</p></div>
-            <span class="count">{t.n}</span>
-          </div>
-        </a>
-      ))
-    }
-
-    <section class="tile span-7 reveal" style="--i:7">
-      <div class="tile-head">
-        <h2 class="tile-title"><Clock size={17} stroke-width={1.9} />Derniers ajouts</h2>
-      </div>
-      {
-        recents.length === 0 ? (
-          <div class="empty">Aucun document pour l'instant.</div>
-        ) : (
-          <ul class="rows">
-            {recents.map(({ s, e }) => (
-              <li>
-                <a class="row" href={lienEntree(s, e.id)}>
-                  <div style="min-width:0">
-                    <div class="row-title">{e.data.titre}</div>
-                    <div class="row-meta" style={styleMatiere(e.data.matiere)}>
-                      <span class="subj">{matiere(e.data.matiere).nom}</span>
-                      <span class="tag">{SECTIONS[s].court}</span>
-                    </div>
-                  </div>
-                  <span class="row-side">{fmt(e.data.date, { day: '2-digit', month: 'short' })}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        )
-      }
-    </section>
-
-    <section class="tile span-5 reveal" style="--i:8">
-      <div class="tile-head">
-        <h2 class="tile-title"><Users size={17} stroke-width={1.9} />Les profs</h2>
-      </div>
-      <ul class="profs">
-        {
-          PROFS.map((p) => {
-            const n = docsProf(p.cle);
-            const Tag = n ? 'a' : 'div';
-            return (
-              <li style={styleCouleur(p.couleur)}>
-                <Tag class:list={['prof-ligne', { vide: !n }]} {...(n ? { href: lienProf(p.cle) } : {})}>
-                  <span class="prof-ico sm"><ProfIcone icone={p.icone} size={16} /></span>
-                  <span class="prof-txt"><b>{p.nom}</b><span>{p.matiere}</span></span>
-                  <span class="mono prof-n">{n ? `${n} doc${pl(n)}` : 'Bientôt'}</span>
-                  {n ? <ArrowUpRight class="prof-go" size={15} stroke-width={2} /> : <span />}
-                </Tag>
-              </li>
-            );
-          })
-        }
+    <section class="acc-sec reveal" style="--i:3" aria-labelledby="t-reviser">
+      <header class="acc-sec-head"><h2 id="t-reviser">Réviser</h2></header>
+      <ul class="acc-acces">
+        {tuiles.map((t) => (
+          <li>
+            <a class="tile acc-lien" href={t.href}>
+              <span class="acc-ico"><t.I size={18} stroke-width={1.8} /></span>
+              <span class="acc-lien-txt"><b>{t.titre}</b><span>{t.sous}</span></span>
+              <span class="acc-lien-n">{t.n}</span>
+            </a>
+          </li>
+        ))}
       </ul>
     </section>
+
+    <div class="acc-duo">
+      <section class="acc-sec reveal" style="--i:4" aria-labelledby="t-ajouts">
+        <header class="acc-sec-head"><h2 id="t-ajouts">Derniers ajouts</h2></header>
+        {
+          recents.length === 0 ? (
+            <p class="acc-vide">Aucun document pour l'instant.</p>
+          ) : (
+            <ul class="tile acc-liste">
+              {recents.map(({ s, e }) => (
+                <li style={styleMatiere(e.data.matiere)}>
+                  <a href={lienEntree(s, e.id)}>
+                    <span class="acc-l-txt">
+                      <b>{e.data.titre}</b>
+                      <span><i class="acc-pt" />{matiere(e.data.matiere).court} · {SECTIONS[s].court}</span>
+                    </span>
+                    <span class="acc-l-date">{fmt(e.data.date, { day: 'numeric', month: 'short' })}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </section>
+
+      <section class="acc-sec reveal" style="--i:5" aria-labelledby="t-profs">
+        <header class="acc-sec-head"><h2 id="t-profs">Les profs</h2></header>
+        <ul class="tile acc-liste acc-profs">
+          {
+            PROFS.map((p) => {
+              const n = docsProf(p.cle);
+              const Tag = n ? 'a' : 'div';
+              return (
+                <li style={styleCouleur(p.couleur)}>
+                  <Tag class:list={{ vide: !n }} {...(n ? { href: lienProf(p.cle) } : {})}>
+                    <span class="prof-ico sm"><ProfIcone icone={p.icone} size={15} /></span>
+                    <span class="acc-l-txt"><b>{p.nom}</b><span>{p.matiere}</span></span>
+                    <span class="acc-l-date">{n ? `${n} doc${pl(n)}` : 'Bientôt'}</span>
+                    {n ? <ChevronRight class="acc-go" size={16} stroke-width={2} /> : <span />}
+                  </Tag>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </section>
+    </div>
   </div>
 </Base>
 
-<script>
-  import { transition } from '../lib/anim';
-  document.addEventListener('astro:page-load', () => {
-    document.querySelector('[data-fermer]')?.addEventListener('click', (e) => {
-      localStorage.setItem('bts-ciel:bienvenue', '1');
-      const bloc = (e.currentTarget as HTMLElement).closest<HTMLElement>('[data-bienvenue]')!;
-      transition(() => { bloc.hidden = true; }, 'filtre');
-    });
-  });
-</script>
