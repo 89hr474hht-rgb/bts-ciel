@@ -1,5 +1,7 @@
 # Quiz du cours « Boucles, menus et fonctions » (neou-03-boucles-fonctions)
 cours: neou-03-boucles-fonctions
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: cpp
 
 themes:
   boucle: { titre: Répéter avec une boucle, ancre: répéter-avec-une-boucle }
@@ -204,6 +206,7 @@ test:
     explication: 'Le nombre de tours est connu d’avance (24) : for (int i = 0; i < 24; i++), en affichant i + 1.'
   - id: t-aff-for
     type: saisie
+    langage: sortie
     theme: for
     question: 'Écris exactement ce qu’affiche ce code.'
     code: 'for (int i = 10; i > 0; i -= 3) { std::cout << i << " "; }'
@@ -213,6 +216,7 @@ test:
     explication: 'On part de 10 et on enlève 3 à chaque tour : 10, 7, 4, 1. Ensuite −2 n’est plus > 0.'
   - id: t-aff-while
     type: saisie
+    langage: sortie
     theme: boucle
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -230,6 +234,7 @@ test:
     explication: 'Divisions entières : 50, 25, 12, 6, 3, 1. Cinq tours, et 1 > 1 est faux.'
   - id: t-aff-fonction
     type: saisie
+    langage: sortie
     theme: fonctions
     question: 'Écris exactement ce qu’affiche ce programme.'
     code: |-
@@ -285,6 +290,7 @@ test:
     explication: 'Départ à 0, condition « strictement moins que » la taille, pas de 1. Sans point-virgule après la parenthèse.'
   - id: t-code-entree
     type: saisie
+    langage: sortie
     theme: getchar
     question: 'Quel est le code (un nombre) du caractère que getchar lit quand on appuie sur Entrée ?'
     placeholder: 'nombre'

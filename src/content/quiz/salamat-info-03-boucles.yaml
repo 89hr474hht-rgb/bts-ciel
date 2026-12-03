@@ -1,5 +1,7 @@
 # Quiz du cours « Répéter : boucles, menus et fonctions » (salamat-info-03-boucles)
 cours: salamat-info-03-boucles
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: cpp
 
 themes:
   pourquoi: { titre: Pourquoi une boucle, ancre: pourquoi-une-boucle }
@@ -231,6 +233,7 @@ test:
     explication: 'Une fonction void s’appelle seule, avec ses parenthèses. Elle n’a pas de valeur à afficher ni à ranger.'
   - id: t-aff-while
     type: saisie
+    langage: sortie
     theme: while
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -248,6 +251,7 @@ test:
     explication: 'n % 10 donne le dernier chiffre et n / 10 l’enlève : 7, puis 1. Somme 8, et n finit à 0.'
   - id: t-aff-for
     type: saisie
+    langage: sortie
     theme: recettes
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -265,6 +269,7 @@ test:
     explication: 'p : 2, 8, 48, 384. Il dépasse 40 deux fois (48 et 384).'
   - id: t-aff-do
     type: saisie
+    langage: sortie
     theme: dowhile
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -281,6 +286,7 @@ test:
     explication: '10, 6, 2 sont affichés dans la boucle. a devient −2, la condition est fausse, puis −2 est affiché.'
   - id: t-aff-fonction
     type: saisie
+    langage: sortie
     theme: fonctions
     question: 'Écris exactement ce qu’affiche ce programme.'
     code: |-

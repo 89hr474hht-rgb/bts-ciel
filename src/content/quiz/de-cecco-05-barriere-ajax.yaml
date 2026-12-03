@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des réponses à taper
 cours: de-cecco-05-barriere-ajax
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: js
 
 themes:
   materiel: { titre: "Le matériel, l'API et le site", ancre: le-matériel-lapi-et-la-structure-du-site }

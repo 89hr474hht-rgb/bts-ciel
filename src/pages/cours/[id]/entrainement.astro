@@ -3,7 +3,7 @@
 // Progression sauvegardée dans le navigateur (localStorage) : on peut quitter et reprendre.
 import { getCollection, getEntry } from 'astro:content';
 import {
-  ChevronRight, Zap, Target, Play, RotateCcw, X, Check, ArrowRight, BookOpenText, TrendingUp, History, CloudDrizzle, Sprout,
+  ChevronRight, Zap, Target, Play, RotateCcw, X, Check, ArrowRight, BookOpenText, TrendingUp, History, CloudDrizzle, Sprout, Repeat, Lightbulb,
 } from '@lucide/astro';
 import Base from '../../../layouts/Base.astro';
 import ProfIcone from '../../../components/ProfIcone.astro';
@@ -39,11 +39,16 @@ const figure = (q: any) => [
 ].filter(Boolean).join('');
 const preparer = (q: any) => {
   const { graphe, tableau: t, plan: pl, ...reste } = q;
-  return { ...reste, html: { question: h(q.question), choix: q.choix?.map(h), explication: h(q.explication), solution: h(q.solution), figure: figure(q) || undefined } };
+  return {
+    ...reste,
+    langage: q.type === 'saisie' ? q.langage ?? quiz.data.langage : undefined,
+    html: { question: h(q.question), choix: q.choix?.map(h), explication: h(q.explication), solution: h(q.solution), indice: h(q.indice), explications: q.explications?.map(h), figure: figure(q) || undefined },
+  };
 };
 const donnees = jsonSur({
   cours: cours.id,
   lienCours,
+  lienSignaler: url('signaler/'),
   maths,
   themes: quiz.data.themes,
   quiz: quiz.data.quiz.map(preparer),
@@ -117,6 +122,18 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         </article>
       </div>
 
+      <article class="tile mode mode-revision reveal" style="--i:3;margin-top:14px" data-revision-carte hidden>
+        <div class="mode-top">
+          <span class="mode-ico"><Repeat size={20} stroke-width={1.9} /></span>
+          <span class="tag mono" data-revision-nb></span>
+        </div>
+        <h2>Révision du jour</h2>
+        <p>Les questions de ce chapitre que tu avais ratées, ou réussies il y a quelques jours. Les revoir à intervalles croissants aide à retenir dans la durée.</p>
+        <div class="mode-actions">
+          <button type="button" class="btn btn-ink" data-commencer="revision"><Play size={15} stroke-width={2.2} />Réviser</button>
+        </div>
+      </article>
+
       <section class="tile reveal" style="--i:3;margin-top:14px" data-historique hidden>
         <div class="tile-head">
           <h2 class="tile-title"><History size={17} stroke-width={1.9} />Tes derniers essais</h2>
@@ -140,9 +157,14 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         <pre class="q-code" data-q-code hidden></pre>
         <div class="q-figure" data-q-figure hidden></div>
         <p class="q-hint muted" data-q-hint hidden></p>
+        <div class="q-indice" data-q-indice-zone hidden>
+          <button type="button" class="btn btn-ghost btn-sm" data-q-indice-btn><Lightbulb size={14} stroke-width={2} />Un indice ?</button>
+          <p class="q-indice-txt" data-q-indice hidden></p>
+        </div>
         <div class="q-choix" data-q-choix></div>
         <div class="q-saisie" data-q-saisie hidden>
-          <input type="text" class="mono" data-q-input spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Ta réponse" />
+          <input type="text" class="mono" data-q-input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Ta réponse" />
+          {!maths && <p class="q-aide muted" data-q-aide-lang></p>}
           {maths && (
             <div class="q-sym" data-sym>
               {['^', '√(', 'π', 'e^(', 'ln(', '/', '(', ')', 'i', '∞', '−'].map((s) => <button type="button" data-ins={s}>{s}</button>)}
@@ -206,18 +228,33 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
 <script>
   import { transition } from '../../../lib/anim';
   import { equivalent, nettoyer, nonCalcule } from '../../../lib/calc';
+  import { corriger, type Langage } from '../../../lib/correcteur';
+  import { noter, aRevoir } from '../../../lib/revisions';
 
   type Q = {
     id: string; type: 'qcm' | 'saisie'; theme: string; question: string; code?: string; explication: string;
     choix?: string[]; reponse?: number | number[];
-    reponses?: string[]; motifs?: string[]; solution?: string; placeholder?: string; casse?: boolean; expr?: string;
-    html: { question: string; choix?: string[]; explication: string; solution?: string; figure?: string };
+    reponses?: string[]; motifs?: string[]; solution?: string; placeholder?: string; casse?: boolean; expr?: string; langage?: Langage; indice?: string;
+    html: { question: string; choix?: string[]; explication: string; solution?: string; indice?: string; explications?: string[]; figure?: string };
   };
-  type Rep = { valeur: number[] | string; juste: boolean };
+  /** auto = comptée juste par l'élève (« ma réponse est aussi juste ») ; indice = indice affiché avant de répondre */
+  type Rep = { valeur: number[] | string; juste: boolean; auto?: boolean; indice?: boolean };
   type Partie = { ordre: string[]; perm: Record<string, number[]>; index: number; reponses: Record<string, Rep>; debut: number; ecoule: number; repondu?: boolean };
-  type Donnees = { cours: string; maths: boolean; lienCours: string; themes: Record<string, { titre: string; ancre?: string }>; quiz: Q[]; test: Q[] };
+  type Donnees = { cours: string; maths: boolean; lienCours: string; lienSignaler: string; themes: Record<string, { titre: string; ancre?: string }>; quiz: Q[]; test: Q[] };
 
-  const NOMS = { quiz: 'Quiz rapide', test: 'Test blanc' } as const;
+  const NOMS = { quiz: 'Quiz rapide', test: 'Test blanc', revision: 'Révision du jour' } as const;
+  type Mode = keyof typeof NOMS;
+  // Ce que l'élève doit savoir sur la façon dont sa réponse est comparée
+  const AIDE_LANGAGE: Partial<Record<Langage, string>> = {
+    bash: 'Bash : les espaces et les guillemets comptent (2>> n\'est pas 2 >>, \'$X\' n\'est pas "$X"). La casse aussi.',
+    cpp: 'C++ : les espaces autour des symboles ne comptent pas ; le point-virgule et la casse, si.',
+    js: 'JavaScript : les espaces autour des symboles ne comptent pas ; \'…\' et "…" sont équivalents.',
+    php: 'PHP : les espaces autour des symboles ne comptent pas ; le point-virgule, si.',
+    html: 'HTML : l\'ordre des attributs et le type de guillemets ne comptent pas.',
+    css: 'CSS : les espaces et la casse ne comptent pas, le dernier ; est facultatif.',
+    regex: 'Expression régulière : écris-la exactement, chaque caractère compte.',
+    sortie: 'Écris exactement ce qu\'affiche le programme, valeurs séparées par une espace.',
+  };
 
   function melanger<T>(t: T[]): T[] {
     const a = [...t];
@@ -226,13 +263,6 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
-  }
-
-  /** Compare une saisie sans tenir compte des espaces, des guillemets ni (par défaut) de la casse. */
-  function normaliser(s: string, casse = false) {
-    let t = s.trim().replace(/[‘’`']/g, '"').replace(/[“”«»]/g, '"').replace(/\s+/g, ' ');
-    t = t.replace(/\s*=\s*/g, '=').replace(/<\s+/g, '<').replace(/\s+>/g, '>').replace(/\s*\/>/g, '>');
-    return casse ? t : t.toLowerCase();
   }
 
   function init() {
@@ -248,18 +278,25 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
     const historique = (): any[] => {
       try {
         return (JSON.parse(localStorage.getItem(cleHist) || '[]') as any[])
-          .filter((x) => x && (x.mode === 'quiz' || x.mode === 'test') && Number(x.total) > 0)
+          .filter((x) => x && (x.mode === 'quiz' || x.mode === 'test' || x.mode === 'revision') && Number(x.total) > 0)
           .map((x) => ({ ...x, score: Number(x.score) || 0, total: Number(x.total), date: Number(x.date) || Date.now() }));
       } catch { return []; }
     };
 
-    let mode: 'quiz' | 'test' = 'quiz';
+    let mode: Mode = 'quiz';
     let partie: Partie;
     let selection: number[] = [];
     let t0 = Date.now();
+    /** Réponse à enregistrer dans les révisions quand on quitte la question (elle peut encore passer à « juste ») */
+    let aNoter: { id: string; juste: boolean } | null = null;
+    const noterRevision = () => { if (aNoter) { noter(D.cours, aNoter.id, aNoter.juste); aNoter = null; } };
 
-    const questions = (m: string) => (m === 'quiz' ? D.quiz : D.test);
     const parId = (id: string) => [...D.quiz, ...D.test].find((q) => q.id === id)!;
+    const dues = () => {
+      const ids = new Set([...D.quiz, ...D.test].map((q) => q.id));
+      return aRevoir(D.cours).map((k) => k.slice(D.cours.length + 1)).filter((id) => ids.has(id));
+    };
+    const questions = (m: string): Q[] => (m === 'quiz' ? D.quiz : m === 'test' ? D.test : dues().slice(0, 15).map((id) => parId(id)));
     const bonnes = (q: Q) => (Array.isArray(q.reponse) ? q.reponse : [q.reponse!]);
 
     // Animations : désactivées pendant l'ouverture de la page (pas de flash), actives ensuite
@@ -280,6 +317,9 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       changer(() => { remplirMenu(); ecran('menu'); }, 'ecran');
     }
     function remplirMenu() {
+      const nDues = dues().length;
+      $('[data-revision-carte]').hidden = nDues === 0;
+      $('[data-revision-nb]').textContent = `${Math.min(nDues, 15)} question${nDues > 1 ? 's' : ''}`;
       for (const m of ['quiz', 'test'] as const) {
         const carte = $(`[data-mode-carte="${m}"]`);
         const p = lire(m);
@@ -298,13 +338,14 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         .map((x) => {
           const pct = Math.round((x.score / x.total) * 100);
           const date = new Date(x.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-          return `<li><div class="row"><div><div class="row-title">${NOMS[x.mode as 'quiz' | 'test']}</div><div class="row-meta"><span class="muted" style="font-size:12.5px">${date}</span></div></div><span class="row-side"><b class="niv ${pct >= 80 ? 'ok' : pct >= 50 ? 'moyen' : 'ko'}">${x.score}/${x.total} · ${pct} %</b></span></div></li>`;
+          return `<li><div class="row"><div><div class="row-title">${NOMS[x.mode as Mode] ?? ''}</div><div class="row-meta"><span class="muted" style="font-size:12.5px">${date}</span></div></div><span class="row-side"><b class="niv ${pct >= 80 ? 'ok' : pct >= 50 ? 'moyen' : 'ko'}">${x.score}/${x.total} · ${pct} %</b></span></div></li>`;
         })
         .join('');
     }
 
-    function demarrer(m: 'quiz' | 'test', neuf: boolean) {
+    function demarrer(m: Mode, neuf: boolean) {
       mode = m;
+      if (m === 'revision') { ecrire(m, null); neuf = true; if (!questions(m).length) return menu(); }
       const existant = lire(m);
       if (!neuf && existant && existant.index < existant.ordre.length) {
         partie = existant;
@@ -331,6 +372,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
     // ---------------- Question ----------------
     function afficherQuestion() {
       const q = parId(partie.ordre[partie.index]);
+      indiceVu = false;
       const total = partie.ordre.length;
       selection = [];
       $('[data-run-mode]').textContent = NOMS[mode];
@@ -355,10 +397,15 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       const zoneSaisie = $('[data-q-saisie]');
       const input = $<HTMLInputElement>('[data-q-input]');
       const hint = $('[data-q-hint]');
+      const zoneIndice = $('[data-q-indice-zone]');
+      zoneIndice.hidden = !q.html.indice;
+      $('[data-q-indice]').hidden = true;
+      $('[data-q-indice]').innerHTML = q.html.indice ?? '';
+      $('[data-q-indice-btn]').hidden = false;
       if (q.type === 'qcm') {
         const multi = bonnes(q).length > 1;
         hint.hidden = !multi;
-        hint.textContent = 'Plusieurs réponses possibles.';
+        hint.textContent = 'Plusieurs réponses sont justes : sélectionne-les toutes.';
         zoneSaisie.hidden = true;
         zoneChoix.hidden = false;
         zoneChoix.innerHTML = '';
@@ -380,6 +427,8 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         input.value = '';
         input.disabled = false;
         input.placeholder = q.placeholder ?? 'Ta réponse';
+        const aide = racine.querySelector<HTMLElement>('[data-q-aide-lang]');
+        if (aide) { aide.textContent = (q.langage && AIDE_LANGAGE[q.langage]) || ''; aide.hidden = !aide.textContent; }
         $('[data-q-keys]').textContent = 'Entrée pour valider';
         setTimeout(() => input.focus(), 50);
       }
@@ -393,8 +442,10 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       $<HTMLButtonElement>('[data-valider]').disabled = selection.length === 0;
     }
 
+    let indiceVu = false;
     function valider() {
       const q = parId(partie.ordre[partie.index]);
+      let verdict: ReturnType<typeof corriger> | null = null;
       let juste: boolean;
       let valeur: number[] | string;
       if (q.type === 'qcm') {
@@ -412,31 +463,75 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         const input = $<HTMLInputElement>('[data-q-input]');
         valeur = input.value;
         if (!valeur.trim()) return;
-        // Maths : espaces, symboles et virgules sans importance
-        const norme = (s: string) => (D.maths ? nettoyer(s).replace(/\s+/g, '').toLowerCase() : normaliser(s, q.casse));
-        const n = norme(valeur);
-        juste = q.reponses!.some((r) => norme(r) === n)
-          || (!!q.expr && !nonCalcule(valeur, q.expr) && equivalent(valeur, q.expr))
-          || (q.motifs ?? []).some((m) => new RegExp(m, q.casse ? '' : 'i').test(valeur.trim()));
+        if (D.maths) {
+          // Maths : espaces, symboles et virgules sans importance ; toute écriture équivalente est acceptée
+          const norme = (s: string) => nettoyer(s).replace(/\s+/g, '').toLowerCase();
+          const n = norme(valeur);
+          juste = q.reponses!.some((r) => norme(r) === n)
+            || (!!q.expr && !nonCalcule(valeur, q.expr) && equivalent(valeur, q.expr))
+            || (q.motifs ?? []).some((m) => new RegExp(m, q.casse ? '' : 'i').test(valeur.trim()));
+        } else {
+          verdict = corriger({ reponses: q.reponses!, motifs: q.motifs, langage: q.langage, casse: q.casse }, valeur);
+          juste = verdict.juste;
+        }
         input.disabled = true;
       }
-      partie.reponses[q.id] = { valeur, juste };
+      partie.reponses[q.id] = { valeur, juste, indice: indiceVu || undefined };
+      aNoter = { id: q.id, juste };
       partie.repondu = true;
       sauver();
 
       const fb = $('[data-q-feedback]');
       fb.hidden = false;
       fb.className = `q-feedback ${juste ? 'ok' : 'ko'}`;
-      fb.innerHTML = `<p class="fb-titre">${juste ? 'Bonne réponse' : 'Pas tout à fait'}</p>`;
+      fb.innerHTML = `<p class="fb-titre">${juste ? 'Bonne réponse' : verdict?.presque ? 'Presque, mais pas tout à fait' : 'Pas tout à fait'}</p>`;
+      const para = (html: string, cls = '') => { const x = document.createElement('p'); if (cls) x.className = cls; x.innerHTML = html; fb.appendChild(x); return x; };
+      if (verdict?.malFormee) para(`Ta réponse est mal formée (${verdict.malFormee}) : vérifie les guillemets, parenthèses et accolades.`, 'fb-note');
+      else if (verdict?.presque) para('Ta réponse ne diffère de la bonne que par l\'écriture (espaces, guillemets ou majuscules). Ici, ce détail change le sens : compare-les attentivement.', 'fb-note');
       if (!juste && q.type === 'saisie') {
         const sol = document.createElement('pre');
         sol.className = 'fb-sol';
         if (D.maths) sol.innerHTML = q.html.solution ?? ''; else sol.textContent = q.solution ?? q.reponses![0];
         fb.appendChild(sol);
       }
-      const ex = document.createElement('p');
-      ex.innerHTML = q.html.explication;
-      fb.appendChild(ex);
+      // QCM : pourquoi chaque choix sélectionné (et la bonne réponse) est juste ou faux
+      if (q.type === 'qcm' && q.html.explications) {
+        const b = bonnes(q);
+        const vus = [...new Set([...selection.filter((x) => !b.includes(x)), ...b])];
+        const ul = document.createElement('ul');
+        ul.className = 'fb-choix';
+        for (const i of vus) {
+          if (!q.html.explications[i]) continue;
+          const li = document.createElement('li');
+          li.innerHTML = `<span class="niv ${b.includes(i) ? 'ok' : 'ko'}">${b.includes(i) ? 'Juste' : 'Faux'}</span> <span class="fb-choix-t"></span> <span class="fb-choix-ex"></span>`;
+          li.querySelector('.fb-choix-t')!.innerHTML = q.html.choix![i];
+          li.querySelector('.fb-choix-ex')!.innerHTML = q.html.explications[i];
+          ul.appendChild(li);
+        }
+        if (ul.children.length) fb.appendChild(ul);
+      }
+      para(q.html.explication);
+      const th = D.themes[q.theme];
+      if (th?.ancre) para(`<a class="tile-more" href="${D.lienCours}#${th.ancre}">Revoir dans le cours : ${th.titre} →</a>`, 'fb-lien');
+      // Le correcteur ne peut pas connaître toutes les écritures justes : l'élève peut compter sa réponse juste
+      if (!juste && q.type === 'saisie' && !D.maths && !verdict?.malFormee) {
+        const auto = document.createElement('button');
+        auto.type = 'button';
+        auto.className = 'btn btn-ghost btn-sm fb-auto';
+        auto.textContent = 'Ma réponse est aussi juste';
+        auto.title = 'Si ta réponse fait exactement la même chose, compte-la juste (et signale-le pour que la variante soit ajoutée).';
+        auto.addEventListener('click', () => {
+          const r = partie.reponses[q.id];
+          r.juste = true; r.auto = true;
+          if (aNoter) aNoter.juste = true;
+          sauver();
+          const note = document.createElement('p');
+          note.className = 'fb-note';
+          note.innerHTML = `Comptée juste, validée par toi. Si le correcteur aurait dû l'accepter, <a href="${D.lienSignaler}?page=${encodeURIComponent(location.pathname)}&amp;question=${encodeURIComponent(q.id)}&amp;type=quiz">signale-le</a> pour que cette écriture soit ajoutée.`;
+          auto.replaceWith(note);
+        });
+        fb.appendChild(auto);
+      }
       $('[data-valider]').hidden = true;
       $('[data-suivante]').hidden = false;
       $('[data-suivante]').focus({ preventScroll: true });
@@ -444,6 +539,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
     }
 
     function suivante() {
+      noterRevision();
       partie.index++;
       partie.repondu = false;
       sauver();
@@ -464,6 +560,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
         themes[q.theme].n++;
         if (partie.reponses[id]?.juste) themes[q.theme].ok++;
       }
+      noterRevision();
       const h = historique();
       h.push({ mode, date: Date.now(), score, total, duree: partie.ecoule, themes });
       localStorage.setItem(cleHist, JSON.stringify(h.slice(-30)));
@@ -471,15 +568,18 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       ecrire(mode, null);
 
       $('[data-res-mode]').textContent = NOMS[mode];
+      $('[data-refaire]').hidden = mode === 'revision';
       $('[data-res-pct]').textContent = String(pct);
       $('[data-res-pct]').parentElement!.classList.toggle('bas', pct < 50);
       const min = Math.max(1, Math.round(partie.ecoule / 60000));
-      $('[data-res-detail]').textContent = `${score} / ${total} bonnes réponses · ${min} min`;
+      const autos = ids.filter((id) => partie.reponses[id]?.auto).length;
+      $('[data-res-detail]').textContent = `${score} / ${total} bonnes réponses${autos ? ` (dont ${autos} validée${autos > 1 ? 's' : ''} par toi)` : ''} · ${min} min`;
       $('[data-res-verdict]').textContent =
         pct >= 90 ? 'Excellent, ce chapitre est maîtrisé.'
         : pct >= 70 ? 'Bien joué. Encore quelques points à consolider.'
         : pct >= 50 ? 'C\'est en route : retravaille les parties en orange et en rouge.'
         : 'Pas grave : chaque erreur te montre quoi revoir. Reprends les points en rouge, puis retente.';
+      $('[data-res-verdict]').textContent += ' Un bon score aujourd\'hui ne prouve pas que c\'est retenu : les questions reviendront dans « Révision du jour » les jours suivants.';
 
       const liste = Object.entries(themes).map(([k, v]) => ({ k, ...v, taux: v.ok / v.n, titre: D.themes[k]?.titre ?? k, ancre: D.themes[k]?.ancre }));
       liste.sort((a, b) => a.taux - b.taux);
@@ -591,7 +691,12 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
     );
     $('[data-valider]').addEventListener('click', valider);
     $('[data-suivante]').addEventListener('click', suivante);
-    $('[data-quitter]').addEventListener('click', () => { sauver(); menu(); });
+    $('[data-quitter]').addEventListener('click', () => { noterRevision(); sauver(); menu(); });
+    $('[data-q-indice-btn]').addEventListener('click', () => {
+      indiceVu = true;
+      $('[data-q-indice]').hidden = false;
+      $('[data-q-indice-btn]').hidden = true;
+    });
     $('[data-refaire]').addEventListener('click', () => demarrer(mode, true));
     $('[data-menu]').addEventListener('click', menu);
     $<HTMLInputElement>('[data-q-input]').addEventListener('input', (e) => {

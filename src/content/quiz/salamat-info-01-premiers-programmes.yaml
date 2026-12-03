@@ -1,5 +1,7 @@
 # Quiz du cours « Premiers programmes C++ » (salamat-info-01-premiers-programmes)
 cours: salamat-info-01-premiers-programmes
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: cpp
 
 themes:
   structure: { titre: La structure d'un programme, ancre: la-structure-dun-programme }
@@ -207,6 +209,7 @@ test:
     explication: 'Trois lignes : le ; oublié après 2, la constante MAX modifiée, et cout sans std::.'
   - id: t-quotient-reste
     type: saisie
+    langage: sortie
     theme: calcul
     question: 'Écris exactement ce qu’affiche cette ligne.'
     code: 'cout << 23 / 4 << " " << 23 % 4 << " " << 23 / 2.0;'
@@ -216,6 +219,7 @@ test:
     explication: '23 = 5 × 4 + 3 : quotient 5, reste 3. La dernière division contient un réel : 11.5.'
   - id: t-suite
     type: saisie
+    langage: sortie
     theme: expressions
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -231,6 +235,7 @@ test:
     explication: 'a = 10 − 4 = 6, puis b = 10 + 6 = 16, puis a passe à 7.'
   - id: t-float-int
     type: saisie
+    langage: sortie
     theme: types
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -247,20 +252,22 @@ test:
     question: 'Écris la ligne qui définit une constante entière MAXIMUM valant 50.'
     placeholder: '…;'
     casse: true
-    reponses: ['const int MAXIMUM = 50;']
+    reponses: ['const int MAXIMUM = 50;', '#define MAXIMUM 50', 'constexpr int MAXIMUM = 50;']
     motifs:
       - '^(const\s+int|int\s+const)\s+MAXIMUM\s*(=\s*50|\{\s*50\s*\}|\(\s*50\s*\))\s*;$'
     solution: 'const int MAXIMUM = 50;'
     explication: 'const, le type, le nom en majuscules, la valeur, et le point-virgule. Sans valeur initiale, le compilateur refuse.'
   - id: t-gpp
     type: saisie
+    langage: bash
     theme: compilation
     question: 'Écris la commande qui compile reseau.cpp et produit un exécutable nommé reseau.'
     placeholder: 'g++ …'
     casse: true
     reponses: ['g++ reseau.cpp -o reseau', 'g++ -o reseau reseau.cpp', 'g++ ./reseau.cpp -o reseau', 'g++ reseau.cpp -o ./reseau']
     motifs:
-      - '^g\+\+(\s+-Wall)?\s+(reseau\.cpp\s+-o\s*reseau|-o\s*reseau\s+reseau\.cpp)(\s+-Wall)?$'
+      - '^g\+\+(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*\s+(\./)?reseau\.cpp(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*\s+-o\s*(\./)?reseau(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*$'
+      - '^g\+\+(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*\s+-o\s*(\./)?reseau(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*\s+(\./)?reseau\.cpp(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*$'
     solution: 'g++ reseau.cpp -o reseau'
     explication: '-o est suivi du nom de l’exécutable. On lance ensuite avec ./reseau.'
   - id: t-lire-deux
@@ -276,6 +283,7 @@ test:
     explication: 'On enchaîne les variables avec >>. Une virgule (cin >> largeur, hauteur) compilerait, mais ne lirait que la première.'
   - id: t-afficher
     type: saisie
+    langage: sortie
     theme: cout
     question: 'Écris la ligne (avec std::) qui affiche Prix : suivi d’un espace, puis la valeur de la variable prix, puis va à la ligne avec endl.'
     placeholder: 'std::cout …;'

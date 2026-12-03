@@ -1,5 +1,7 @@
 # Quiz du cours « Faire des choix : if, else, switch » (salamat-info-02-conditions)
 cours: salamat-info-02-conditions
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: cpp
 
 themes:
   comparer: { titre: 'Comparer : vrai ou faux', ancre: comparer--vrai-ou-faux }
@@ -223,6 +225,7 @@ test:
     explication: 'switch compare un entier ou un caractère à des valeurs précises. Intervalles, réels et textes demandent des if.'
   - id: t-aff-elseif
     type: saisie
+    langage: sortie
     theme: elseif
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -239,6 +242,7 @@ test:
     explication: '18 >= 18 est vrai : B, et n devient 8. Le else if suivant est sauté. Le dernier if est séparé : 8 > 5, D. Puis 8.'
   - id: t-aff-switch
     type: saisie
+    langage: sortie
     theme: switch
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -258,6 +262,7 @@ test:
     explication: '14 % 4 vaut 2 : on saute à case 2. Pas de break, on continue dans case 3, qui en a un. Puis fin.'
   - id: t-aff-bool
     type: saisie
+    langage: sortie
     theme: comparer
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -271,6 +276,7 @@ test:
     explication: 'Vrai s’affiche 1, faux s’affiche 0. 7 >= 7 vrai, 7 != 7 faux, et vrai ET (NON faux) est vrai.'
   - id: t-aff-imbrique
     type: saisie
+    langage: sortie
     theme: imbriques
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-

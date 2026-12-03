@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des chemins et des commandes à écrire
 cours: leroy-01-systeme-fichiers
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: bash
 
 themes:
   disque: { titre: Du disque aux fichiers, ancre: du-disque-aux-fichiers }

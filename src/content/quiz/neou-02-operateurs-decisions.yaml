@@ -1,5 +1,7 @@
 # Quiz du cours « Opérateurs et décisions : if, else, switch » (neou-02-operateurs-decisions)
 cours: neou-02-operateurs-decisions
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: cpp
 
 themes:
   expressions: { titre: Expressions et opérateurs, ancre: expressions-et-opérateurs }
@@ -229,6 +231,7 @@ test:
     explication: 'Aucun break : après case 3, l’exécution continue dans case 4, puis dans default.'
   - id: t-aff-division
     type: saisie
+    langage: sortie
     theme: division
     question: 'Écris exactement ce qu’affiche ce code.'
     code: 'std::cout << 17 / 5 << " " << 17 % 5 << " " << 17 / 5.0;'
@@ -238,6 +241,7 @@ test:
     explication: '17 / 5 = 3 (division entière), 17 % 5 = 2 (17 = 5 × 3 + 2), et 17 / 5.0 = 3.4 (division réelle).'
   - id: t-aff-egal
     type: saisie
+    langage: sortie
     theme: egal
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -253,6 +257,7 @@ test:
     explication: 'x = 5 range 5 dans x, puis teste 5, qui compte comme vrai. Le bloc s’exécute et x vaut 5.'
   - id: t-aff-elseif
     type: saisie
+    langage: sortie
     theme: if
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -269,6 +274,7 @@ test:
     explication: '15 > 20 est faux, 15 > 10 est vrai : B, et la chaîne s’arrête (C n’est pas testé). Le dernier if est séparé : 15 est multiple de 5, donc E.'
   - id: t-aff-switch
     type: saisie
+    langage: sortie
     theme: switch
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-

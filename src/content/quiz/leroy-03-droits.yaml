@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des commandes et des droits à écrire
 cours: leroy-03-droits
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: bash
 
 themes:
   categories: { titre: Les trois catégories d'utilisateurs, ancre: les-trois-catégories-dutilisateurs }
@@ -299,7 +301,7 @@ test:
     theme: umask
     question: "Quel umask (3 chiffres) donne 600 aux nouveaux fichiers et 700 aux nouveaux répertoires ?"
     placeholder: '000'
-    reponses: ['077', '0077', 'umask 077', 'umask 0077', '77']
+    reponses: ['077', '0077', 'umask 077', 'umask 0077', '77', 'umask 77']
     solution: '077'
     explication: "077 ne retire rien au propriétaire et retire rwx au groupe et aux autres. Avec 066, les répertoires seraient en 711."
 

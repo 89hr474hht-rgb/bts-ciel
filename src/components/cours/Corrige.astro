@@ -1,5 +1,5 @@
 ---
 interface Props { titre?: string }
-const { titre = 'Correction détaillée' } = Astro.props;
+const { titre = 'Corrigé proposé par le site' } = Astro.props;
 ---
 <details class="corrige"><summary><span>{titre}</span><span class="verif-btn">Voir</span></summary><div class="corrige-corps"><slot /></div></details>

@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des commandes à taper
 cours: leroy-04-commandes
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: bash
 
 themes:
   nature: { titre: Internes ou externes, ancre: internes-ou-externes }

@@ -1,0 +1,13 @@
+---
+/**
+ * Exemple entièrement résolu : l'énoncé, puis les étapes expliquées (pourquoi on fait chaque étape).
+ * Usage : <Exemple titre="Calculer les droits d'un nouveau fichier">…étapes en Markdown…</Exemple>
+ */
+interface Props { titre: string }
+const { titre } = Astro.props;
+---
+<section class="exemple">
+  <p class="exemple-lib">Exemple résolu</p>
+  <p class="exemple-titre">{titre}</p>
+  <div class="exemple-corps"><slot /></div>
+</section>

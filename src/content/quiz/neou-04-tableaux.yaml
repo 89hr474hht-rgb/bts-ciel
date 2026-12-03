@@ -1,5 +1,7 @@
 # Quiz du cours « Les tableaux » (neou-04-tableaux)
 cours: neou-04-tableaux
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: cpp
 
 themes:
   pourquoi: { titre: Pourquoi un tableau, ancre: pourquoi-un-tableau }
@@ -208,6 +210,7 @@ test:
     explication: 'Le type des cases, le nom, la taille constante entre crochets, puis la liste {0} qui met toutes les cases à 0.'
   - id: t-octets
     type: saisie
+    langage: sortie
     theme: declarer
     question: 'Combien d’octets occupe le tableau float releves[12] ?'
     placeholder: 'nombre'
@@ -217,6 +220,7 @@ test:
     explication: '12 cases de float à 4 octets : 12 × 4 = 48 octets.'
   - id: t-dernier-indice
     type: saisie
+    langage: sortie
     theme: indices
     question: 'Quel est l’indice de la dernière case de int codes[20] ?'
     placeholder: 'nombre'
@@ -225,6 +229,7 @@ test:
     explication: 'Les indices vont de 0 à TAILLE − 1, donc de 0 à 19.'
   - id: t-aff-liste
     type: saisie
+    langage: sortie
     theme: init
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -240,6 +245,7 @@ test:
     explication: 'La liste remplit t[0] et t[1] ; les autres cases valent 0. Puis t[4] reçoit 3 + 1 = 4.'
   - id: t-aff-moyenne
     type: saisie
+    langage: sortie
     theme: moyenne
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -256,6 +262,7 @@ test:
     explication: '4 + 6 + 8 + 10 = 28, et 28 / 4 = 7. cout n’affiche pas de zéros inutiles.'
   - id: t-aff-max
     type: saisie
+    langage: sortie
     theme: minmax
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-

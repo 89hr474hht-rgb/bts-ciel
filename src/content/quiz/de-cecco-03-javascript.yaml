@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des réponses à taper
 cours: de-cecco-03-javascript
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: js
 
 themes:
   client: { titre: Un langage côté client, ancre: un-langage-côté-client }
@@ -278,7 +280,7 @@ test:
     theme: minuteurs
     question: "Écris l'appel qui lance la fonction changer toutes les 3 secondes."
     placeholder: 'setInterval(…);'
-    reponses: ['setInterval(changer, 3000);', 'setInterval(changer, 3000)', 'setInterval(changer,3000);', 'setInterval(changer,3000)']
+    reponses: ['setInterval(changer, 3000);', 'setInterval(() => changer(), 3000);', 'setInterval(function () { changer(); }, 3000);', 'setInterval(function () { changer() }, 3000);']
     motifs: ['^setInterval\(\s*changer\s*,\s*3000\s*\)\s*;?$']
     casse: true
     solution: 'setInterval(changer, 3000);'
@@ -292,6 +294,8 @@ test:
     reponses:
       - 'document.getElementById("p1").innerHTML = "Bonjour";'
       - 'document.getElementById("p1").innerHTML = "Bonjour"'
+      - 'document.getElementById("p1").textContent = "Bonjour";'
+      - 'document.getElementById("p1").innerText = "Bonjour";'
     motifs: ['^document\.getElementById\(\s*["''`]p1["''`]\s*\)\.innerHTML\s*=\s*["''`]Bonjour["''`]\s*;?$']
     casse: true
     solution: 'document.getElementById("p1").innerHTML = "Bonjour";'
@@ -310,6 +314,7 @@ test:
 
   - id: t-mars
     type: saisie
+    langage: sortie
     theme: date
     question: "Que renvoie getMonth() en mars ?"
     placeholder: 'un nombre'
@@ -319,6 +324,7 @@ test:
 
   - id: t-duree
     type: saisie
+    langage: css
     theme: diaporama
     question: "Dans la règle .image1, écris la déclaration CSS qui fait durer l'animation 2 secondes."
     placeholder: 'propriété: valeur;'

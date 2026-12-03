@@ -1,11 +1,11 @@
 ---
 /** Exercice : l'énoncé dans la balise, la correction dans <Corrige>. Les titres de série : <Serie>. */
 import { riche } from '../../lib/maths';
-interface Props { n: string | number; titre: string; niveau?: 1 | 2 | 3; duree?: string }
-const { n, titre, niveau = 1, duree } = Astro.props;
+interface Props { n: string | number; titre: string; niveau?: 1 | 2 | 3; duree?: string; /** true = exercice guidé (indices fournis) */ guide?: boolean }
+const { n, titre, niveau = 1, duree, guide = false } = Astro.props;
 const noms = ['', 'Application', 'Entraînement', 'Type examen'];
 ---
 <section class="exo" id={`exo-${n}`}>
-  <header class="exo-tete"><span class="exo-n mono">{n}</span><p class="exo-t" set:html={riche(titre)} /><span class="exo-tags"><span class="tag" data-niv={niveau}>{noms[niveau]}</span>{duree && <span class="tag mono">{duree}</span>}</span></header>
+  <header class="exo-tete"><span class="exo-n mono">{n}</span><p class="exo-t" set:html={riche(titre)} /><span class="exo-tags">{guide && <span class="tag" data-guide>Guidé</span>}<span class="tag" data-niv={niveau}>{noms[niveau]}</span>{duree && <span class="tag mono">{duree}</span>}</span></header>
   <div class="exo-corps"><slot /></div>
 </section>

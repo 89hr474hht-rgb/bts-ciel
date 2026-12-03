@@ -11,6 +11,9 @@ import ProfIcone from './ProfIcone.astro';
 import Resume from './cours/Resume.astro';
 import Complet from './cours/Complet.astro';
 import Retenir from './cours/Retenir.astro';
+import Ecart from './cours/Ecart.astro';
+import Exemple from './cours/Exemple.astro';
+import Indice from './cours/Indice.astro';
 import Terminal from './cours/Terminal.astro';
 import Apercu from './cours/Apercu.astro';
 import Regex from './cours/Regex.astro';
@@ -54,7 +57,7 @@ const couleur = p?.couleur ?? m.couleur;
 const { Content, headings } = await render(entree);
 const quiz = await getEntry('quiz', entree.id);
 // Maths et physique : `$…$` écrit en code devient une formule
-const composants: Record<string, any> = { Resume, Complet, Retenir, Terminal, Apercu, Regex, Requete, Verifie, Script, Graphe, Variations, PlanComplexe, Exo, Corrige, Serie, Oscillo, CircuitRC, Bode, Dephasage, Masse, EchelleLog, Decibel, Signal, Diviseur, Facade, Hauteur, Reservoir, Balancoires };
+const composants: Record<string, any> = { Resume, Complet, Retenir, Terminal, Apercu, Regex, Requete, Verifie, Script, Graphe, Variations, PlanComplexe, Exo, Corrige, Serie, Ecart, Exemple, Indice, Oscillo, CircuitRC, Bode, Dephasage, Masse, EchelleLog, Decibel, Signal, Diviseur, Facade, Hauteur, Reservoir, Balancoires };
 Object.assign(composants, { Cpp, Memoire, Deroule, Compilation }); // C++
 if (['maths', 'physique'].includes(m.cle)) composants.code = Maths;
 const exercices = await getEntry('exercices', entree.id);

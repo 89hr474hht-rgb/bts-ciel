@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des commandes à écrire
 cours: leroy-08-scripts-bases
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: bash
 
 themes:
   ecrire: { titre: Écrire un script, ancre: écrire-un-script }

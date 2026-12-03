@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des commandes à écrire
 cours: leroy-07-entrees-sorties
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: bash
 
 themes:
   flux: { titre: Les trois flux, ancre: les-trois-flux-dune-commande }
@@ -350,5 +352,8 @@ test:
       - "cut -d';' -f3- annuaire.txt"
       - "cut --delimiter=';' --fields=3 annuaire.txt"
       - "cat annuaire.txt | cut -d';' -f3"
+    motifs:
+      # -d et -f dans n'importe quel ordre, avec ou sans espace, séparateur protégé par '…', "…" ou \
+      - '^cut\s+(-d\s*(''[;]''|"[;]"|\\;)\s+-f\s*3-?|-f\s*3-?\s+-d\s*(''[;]''|"[;]"|\\;))\s+(<\s*)?(\./)?annuaire\.txt$'
     solution: "cut -d';' -f3 annuaire.txt"
     explication: "-d donne le séparateur, -f le numéro du champ. Le ; est protégé par des quotes, sinon bash le prend pour un séparateur de commandes."

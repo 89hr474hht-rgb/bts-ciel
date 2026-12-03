@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des réponses à taper
 cours: de-cecco-06-php-formulaires
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: php
 
 themes:
   serveur: { titre: Pourquoi un serveur web, ancre: pourquoi-un-serveur-web }
@@ -112,6 +114,7 @@ quiz:
 test:
   - id: t-serveur
     type: saisie
+    langage: bash
     theme: serveur
     question: "Tu es dans le dossier www. Tape la commande qui lance le mini serveur PHP sur le port 8888 de ton ordinateur."
     placeholder: 'php …'
@@ -136,6 +139,7 @@ test:
 
   - id: t-form
     type: saisie
+    langage: html
     theme: formulaire
     question: "Écris la balise ouvrante <form> qui envoie les données en POST au fichier login.php."
     placeholder: '<form …>'
@@ -156,6 +160,12 @@ test:
       - "header('location: meteo.php');"
       - "header('Location: meteo.php');"
       - "header('location: meteo.php')"
+      - "header('Location: meteo.php')"
+      - "header('Location: meteo.php'); exit;"
+      - "header('location: meteo.php'); exit;"
+      - "header('Location: meteo.php'); exit();"
+      - "header('location: meteo.php'); exit();"
+      - "header('Location: meteo.php'); die();"
     motifs:
       - '^header\s*\(\s*["'']location\s*:\s*meteo\.php["'']\s*\)\s*;?$'
     solution: "header('location: meteo.php');"

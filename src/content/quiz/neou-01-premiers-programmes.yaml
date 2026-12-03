@@ -1,5 +1,7 @@
 # Quiz du cours « Premiers programmes : compiler, variables, saisie » (neou-01-premiers-programmes)
 cours: neou-01-premiers-programmes
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: cpp
 
 themes:
   compilation: { titre: Du code source au programme, ancre: du-code-source-au-programme }
@@ -185,18 +187,20 @@ test:
     explication: 'douze n’est pas un nombre. cin échoue, la variable reçoit 0, et toutes les lectures suivantes échouent sans rien attendre.'
   - id: t-cmd-compiler
     type: saisie
+    langage: bash
     theme: compilation
     question: 'Écris la commande qui compile mesure.cpp en un exécutable nommé mesure.'
     placeholder: 'g++ …'
     casse: true
     reponses: ['g++ mesure.cpp -o mesure']
     motifs:
-      - '^g\+\+\s+(-Wall\s+)?mesure\.cpp\s+(-Wall\s+)?-o\s+mesure(\s+-Wall)?$'
-      - '^g\+\+\s+(-Wall\s+)?-o\s+mesure\s+(-Wall\s+)?mesure\.cpp(\s+-Wall)?$'
+      - '^g\+\+(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*\s+(\./)?mesure\.cpp(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*\s+-o\s*(\./)?mesure(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*$'
+      - '^g\+\+(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*\s+-o\s*(\./)?mesure(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*\s+(\./)?mesure\.cpp(\s+-(W[\w=+-]*|std=c\+\+\d+|g|O\d?|pedantic))*$'
     solution: 'g++ mesure.cpp -o mesure'
     explication: '-o donne le nom de l’exécutable. -Wall est conseillé en plus, pour voir les avertissements.'
   - id: t-echo
     type: saisie
+    langage: sortie
     theme: erreurs
     question: 'Un programme se termine par return -2;. Quel nombre affiche echo $? juste après ?'
     placeholder: 'nombre'
@@ -205,6 +209,7 @@ test:
     explication: 'Le shell garde les valeurs de 0 à 255 : −2 devient 256 − 2 = 254.'
   - id: t-affiche-char
     type: saisie
+    langage: sortie
     theme: types
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -218,6 +223,7 @@ test:
     explication: '''A'' a le code 65, donc c reçoit 67, le code de C. Un char s’affiche comme un caractère, un int comme un nombre.'
   - id: t-affiche-affect
     type: saisie
+    langage: sortie
     theme: affectation
     question: 'Écris exactement ce qu’affiche ce code.'
     code: |-
@@ -242,6 +248,7 @@ test:
     explication: 'Ni = ni ; : la ligne n’est pas une instruction, c’est un remplacement fait avant la compilation.'
   - id: t-saisie-string
     type: saisie
+    langage: sortie
     theme: saisie
     question: 'On tape 12.5km pour std::cin >> distance >> unite; (distance est un float, unite une std::string). Que contient unite ?'
     placeholder: 'contenu de unite'
@@ -251,6 +258,7 @@ test:
     explication: 'distance lit les chiffres et le point, 12.5, et s’arrête à la lettre. unite prend la suite jusqu’au prochain espace : km.'
   - id: t-sizeof
     type: saisie
+    langage: sortie
     theme: types
     question: 'Écris exactement ce qu’affiche ce code.'
     code: 'std::cout << sizeof(int) + sizeof(char) + sizeof(double);'

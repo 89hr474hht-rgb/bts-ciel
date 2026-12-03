@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des références et des commandes à écrire
 cours: leroy-02-fichiers
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: bash
 
 themes:
   types: { titre: Les types de fichiers, ancre: les-types-de-fichiers }

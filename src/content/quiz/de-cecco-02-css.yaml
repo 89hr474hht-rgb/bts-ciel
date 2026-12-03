@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des réponses à taper
 cours: de-cecco-02-css
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: css
 
 themes:
   liaison: { titre: Relier le CSS au HTML, ancre: relier-le-css-au-html }

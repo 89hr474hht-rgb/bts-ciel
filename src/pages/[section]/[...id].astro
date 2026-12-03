@@ -10,6 +10,10 @@ import Terminal from '../../components/cours/Terminal.astro';
 import Script from '../../components/cours/Script.astro';
 import Retenir from '../../components/cours/Retenir.astro';
 import Verifie from '../../components/cours/Verifie.astro';
+import Ecart from '../../components/cours/Ecart.astro';
+import Exemple from '../../components/cours/Exemple.astro';
+import Indice from '../../components/cours/Indice.astro';
+import Corrige from '../../components/cours/Corrige.astro';
 import { SECTIONS, SECTION_KEYS, type SectionKey } from '../../site.config';
 import {
   entrees, lienEntree, matiere, styleMatiere, styleCouleur, prof, fmt, url,
@@ -91,7 +95,7 @@ const dossierTp = section === 'tp'
       {
         aDuTexte ? (
           <article class="tile prose reveal" style="--i:1">
-            {Content && <Content components={{ Terminal, Script, Retenir, Verifie }} />}
+            {Content && <Content components={{ Terminal, Script, Retenir, Verifie, Ecart, Exemple, Indice, Corrige }} />}
           </article>
         ) : (
           <div class="tile empty reveal" style="--i:1">Tout est dans les fichiers joints.</div>

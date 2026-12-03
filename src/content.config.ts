@@ -8,8 +8,16 @@ const fichier = z.object({
   chemin: z.string(),
   /** Pour les cours : « complet » = le cours PDF, « resume » = la fiche résumé PDF */
   role: z.enum(['complet', 'resume']).optional(),
-  /** « prof » = document original distribué par le prof ; « refait » = version réécrite pour réviser */
-  origine: z.enum(['prof', 'refait']).optional(),
+  /**
+   * « prof » = document original distribué par le prof, jamais modifié ;
+   * « refait » = version rédigée ou refaite pour réviser (site ou élève) ;
+   * « copie » = copie d'un original modifiée (masquage, fichier déjà complété, reconstitution) : expliquer dans `note`.
+   */
+  origine: z.enum(['prof', 'refait', 'copie']).optional(),
+  /** Nature du document (sinon devinée) : sujet, fichier de départ, cours, fiche, corrigé, complément, script */
+  nature: z.enum(['sujet', 'depart', 'cours', 'fiche', 'corrige', 'complement', 'script']).optional(),
+  /** Précision affichée avec le fichier (ex. « adresse IP masquée ») */
+  note: z.string().optional(),
 });
 
 const commun = z.object({
@@ -41,6 +49,8 @@ const base = {
   /** Code affiché avec la question (optionnel) */
   code: z.string().optional(),
   explication: z.string(),
+  /** Indice proposé avant de répondre : aide à raisonner sans donner la réponse */
+  indice: z.string().optional(),
   /** Figure affichée avec la question (maths) : courbe, tableau ou plan complexe */
   graphe: z.any().optional(),
   tableau: z.any().optional(),
@@ -53,14 +63,18 @@ const question = z.discriminatedUnion('type', [
     choix: z.array(z.string()).min(2),
     /** Index (0 = premier choix) — un tableau si plusieurs bonnes réponses */
     reponse: z.union([z.number(), z.array(z.number())]),
+    /** Explication propre à chaque choix (même ordre que `choix`), affichée quand ce choix est sélectionné */
+    explications: z.array(z.string()).optional(),
   }),
   z.object({
     ...base,
     type: z.literal('saisie'),
-    /** Réponses acceptées (comparées sans tenir compte des espaces, de la casse ni des guillemets) */
+    /** Réponses acceptées, comparées selon les règles du langage (voir src/lib/correcteur.ts) : lister chaque variante valide */
     reponses: z.array(z.string()).min(1),
-    /** Expressions régulières acceptées en plus (optionnel) */
+    /** Expressions régulières acceptées en plus (testées sur la réponse brute, seulement si elle est bien formée) */
     motifs: z.array(z.string()).default([]),
+    /** Langage de la réponse (sinon celui du quiz) : bash, cpp, js, php, css, html, regex, sortie (affichage d'un programme), texte */
+    langage: z.enum(['bash', 'cpp', 'js', 'php', 'css', 'html', 'regex', 'sortie', 'texte']).optional(),
     /** La réponse type montrée après correction */
     solution: z.string(),
     /** Expression attendue (maths) : toute écriture équivalente est acceptée, ex. « 3x^2-4 » */
@@ -83,6 +97,12 @@ export const collections = {
       duree: z.string().optional(),
       /** Numéros des TP liés à ce cours (affichés en haut de la page), ex. [1] */
       tp: z.array(z.number()).default([]),
+      /** Ce qu'il faut savoir avant de commencer */
+      prerequis: z.array(z.string()).default([]),
+      /** Statut du contenu (affiché en haut du chapitre) : sur quoi il s'appuie, ce qui a été vérifié, ce qui reste à vérifier */
+      sources: z.string().optional(),
+      verification: z.string().optional(),
+      aVerifier: z.array(z.string()).default([]),
     }),
   ),
   tp: dossier(
@@ -93,6 +113,16 @@ export const collections = {
       absent: z.boolean().default(false),
       /** ex. "original", "v2 — corrigée" */
       version: z.string().optional(),
+      /** Date réelle de la séance, si elle est connue (sinon rien n'est affiché : `date` = mise en ligne) */
+      seance: z.coerce.date().optional(),
+      /** Préparation : matériel, logiciels, VM, prérequis */
+      preparation: z.array(z.string()).default([]),
+      /** Consignes de sécurité (commandes destructives, comptes, serveur, équipement…) */
+      securite: z.array(z.string()).default([]),
+      /** Statut du contenu de la page (comme pour les cours) */
+      sources: z.string().optional(),
+      verification: z.string().optional(),
+      aVerifier: z.array(z.string()).default([]),
     }),
   ),
   cr: dossier('comptes-rendus'),
@@ -104,6 +134,8 @@ export const collections = {
       cours: z.string(),
       /** true = les textes contiennent des formules entre $…$ et un clavier de symboles est proposé */
       maths: z.boolean().default(false),
+      /** Langage par défaut des réponses tapées (hors maths) */
+      langage: z.enum(['bash', 'cpp', 'js', 'php', 'css', 'html', 'regex', 'sortie', 'texte']).default('texte'),
       themes: z.record(z.string(), z.object({ titre: z.string(), ancre: z.string().optional() })),
       quiz: z.array(question).default([]),
       test: z.array(question).default([]),

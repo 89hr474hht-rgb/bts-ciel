@@ -1,0 +1,6 @@
+---
+/** Indice caché derrière un bouton : aide à raisonner sans donner la réponse. Plusieurs à la suite = aide progressive. */
+interface Props { titre?: string }
+const { titre = 'Indice' } = Astro.props;
+---
+<details class="indice"><summary><span>{titre}</span><span class="verif-btn">Afficher</span></summary><div class="indice-corps"><slot /></div></details>

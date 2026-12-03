@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des tests et des lignes à écrire
 cours: leroy-09-scripts-decisions-boucles
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: bash
 
 themes:
   tests: { titre: Le status et les tests, ancre: le-status-et-les-tests }

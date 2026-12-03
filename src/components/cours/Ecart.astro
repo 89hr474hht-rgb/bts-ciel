@@ -1,0 +1,18 @@
+---
+/**
+ * Écart avec un document du prof : le document original n'est jamais modifié,
+ * on signale ce qu'il dit et ce que le site retient pour apprendre.
+ * Usage : <Ecart document="Cours du prof (PDF), diapo 12" dit="Il faut le droit w pour changer les droits.">
+ *           Seul le propriétaire (ou root) peut changer les droits, quel que soit w.
+ *         </Ecart>
+ */
+interface Props { document: string; dit: string }
+const { document, dit } = Astro.props;
+---
+<aside class="callout ecart">
+  <p class="callout-title">Écart avec le document original</p>
+  <div class="callout-body">
+    <p class="ecart-dit"><span class="ecart-lib">{document} :</span> « {dit} »</p>
+    <div class="ecart-site"><span class="ecart-lib">Ce que le site retient :</span> <slot /></div>
+  </div>
+</aside>

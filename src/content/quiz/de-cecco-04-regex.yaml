@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des regex à écrire
 cours: de-cecco-04-regex
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: regex
 
 themes:
   cadre: { titre: Le cadre et la méthode en trois étapes, ancre: une-regex-et-la-méthode-en-trois-étapes }

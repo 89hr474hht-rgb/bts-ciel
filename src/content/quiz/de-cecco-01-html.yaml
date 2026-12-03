@@ -2,6 +2,8 @@
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des réponses à taper
 cours: de-cecco-01-html
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: html
 
 themes:
   bases: { titre: "Fond, forme, disque ou serveur", ancre: le-fond-et-la-forme }
@@ -173,6 +175,7 @@ test:
 
   - id: t-chemin-css
     type: saisie
+    langage: bash
     theme: chemins
     question: "Dans le dossier www du TP, le CSS est dans static/css/meteo.css et l'image de fond dans static/images/fond.jpg. Quel chemin relatif faut-il écrire dans meteo.css pour atteindre fond.jpg ?"
     placeholder: "chemin relatif"
