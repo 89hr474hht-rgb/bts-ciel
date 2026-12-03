@@ -1,0 +1,274 @@
+# Quiz du cours « Gérer les fichiers » (leroy-02-fichiers)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des références et des commandes à écrire
+cours: leroy-02-fichiers
+
+themes:
+  types: { titre: Les types de fichiers, ancre: les-types-de-fichiers }
+  arborescence: { titre: L'arborescence en détail, ancre: larborescence-en-détail }
+  references: { titre: "Désigner un fichier, . et ..", ancre: désigner-un-fichier }
+  montage: { titre: Partitions et montage, ancre: partitions-et-montage }
+  fs: { titre: "Systèmes de fichiers, blocs et unités", ancre: systèmes-de-fichiers-blocs-et-unités }
+  navigation: { titre: Naviguer et lister en détail, ancre: naviguer-et-lister-en-détail }
+  repertoires: { titre: Créer et supprimer des répertoires, ancre: créer-et-supprimer-des-répertoires }
+  copier: { titre: "Copier, déplacer, supprimer", ancre: copier-déplacer-supprimer }
+  disque: { titre: L'occupation du disque, ancre: loccupation-du-disque }
+  permissions: { titre: Propriété et permissions, ancre: propriété-et-permissions }
+
+quiz:
+  - id: q-sept-types
+    type: qcm
+    theme: types
+    question: "Combien de types de fichiers existe-t-il sous Unix ?"
+    choix: ['3', '5', '7', '9']
+    reponse: 2
+    explication: "7 types en 3 catégories : les fichiers ordinaires, les répertoires, et 5 types spéciaux (lien symbolique, périphériques caractère et bloc, socket, tube nommé)."
+
+  - id: q-extension
+    type: qcm
+    theme: types
+    question: "photo.txt contient en réalité une image JPEG. Comment le vérifier ?"
+    choix:
+      - C'est impossible, Linux se fie à l'extension
+      - 'file photo.txt'
+      - 'ls -l photo.txt'
+      - 'cd photo.txt'
+    reponse: 1
+    explication: "Linux ignore l'extension. La commande file examine le contenu et en déduit le vrai type."
+
+  - id: q-proc
+    type: qcm
+    theme: arborescence
+    question: "Qu'a de particulier le répertoire /proc ?"
+    choix:
+      - Il contient les programmes installés hors des paquets
+      - Il est virtuel, créé par le noyau, et rien n'y est stocké sur le disque
+      - Il contient les fichiers temporaires
+      - Il sert aux montages temporaires faits à la main
+    reponse: 1
+    explication: "/proc (comme /sys) est fabriqué par le noyau : informations sur les processus et réglages du système. Les applications tierces vont dans /opt, les montages manuels dans /mnt."
+
+  - id: q-point
+    type: qcm
+    theme: references
+    question: "Dans cp /etc/passwd . que désigne le point final ?"
+    choix:
+      - Le répertoire du dessus
+      - La racine
+      - Le répertoire de travail
+      - Le répertoire personnel
+    reponse: 2
+    explication: "Le point désigne le répertoire de travail : la copie arrive « ici », sous le nom passwd. Le répertoire du dessus, c'est .."
+
+  - id: q-swap
+    type: qcm
+    theme: montage
+    question: "Quelles sont les deux partitions minimales d'un système Linux ?"
+    choix:
+      - La racine et le swap
+      - /home et /usr
+      - /boot et /home
+      - La racine et /home
+    reponse: 0
+    explication: "Il faut une partition pour la racine et une partition d'échange (swap) pour le noyau. Une partition à part pour /home est seulement conseillée."
+
+  - id: q-fat32
+    type: qcm
+    theme: fs
+    question: "Pourquoi un fichier de 5 Go ne peut-il pas être copié sur une clé USB formatée en FAT32 ?"
+    choix:
+      - FAT32 ne distingue pas les majuscules
+      - La clé doit d'abord être montée dans /mnt
+      - FAT32 accepte au plus 255 fichiers
+      - FAT32 limite la taille d'un fichier à 4 Gio
+    reponse: 3
+    explication: "FAT32 accepte des fichiers de 4 Gio au plus. Les 255, c'est la longueur maximale d'un nom de fichier."
+
+  - id: q-kio
+    type: qcm
+    theme: fs
+    question: "Combien d'octets contient 1 Kio ?"
+    choix: ['1000', '1024', '512', '4096']
+    reponse: 1
+    explication: "1 Kio (kibioctet) = 1024 octets, une puissance de 2. 1 Ko = 1000 octets, une puissance de 10."
+
+  - id: q-ls-a
+    type: qcm
+    theme: navigation
+    question: "Quelle option de ls affiche aussi les fichiers cachés ?"
+    choix: ['-l', '-R', '-h', '-a']
+    reponse: 3
+    explication: "-a (all) montre aussi les fichiers dont le nom commence par un point, dont . et .."
+
+  - id: q-mv-droits
+    type: qcm
+    theme: copier
+    question: "Pour renommer un fichier (sans changer de partition), de quels droits a-t-on besoin ?"
+    choix:
+      - De w sur le fichier
+      - De r et w sur le fichier
+      - De w et x sur le répertoire qui le contient
+      - D'aucun droit
+    reponse: 2
+    explication: "Renommer modifie le répertoire, pas le fichier : il faut w et x sur le répertoire. Aucun droit sur le fichier n'est nécessaire."
+
+  - id: q-df
+    type: qcm
+    theme: disque
+    question: "Quelle commande indique la place restante sur chaque système de fichiers monté ?"
+    choix: ['du', 'df', 'quota', 'ls -l']
+    reponse: 1
+    explication: "df (disk free) donne la taille, l'occupation et la place disponible de chaque système de fichiers. du calcule ce que pèse un répertoire."
+
+test:
+  - id: t-tube
+    type: qcm
+    theme: types
+    question: "Dans la sortie de ls -l, quelle lettre indique un tube nommé ?"
+    choix: ['s', 'l', 'p', 'c']
+    reponse: 2
+    explication: "p pour pipe (tube nommé). s est une socket, l un lien symbolique, c un périphérique en mode caractère."
+
+  - id: t-references
+    type: qcm
+    theme: references
+    question: "Quelles références désignent bien le fichier toto du répertoire /home/bob/public/unix/essais ? (plusieurs réponses)"
+    choix:
+      - '/home/bob/public/unix/essais/toto'
+      - '/home/bob/public/unix/essais/toto/'
+      - '/home/./bob/public/unix/./essais/toto'
+      - 'essais/toto, depuis /home/bob'
+    reponse: [0, 2]
+    explication: "Le point ne change rien au chemin. Pas de / final pour un fichier (erreur « N'est pas un dossier »). Depuis /home/bob, il faut public/unix/essais/toto."
+
+  - id: t-mount-ligne
+    type: qcm
+    theme: montage
+    question: "Que signifie cette ligne affichée par mount ?"
+    code: '/dev/sda9 on /home type ext3 (rw,usrquota)'
+    choix:
+      - La partition sda9, formatée en ext3, est montée sur /home, en lecture-écriture avec des quotas
+      - Le contenu de /home a été copié sur sda9
+      - sda9 est la partition de swap
+      - /home a été formaté en ext3 sur la partition sda9
+    reponse: 0
+    explication: "Une ligne de mount se lit : quoi on où type système_de_fichiers (options). rw = lecture-écriture, usrquota = quotas utilisateurs."
+
+  - id: t-blocs
+    type: qcm
+    theme: fs
+    question: "Avec des blocs logiques de 1 Kio, quelle place occupe sur le disque un fichier de 1200 octets ?"
+    choix: ['1200 octets', '1 Kio', '2 Kio', '4 Kio']
+    reponse: 2
+    explication: "Un fichier occupe toujours un nombre entier de blocs : 1200 octets dépassent 1024, il faut 2 blocs, soit 2 Kio."
+
+  - id: t-mkdir-ordre
+    type: qcm
+    theme: repertoires
+    question: "Le répertoire a n'existe pas. Que fait mkdir -v a/b a ?"
+    choix:
+      - Elle crée a, puis a/b
+      - Elle échoue pour a/b, puis crée a
+      - Elle crée seulement a, sans message
+      - Elle échoue pour les deux
+    reponse: 1
+    explication: "Les répertoires sont créés dans l'ordre de la ligne. Au moment de créer a/b, a n'existe pas encore. mkdir -p a/b créerait les deux."
+
+  - id: t-vide
+    type: qcm
+    theme: repertoires
+    question: "Un répertoire vient d'être créé avec mkdir. Que montre ls -a dedans ?"
+    choix: ['Rien du tout', '.bashrc et .profile', 'total 0', '. et ..']
+    reponse: 3
+    explication: "Tout répertoire contient . (lui-même) et .. (le répertoire du dessus). C'est ce que contient un répertoire « vide »."
+
+  - id: t-cp-umask
+    type: qcm
+    theme: copier
+    question: "Le masque vaut 027. Tu copies avec cp (sans option) un fichier en rwxrwxrwx. Quels droits a la copie ?"
+    choix: ['rwxrwxrwx', 'rwxr-x---', 'rw-r-----', 'rwxrwx---']
+    reponse: 1
+    explication: "La copie a les droits de l'original moins ceux du masque : 027 retire w au groupe et tout aux autres. 777 devient 750."
+
+  - id: t-mv-partition
+    type: qcm
+    theme: copier
+    question: "fic appartient à toto, en r-------- (bob n'a aucun droit dessus). bob a w et x sur les répertoires de départ et d'arrivée. Quel déplacement réussit ?"
+    choix:
+      - Aucun, car bob n'a aucun droit sur fic
+      - Vers une autre partition seulement
+      - Les deux
+      - Vers un répertoire de la même partition seulement
+    reponse: 3
+    explication: "Dans une même partition, seuls les droits sur les répertoires comptent. Vers une autre partition, il faut aussi lire fic pour le copier."
+
+  - id: t-du-s
+    type: qcm
+    theme: disque
+    question: "Quelle commande affiche seulement la taille totale du répertoire prog, en unités lisibles ?"
+    choix: ['du prog', 'du -a prog', 'du -sh prog', 'df -h prog']
+    reponse: 2
+    explication: "-s (summarize) n'affiche que le total de l'argument, -h des tailles lisibles. df -h prog donnerait le système de fichiers qui contient prog."
+
+  - id: t-supprimer
+    type: qcm
+    theme: permissions
+    question: "fic, en r--r--r--, appartient à toto. Il est dans un répertoire où titi a les droits w et x. titi peut-il supprimer fic ?"
+    choix:
+      - Oui, car supprimer dépend des droits sur le répertoire
+      - Non, car il faut le droit w sur fic
+      - Non, car seul toto peut supprimer ses fichiers
+      - Seulement s'il passe root
+    reponse: 0
+    explication: "Le droit w d'un fichier permet de modifier son contenu, pas de le supprimer. Supprimer modifie le répertoire : il faut w et x dessus (sauf sticky bit, chapitre 3)."
+
+  - id: t-relatif-eleve
+    type: saisie
+    theme: references
+    question: "Le répertoire de travail est /home/toto. Écris la référence relative du répertoire /home/eleve."
+    placeholder: '…'
+    casse: true
+    reponses: ['../eleve', '../eleve/', './../eleve']
+    solution: '../eleve'
+    explication: "Un .. remonte de /home/toto à /home, puis on descend dans eleve."
+
+  - id: t-cp-point
+    type: saisie
+    theme: references
+    question: "Écris la commande qui copie /etc/passwd dans le répertoire de travail, sous le même nom, en désignant ce répertoire par un point."
+    placeholder: 'cp …'
+    casse: true
+    reponses: ['cp /etc/passwd .', 'cp /etc/passwd ./']
+    solution: 'cp /etc/passwd .'
+    explication: "Le point désigne le répertoire de travail. Sans destination, cp refuse de travailler."
+
+  - id: t-ls-tri
+    type: saisie
+    theme: navigation
+    question: "Écris la commande ls qui affiche les détails des fichiers, triés par date de modification, du plus ancien au plus récent."
+    placeholder: 'ls …'
+    casse: true
+    reponses: ['ls -ltr', 'ls -lrt', 'ls -tlr', 'ls -trl', 'ls -rlt', 'ls -rtl', 'ls -l -t -r', 'ls -lt -r']
+    motifs:
+      - '^ls\s+-(?=[lrt]*l)(?=[lrt]*t)(?=[lrt]*r)[lrt]{3}$'
+    solution: 'ls -ltr'
+    explication: "-l pour les détails, -t pour trier par date (le plus récent d'abord), -r pour inverser l'ordre."
+
+  - id: t-rmdir-p
+    type: saisie
+    theme: repertoires
+    question: "a/b/c sont trois répertoires vides imbriqués. Écris la commande rmdir qui supprime c, puis b, puis a, en une fois."
+    placeholder: 'rmdir …'
+    casse: true
+    reponses: ['rmdir -p a/b/c', 'rmdir -pv a/b/c', 'rmdir -vp a/b/c', 'rmdir -p -v a/b/c', 'rmdir --parents a/b/c', 'rmdir a/b/c a/b a']
+    solution: 'rmdir -p a/b/c'
+    explication: "-p supprime le répertoire le plus profond, puis chaque parent. Sans -p, il faut tous les citer : rmdir a/b/c a/b a."
+
+  - id: t-octal-751
+    type: saisie
+    theme: permissions
+    question: "Écris en octal (3 chiffres) les droits rwxr-x--x."
+    placeholder: '000'
+    reponses: ['751', '0751']
+    solution: '751'
+    explication: "rwx = 4+2+1 = 7, r-x = 4+1 = 5, --x = 1. C'est aussi le résultat de chmod u+x,go=x,g+r sur un fichier en 666."

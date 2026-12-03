@@ -1,7 +1,7 @@
-# Quiz du cours « Entrées-sorties, redirections et tubes » (leroy-05-entrees-sorties)
+# Quiz du cours « Entrées-sorties, redirections et tubes » (leroy-07-entrees-sorties)
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des commandes à écrire
-cours: leroy-05-entrees-sorties
+cours: leroy-07-entrees-sorties
 
 themes:
   flux: { titre: Les trois flux, ancre: les-trois-flux-dune-commande }

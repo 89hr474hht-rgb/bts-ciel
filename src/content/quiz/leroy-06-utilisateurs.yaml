@@ -1,7 +1,7 @@
-# Quiz du cours « Les utilisateurs et les groupes » (leroy-03-utilisateurs)
+# Quiz du cours « Les utilisateurs et les groupes » (leroy-06-utilisateurs)
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des commandes à écrire
-cours: leroy-03-utilisateurs
+cours: leroy-06-utilisateurs
 
 themes:
   bases: { titre: "Utilisateurs, groupes, UID et GID", ancre: utilisateurs-groupes-et-numéros }

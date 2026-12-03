@@ -1,0 +1,511 @@
+---
+titre: Le système de fichiers sous Linux
+matiere: Informatique
+prof: leroy
+chapitre: 1
+date: 2026-09-09
+duree: 35 min
+resume: "Du disque aux fichiers : partitions, systèmes de fichiers, arborescence unique, montage, chemins absolus et relatifs, puis les commandes de base pour se déplacer et ranger ses fichiers."
+objectifs:
+  - Expliquer comment on passe d'un disque brut à des fichiers et des répertoires
+  - Nommer les partitions d'un disque MBR (primaires, étendue, logiques)
+  - Situer les grands répertoires de l'arborescence et le rôle de /dev
+  - Comprendre ce que veut dire « monter » une partition
+  - Écrire un chemin absolu ou relatif, avec . et ..
+  - Se déplacer et ranger ses fichiers avec cd, ls, mkdir, rmdir, cp, mv et rm
+tags: [linux, fichiers, partitions, arborescence, chemins, montage]
+tp: [1, 2]
+fichiers:
+  - nom: Cours du prof (PDF)
+    chemin: cours/leroy/01-systeme-fichiers-complet.pdf
+    role: complet
+    origine: prof
+  - nom: Fiche résumé (PDF)
+    chemin: cours/leroy/01-systeme-fichiers-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Fiche de révision refaite (PDF)
+    chemin: cours/leroy/refaits/cours1-systeme-fichiers.pdf
+    origine: refait
+---
+
+<Complet>
+
+Quand tu ouvres un dossier, tu vois des fichiers bien rangés. Le disque, lui, ne connaît rien de tout ça. Ce chapitre explique ce qu'il y a entre les deux : les **partitions**, le **système de fichiers**, l'**arborescence** et le **montage**. Il se termine par les commandes qui servent à chaque TP : `cd`, `ls`, `mkdir`, `rmdir`, `cp`, `mv` et `rm`.
+
+Le TP1 (installation de Debian) met en pratique les partitions et le système de fichiers. Le TP2a met en pratique les chemins et les commandes.
+
+## Du disque aux fichiers
+
+Les données d'un ordinateur viennent de **périphériques** de stockage : disques durs, SSD, clés USB, disques optiques… Le système d'exploitation les voit tous de la même façon : une longue **suite de blocs de données numérotés** (bloc 0, bloc 1, bloc 2…). Rien de plus : pas de fichier, pas de répertoire, juste des données rangées les unes à la suite des autres.
+
+Sur un disque dur mécanique, une donnée se trouve sur un **plateau**, une **piste**, un **secteur** (une même piste sur tous les plateaux forme un **cylindre**). L'ordinateur, lui, préfère manipuler un **numéro unique**. Le système doit donc traduire chaque numéro de bloc en emplacement physique, toujours de la même façon.
+
+Pour obtenir des fichiers, on empile trois étages :
+
+| Étage | Rôle | Image : un entrepôt |
+|---|---|---|
+| **Périphérique** (`/dev/sda`) | le support physique, vu comme une suite de blocs numérotés | le bâtiment vide, avec des emplacements numérotés au sol |
+| **Partition** (`/dev/sda1`) | un morceau du disque qui se comporte comme un disque plus petit | des cloisons qui séparent le bâtiment en zones |
+| **Système de fichiers** | le format qui organise les blocs d'une partition en répertoires et fichiers | les étagères et l'inventaire : « tel carton est allée 3, rayon 5 » |
+
+Un système de fichiers doit être :
+
+- **accessible en lecture et en écriture** ;
+- **stable** : un numéro désigne toujours le même emplacement. Si on écrit au bloc 5000, on relit bien les mêmes données au bloc 5000 ;
+- **représentable** sous forme de répertoires et de fichiers pour l'utilisateur.
+
+<Retenir>
+Disque (blocs numérotés), puis partitions, puis un système de fichiers dans chaque partition. Sans système de fichiers, une partition ne contient ni fichier ni répertoire.
+</Retenir>
+
+## Les partitions
+
+Un disque dur ou une clé USB est rarement utilisé d'un seul bloc : on le découpe en **partitions**. Chaque partition apparaît comme un périphérique plus petit. La liste des partitions est rangée dans la **table des partitions**, une zone située au **début du disque**.
+
+Il existe deux formats de table :
+
+| | **MBR** (*Master Boot Record*) | **GPT** (*GUID Partition Table*) |
+|---|---|---|
+| Âge | ancien | moderne, **à privilégier** |
+| Nombre de partitions | 4 primaires au plus | jusqu'à 128 |
+| Taille du disque | limitée à 2 Tio | gère les très gros disques |
+
+### Primaire, étendue, logique (MBR)
+
+- Une partition **primaire** existe vraiment dans la table. Il y en a **4 au maximum**, numérotées **de 1 à 4** dans leur ordre sur le disque.
+- Une partition **étendue** est une primaire spéciale qui sert de **boîte** : elle occupe une des 4 places et contient d'autres partitions.
+- Les **lecteurs logiques** sont les partitions « simulées » (on dit *logiques*) à l'intérieur de l'étendue. Ils sont numérotés **à partir de 5**, toujours, même s'il reste des numéros de 1 à 4 libres.
+
+Le nom d'une partition se lit ainsi : `sd` (disque SATA, SCSI ou USB), puis une **lettre** pour le disque (`a` le premier, `b` le deuxième…), puis le **numéro** de la partition. Le cours lit `sd` comme *sata disk* ; à l'origine, c'est *SCSI disk*, et les disques SATA et USB passent par la même partie du noyau.
+
+Exemple du cours : un disque contient, dans l'ordre, 2 primaires, 1 étendue avec 3 lecteurs logiques, et 1 dernière primaire.
+
+```text
+[ sda1 ][ sda2 ][ sda3 = étendue : sda5 | sda6 | sda7 ][ sda4 ]
+ primaire primaire          lecteurs logiques           primaire
+```
+
+<Retenir type="attention" titre="Le piège de la numérotation">
+La dernière primaire s'appelle `sda4` (pas `sda8`), et le premier lecteur logique `sda5` (jamais `sda4`). Primaires de 1 à 4, logiques à partir de 5.
+</Retenir>
+
+Sur une VM Debian installée avec « tout dans une seule partition » (TP1), l'installateur crée justement ce schéma : `sda1` (primaire) pour la racine, `sda2` (étendue) et, dedans, `sda5` (logique) pour le **swap**, la zone d'échange de la mémoire.
+
+Hors cours : sur un PC récent avec un SSD NVMe, les noms ressemblent à `/dev/nvme0n1p1` (disque 0, partition 1). La logique reste la même.
+
+<Verifie question="Un disque MBR contient dans l'ordre : 1 primaire, 1 étendue avec 2 lecteurs logiques, puis 1 primaire. Comment s'appellent ces partitions ?">
+`sda1` (primaire), `sda2` (étendue), `sda5` et `sda6` (logiques), puis `sda3` (la dernière primaire). Les primaires prennent les numéros 1 à 4 dans l'ordre du disque, les logiques commencent à 5.
+</Verifie>
+
+## Les systèmes de fichiers
+
+Pour être utilisable, **chaque partition doit être formatée** : on y crée un système de fichiers. C'est ce format qui présente les données à l'utilisateur et aux programmes sous forme de **répertoires** et de **fichiers**.
+
+| Système de fichiers | Où on le trouve |
+|---|---|
+| **ext4** (avant : ext2, ext3) | Linux, dont la VM Debian du TP1 |
+| **NTFS** | Windows |
+| **FAT** (FAT32, exFAT) | clés USB, cartes mémoire : lisible partout |
+| **ISO 9660** | CD |
+| **UDF** | DVD |
+
+Exemple : une clé USB qui doit se lire sous Windows, macOS et Linux se formate en FAT32 ou exFAT. Une clé qui ne sert qu'à Linux peut être en ext4, qui gère les droits Linux.
+
+<Verifie question="Tu viens de créer une partition sda2 sur un disque. Pourquoi ne peux-tu pas encore y ranger de fichiers ?">
+Elle n'est pas **formatée** : il n'y a pas encore de système de fichiers (ext4, FAT…) pour organiser ses blocs en répertoires et fichiers. Il faudra aussi la **monter** pour y accéder.
+</Verifie>
+
+## L'arborescence
+
+Sous Windows, chaque disque a une lettre (`C:`, `D:`…). **Sous Linux, il n'y a pas de lettre de lecteur.** Tout part d'un seul point d'entrée, la **racine**, notée `/`. Les disques, les clés USB, les partages réseau viennent s'accrocher quelque part dans cet arbre unique.
+
+Image : Windows, c'est plusieurs immeubles séparés. Linux, c'est un seul immeuble ; quand on ajoute un disque, on lui ouvre une porte dans un couloir existant.
+
+Sous la racine, certains répertoires existent toujours. La commande `man hier` décrit toute la hiérarchie.
+
+| Répertoire | Contenu |
+|---|---|
+| `/` | la racine, point d'entrée du système de fichiers |
+| `/boot` | le noyau Linux et l'amorceur (le chargeur de démarrage, GRUB) |
+| `/bin`, `/usr/bin` | les commandes de base pour tous : `cp`, `mv`, `ls`… |
+| `/sbin`, `/usr/sbin` | les commandes d'administration : `useradd`, `shutdown`… |
+| `/dev` | les fichiers spéciaux qui représentent les périphériques |
+| `/etc` | les fichiers de configuration du système (`/etc/passwd`, `/etc/hostname`…) |
+| `/home` | les répertoires personnels des utilisateurs, un par utilisateur |
+| `/lib`, `/usr/lib` | les bibliothèques (l'équivalent des `.dll` de Windows) et les modules du noyau (`/lib/modules`) |
+| `/media` | les points de montage des supports amovibles : CD, DVD, clé USB |
+| `/root` | le répertoire personnel de l'administrateur root |
+| `/tmp` | les fichiers temporaires |
+| `/usr` | les programmes (`/usr/bin`, `/usr/sbin`), les bibliothèques (`/usr/lib`, `/usr/include`…) et les fichiers partagés (`/usr/share`, dont la documentation `/usr/share/doc`) |
+| `/var` | les données qui varient, comme les journaux de `/var/log` |
+
+<Retenir type="attention" titre="/ et /root">
+`/` est la racine de tout le système. `/root` est seulement le dossier personnel de l'utilisateur root, rangé sous la racine. On dit « la racine » pour `/`, jamais pour `/root`.
+</Retenir>
+
+Deux précisions sur Debian 13 :
+
+- `/bin`, `/sbin` et `/lib` sont de simples **liens** vers `/usr/bin`, `/usr/sbin` et `/usr/lib` (la « fusion de `/usr` »). C'est pourquoi le cours les cite par paires.
+- `/tmp` est gardé en mémoire vive : il est **vidé à chaque redémarrage**.
+
+Pour un administrateur, les répertoires à connaître par cœur sont `/etc` (configuration), `/home` (utilisateurs), `/var/log` (journaux, le premier endroit où chercher en cas de panne), `/dev` (périphériques) et `/root`.
+
+## Les périphériques sont des fichiers
+
+C'est une originalité des systèmes Unix : **chaque périphérique est représenté par un fichier spécial**, rangé dans `/dev`. Souris, disque dur, lecteur de CD, carte son… **Lire** ce fichier, c'est recevoir des données du périphérique. **Écrire** dedans, c'est lui envoyer des données ou des commandes. Les programmes utilisent donc les mêmes outils que pour un fichier ordinaire. D'où la formule : **sous Unix, tout est fichier**.
+
+Il y a deux familles :
+
+| Mode | Fonctionnement | Exemples | Lettre dans `ls -l` |
+|---|---|---|---|
+| **caractère** | un octet à la fois, au fil de l'eau | clavier, souris, terminal, imprimante | `c` |
+| **bloc** | plusieurs octets d'un coup, à des emplacements précis | disques et partitions, clés USB, CD/DVD | `b` |
+
+Image : le mode caractère est un **robinet** (ça coule dans l'ordre). Le mode bloc est une **bibliothèque** : on va chercher directement le livre n° 5000.
+
+| Fichier | Périphérique |
+|---|---|
+| `/dev/input/mouse0` | la souris |
+| `/dev/sda`, `/dev/sdb` | le premier, le deuxième disque (SATA, SCSI ou USB) |
+| `/dev/tty0`, `/dev/tty1` | des terminaux (voir la précision ci-dessous) |
+| `/dev/null` | un périphérique fictif qui **jette** tout ce qu'on lui envoie |
+| `/dev/zero` | un périphérique fictif qui fournit des **zéros** sans fin |
+
+Le cours présente `/dev/tty0` et `/dev/tty1` comme des ports série. Sous Linux, `/dev/tty1` est en fait la première **console** (celle de Ctrl+Alt+F1), `/dev/tty0` la console en cours, et les ports série s'appellent `/dev/ttyS0`, `/dev/ttyS1`…
+
+```bash
+find / -name "*.conf" 2> /dev/null            # cherche sans afficher les messages d'erreur
+dd if=/dev/zero of=test.img bs=1M count=10    # crée un fichier de 10 Mio rempli de zéros
+```
+
+<Verifie question="Que fait la commande echo bonjour > /dev/null ?">
+Rien de visible : le texte est envoyé à `/dev/null`, qui le jette. On s'en sert pour faire taire une commande, par exemple ses messages d'erreur avec `2> /dev/null`.
+</Verifie>
+
+## Le montage
+
+Prenons deux partitions, chacune avec son système de fichiers. La première contient l'arborescence racine (`/bin`, `/dev`, `/etc`, `/home` vide…). La seconde contient les répertoires personnels des utilisateurs (`alice`, `bob`, `titi`, `toto`), qu'on veut voir dans `/home`.
+
+On intègre le second système de fichiers dans le répertoire `/home` du premier avec la commande `mount`. Le `#` en début de ligne est l'invite de root : la commande se tape en root.
+
+```text
+# mount /dev/sda2 /home
+```
+
+On dit qu'on **monte** le système de fichiers de `/dev/sda2` sur le **point de montage** `/home`. Désormais, aller dans `/home`, c'est aller dans la partition `sda2`. Tant qu'une partition n'est pas montée, ses fichiers sont inaccessibles.
+
+```text
+Partition 1           Partition 2              Après mount /dev/sda2 /home
+/                     (racine de sda2)         /
+├── bin               ├── alice                ├── bin
+├── etc               ├── bob                  ├── etc
+├── home  (vide)      ├── titi                 ├── home
+└── usr               └── toto                 │   ├── alice   bob   titi   toto
+                                               └── usr
+```
+
+Une clé USB suit le même chemin : Linux la voit comme `/dev/sdb1`, et le bureau la monte tout seul dans `/media/<login>/<nom de la clé>`. Avant de la retirer, on la **démonte** (`umount`, sans « n ») pour être sûr que tout a été écrit.
+
+Hors cours, trois commandes pour s'y retrouver : `lsblk` (les disques, les partitions et leur point de montage), `df -h` (la place occupée par chaque système de fichiers monté) et `mount` sans argument (tout ce qui est monté).
+
+<Terminal
+  bash
+  titre="Le disque de la VM"
+  intro="Une VM Debian installée avec « tout dans une seule partition ». Retrouve le disque, ses partitions, leur système de fichiers et leur point de montage."
+  suggestions={['lsblk', 'ls -l /dev/sda*', 'file /dev/sda1 /dev/null', 'lsblk -f', 'mount -t ext4', 'df -h', 'ls /']}
+/>
+
+Dans `ls -l /dev/sda*`, la première lettre `b` indique un périphérique en mode bloc. Là où `ls` affiche d'habitude la taille, il donne deux numéros (`8, 1`) qui identifient le périphérique pour le noyau.
+
+<Verifie question="Dans la sortie de lsblk, sda1 a pour point de montage / et sda5 [SWAP]. Qu'est-ce que ça veut dire ?">
+La partition `sda1` contient le système de fichiers racine : c'est elle qu'on parcourt à partir de `/`. `sda5` n'est pas montée dans l'arborescence : elle sert de **swap**, la zone d'échange de la mémoire.
+</Verifie>
+
+## Les chemins absolus et relatifs
+
+Pour désigner un fichier, on écrit son **chemin**. Il y a deux façons de le noter :
+
+| | Chemin **absolu** | Chemin **relatif** |
+|---|---|---|
+| Part de | la **racine** `/` | le **répertoire de travail** (celui où l'on est) |
+| Commence par | toujours `/` | jamais `/` |
+| Marche | de n'importe où | seulement depuis le bon endroit |
+| Image | une adresse postale complète | « la deuxième porte à droite » |
+
+- `pwd` affiche le répertoire de travail, en absolu.
+- `.` désigne le répertoire courant : on reste au même endroit.
+- `..` désigne le répertoire parent : on remonte d'un étage.
+- `~` (tilde) est un raccourci du shell pour ton répertoire personnel : `~/Documents`.
+- Un fichier ou un dossier dont le nom **commence par un point** (`.profile`, `.bashrc`) est **caché** : `ls` ne l'affiche qu'avec l'option `-a`.
+
+Voici l'arborescence de l'exercice du cours (les noms des comptes sont des exemples) :
+
+```text
+/
+├── dev/   pts/  sda1  tty1
+├── etc/   passwd  group  profile  bashrc
+├── home/
+│   ├── bob/
+│   │   └── public/
+│   │       └── unix/
+│   │           ├── tp/
+│   │           └── essais/
+│   │               ├── toto          (un fichier)
+│   │               ├── rep1/  fic1
+│   │               └── rep2/  fic1
+│   ├── eleve/
+│   └── toto/
+│       ├── .bashrc   .profile   mbox
+│       └── projets/
+│           └── bidule/
+│               └── src/   main.cxx
+├── usr/   bin/  sbin/
+└── var/
+    └── spool/
+        └── mail/   eleve   toto
+```
+
+En **absolu** : le répertoire `toto` de `home` est `/home/toto`, et le fichier `fic1` de `rep1` est `/home/bob/public/unix/essais/rep1/fic1`.
+
+En **relatif**, depuis `/home/toto` (ce qu'affiche `pwd`) :
+
+| Cible | Chemin relatif |
+|---|---|
+| `.profile`, `mbox` | `.profile`, `mbox` (ou `./.profile`, `./mbox`) |
+| `main.cxx` | `projets/bidule/src/main.cxx` |
+| `fic1` de `rep1` | `../bob/public/unix/essais/rep1/fic1` |
+| `toto` de `mail` | `../../var/spool/mail/toto` |
+
+<Retenir titre="La méthode pour un chemin relatif">
+Compte combien de `..` il faut pour remonter jusqu'au premier répertoire commun avec la cible, puis redescends vers elle. Depuis `/home/toto`, un `..` mène à `/home`, deux mènent à `/`.
+</Retenir>
+
+<Terminal
+  bash
+  titre="Se repérer dans l'arborescence"
+  intro="Tu es toto, dans ton répertoire personnel. Suis les chemins de l'exercice du cours, en relatif puis en absolu."
+  user="toto"
+  cwd="/home/toto"
+  comptes={{ bob: ['bob'], eleve: ['eleve'] }}
+  fs={{ home: { toto: { '.profile': '# lu à la connexion\n', mbox: 'Courrier de toto\n', projets: { bidule: { src: { 'main.cxx': 'int main() { return 0; }\n' } } } }, bob: { public: { unix: { tp: {}, essais: { toto: 'Je suis un fichier nommé toto.\n', rep1: { fic1: 'fic1 de rep1\n' }, rep2: { fic1: 'fic1 de rep2\n' } } } } } }, var: { spool: { mail: { toto: 'Un message attend toto.\n' } } } }}
+  suggestions={['pwd', 'ls', 'ls -a', 'cat projets/bidule/src/main.cxx', 'cd ../bob/public/unix/essais', 'pwd', 'cat rep1/fic1 rep2/fic1', 'cd -', 'cat ../../var/spool/mail/toto', 'cd /var/spool/mail', 'cd', 'pwd']}
+/>
+
+<Verifie question="Le répertoire de travail est /home/toto. Écris le chemin relatif du répertoire tp de bob.">
+`../bob/public/unix/tp` : un `..` pour remonter à `/home`, puis on redescend dans `bob`. En absolu, c'est `/home/bob/public/unix/tp`.
+</Verifie>
+
+## Se déplacer et lister
+
+### Lire un synopsis
+
+Les commandes sont décrites par un **synopsis**, avec trois conventions :
+
+- `[ ]` : ce qui est entre crochets est **facultatif**. On ne tape pas les crochets !
+- `{ }` : ce qui est entre accolades peut être **répété**, ou absent.
+- `-x` : une **option**, qui modifie le comportement de la commande.
+
+### cd : changer de répertoire
+
+Synopsis : `cd [référence]` (*change directory*).
+
+| Commande | Effet |
+|---|---|
+| `cd` | retour au répertoire personnel (`/home/toto` si toto est connecté) |
+| `cd -` | retour au répertoire où l'on était avant le dernier `cd` (et il l'affiche) |
+| `cd ..` | monte au répertoire parent |
+| `cd /var/log` | va à un chemin absolu |
+| `cd projets/bidule` | va à un chemin relatif |
+
+### ls : lister le contenu d'un répertoire
+
+Synopsis : `ls [-adFhilrRStuU] [--color=(none|always|auto)] {référence}`. Sans référence, `ls` liste le répertoire courant. On peut donner plusieurs références.
+
+| Option | Effet |
+|---|---|
+| `-l` (*long*) | informations détaillées |
+| `-a` (*all*) | tout, y compris les fichiers cachés (et `.` et `..`) |
+| `-d` (*directory*) | le répertoire lui-même, pas son contenu : `ls -ld rep` |
+| `-R` (*recursive*) | le contenu des sous-répertoires, et de leurs sous-répertoires… |
+| `-h` (*human*) | avec `-l`, des tailles lisibles : `4,0K`, `1,4M` |
+
+### Lire une ligne de ls -l
+
+```text
+~/rep1$ ls -al
+total 92
+drwxr-xr-x 3 bob users  4096 août 31 19:43 .
+drwxr-xr-x 4 bob users  4096 août 31 19:43 ..
+-rw-r--r-- 1 bob users     0 août 31 18:35 fic1
+-rw-r--r-- 1 bob users     4 août 31 19:40 .fic_cache
+lrwxrwxrwx 1 bob users     4 août 31 19:39 lien -> fic1
+-rwxr-xr-x 1 bob users 69708 août 31 19:42 truc
+drwxr-xr-x 3 bob users  4096 août 31 19:41 un-rep
+```
+
+Chaque ligne donne, dans l'ordre :
+
+1. **un caractère pour le type** du fichier (tableau ci-dessous) ;
+2. **9 caractères de permissions** : `rw-r--r--` pour `fic1`, `rwxr-xr-x` pour `un-rep` (détaillés au chapitre 3) ;
+3. le **nombre de liens physiques** : 1 pour `fic1`, 2 pour `un-rep` ;
+4. le **propriétaire** (ici `bob`) ;
+5. le **groupe** du fichier (ici `users`) ;
+6. la **taille** en octets ;
+7. la **date et l'heure** de dernière modification ;
+8. le **nom**.
+
+| Lettre | Type |
+|---|---|
+| `-` | fichier ordinaire (ou régulier) |
+| `d` | répertoire (*directory*) |
+| `l` | lien symbolique (*link*), une sorte de raccourci |
+| `c` | périphérique en mode caractère, comme un terminal |
+| `b` | périphérique en mode bloc, comme un disque ou une partition |
+| `s` | *socket*, pour la communication entre processus |
+| `p` | tube nommé (*pipe*), pour la communication entre processus |
+
+<Verifie question="Tu es dans /usr/bin. Tu tapes cd /etc, puis cd -. Où es-tu, et qu'affiche la commande ?">
+Tu reviens dans `/usr/bin`, le répertoire d'avant le dernier `cd`. `cd -` affiche ce chemin.
+</Verifie>
+
+## Créer, copier, déplacer, supprimer
+
+### mkdir et rmdir
+
+`mkdir [-vp] référence {référence}` crée des répertoires (*make directory*).
+
+- `-p` (*parents*) crée aussi les répertoires intermédiaires qui manquent : `mkdir -p cours/linux/tp1`. Sans `-p`, `cours` et `cours/linux` doivent déjà exister.
+- `-v` (*verbose*, bavard) affiche un message pour chaque répertoire créé.
+
+`rmdir [-vp] référence {référence}` supprime des répertoires (*remove directory*), **seulement s'ils sont vides**. Avec `-p`, il supprime ensuite les répertoires parents du chemin s'ils sont devenus vides.
+
+### rm : supprimer
+
+`rm [-ifrv] référence {référence}` (*remove*).
+
+| Option | Effet |
+|---|---|
+| `-r` (*recursive*) | supprime un répertoire avec tout ce qu'il contient |
+| `-i` (*interrogation*) | demande confirmation pour chaque suppression |
+| `-f` (*force*) | ne demande rien, même avec `-i` placé avant |
+| `-v` | affiche ce qui est supprimé |
+
+<Retenir type="attention" titre="Pas de corbeille">
+`rm` ne passe pas par une corbeille : un fichier supprimé est perdu. `rm -rf` supprime tout sans rien demander. Relis toujours la ligne avant de valider, surtout en root.
+</Retenir>
+
+### cp : copier
+
+`cp [-adfirpv] source {source} destination` (*copy*).
+
+- Sans `-r`, la source ne peut pas être un répertoire. **`-r` est obligatoire pour copier un répertoire** et tout son contenu.
+- Avec **plusieurs sources**, la destination doit être un **répertoire existant**.
+- Si la destination est un fichier qui existe déjà, il est **écrasé** sans prévenir (`-i` demande d'abord).
+- `-v` affiche chaque copie.
+
+### mv : déplacer ou renommer
+
+`mv [-ivf] source {source} destination` (*move*). C'est la même commande pour **déplacer** et pour **renommer**.
+
+| Situation | Résultat |
+|---|---|
+| `destination` est un **répertoire qui existe** | la source est **déplacée dedans**, avec son nom |
+| `destination` n'existe pas (une seule source) | la source est **renommée** |
+| `destination` est un fichier qui existe | il est **écrasé** (`-i` demande confirmation, `-f` jamais) |
+
+Le diaporama résume : « si destination existe et une seule source : renommage ». Retiens plutôt le tableau : si `destination` est un répertoire existant, `mv` **déplace** dedans.
+
+<Terminal
+  bash
+  titre="Ranger ses TP"
+  intro="Crée un classement pour tes TP, copie et renomme un fichier, puis fais une sauvegarde et supprime-la."
+  suggestions={['mkdir bts/linux/tp1', 'mkdir -pv bts/linux/tp1', 'cd bts/linux', 'cp /etc/hostname tp1/', 'mv tp1/hostname tp1/nom_machine', 'ls -l tp1', 'rmdir tp1', 'cp tp1 tp1_sauvegarde', 'cp -r tp1 tp1_sauvegarde', 'ls -R', 'rm -r tp1_sauvegarde', 'ls']}
+/>
+
+<Verifie question="Le répertoire archives existe. Que font mv rapport.txt archives, puis mv rapport.txt rapport-v2.txt (dans le répertoire courant) ?">
+La première **déplace** `rapport.txt` dans `archives` (il devient `archives/rapport.txt`). La seconde, si `rapport-v2.txt` n'existe pas, **renomme** le fichier.
+</Verifie>
+
+<Verifie question="rmdir tp1 répond « Le dossier n'est pas vide ». Quelle commande supprime tp1 et son contenu ?">
+`rm -r tp1` (ou `rm -ri tp1` pour confirmer chaque suppression). `rmdir` ne supprime que les répertoires vides.
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+## Du disque aux fichiers
+
+Un disque n'est qu'une **suite de blocs numérotés**. On le découpe en **partitions**, puis on **formate** chaque partition avec un **système de fichiers**, qui organise les blocs en répertoires et fichiers.
+
+Un système de fichiers doit être lisible et modifiable, **stable** (un numéro de bloc désigne toujours le même emplacement) et présentable en répertoires et fichiers.
+
+## Les partitions
+
+| Table | Partitions |
+|---|---|
+| **MBR** (ancienne) | 4 primaires au plus, disques limités à 2 Tio |
+| **GPT** (moderne) | jusqu'à 128, très gros disques |
+
+En MBR : **primaires de 1 à 4**, une **étendue** (une primaire qui sert de boîte), des **logiques à partir de 5**. Exemple : 2 primaires, 1 étendue avec 3 logiques, 1 primaire : `sda1`, `sda2`, `sda3` (étendue), `sda5`, `sda6`, `sda7`, `sda4`. Nom : `sd` + lettre du disque + numéro.
+
+## Les systèmes de fichiers
+
+**ext4** (Linux), **NTFS** (Windows), **FAT32/exFAT** (clés USB), **ISO 9660** (CD), **UDF** (DVD). Une partition non formatée est inutilisable.
+
+## L'arborescence
+
+Pas de `C:` : tout part de la **racine** `/`. `/root` est le dossier de root, pas la racine.
+
+| Répertoire | Contenu |
+|---|---|
+| `/boot` | noyau et amorceur |
+| `/bin`, `/usr/bin` | commandes de base |
+| `/sbin`, `/usr/sbin` | commandes d'administration |
+| `/dev` | fichiers des périphériques |
+| `/etc` | configuration |
+| `/home` | dossiers personnels |
+| `/lib`, `/usr/lib` | bibliothèques, modules du noyau |
+| `/media` | supports amovibles montés |
+| `/tmp` | fichiers temporaires |
+| `/usr` | programmes, bibliothèques, documentation |
+| `/var` | données variables, journaux `/var/log` |
+
+## Les périphériques
+
+**Tout est fichier** : chaque périphérique est un fichier spécial de `/dev`. Lire ce fichier, c'est recevoir des données ; écrire dedans, c'est en envoyer. Mode **caractère** (`c`, octet par octet : clavier, souris, terminal) ou **bloc** (`b`, par paquets : disques, partitions). `/dev/sda` est le premier disque, `/dev/sdb` le deuxième. `/dev/null` jette tout (`2> /dev/null` fait taire les erreurs), `/dev/zero` donne des zéros.
+
+## Le montage
+
+**Monter** = accrocher le système de fichiers d'une partition à un répertoire, le **point de montage** : `mount /dev/sda2 /home` (en root). Tant qu'elle n'est pas montée, une partition est inaccessible. Une clé USB est montée toute seule dans `/media`. On démonte avec `umount` avant de la retirer. Hors cours : `lsblk` (disques et partitions), `df -h` (place occupée), `mount` sans argument (ce qui est monté).
+
+## Les chemins
+
+| Absolu | Relatif |
+|---|---|
+| commence par `/`, part de la racine | part du répertoire de travail (`pwd`) |
+| `/home/toto/mbox` | `projets/bidule` |
+
+`.` ici, `..` le parent, `~` ton dossier personnel. Nom qui commence par un point = fichier **caché**. Pour un relatif : remonter avec `..` jusqu'au répertoire commun, puis redescendre.
+
+Exemples depuis `/home/toto` : `projets/bidule/src/main.cxx`, `../bob/public/unix/essais/rep1/fic1` (un étage), `../../var/spool/mail/toto` (deux étages, jusqu'à `/`).
+
+## Les commandes
+
+Synopsis : `[ ]` facultatif, `{ }` répétable, `-x` option.
+
+| Commande | À retenir |
+|---|---|
+| `pwd` | où suis-je ? |
+| `cd` | seul : chez soi ; `cd -` : répertoire précédent ; `cd ..` : parent |
+| `ls` | `-l` détails, `-a` cachés, `-d` le répertoire lui-même, `-R` récursif, `-h` tailles lisibles |
+| `mkdir` | `-p` crée les parents, `-v` bavard |
+| `rmdir` | répertoire **vide** seulement ; `-p` supprime aussi les parents vides |
+| `rm` | `-r` récursif, `-i` confirmation, `-f` forcer ; **pas de corbeille** |
+| `cp` | `-r` obligatoire pour un répertoire ; plusieurs sources : destination = répertoire |
+| `mv` | déplace dans un répertoire existant, sinon renomme |
+
+`ls -l` : type (`-` `d` `l` `c` `b` `s` `p`), 9 caractères de droits, liens, propriétaire, groupe, taille, date, nom.
+
+</Resume>

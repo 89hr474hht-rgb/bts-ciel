@@ -2,7 +2,7 @@
 titre: "Scripts bash : bases, variables et fonctions"
 matiere: Informatique
 prof: leroy
-chapitre: 6
+chapitre: 8
 date: 2026-11-27
 duree: 35 min
 resume: "Écrire un script bash, le lancer de trois façons en sachant ce que chacune change, manipuler les variables, écrire des fonctions, lire le clavier et produire des fichiers."
@@ -27,7 +27,7 @@ fichiers:
     chemin: tp/leroy/TP5/TP5-2_Bash_Variables.pdf
     origine: prof
   - nom: Résumé de la page (PDF)
-    chemin: cours/leroy/06-scripts-bases-resume.pdf
+    chemin: cours/leroy/08-scripts-bases-resume.pdf
     role: resume
     origine: refait
   - nom: Cours refait du TP5 (PDF)
@@ -40,7 +40,7 @@ fichiers:
 
 Jusqu'ici, tu tapais les commandes une par une dans la console. Un **script** les range dans un fichier que Bash exécute à ta place. Une idée revient dans tout le chapitre : **Bash transforme d'abord la ligne (il la coupe en mots, remplace les variables, développe les jokers), puis il exécute**.
 
-Ce chapitre est écrit à partir des feuilles 1 et 2 du TP5 et de la fiche « Les fonctions », car le cours « Les scripts Bash_Base » n'est pas disponible ici. Les tests, les boucles et les tableaux sont au chapitre 7.
+Ce chapitre est écrit à partir des feuilles 1 et 2 du TP5 et de la fiche « Les fonctions », car le cours « Les scripts Bash_Base » n'est pas disponible ici. Les tests, les boucles et les tableaux sont au chapitre 9.
 
 ## Écrire un script
 
@@ -277,7 +277,7 @@ ma_fonction rouge vert     # appel : le nom, sans parenthèses, puis les argumen
   code={`#!/usr/bin/bash\n\nsomme_return() {\n   return $(( \${1} + \${2} ))\n}\n\nsomme_echo() {\n   echo $(( \${1} + \${2} ))\n}\n\nsomme_return 10 20\necho "return, 10 + 20 : $?"\n\nsomme_return 100 200\necho "return, 100 + 200 : $?"\n\nresultat=$(somme_echo 100 200)\necho "echo, 100 + 200 : \${resultat}"\n`}
 />
 
-À essayer : remplace `100 200` par `128 128` et explique le 0. Pour renvoyer plusieurs valeurs, la fiche propose de remplir un tableau global (chapitre 7).
+À essayer : remplace `100 200` par `128 128` et explique le 0. Pour renvoyer plusieurs valeurs, la fiche propose de remplir un tableau global (chapitre 9).
 
 ### Globale ou locale
 
@@ -407,7 +407,7 @@ echo "masque=24" >> data            # une deuxième
 cat data                            # vérification
 ```
 
-Avec `>` à la place de `>>`, chaque enregistrement effacerait les précédents. Demande-toi ce qui arrive si on enregistre deux fois le même paramètre : le TP pose la question, et le chapitre 7 donne les outils pour y répondre.
+Avec `>` à la place de `>>`, chaque enregistrement effacerait les précédents. Demande-toi ce qui arrive si on enregistre deux fois le même paramètre : le TP pose la question, et le chapitre 9 donne les outils pour y répondre.
 
 <Verifie question="On tape « un deux trois » pour read a b. Que valent a et b ? Et si on tape seulement « un » ?">
 `a=un` et `b=deux trois`. Avec un seul mot : `a=un` et `b` vide.

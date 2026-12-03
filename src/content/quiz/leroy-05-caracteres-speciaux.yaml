@@ -1,7 +1,7 @@
 # Quiz du cours « Les caractères spéciaux de bash »
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des motifs et des commandes à écrire
-cours: leroy-04-caracteres-speciaux
+cours: leroy-05-caracteres-speciaux
 
 themes:
   decoupage: { titre: Le découpage en mots, ancre: bash-découpe-la-ligne-en-mots }
@@ -275,6 +275,30 @@ test:
       - '^mkdir\s+(-p|--parents)\s+(\./)?\{(?=[^}]*\bprojet/src\b)(?=[^}]*\bprojet/doc\b)(?=[^}]*\bprojet/test\b)[\w/]+,[\w/]+,[\w/]+\}/?$'
     solution: 'mkdir -p projet/{src,doc,test}'
     explication: "Bash transforme la ligne en mkdir -p projet/src projet/doc projet/test. L'option -p crée aussi projet. Pas d'espace après les virgules."
+
+  - id: t-sauvegarde
+    type: qcm
+    theme: accolades
+    question: "Que fait la commande cp config.conf{,.bak} ?"
+    choix:
+      - Elle copie config.conf dans un répertoire nommé .bak
+      - Elle affiche une erreur, car un élément de la liste est vide
+      - Elle copie config.conf sous le nom config.conf.bak
+      - Elle crée deux fichiers vides
+    reponse: 2
+    explication: "Les accolades donnent config.conf et config.conf.bak (le premier élément est vide). cp reçoit donc deux arguments : une sauvegarde rapide avant de modifier un fichier."
+
+  - id: t-guillemets-tilde
+    type: qcm
+    theme: protections
+    question: "L'utilisateur toto tape : echo \"Bonjour $USER, tu es dans ~\". Qu'est-ce qui s'affiche ?"
+    choix:
+      - 'Bonjour $USER, tu es dans ~'
+      - 'Bonjour toto, tu es dans /home/toto'
+      - 'Bonjour $USER, tu es dans /home/toto'
+      - 'Bonjour toto, tu es dans ~'
+    reponse: 3
+    explication: "Entre guillemets, $ reste actif : $USER est remplacé. Le tilde, lui, est protégé. Entre apostrophes, rien ne serait remplacé."
 
   - id: t-equivalents
     type: qcm

@@ -4,7 +4,7 @@
  * les redirections et les tubes. Les messages imitent ceux de Debian en français.
  */
 
-type Noeud = { t: 'd' | 'f' | 'c' | 'l'; m: number; u: string; g: string; d: number; c: string; e: Map<string, Noeud> };
+type Noeud = { t: 'd' | 'f' | 'c' | 'b' | 'l'; m: number; u: string; g: string; d: number; c: string; e: Map<string, Noeud> };
 type Puits = { w(s: string): void; tty?: boolean };
 type Flux = { t: string; p: number };
 type Io = { in: Flux | null; out: Puits; err: Puits };
@@ -38,7 +38,7 @@ const MOIS = ['janv.', 'févr.', 'mars', 'avril', 'mai', 'juin', 'juil.', 'août
 const PATH_USER = '/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games';
 const PATH_ROOT = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
 const INTERNES = 'alias bg break cd continue declare echo eval exit export false fg help history jobs let local printf pwd read readonly return set shift shopt source test true type umask unalias unset . ['.split(' ');
-const EXTERNES = 'basename bash cat chmod chgrp chown chsh chfn cp cut date df dirname du echo env false file find getent gpasswd grep groups head hostname id less ln ls man mkdir more mv nano nl passwd printf pwd rev rm rmdir seq sleep sort stat su sudo tac tail tee test touch tr true tty uname uniq wc which whoami'.split(' ');
+const EXTERNES = 'basename bash cat chmod chgrp chown chsh chfn cp cut date df dirname du echo env false file find getent gpasswd grep groups head hostname id less ln ls lsblk man mkdir more mount mv nano nl passwd printf pwd rev rm rmdir seq sleep sort stat su sudo tac tail tee test touch tr true tty umount uname uniq wc which whoami'.split(' ');
 const ADMIN = 'addgroup adduser delgroup deluser groupadd groupdel grpck useradd userdel usermod'.split(' ');
 const AIDE: Record<string, string> = {
   cd: 'cd [dossier] : change de dossier de travail (sans argument : le dossier personnel)',
@@ -89,20 +89,24 @@ export class Shell {
     this.sorties = cfg.sorties ?? {};
     this.racine = this.noeud('d', 0o755, 'root', 'root');
     const g = (nom: string, gid: number, membres: string[] = []) => this.groupes.set(nom, { gid, membres });
-    g('root', 0); g('daemon', 1); g('tty', 5); g('disk', 6); g('audio', 29); g('sudo', 27); g('www-data', 33); g('shadow', 42); g('users', 100);
+    g('root', 0); g('daemon', 1); g('tty', 5); g('disk', 6); g('cdrom', 24); g('audio', 29); g('sudo', 27); g('www-data', 33); g('shadow', 42); g('users', 100);
     const sys = (nom: string, uid: number, home: string, shell: string, mdp = '*') => this.comptes.set(nom, { uid, gid: uid, gecos: nom, home, shell, mdp });
     sys('root', 0, '/root', '/bin/bash', '$y$j9T$Zk3'); sys('daemon', 1, '/usr/sbin', '/usr/sbin/nologin'); sys('www-data', 33, '/var/www', '/usr/sbin/nologin');
     for (const [chemin, mode] of Object.entries({
       '/dev/pts': 0o755, '/etc/skel': 0o755, '/etc/default': 0o755, '/home': 0o755, '/root': 0o700, '/tmp': 0o1777, '/run': 0o755, '/usr/bin': 0o755, '/usr/sbin': 0o755,
-      '/usr/local/bin': 0o755, '/var/log': 0o755, '/var/www': 0o755, '/mnt': 0o755,
+      '/usr/local/bin': 0o755, '/var/log': 0o755, '/var/www': 0o755, '/mnt': 0o755, '/boot': 0o755, '/media': 0o755, '/opt': 0o755,
+      '/proc': 0o555, '/srv': 0o755, '/sys': 0o555, '/usr/lib': 0o755, '/usr/lib64': 0o755, '/usr/share/doc': 0o755, '/lost+found': 0o700,
     })) this.creerChemin(chemin).m = mode;
     const mettre = (p: string, c: string, m = 0o644, grp = 'root') => { const n = this.ecrireBrut(p, c); n.m = m; n.g = grp; };
     for (const b of EXTERNES) mettre('/usr/bin/' + b, '\u007fELF', b === 'su' || b === 'sudo' || b === 'passwd' ? 0o4755 : 0o755);
     for (const b of ADMIN) mettre('/usr/sbin/' + b, '\u007fELF', 0o755);
-    for (const [lien, cible] of [['bin', 'usr/bin'], ['sbin', 'usr/sbin']]) { const l = this.noeud('l', 0o777, 'root', 'root'); l.c = cible; this.racine.e.set(lien, l); }
+    for (const [lien, cible] of [['bin', 'usr/bin'], ['lib', 'usr/lib'], ['lib64', 'usr/lib64'], ['sbin', 'usr/sbin']]) { const l = this.noeud('l', 0o777, 'root', 'root'); l.c = cible; this.racine.e.set(lien, l); }
     for (const [p, m, grp] of [['/dev/null', 0o666, 'root'], ['/dev/tty', 0o666, 'tty'], ['/dev/pts/0', 0o620, 'tty'], ['/dev/pts/1', 0o620, 'tty']] as const) {
       const n = this.ecrireBrut(p, ''); n.t = 'c'; n.m = m; n.g = grp; if (p.startsWith('/dev/pts')) n.u = user;
     }
+    // Le disque de la VM, partitionné comme par l'installateur Debian (« tout dans une seule partition »)
+    for (const p of ['sda', 'sda1', 'sda2', 'sda5', 'sr0']) { const n = this.ecrireBrut('/dev/' + p, ''); n.t = 'b'; n.m = 0o660; n.g = p === 'sr0' ? 'cdrom' : 'disk'; }
+    mettre('/proc/partitions', 'major minor  #blocks  name\n\n' + DISQUE.map((d) => `${String(d.maj).padStart(4)}  ${String(d.min).padStart(7)} ${String(d.blocs).padStart(10)} ${d.nom}\n`).join(''), 0o444);
     mettre('/etc/hostname', this.host + '\n');
     mettre('/etc/adduser.conf', '# /etc/adduser.conf : réglages de adduser\nDSHELL=/bin/bash\nDHOME=/home\nSKEL=/etc/skel\nFIRST_UID=1000\nLAST_UID=59999\n');
     mettre('/etc/skel/.bashrc', '# ~/.bashrc : lu par bash à chaque terminal\n');
@@ -220,7 +224,7 @@ export class Shell {
     if (!v.n) throw new Erreur(v.err!);
     if (v.n.t === 'd') throw new Erreur('est un dossier');
     if (!this.peut(v.n, 4)) throw new Erreur(REFUS);
-    return v.n.t === 'c' ? '' : v.n.c;
+    return v.n.t === 'c' || v.n.t === 'b' ? '' : v.n.c;
   }
   private ouvrirEcriture(p: string, ajout: boolean): Puits {
     const v = this.parentOk(p);
@@ -228,7 +232,7 @@ export class Shell {
     if (n) {
       if (n.t === 'd') throw new Erreur('est un dossier');
       if (!this.peut(n, 2)) throw new Erreur(REFUS);
-      if (n.t === 'c') return this.absolu(p) === '/dev/null' ? { w() {} } : this.ecran(false);
+      if (n.t === 'c' || n.t === 'b') return this.absolu(p) === '/dev/null' || n.t === 'b' ? { w() {} } : this.ecran(false);
     } else {
       if (!this.peut(v.parent, 3)) throw new Erreur(REFUS);
       n = this.nouveau(v.parent, 'f', 0o666 & ~this.s.umask);
@@ -728,7 +732,7 @@ export class Shell {
     if (o === '-v') return this.s.env[y] !== undefined || this.s.tab[y] !== undefined;
     const n = y ? this.voir(y).n : undefined;
     if (o === '-L' || o === '-h') return this.voir(y, false).n?.t === 'l';
-    return { '-e': Boolean(n), '-a': Boolean(n), '-f': n?.t === 'f', '-d': n?.t === 'd', '-c': n?.t === 'c', '-r': Boolean(n && this.peut(n, 4)), '-w': Boolean(n && this.peut(n, 2)), '-x': Boolean(n && this.peut(n, 1)), '-s': Boolean(n && (n.t === 'd' || n.c)), '-u': Boolean(n && n.m & 0o4000), '-g': Boolean(n && n.m & 0o2000), '-k': Boolean(n && n.m & 0o1000), '-O': n?.u === this.s.user }[o] ?? false;
+    return { '-e': Boolean(n), '-a': Boolean(n), '-f': n?.t === 'f', '-d': n?.t === 'd', '-c': n?.t === 'c', '-b': n?.t === 'b', '-r': Boolean(n && this.peut(n, 4)), '-w': Boolean(n && this.peut(n, 2)), '-x': Boolean(n && this.peut(n, 1)), '-s': Boolean(n && (n.t === 'd' || n.c)), '-u': Boolean(n && n.m & 0o4000), '-g': Boolean(n && n.m & 0o2000), '-k': Boolean(n && n.m & 0o1000), '-O': n?.u === this.s.user }[o] ?? false;
   }
   private binaire(x: string, o: string, z: string): boolean {
     if (o === '=' || o === '==') return x === z; if (o === '!=') return x !== z; if (o === '<') return x < z; if (o === '>') return x > z;
@@ -1073,10 +1077,10 @@ export class Shell {
     const t = this.taille(n);
     const d = new Date(n.d);
     const date = `${String(d.getDate()).padStart(2)} ${MOIS[d.getMonth()].padEnd(5)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    const taille = n.t === 'c' ? (n.g === 'tty' ? '136, 0' : '1, 3') : h ? humain(t) : String(t);
+    const taille = n.t === 'c' || n.t === 'b' ? numeros(nom) : h ? humain(t) : String(t);
     return `${mode(n)} ${String(liens(n)).padStart(w[0])} ${n.u.padEnd(w[1])} ${n.g.padEnd(w[2])} ${taille.padStart(w[3])} ${date} ${quote(nom, tty)}${n.t === 'l' ? ' -> ' + n.c : ''}`;
   }
-  private taille(n: Noeud) { return n.t === 'd' ? 4096 : n.t === 'c' ? 0 : octets(n.c); }
+  private taille(n: Noeud) { return n.t === 'd' ? 4096 : n.t === 'c' || n.t === 'b' ? 0 : octets(n.c); }
   c_ls(a: string[], io: Io) {
     const { o, r } = opts(a);
     const tout = o.has('a'), presque = o.has('A'), long = o.has('l') || o.has('n'), parLigne = o.has('1') || !io.out.tty;
@@ -1091,10 +1095,10 @@ export class Shell {
       if (long) {
         if (total) io.out.w('total ' + (o.has('h') ? humain(l.reduce((s, [, n]) => s + blocs(n, this.taille(n)) * 1024, 0)) : l.reduce((s, [, n]) => s + blocs(n, this.taille(n)), 0)) + '\n');
         const w = [0, 0, 0, 0];
-        for (const [, n] of l) { const t = n.t === 'c' ? (n.g === 'tty' ? '136, 0' : '1, 3') : o.has('h') ? humain(this.taille(n)) : String(this.taille(n)); [String(liens(n)), n.u, n.g, t].forEach((x, i) => (w[i] = Math.max(w[i], x.length))); }
+        for (const [nom, n] of l) { const t = n.t === 'c' || n.t === 'b' ? numeros(nom) : o.has('h') ? humain(this.taille(n)) : String(this.taille(n)); [String(liens(n)), n.u, n.g, t].forEach((x, i) => (w[i] = Math.max(w[i], x.length))); }
         for (const [nom, n] of l) io.out.w((o.has('i') ? inode(n) + ' ' : '') + this.ligneL(n, nom, w, o.has('h'), tty) + '\n');
       } else if (l.length) {
-        const noms = l.map(([nom, n]) => (o.has('i') ? inode(n) + ' ' : '') + quote(nom, tty) + (o.has('F') && n.t === 'd' ? '/' : ''));
+        const noms = l.map(([nom, n]) => (o.has('i') ? inode(n) + ' ' : '') + quote(nom, tty) + (!o.has('F') ? '' : n.t === 'd' ? '/' : n.t === 'l' ? '@' : n.t === 'f' && n.m & 0o111 ? '*' : ''));
         io.out.w(noms.join(parLigne ? '\n' : '  ') + '\n');
       }
     };
@@ -1167,14 +1171,22 @@ export class Shell {
     return this.fin();
   }
   c_rmdir(a: string[], io: Io) {
-    for (const p of opts(a).r) try {
-      const v = this.voir(p);
-      if (!v.n) throw new Erreur(v.err!);
-      if (v.n.t !== 'd') throw new Erreur("N'est pas un dossier");
-      if (v.n.e.size) throw new Erreur("Le dossier n'est pas vide");
-      const x = this.supprimable(v.parent, v.n); if (x) throw new Erreur(x);
-      v.parent.e.delete(v.nom);
-    } catch (e) { if (!(e instanceof Erreur)) throw e; io.err.w(`rmdir: échec de suppression de '${p}': ${e.message}\n`); this.rate = true; }
+    const { o, r } = opts(a);
+    if (!r.length) { io.err.w('rmdir: opérande manquant\n'); return 1; }
+    for (const p of r) {
+      // -p : supprime ensuite les parents du chemin, du plus profond au moins profond
+      const chemins = [p];
+      if (o.has('p')) for (let q = p.replace(/\/+$/, ''); q.includes('/') && (q = q.slice(0, q.lastIndexOf('/')).replace(/\/+$/, '')) && !/(^|\/)\.\.?$/.test(q);) chemins.push(q);
+      for (const q of chemins) try {
+        if (o.has('v')) io.out.w(`rmdir: suppression du répertoire, '${q}'\n`);
+        const v = this.voir(q);
+        if (!v.n) throw new Erreur(v.err!);
+        if (v.n.t !== 'd') throw new Erreur("N'est pas un dossier");
+        if (v.n.e.size) throw new Erreur("Le dossier n'est pas vide");
+        const x = this.supprimable(v.parent, v.n); if (x) throw new Erreur(x);
+        v.parent.e.delete(v.nom);
+      } catch (e) { if (!(e instanceof Erreur)) throw e; io.err.w(`rmdir: échec de suppression de '${q}': ${e.message}\n`); this.rate = true; break; }
+    }
     return this.fin();
   }
   c_rm(a: string[], io: Io) {
@@ -1193,7 +1205,7 @@ export class Shell {
       if (o.has('i')) io.out.w(`rm : supprimer ${type} '${p}' ? o   (réponse « oui » simulée)\n`);
       else if (!force && !this.peut(n, 2) && n.t === 'f') io.out.w(`rm : supprimer ${type} '${p}' qui est protégé en écriture ? o   (réponse « oui » simulée)\n`);
       parent.e.delete(nom);
-      if (o.has('v')) io.out.w(`'${p}' supprimé\n`);
+      if (o.has('v')) io.out.w(`${n.t === 'd' ? 'répertoire ' : ''}'${p}' supprimé\n`);
     };
     for (const p of r) {
       const v = this.voir(p, false);
@@ -1221,7 +1233,7 @@ export class Shell {
           if (!this.peut(src, 5)) { io.err.w(`cp: impossible d'accéder au répertoire '${ps}': ${REFUS}\n`); this.rate = true; return; }
           const v = this.parentOk(pd);
           let n = v.n;
-          if (!n) { if (!this.peut(v.parent, 3)) throw new Erreur(REFUS); n = this.nouveau(v.parent, 'd', (src.m & 0o777 & ~this.s.umask) | 0o700); v.parent.e.set(v.nom, n); }
+          if (!n) { if (!this.peut(v.parent, 3)) throw new Erreur(REFUS); n = this.nouveau(v.parent, 'd', (src.m & 0o777 & ~this.s.umask) | 0o700); v.parent.e.set(v.nom, n); if (o.has('v')) io.out.w(`'${ps}' -> '${pd}'\n`); }
           for (const [k, x] of [...src.e]) copier(x, ps + '/' + k, pd + '/' + k);
           n.m = garde ? src.m : (n.m & 0o7000) | (src.m & 0o777 & ~this.s.umask);
           return;
@@ -1235,7 +1247,7 @@ export class Shell {
           if (garde) { v.n.m = src.m; v.n.d = src.d; }
         } else {
           if (!this.peut(v.parent, 3)) throw new Erreur(REFUS);
-          const n = this.nouveau(v.parent, 'f', garde ? src.m : src.m & 0o777 & ~this.s.umask, src.t === 'c' ? '' : src.c);
+          const n = this.nouveau(v.parent, 'f', garde ? src.m : src.m & 0o777 & ~this.s.umask, src.t === 'c' || src.t === 'b' ? '' : src.c);
           if (garde) { n.d = src.d; if (this.s.user === 'root') { n.u = src.u; n.g = src.g; } }
           v.parent.e.set(v.nom, n);
         }
@@ -1381,7 +1393,7 @@ export class Shell {
       if (!v.n) { io.err.w(`stat: impossible d'exécuter statx sur '${p}': ${v.err}\n`); this.rate = true; continue; }
       const n = v.n, oct = n.m.toString(8);
       const f = o.get('c');
-      const type = { d: 'répertoire', f: n.c ? 'fichier' : 'fichier vide', c: 'fichier spécial caractère', l: 'lien symbolique' }[n.t];
+      const type = { d: 'répertoire', f: n.c ? 'fichier' : 'fichier vide', c: 'fichier spécial de caractères', b: 'fichier spécial de blocs', l: 'lien symbolique' }[n.t];
       const uid = this.comptes.get(n.u)?.uid ?? 0, gid = this.groupes.get(n.g)?.gid ?? 0;
       if (f) io.out.w(f.replace(/%([AaUGnsFugh])/g, (_, k) => ({ A: mode(n), a: oct, U: n.u, G: n.g, n: p, s: String(this.taille(n)), F: type, u: String(uid), g: String(gid), h: String(liens(n)) } as any)[k]) + '\n');
       else io.out.w(`  Fichier : ${p}\n   Taille : ${this.taille(n)}\t${type}\n   Accès : (${oct.padStart(4, '0')}/${mode(n)})  UID : (${String(uid).padStart(5)}/${n.u.padStart(8)})   GID : (${String(gid).padStart(5)}/${n.g.padStart(8)})\n`);
@@ -1391,7 +1403,7 @@ export class Shell {
   c_file(a: string[], io: Io) {
     for (const p of a) {
       const v = this.voir(p, false), n = v.n;
-      io.out.w(`${p}: ${!n ? `cannot open (${v.err})` : n.t === 'd' ? 'directory' : n.t === 'l' ? 'symbolic link to ' + n.c : n.t === 'c' ? 'character special' : n.c.startsWith('\u007fELF') ? 'ELF 64-bit LSB pie executable, x86-64' : !n.c ? 'empty' : n.c.startsWith('#!/bin/bash') ? 'Bourne-Again shell script, Unicode text, UTF-8 text executable' : /[^\x00-\x7f]/.test(n.c) ? 'Unicode text, UTF-8 text' : 'ASCII text'}\n`);
+      io.out.w(`${p}: ${!n ? `cannot open (${v.err})` : n.t === 'd' ? 'directory' : n.t === 'l' ? 'symbolic link to ' + n.c : n.t === 'c' ? `character special (${numeros(p).replace(', ', '/')})` : n.t === 'b' ? `block special (${numeros(p).replace(', ', '/')})` : n.c.startsWith('\u007fELF') ? 'ELF 64-bit LSB pie executable, x86-64' : !n.c ? 'empty' : n.c.startsWith('#!/bin/bash') ? 'Bourne-Again shell script, Unicode text, UTF-8 text executable' : /[^\x00-\x7f]/.test(n.c) ? 'Unicode text, UTF-8 text' : 'ASCII text'}\n`);
     }
   }
 
@@ -1846,12 +1858,85 @@ export class Shell {
       if (haut || (!o.has('s') && (n.t === 'd' || o.has('a')))) io.out.w(`${fmtT(t)}\t${p}\n`);
       return t;
     };
-    for (const p of r.length ? r : ['.']) { const v = this.voir(p); if (!v.n) { io.err.w(`du: impossible d'accéder à '${p}': ${v.err}\n`); this.rate = true; } else calc(v.n, p, true); }
+    let total = 0;
+    for (const p of r.length ? r : ['.']) { const v = this.voir(p); if (!v.n) { io.err.w(`du: impossible d'accéder à '${p}': ${v.err}\n`); this.rate = true; } else total += calc(v.n, p, true); }
+    if (o.has('c')) io.out.w(`${fmtT(total)}\ttotal\n`);
     return this.fin();
   }
+  /** df [-h | -H] [fichier…] : les tailles viennent de MONTAGES (blocs de 1 Kio). */
   c_df(a: string[], io: Io) {
-    io.out.w(opts(a).o.has('h') ? 'Sys. de fichiers Taille Utilisé Dispo Uti% Monté sur\nudev               1,9G       0  1,9G   0% /dev\ntmpfs              392M    1,1M  391M   1% /run\n/dev/sda1           19G    5,2G   13G  29% /\n' : 'Sys. de fichiers blocs de 1K Utilisé Disponible Uti% Monté sur\nudev                 1976340       0    1976340   0% /dev\ntmpfs                 401400    1128     400272   1% /run\n/dev/sda1           19480400 5452180   13013420  30% /\n');
+    const { o, r } = opts(a);
+    const lisible = o.has('h') || o.has('H');
+    const fmt = (k: number) => (!lisible ? String(k) : !k ? '0' : o.has('H') ? humainSI(k * 1024) : humain(k * 1024));
+    let lignes = MONTAGES.filter((m) => m.blocs);
+    if (r.length) {
+      lignes = [];
+      for (const p of r) {
+        const v = this.voir(p);
+        if (!v.n) { io.err.w(`df: ${p}: ${v.err}\n`); this.rate = true; continue; }
+        const abs = this.absolu(p);
+        lignes.push(MONTAGES.filter((m) => m.blocs && (m.point === '/' || abs === m.point || abs.startsWith(m.point + '/'))).sort((x, y) => y.point.length - x.point.length)[0]);
+      }
+      if (!lignes.length) return this.fin();
+    }
+    const t = [lisible ? ['Sys. de fichiers', 'Taille', 'Utilisé', 'Dispo', 'Uti%', 'Monté sur'] : ['Sys. de fichiers', 'blocs de 1K', 'Utilisé', 'Disponible', 'Uti%', 'Monté sur']];
+    for (const m of lignes) t.push([m.fs, fmt(m.blocs), fmt(m.util), fmt(m.dispo), Math.ceil((m.util * 100) / (m.util + m.dispo)) + '%', m.point]);
+    const w = [0, 1, 2, 3, 4].map((i) => Math.max(...t.map((x) => x[i].length)));
+    io.out.w(t.map((x) => x.map((c, i) => (i === 0 ? c.padEnd(w[0]) : i === 5 ? c : c.padStart(w[i]))).join(' ') + '\n').join(''));
+    return this.fin();
   }
+  /** lsblk [-f] : le disque de la VM (voir DISQUE). */
+  c_lsblk(a: string[], io: Io) {
+    const f = opts(a).o.has('f');
+    const t = [f ? ['NAME', 'FSTYPE', 'FSVER', 'UUID', 'FSAVAIL', 'FSUSE%', 'MOUNTPOINTS'] : ['NAME', 'MAJ:MIN', 'RM', 'SIZE', 'RO', 'TYPE', 'MOUNTPOINTS']];
+    DISQUE.forEach((d, i) => {
+      const nom = !d.part ? d.nom : (DISQUE[i + 1]?.part ? '├─' : '└─') + d.nom;
+      t.push(f ? [nom, d.fs ?? '', d.fsver ?? '', d.uuid ?? '', d.libre ?? '', d.uti ?? '', d.point ?? ''] : [nom, `${String(d.maj).padStart(3)}:${String(d.min).padEnd(3)}`, d.nom.startsWith('sr') ? '1' : '0', d.taille, '0', d.type, d.point ?? '']);
+    });
+    const n = t[0].length, w = t[0].map((_, i) => Math.max(...t.map((x) => [...x[i]].length)));
+    const droite = f ? [4, 5] : [2, 3, 4];
+    io.out.w(t.map((x) => x.map((c, i) => (i === n - 1 ? c : droite.includes(i) ? c.padStart(w[i]) : c + ' '.repeat(w[i] - [...c].length))).join(' ').trimEnd() + '\n').join(''));
+  }
+  /** mount sans argument (ou avec -t type) : les montages en cours. Monter pour de vrai n'est pas simulé. */
+  c_mount(a: string[], io: Io) {
+    const { o, r } = opts(a, 't');
+    if (r.length) { io.err.w(this.s.user === 'root' ? "mount: le montage d'un autre support n'est pas simulé ici\n" : 'mount: seul root peut monter un système de fichiers\n'); return 32; }
+    const types = o.get('t')?.split(',');
+    for (const m of MONTAGES) if (!types || types.includes(m.type)) io.out.w(`${m.fs} on ${m.point} type ${m.type} (${m.opts})\n`);
+  }
+  c_umount(a: string[], io: Io) {
+    const r = opts(a).r;
+    if (!r.length) { io.err.w('umount: opérande manquant\n'); return 1; }
+    io.err.w(this.s.user === 'root' ? `umount: ${r[0]}: cible occupée (démontage non simulé ici)\n` : 'umount: seul root peut démonter un système de fichiers\n');
+    return 32;
+  }
+}
+
+/** Disque de la VM : 20 Gio, partitionné par l'installateur Debian (table MBR : une primaire, une étendue, une logique pour le swap). */
+const DISQUE: { nom: string; maj: number; min: number; blocs: number; taille: string; type: string; part?: boolean; point?: string; fs?: string; fsver?: string; uuid?: string; libre?: string; uti?: string }[] = [
+  { nom: 'sda', maj: 8, min: 0, blocs: 20971520, taille: '20G', type: 'disk' },
+  { nom: 'sda1', maj: 8, min: 1, blocs: 19970048, taille: '19G', type: 'part', part: true, point: '/', fs: 'ext4', fsver: '1.0', uuid: 'd2f4b6a8-3c5e-4f70-9a1b-2c3d4e5f6a7b', libre: '12,4G', uti: '30%' },
+  { nom: 'sda2', maj: 8, min: 2, blocs: 1, taille: '1K', type: 'part', part: true },
+  { nom: 'sda5', maj: 8, min: 5, blocs: 998400, taille: '975M', type: 'part', part: true, point: '[SWAP]', fs: 'swap', fsver: '1', uuid: '7e8f9a0b-1c2d-4e3f-8a4b-5c6d7e8f9a0b' },
+  { nom: 'sr0', maj: 11, min: 0, blocs: 1048575, taille: '1024M', type: 'rom' },
+];
+/** Montages en cours (mount, df). En blocs de 1 Kio ; blocs = 0 : système de fichiers virtuel, absent de df. ext4 réserve 5 % à root : dispo < blocs - util. */
+const MONTAGES = [
+  { fs: 'sysfs', point: '/sys', type: 'sysfs', opts: 'rw,nosuid,nodev,noexec,relatime', blocs: 0, util: 0, dispo: 0 },
+  { fs: 'proc', point: '/proc', type: 'proc', opts: 'rw,nosuid,nodev,noexec,relatime', blocs: 0, util: 0, dispo: 0 },
+  { fs: 'udev', point: '/dev', type: 'devtmpfs', opts: 'rw,nosuid,relatime,size=1976340k,nr_inodes=494085,mode=755,inode64', blocs: 1976340, util: 0, dispo: 1976340 },
+  { fs: 'devpts', point: '/dev/pts', type: 'devpts', opts: 'rw,nosuid,noexec,relatime,gid=5,mode=620,ptmxmode=000', blocs: 0, util: 0, dispo: 0 },
+  { fs: 'tmpfs', point: '/run', type: 'tmpfs', opts: 'rw,nosuid,nodev,noexec,relatime,size=401400k,mode=755,inode64', blocs: 401400, util: 1128, dispo: 400272 },
+  { fs: '/dev/sda1', point: '/', type: 'ext4', opts: 'rw,relatime,errors=remount-ro', blocs: 19480400, util: 5452180, dispo: 13013420 },
+  // Debian 13 garde /tmp en mémoire vive (vidé à chaque démarrage)
+  { fs: 'tmpfs', point: '/tmp', type: 'tmpfs', opts: 'rw,nosuid,nodev,size=2007024k,nr_inodes=1048576,inode64', blocs: 2007024, util: 8, dispo: 2007016 },
+];
+/** Numéros majeur, mineur d'un fichier de périphérique (ls -l les affiche à la place de la taille). */
+function numeros(chemin: string): string {
+  const b = chemin.split('/').pop()!;
+  const d = DISQUE.find((x) => x.nom === b);
+  if (d) return `${d.maj}, ${d.min}`;
+  return ({ null: '1, 3', zero: '1, 5', tty: '5, 0' } as Record<string, string>)[b] ?? (/^\d+$/.test(b) ? `136, ${b}` : '1, 3');
 }
 
 const MANUEL: Record<string, string> = {
@@ -2074,11 +2159,17 @@ function mode(n: Noeud) {
 const liens = (n: Noeud) => (n.t === 'd' ? 2 + [...n.e.values()].filter((x) => x.t === 'd').length : 1);
 const inodes = new WeakMap<Noeud, number>(); let dernierInode = 131072;
 const inode = (n: Noeud) => { if (!inodes.has(n)) inodes.set(n, ++dernierInode); return inodes.get(n)!; };
-const blocs = (n: Noeud, t: number) => (n.t === 'l' || n.t === 'c' ? 0 : Math.ceil(t / 4096) * 4);
+const blocs = (n: Noeud, t: number) => (n.t === 'l' || n.t === 'c' || n.t === 'b' ? 0 : Math.ceil(t / 4096) * 4);
 function humain(n: number) {
   if (n < 1024) return String(n);
   let u = -1; do { n /= 1024; u++; } while (n >= 1024 && u < 3);
   return (n < 10 ? (Math.ceil(n * 10) / 10).toFixed(1).replace('.', ',') : String(Math.ceil(n))) + 'KMGT'[u];
+}
+/** Comme humain(), mais en puissances de 1000 (df -H). */
+function humainSI(n: number) {
+  if (n < 1000) return String(n);
+  let u = -1; do { n /= 1000; u++; } while (n >= 1000 && u < 3);
+  return (n < 10 ? (Math.ceil(n * 10) / 10).toFixed(1).replace('.', ',') : String(Math.ceil(n))) + 'kMGT'[u];
 }
 const taillH = (s: string) => parseFloat(s.replace(',', '.')) * ({ K: 1e3, M: 1e6, G: 1e9 }[s.trim().match(/[KMG]/)?.[0] ?? ''] ?? 1) || 0;
 const quote = (n: string, tty: boolean) => (tty && /[\s*?[\]'"$&|;<>()`\\!]/.test(n) ? (n.includes("'") ? `"${n}"` : `'${n}'`) : n);

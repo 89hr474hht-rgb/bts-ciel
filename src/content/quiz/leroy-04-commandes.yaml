@@ -1,7 +1,7 @@
-# Quiz du cours « Les commandes et le shell » (leroy-02-commandes)
+# Quiz du cours « Les commandes et le shell » (leroy-04-commandes)
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des commandes à taper
-cours: leroy-02-commandes
+cours: leroy-04-commandes
 
 themes:
   nature: { titre: Internes ou externes, ancre: internes-ou-externes }
@@ -211,6 +211,26 @@ test:
       - Elle affiche une erreur
     reponse: 0
     explication: "La version interne de echo affiche simplement son argument. Pour une aide : help echo (interne) ou /bin/echo --help (externe)."
+
+  - id: t-point-securite
+    type: qcm
+    theme: path
+    question: "Pourquoi le répertoire courant (.) n'est-il pas dans le PATH ?"
+    choix:
+      - Parce que bash ne sait pas lire le répertoire courant
+      - Pour que les commandes se lancent plus vite
+      - Parce que le point est réservé à root
+      - Pour ne pas lancer par erreur un faux programme déposé là, par exemple un faux ls dans /tmp
+    reponse: 3
+    explication: "Si . était dans le PATH, taper ls dans un dossier piégé pourrait lancer le faux programme. Avec ./ obligatoire, on sait toujours ce qu'on lance."
+
+  - id: t-man8
+    type: qcm
+    theme: aide
+    question: "Dans quelle section du manuel trouve-t-on les commandes d'administration, comme fdisk ?"
+    choix: ['1', '5', '8', '2']
+    reponse: 2
+    explication: "Section 1 : commandes utilisateur ; 2 : appels système ; 5 : formats de fichiers ; 8 : commandes d'administration (man 8 fdisk)."
 
   - id: t-saisie-path
     type: saisie

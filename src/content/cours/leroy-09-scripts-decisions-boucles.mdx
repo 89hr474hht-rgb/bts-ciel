@@ -2,7 +2,7 @@
 titre: "Scripts bash : décisions, boucles et tableaux"
 matiere: Informatique
 prof: leroy
-chapitre: 7
+chapitre: 9
 date: 2026-11-27
 duree: 35 min
 resume: "Tester une valeur ou un fichier, faire choisir un script avec if et case, répéter avec while, until et for, et ranger plusieurs valeurs dans un tableau."
@@ -27,7 +27,7 @@ fichiers:
     chemin: tp/leroy/TP5/TP5-4_Bash_Boucles.pdf
     origine: prof
   - nom: Résumé de la page (PDF)
-    chemin: cours/leroy/07-scripts-decisions-boucles-resume.pdf
+    chemin: cours/leroy/09-scripts-decisions-boucles-resume.pdf
     role: resume
     origine: refait
   - nom: Cours refait du TP5 (PDF)
@@ -38,7 +38,7 @@ fichiers:
 
 <Complet>
 
-Au chapitre 6, un script exécutait ses lignes de haut en bas. Ici, il apprend à **choisir** (`if`, `case`), à **répéter** (`while`, `until`, `for`) et à **ranger plusieurs valeurs** dans une seule variable (les tableaux). Ce chapitre est écrit à partir des feuilles 3 et 4 du TP5 et de la fiche « Les tableaux ».
+Au chapitre 8, un script exécutait ses lignes de haut en bas. Ici, il apprend à **choisir** (`if`, `case`), à **répéter** (`while`, `until`, `for`) et à **ranger plusieurs valeurs** dans une seule variable (les tableaux). Ce chapitre est écrit à partir des feuilles 3 et 4 du TP5 et de la fiche « Les tableaux ».
 
 ## Le status et les tests
 
@@ -181,7 +181,7 @@ La vérification des valeurs saisies allonge le code, mais c'est un point **capi
 | `${#v}` | les **caractères** de la variable `v` |
 | `echo $v \| wc -w` | les **mots** de la variable `v` |
 
-Si `v` vaut `bonjour le monde`, `${#v}` donne 16 (espaces compris) et `wc -w` donne 3. Si `v` est vide, les deux donnent 0. Rappel du chapitre 6 : avec `read a b`, la dernière variable reçoit **tout le reste** de la ligne.
+Si `v` vaut `bonjour le monde`, `${#v}` donne 16 (espaces compris) et `wc -w` donne 3. Si `v` est vide, les deux donnent 0. Rappel du chapitre 8 : avec `read a b`, la dernière variable reçoit **tout le reste** de la ligne.
 
 En cas d'erreur, on affiche un message, si possible sur la sortie d'erreur (`>&2`), et on quitte avec `exit` et un status différent de 0.
 

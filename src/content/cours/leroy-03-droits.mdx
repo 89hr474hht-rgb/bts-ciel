@@ -2,7 +2,7 @@
 titre: Les droits sur les fichiers
 matiere: Informatique
 prof: leroy
-chapitre: 1
+chapitre: 3
 date: 2026-09-18
 duree: 35 min
 resume: "Comprendre qui peut lire, modifier ou exécuter un fichier sous Linux, et régler ces droits avec chmod, chown et umask."
@@ -17,12 +17,15 @@ tags: [linux, bash, droits, chmod, chown, umask]
 tp: [2]
 fichiers:
   - nom: Cours original du prof (PDF)
-    chemin: cours/leroy/01-droits-complet.pdf
+    chemin: cours/leroy/03-droits-complet.pdf
     role: complet
     origine: prof
   - nom: Résumé de la page (PDF)
-    chemin: cours/leroy/01-droits-resume.pdf
+    chemin: cours/leroy/03-droits-resume.pdf
     role: resume
+    origine: refait
+  - nom: Fiche de révision refaite (PDF)
+    chemin: cours/leroy/refaits/cours3-droits.pdf
     origine: refait
 ---
 
@@ -31,6 +34,8 @@ fichiers:
 Linux est **multi-utilisateurs** : plusieurs personnes et plusieurs services utilisent la même machine. Il faut donc un **système de permissions** qui contrôle ce que chacun peut faire sur chaque fichier et chaque répertoire.
 
 Ce système couvre toutes les ressources, y compris le matériel : sur un système Unix, tout périphérique est représenté par un fichier (`/dev/sda` pour un disque, `/dev/tty1` pour une console). Protéger les fichiers, c'est donc protéger toute la machine.
+
+Exemple : sur un serveur du lycée, un élève ne doit ni lire les copies des autres, ni modifier la configuration de `/etc`. Seul l'administrateur peut toucher à tout. Ce sont les droits qui organisent cela.
 
 Ce chapitre sert directement au TP2, partie « Permissions sur les dossiers et fichiers ».
 
@@ -89,7 +94,7 @@ Un programme compilé n'a besoin que de `x`. Un **script** lancé par `./script.
 
 ### Les cas à connaître sur un répertoire
 
-- **`x` sans `r`** : impossible de lister, mais on accède à une entrée dont on connaît le **nom exact**. `ls rep` est refusé, `cat rep/secret.txt` marche (si le fichier est lisible).
+- **`x` sans `r`** : impossible de lister, mais on accède à une entrée dont on connaît le **nom exact**. `ls rep` est refusé, `cat rep/secret.txt` marche (si le fichier est lisible). Image : un couloir d'hôtel plongé dans le noir. On peut y marcher et ouvrir la chambre 214 si on connaît son numéro, mais on ne peut pas lire les numéros sur les portes.
 - **`r` sans `x`** : on voit les noms, mais on ne peut ni entrer (`cd`) ni lire les fichiers. `ls -l` affiche alors des `?` et « Permission non accordée ».
 - **`w` sans `x`** : inutile, on ne peut rien créer ni supprimer. Il faut `w` **et** `x`.
 - Pour atteindre `/home/toto/docs/`, il faut `x` sur **chaque** répertoire du chemin : `/`, `/home`, `/home/toto` et `docs`.
@@ -228,11 +233,17 @@ Chaque droit a une valeur : **r = 4, w = 2, x = 1**. On additionne pour chaque c
 | **700** | `rwx------` | répertoire privé |
 | **600** | `rw-------` | fichier privé |
 | **640** | `rw-r-----` | fichier lisible par le groupe |
+| **770** / **660** | `rwxrwx---` / `rw-rw----` | répertoire / fichier partagé avec son groupe |
 | **777** | `rwxrwxrwx` | tout pour tous : à éviter |
 
 <Retenir>
 La forme symbolique (`+` et `-`) ne change que ce que tu cites. La forme octale remplace **en bloc** tous les droits `rwx` du fichier.
 </Retenir>
+
+| | Symbolique (`u+x`) | Octale (`755`) |
+|---|---|---|
+| Avantage | ne touche que ce qu'on cite, le reste ne bouge pas | rapide et précise : un seul nombre dit tout |
+| Limite | plus longue à écrire pour tout fixer | écrase tous les droits d'un coup |
 
 <Terminal
   bash
@@ -301,6 +312,13 @@ chmod -R u-x,g-x,u+X,g+X monrep
 chmod -R ug-x,ug+X monrep          # la même chose, en plus court
 ```
 
+Hors cours, une autre méthode souvent plus lisible : traiter séparément les répertoires et les fichiers avec `find`.
+
+```bash
+find monrep -type d -exec chmod 770 {} +     # tous les répertoires
+find monrep -type f -exec chmod 660 {} +     # tous les fichiers ordinaires
+```
+
 <Terminal
   bash
   titre="Le X majuscule sur monrep"
@@ -343,7 +361,7 @@ Précision : `chown toto: fic1` équivaut à `chown toto:toto fic1` quand le gro
 
 Un membre du groupe propriétaire **ne peut pas** faire `chmod`. Si tu n'es pas le propriétaire, il faut passer administrateur avec `su` ou `sudo`, si tu y es autorisé.
 
-Le droit `w` du fichier **ne compte pas** ici : être propriétaire suffit pour `chmod`, même sur un fichier en lecture seule.
+Le droit `w` du fichier **ne compte pas** ici : être propriétaire suffit pour `chmod`, même sur un fichier en lecture seule. Il faut seulement pouvoir traverser (`x`) les répertoires du chemin. Le diaporama du cours affirme qu'il faut le droit d'écriture sur le fichier : c'est inexact, comme le dit le chapitre 2 et comme le montre l'essai ci-dessous.
 
 ```bash
 chmod 000 note.txt     # plus aucun droit, même pour toi
@@ -419,7 +437,7 @@ Méthode sûre : écris les droits en lettres et barre ceux du masque. Avec `uma
 | résultat **640** | `rw-` | `r--` | `---` |
 
 <Retenir type="attention">
-Avec 027, « 666 - 027 » donnerait 637, ce qui est faux. On **retire** des droits, on ne soustrait pas. Un droit absent au départ ne peut pas être retiré, et un umask n'ajoute jamais rien.
+Avec 027, « 666 - 027 » donnerait 637, ce qui est faux. On **retire** des droits, on ne soustrait pas. Un droit absent au départ ne peut pas être retiré, et un umask n'ajoute jamais rien. De même, avec 033, un fichier reçoit 644, et non 633.
 </Retenir>
 
 Le masque ne touche pas aux fichiers **déjà créés**. Et une copie faite avec `cp` sans option reçoit les droits de la source, moins ceux du masque.
@@ -444,7 +462,7 @@ Fichiers : aucune, **600** dans les deux cas (pas de `x` au départ). Répertoir
 
 ## Les droits spéciaux
 
-On voit parfois les droits écrits avec **4 chiffres**, comme `file_mode=0777` lors d'un montage. Le **premier chiffre** règle trois bits spéciaux :
+On voit parfois les droits écrits avec **4 chiffres**, comme `0755` ou `file_mode=0777` lors d'un montage. Le **premier chiffre** règle trois bits spéciaux (un `0` = aucun) :
 
 | Valeur | Bit | En lettres | Exemple |
 |---|---|---|---|
@@ -463,6 +481,12 @@ On voit parfois les droits écrits avec **4 chiffres**, comme `file_mode=0777` l
 | **sticky** (1) | sans effet sous Linux | on ne peut supprimer ou renommer une entrée que si on est propriétaire de cette entrée ou du répertoire (root peut toujours) |
 
 Grâce au setuid, `sudo` permet de lancer des commandes en root, et `passwd` de changer son mot de passe. Le sticky sert aux répertoires partagés comme `/tmp`. Linux **ignore** setuid et setgid sur les scripts.
+
+Pour comprendre :
+
+- **setuid** : les mots de passe sont rangés dans `/etc/shadow`, que seul root peut modifier. Quand un utilisateur lance `passwd`, le programme s'exécute avec les droits de root, mais il ne fait que ce pour quoi il est écrit : changer **ce** mot de passe. Comme un badge prêté pour une seule porte.
+- **setgid** sur un répertoire : dans le dossier d'une équipe, chaque nouveau fichier appartient automatiquement au groupe de l'équipe, quel que soit son auteur.
+- **sticky** : `/tmp` est ouvert en écriture à tous (`rwxrwxrwt`), comme un frigo partagé en colocation : chacun y dépose ses affaires, personne ne jette celles des autres.
 
 Pour un dossier commun au groupe `gdev`, on utilise le setgid :
 
@@ -494,8 +518,10 @@ drwxrwxrwt 2 root root   4096 nov.  28 13:17 tmp/        sticky
 ```
 
 <Retenir>
-Minuscule (`s`, `t`) = bit spécial **avec** `x`. Majuscule (`S`, `T`) = bit spécial **sans** `x`. Ne confonds pas avec le `X` de `chmod`, que `ls` n'affiche jamais.
+Minuscule (`s`, `t`) = bit spécial **avec** `x`. Majuscule (`S`, `T`) = bit spécial **sans** `x`, souvent une erreur de réglage. Ne confonds pas avec le `X` de `chmod`, que `ls` n'affiche jamais.
 </Retenir>
+
+Attention : le diaporama dit l'inverse (« `S` = s + x ») et écrit `X` pour le sticky. Retiens le tableau ci-dessus : c'est ce qu'affiche `ls` et ce que décrit `man chmod`.
 
 <Verifie question="Que signifie le s dans -rwsr-xr-x 1 root root /usr/bin/passwd ? Quel est le mode en octal ?">
 C'est le **setuid**, avec `x` : le programme s'exécute avec les droits de son propriétaire, root. Mode **4755**.

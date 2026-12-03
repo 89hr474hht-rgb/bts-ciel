@@ -2,7 +2,7 @@
 titre: Les commandes et le shell
 matiere: Informatique
 prof: leroy
-chapitre: 2
+chapitre: 4
 date: 2026-09-23
 duree: 30 min
 resume: "Distinguer une commande interne d'une commande externe, savoir où bash va la chercher et trouver seul l'aide dont on a besoin."
@@ -17,15 +17,18 @@ tags: [linux, bash, shell, commandes, path]
 tp: [3]
 fichiers:
   - nom: Cours original du prof (PDF)
-    chemin: cours/leroy/02-commandes-complet.pdf
+    chemin: cours/leroy/04-commandes-complet.pdf
     role: complet
     origine: prof
   - nom: Résumé de la page (PDF)
-    chemin: cours/leroy/02-commandes-resume.pdf
+    chemin: cours/leroy/04-commandes-resume.pdf
     role: resume
     origine: refait
   - nom: Cours refait du TP3 (PDF)
     chemin: cours/leroy/refaits/tp3-cours.pdf
+    origine: refait
+  - nom: Fiche de révision refaite (PDF)
+    chemin: cours/leroy/refaits/cours4-commandes.pdf
     origine: refait
 ---
 
@@ -57,6 +60,8 @@ Attention à une confusion fréquente : un **shell** est lui-même une commande 
 Externe = un **fichier exécutable** sur le disque. Interne = une commande **dans bash**, sans fichier à charger.
 </Retenir>
 
+Image : bash est un couteau suisse. Les commandes internes sont les outils déjà dépliables, utilisables tout de suite. Les commandes externes sont rangées dans la boîte à outils (le disque) : il faut aller les chercher, c'est un peu plus long, mais il y en a beaucoup plus.
+
 <Verifie question="1) Donne deux commandes internes et deux externes. 2) Le shell bash est-il une commande interne ou externe ?">
 1) Internes : `cd`, `umask` (ou `type`, `help`, `alias`). Externes : `ls`, `cp` (ou `man`, `bash`).
 2) Externe : c'est un fichier exécutable, `/bin/bash`.
@@ -71,7 +76,7 @@ L'emplacement d'une commande externe n'est pas imposé, mais il existe des répe
 | utilisateur | `/bin`, `/usr/bin`, `/usr/local/bin` |
 | administration | `/sbin`, `/usr/sbin`, `/usr/local/sbin` |
 
-Depuis **Debian 10 (Buster)**, il n'y a plus de programme rangé directement à la racine : tout est rapatrié sous `/usr`. Pour rester compatible avec les anciens programmes, les anciens répertoires sont remplacés par des **liens** :
+Depuis **Debian 10 (Buster)**, il n'y a plus de programme rangé directement à la racine : tout est rapatrié sous `/usr` (pour les nouvelles installations, puis pour toutes depuis Debian 12). Pour rester compatible avec les anciens programmes, les anciens répertoires sont remplacés par des **liens** :
 
 | Lien | Vrai répertoire |
 |---|---|
@@ -114,6 +119,8 @@ $ echo $PATH
 - Les répertoires sont séparés par **`:`** (deux-points). Ici, il y en a 5.
 - Bash les parcourt **de gauche à droite** et s'arrête au **premier** fichier trouvé : **l'ordre compte**.
 
+Image : tu cherches tes clés en fouillant les pièces dans un ordre fixe (entrée, cuisine, chambre) et tu t'arrêtes à la première paire trouvée. Si elles sont dans le garage, qui n'est pas sur ta liste, tu ne les trouves pas : c'est « commande introuvable ».
+
 ```bash
 $ ls
 fic1  fic2  fic3  rep
@@ -127,11 +134,13 @@ Bash regarde d'abord dans `/usr/local/bin`, ne trouve pas `ls`, passe à `/usr/b
 
 ### Un PATH personnalisable
 
-Le PATH se modifie comme une variable (les variables sont vues au chapitre 4).
+Le PATH se modifie comme une variable (les variables sont vues au chapitre 5).
 
 ```bash
 $ PATH=$PATH:/opt/outils      # ajoute un répertoire à la fin, dans ce terminal seulement
 ```
+
+Pour garder ce réglage, on place la ligne dans `~/.bashrc`, par exemple `export PATH="$HOME/bin:$PATH"` pour mettre son répertoire `~/bin` en tête.
 
 Celui de **root** contient en plus les répertoires d'administration `/sbin`, `/usr/sbin` et `/usr/local/sbin`. C'est pour ça qu'une commande comme `adduser` peut répondre « commande introuvable » à un utilisateur ordinaire, et que pour devenir root on tape **`su -`** avec le tiret : le PATH de root est alors bien chargé.
 
@@ -152,7 +161,7 @@ $ su -
 />
 
 <Retenir type="attention">
-Ne mets jamais le répertoire courant (`.`) dans le PATH : un fichier piégé du dossier où tu te trouves pourrait être lancé à la place d'une vraie commande. C'est encore plus dangereux pour root.
+Ne mets jamais le répertoire courant (`.`) dans le PATH : un fichier piégé du dossier où tu te trouves pourrait être lancé à la place d'une vraie commande. Par exemple, quelqu'un dépose dans `/tmp` un faux programme nommé `ls` ; il suffirait d'aller dans `/tmp` et de taper `ls` pour le lancer. C'est encore plus dangereux pour root. Avec `./` obligatoire, on sait toujours ce qu'on lance.
 </Retenir>
 
 <Verifie question="Le PATH vaut /usr/local/bin:/usr/bin:/bin. Un fichier exécutable ls existe dans /usr/local/bin et dans /usr/bin. Lequel est lancé si tu tapes ls ?">
@@ -201,7 +210,7 @@ $ echo --help          # la version interne affiche simplement son argument
 
 ## Le premier mot de la ligne
 
-Sur une ligne de commandes, le **premier mot** est la commande, les mots suivants sont ses arguments. (La façon dont bash découpe la ligne en mots est au chapitre 4.) Bash raisonne ainsi :
+Sur une ligne de commandes, le **premier mot** est la commande, les mots suivants sont ses arguments. (La façon dont bash découpe la ligne en mots est au chapitre 5.) Bash raisonne ainsi :
 
 | Étape | Question | Si oui |
 |---|---|---|
@@ -423,7 +432,11 @@ Que va **exécuter bash** ? `type`. Quel fichier dans le **PATH** ? `which` (ou 
 
 ## Obtenir de l'aide
 
-Un cours ne décrit que les options les plus utiles, et les commandes évoluent. Il faut donc savoir chercher l'information. Premier réflexe : `type commande`, pour choisir la bonne aide.
+Un cours ne décrit que les options les plus utiles, et les commandes évoluent. Il faut donc savoir chercher l'information. Le réflexe en trois temps :
+
+1. `type commande` ;
+2. si c'est une « primitive du shell » : `help commande` ; si c'est un fichier : `man commande` ;
+3. si tu ne connais pas le nom de la commande : `apropos mot` (fin du chapitre).
 
 ### help pour les commandes internes
 
@@ -431,7 +444,7 @@ Un cours ne décrit que les options les plus utiles, et les commandes évoluent.
 
 - Sans argument : la liste des commandes internes, avec leurs options.
 - Avec un ou plusieurs noms : la description et le synopsis de chacune.
-- Avec un nom partiel : toutes les commandes internes qui commencent par ce nom. Un motif est possible aussi (chapitre 4).
+- Avec un nom partiel : toutes les commandes internes qui commencent par ce nom. Un motif est possible aussi (chapitre 5).
 - **`-s`** : seulement le synopsis.
 
 ```bash
@@ -450,18 +463,18 @@ Pour lire un synopsis de `help` ou de `man` : `[x]` est facultatif, `a|b` veut d
 
 Le manuel est rangé en **sections** :
 
-| Section | Contenu |
-|---|---|
-| **1** | **commandes utilisateur** |
-| 2 | appels système (fonctions du noyau, en langage C) |
-| 3 | fonctions des bibliothèques |
-| 4 | fichiers spéciaux, périphériques (en général dans `/dev`) |
-| **5** | **formats de fichiers** et conventions (comme `/etc/passwd`) |
-| 6 | jeux |
-| 7 | divers |
-| **8** | **commandes d'administration** |
-| 9 | section non standardisée, contenu variable |
-| n | nouveautés (par exemple Tcl/Tk) |
+| Section | Contenu | Exemple |
+|---|---|---|
+| **1** | **commandes utilisateur** | `man 1 ls` |
+| 2 | appels système (fonctions du noyau, en langage C) | `man 2 kill` |
+| 3 | fonctions des bibliothèques | `man 3 printf` |
+| 4 | fichiers spéciaux, périphériques (en général dans `/dev`) | `man 4 null` |
+| **5** | **formats de fichiers** et conventions (comme `/etc/passwd`) | `man 5 passwd` |
+| 6 | jeux | |
+| 7 | divers | `man 7 hier` (l'arborescence, chapitre 1) |
+| **8** | **commandes d'administration** | `man 8 fdisk` |
+| 9 | section non standardisée, contenu variable | |
+| n | nouveautés (par exemple Tcl/Tk) | |
 
 Sans section, `man` cherche dans l'ordre des sections et affiche la **première** page trouvée. Avec une section (1 à 9, ou n), il ne cherche que dans celle-là.
 
@@ -482,6 +495,7 @@ L'affichage se fait page par page :
 | **`b`** | page précédente |
 | `g` | début de la documentation |
 | `G` | fin de la documentation |
+| `/mot` puis `n` | chercher « mot », puis l'occurrence suivante (hors cours) |
 
 `man -t commande` écrit la page au format **PostScript** (un format d'impression créé par Adobe) : `man -t ls > ls.ps`. Les options `-k` et `-f` sont dans la dernière partie.
 

@@ -1,0 +1,512 @@
+---
+titre: Gérer les fichiers
+matiere: Informatique
+prof: leroy
+chapitre: 2
+date: 2026-09-09
+duree: 45 min
+resume: "Les types de fichiers, les références absolues et relatives, les partitions et leur montage, puis toutes les commandes pour naviguer, copier, déplacer, supprimer et surveiller la place disque, avec un premier aperçu des permissions."
+objectifs:
+  - Reconnaître les 7 types de fichiers et lire toutes les colonnes de ls -l
+  - Désigner un fichier par une référence absolue ou relative, avec . et ..
+  - Lire la sortie de mount, df et du, et distinguer Ko et Kio
+  - Maîtriser les options de cd, ls, mkdir, rmdir, cp, mv et rm
+  - Savoir quels droits il faut pour copier, déplacer ou supprimer
+  - Avoir une première vue de chmod, umask, chgrp et chown
+tags: [linux, bash, fichiers, ls, cp, mv, rm, df, du]
+tp: [2]
+fichiers:
+  - nom: Cours du prof (PDF)
+    chemin: cours/leroy/02-fichiers-complet.pdf
+    role: complet
+    origine: prof
+  - nom: Fiche résumé (PDF)
+    chemin: cours/leroy/02-fichiers-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Fiche de révision refaite (PDF)
+    chemin: cours/leroy/refaits/cours2-gerer-fichiers.pdf
+    origine: refait
+---
+
+<Complet>
+
+Ce chapitre approfondit le chapitre 1 : types de fichiers, références, montage, options des commandes, place disque, et un premier tour des **permissions** (détaillées au chapitre 3). C'est le document que cite le TP2.
+
+## Les types de fichiers
+
+Sous Unix, il existe **7 types de fichiers**, regroupés en **3 catégories**. La lettre est celle que `ls -l` affiche en premier.
+
+| Catégorie | Lettre | Type | Exemple |
+|---|---|---|---|
+| **Fichier ordinaire** (régulier) | `-` | texte, programme, image… | `rapport.txt` |
+| **Répertoire** (ou dossier) | `d` | un fichier qui contient d'autres fichiers | `/home/toto` |
+| **Fichiers spéciaux** | `l` | lien symbolique : un fichier qui désigne un autre fichier (un raccourci) | `lien -> fic1` |
+| | `c` | périphérique en mode **caractère** : on lit ou écrit des octets au fur et à mesure | clavier, souris, terminal |
+| | `b` | périphérique en mode **bloc** : on lit ou écrit par blocs, à des emplacements précis | disque, partition, clé USB |
+| | `s` | *socket* : communication entre processus | un serveur et ses clients |
+| | `p` | tube nommé (*FIFO*) : communication entre processus | l'un écrit, l'autre lit |
+
+**Tout est fichier** : imprimer une page ou envoyer un message sur le réseau, c'est écrire dans un fichier, et le noyau fait le reste.
+
+<Retenir titre="L'extension ne compte pas">
+Unix **ignore l'extension** : un script sans extension peut être exécuté, et `virus.txt` peut être un programme. L'extension sert aux humains et au double-clic des gestionnaires de fichiers. Le vrai contenu : `file nom_du_fichier`.
+</Retenir>
+
+### Les noms de fichiers
+
+- **Tous les caractères sont autorisés**, sauf `/`, réservé aux chemins.
+- Le système est **sensible à la casse** : `toto` et `Toto` sont deux fichiers différents. Exception : la plupart des clés USB et cartes mémoire (FAT32), qui ne distinguent pas majuscules et minuscules.
+- Un fichier est **caché** si son nom commence par un point (`.bashrc`). Il reste accessible, mais `ls` ne le montre qu'avec `-a`.
+
+## L'arborescence en détail
+
+La racine `/` est **immuable** : elle ne peut pas être placée dans un autre répertoire. Il n'existe pas d'unité de disque comme `C:` : les disques et partitions apparaissent comme des **répertoires** de l'arborescence.
+
+Le chapitre 1 a présenté les principaux répertoires de la racine ; voici les autres.
+
+| Répertoire | Rôle |
+|---|---|
+| `/mnt` | montages **temporaires**, faits à la main par l'administrateur (`/media`, lui, reçoit les supports amovibles automatiquement) |
+| `/opt` | les applications tierces, installées hors des paquets Debian |
+| `/proc` | un répertoire **virtuel**, créé par le noyau (rien sur le disque) : des informations sur les processus et des réglages du système, un peu comme la base de registre de Windows |
+| `/srv` | les données des services hébergés, par exemple les pages d'un serveur web |
+| `/sys` | un autre répertoire virtuel du noyau : informations et réglages du système et des périphériques |
+| `/tmp` | des fichiers temporaires, qui peuvent être supprimés au redémarrage |
+| `/usr` | la **hiérarchie secondaire** : ses propres `bin`, `lib`, `sbin`… avec la grande majorité des outils |
+| `/var` | des données variables : journaux, files d'impression, boîtes de réception du courrier |
+
+## Désigner un fichier
+
+Il faut pouvoir désigner **sans ambiguïté** n'importe quel fichier. Or un nom n'a de sens que **dans le répertoire où il apparaît** : dans l'arborescence du chapitre 1, il y a deux fichiers `fic1` (dans `rep1` et dans `rep2`), un fichier `toto` dans `essais` et un répertoire `toto` dans `home`. Il faut donc toujours indiquer le répertoire, de l'une des deux façons :
+
+- la **référence absolue** (ou chemin absolu) commence **toujours** par `/` : on part de la racine, on cite les répertoires traversés séparés par des `/`, puis le nom du fichier ;
+- la **référence relative** (ou chemin relatif) ne commence **jamais** par `/` : elle part du **répertoire de travail**.
+
+Exemple : le répertoire `essais` a pour référence absolue `/home/bob/public/unix/essais`. Pour un **répertoire**, on peut ajouter un `/` final : `/home/bob/public/unix/essais/` revient au même. Son fichier `toto` est `/home/bob/public/unix/essais/toto`, et là, **pas de `/` final**, car ce n'est pas un répertoire.
+
+Vocabulaire : le **chemin du fichier** `toto`, c'est sa référence ; le **chemin vers** `toto`, c'est la référence de `essais`.
+
+### Le répertoire de travail
+
+Tout programme en cours d'exécution (un **processus**) a un **répertoire de travail**. À l'ouverture d'un terminal, c'est le **répertoire d'accueil** ; `cd` le change. Un fichier du répertoire de travail se désigne simplement par **son nom**.
+
+<Verifie question="Le répertoire de travail est /home/bob. Quelles sont les références relatives du répertoire tp, puis du fichier fic1 de rep2 ?">
+`public/unix/tp`, puis `public/unix/essais/rep2/fic1`. Aucune ne commence par `/` : elles partent de `/home/bob`.
+</Verifie>
+
+### Les répertoires . et ..
+
+Chaque répertoire contient deux entrées cachées particulières :
+
+- **`.`** (point) désigne **le répertoire lui-même**. Le cours le présente comme un raccourci vers « son répertoire parent », c'est-à-dire le répertoire qui contient l'entrée `.` : c'est la même idée.
+- **`..`** (point-point) désigne **le répertoire du dessus**. Le cours parle du « grand-parent » de l'entrée `..` : le parent du répertoire qui la contient.
+- Le `..` de la racine désigne **la racine elle-même**.
+
+Ce sont d'autres noms (des **liens physiques**) pour ces répertoires : un répertoire vide a déjà 2 liens dans `ls -l`, son nom et son `.`.
+
+On désigne donc le répertoire de travail par un simple point. Pour copier `/etc/passwd` dans le répertoire où l'on est :
+
+```bash
+cp /etc/passwd .      # le point final est la destination : « ici »
+```
+
+Le cours l'écrit sans le point : sans destination, `cp` refuse de travailler.
+
+Une référence **n'est pas unique**. Depuis `/home/toto`, `mbox`, `./mbox`, `././mbox`, `/home/./toto/./mbox` et `/./home/toto/mbox` désignent toutes le même fichier.
+
+<Verifie question="Le répertoire de travail est /home/toto. Quelles sont les références relatives du répertoire eleve de home, puis du fichier toto de /var/spool/mail ?">
+`../eleve`, puis `../../var/spool/mail/toto`. Depuis `/home/toto`, `..` est `/home`, et `../..` est `/`.
+</Verifie>
+
+## Partitions et montage
+
+Les unités de stockage (disques, clés USB, cartes mémoire, CD…) apparaissent comme des **répertoires** : une partition est **montée** sur un répertoire existant, le **point de montage**, qui donne accès à son arborescence.
+
+- La commande `mount` affiche les montages en cours, et monte des partitions (en root).
+- La commande `umount` démonte.
+
+Exemple du cours : 5 partitions, pour `/`, `/home`, `/tmp`, `/usr` et `/var`. Seul `mount` le révèle :
+
+```text
+$ mount
+/dev/sda1 on / type ext3 (rw,errors=remount-ro)
+/dev/sda9 on /home type ext3 (rw,usrquota)
+/dev/sda8 on /tmp type ext3 (rw)
+/dev/sda5 on /usr type ext3 (rw)
+/dev/sda6 on /var type ext3 (rw,usrquota)
+proc on /proc type proc (rw,noexec,nosuid,nodev)
+sysfs on /sys type sysfs (rw,noexec,nosuid,nodev)
+udev on /dev type tmpfs (rw,mode=0755)
+```
+
+Chaque ligne se lit : **quoi** `on` **où** `type` **système de fichiers** (**options**). Les 5 premières lignes sont des partitions du disque. Les suivantes sont des systèmes de fichiers **virtuels**, créés par le noyau : `/proc`, `/sys`, `/dev`.
+
+### Les partitions d'un système
+
+- **Au minimum, deux partitions** : la **racine**, et le **swap** (partition d'échange, hors de l'arborescence, utilisée par le noyau pour gérer la mémoire).
+- **Conseillé** : `/home` sur sa propre partition, pour garder les données des utilisateurs si on réinstalle le système.
+- Les partitions des disques internes sont montées au **démarrage**, d'après le fichier **`/etc/fstab`**, qui liste les partitions et leurs points de montage.
+- Les supports amovibles sont montés automatiquement dans un sous-répertoire de **`/media`** quand on les branche.
+- Pas de « lecteur réseau » : un partage Windows se monte aussi sur un répertoire (avec **Samba**).
+
+### Les voir dans /dev
+
+Le noyau représente les disques (`/dev/sda`, `/dev/sdb`…) et leurs partitions (`/dev/sda1`…) par des fichiers en **mode bloc**. `/proc/partitions` les liste, `fdisk -l` (en root) affiche la table des partitions, et `file` confirme le type. Dans l'exemple du cours, `fdisk -l` montre la partition primaire `/dev/sda1`, la partition étendue `/dev/sda2`, nécessaire pour créer les 5 partitions logiques `/dev/sda5` à `/dev/sda9`, dont `/dev/sda7` qui est le swap.
+
+<Terminal
+  bash
+  titre="Partitions, montages et place disque"
+  intro="Sur la VM : une partition racine (sda1), une étendue (sda2) qui contient le swap (sda5). Dans ton dossier, prog et tpunix servent à essayer du."
+  fs={{ home: { eleve: { prog: { essais: { 'a.c': 'int a;\n', 'b.c': 'int b;\n' }, tp: { 'tp1.txt': 'TP1\n' }, perso: {}, projet: { 'gros.dat': 'x'.repeat(20000) } }, tpunix: { rep1: { 'f.txt': 'f\n' }, rep2: {}, rep3: {} } } } }}
+  suggestions={['mount -t ext4', 'cat /proc/partitions', 'file /dev/sda /dev/sda1 /dev/sda2 /dev/sda5', 'df', 'df -h /home/eleve', 'df -H /home/eleve', 'du prog tpunix', 'du -cs prog tpunix', 'du -sh prog']}
+/>
+
+<Verifie question="Dans /proc/partitions, sda2 n'occupe qu'un seul bloc alors qu'elle contient sda5. Pourquoi ?">
+`sda2` est la partition **étendue** : une simple boîte qui contient les lecteurs logiques. Le noyau ne compte que l'en-tête qui décrit son contenu. La place est occupée par `sda5`, la partition logique qu'elle contient.
+</Verifie>
+
+## Systèmes de fichiers, blocs et unités
+
+Pour être montée, **une partition doit avoir été formatée** avec un système de fichiers. Chacun a ses limites : nombre et taille des fichiers, règles de nommage.
+
+| Système | Usage | Taille d'un fichier | Partition | Casse |
+|---|---|---|---|---|
+| **FAT** | anciens Windows et MS-DOS | petite | petite | noms de 8 + 3 caractères, sans casse |
+| **FAT32** | clés USB, cartes mémoire | 4 Gio au plus | 2 Tio (8 Tio en théorie) | noms de 255 caractères, sans casse |
+| **NTFS** | Windows récents | 16 Tio en pratique | 256 Tio | |
+| **ext4** | Linux | 16 Tio | 1 Eio (1024 × 1024 Tio) | sensible |
+
+Linux sait aussi lire et écrire NTFS et FAT32. Un film de 5 Go ne rentre pas sur une clé en FAT32.
+
+### Le bloc logique
+
+Le **bloc logique** est la plus petite partie du disque que le système de fichiers attribue à un fichier. Un fichier occupe toujours un **nombre entier de blocs** :
+
+- avec des blocs de 1 Kio, un fichier de 3 octets occupe 1 Kio sur le disque ;
+- un fichier de 1200 octets occupe 2 blocs, donc 2 Kio.
+
+Image : des boîtes de 12 œufs. Pour 13 œufs, il faut 2 boîtes.
+
+La taille du bloc se choisit au formatage (1, 2, 4 ou 8 Kio pour ext3 ; 4 Kio par défaut pour ext4). Elle doit être un multiple de celle du **bloc physique** du disque : 512 octets autrefois, souvent 4 Kio aujourd'hui.
+
+### Ko ou Kio ?
+
+On a longtemps utilisé à tort « kilo », « méga »… pour des puissances de 2. Ces préfixes sont réservés aux **puissances de 10** ; les puissances de 2 ont les leurs.
+
+| Décimal (normes SI) | Binaire |
+|---|---|
+| 1 Ko = 1000 octets | 1 Kio (kibioctet) = 1024 octets |
+| 1 Mo = 1000 Ko | 1 Mio (mébioctet) = 1024 Kio |
+| 1 Go = 1000 Mo | 1 Gio (gibioctet) = 1024 Mio |
+| 1 To = 1000 Go | 1 Tio (tébioctet) = 1024 Gio |
+
+Cet usage est encore peu répandu, d'où des confusions : un disque vendu « 1 To » (10¹² octets) s'affiche environ **931 Gio** dans le système. Il ne manque rien.
+
+<Verifie question="Avec des blocs logiques de 4 Kio, combien de place occupent sur le disque un fichier de 10 octets et un fichier de 5000 octets ?">
+4 Kio pour le premier (1 bloc), 8 Kio pour le second (2 blocs, car 5000 octets dépassent 4096). On compte toujours des blocs entiers.
+</Verifie>
+
+## Naviguer et lister en détail
+
+### cd et pwd
+
+`cd` (*change directory*) est une commande **interne** du shell : on « se place » dans un répertoire.
+
+- `cd` sans argument : va au répertoire d'accueil.
+- `cd -` : revient au répertoire précédent, et **affiche** son chemin.
+- `cd référence` : la référence doit être un répertoire existant et accessible.
+
+`pwd` (*print working directory*), commande interne sans argument, affiche la référence **absolue** du répertoire de travail. C'est plus précis que l'invite, où `~` abrège le répertoire d'accueil (`bob@debian:~/public$`).
+
+À sauter en première lecture : la variable `CDPATH` liste des répertoires où `cd` cherche aussi, et `pwd -P` ignore les liens symboliques.
+
+<Verifie question="Tu es dans /home/toto. Donne, dans l'ordre, les commandes pour : aller dans projets/bidule ; aller dans home en absolu ; aller dans public de bob ; revenir dans home ; aller dans etc en relatif ; revenir chez toi.">
+`cd projets/bidule`, `cd /home`, `cd bob/public`, `cd ../..` (ou `cd /home`), `cd ../etc`, puis `cd` tout seul.
+</Verifie>
+
+### ls et ses options
+
+`ls` (*list*) est une commande **externe**. Synopsis : `ls [-adFhilrRStuU] [--color=(none|always|auto)] {référence}`. Sans argument, elle affiche le contenu non caché du répertoire de travail, trié par ordre alphabétique.
+
+| Option | Effet |
+|---|---|
+| `-a` | aussi les fichiers cachés, dont `.` et `..` |
+| `-l` | les détails : type, permissions, liens, propriétaire, groupe, taille, date, nom |
+| `-d` | le répertoire lui-même et non son contenu (`-ld` pour ses détails) ; sans effet sur un fichier |
+| `-R` | affichage récursif de toute l'arborescence |
+| `-h` | avec `-l`, des tailles lisibles : `4,0K`, `1,4M` |
+| `-i` | le numéro d'**inode** (l'identifiant interne du fichier) |
+| `-F` | un symbole après le nom : `/` répertoire, `*` exécutable, `@` lien symbolique, `\|` tube nommé |
+| `--color=` | `none` sans couleurs, `always` toujours, `auto` seulement à l'écran (bleu pour les répertoires, vert pour les exécutables…) |
+
+Pour l'ordre d'affichage :
+
+| Option | Tri |
+|---|---|
+| `-S` | par taille, du plus gros au plus petit |
+| `-t` | par date de modification, du plus récent au plus ancien |
+| `-u` | par date d'accès (avec `-lt`) |
+| `-U` | aucun tri : l'ordre d'apparition dans le répertoire |
+| `-r` | inverse le tri (sauf avec `-U`) |
+
+L'ordre alphabétique dépend de la **langue** de l'utilisateur : majuscules, minuscules et lettres accentuées sont mélangées, et les tirets ignorés. `export LC_ALL=C` impose l'ordre des codes ASCII.
+
+Exemples : `ls -lhS` (qui prend la place ?), `ls -ltr /var/log` (les journaux du plus ancien au plus récent). Souvent, `ls` est un **alias** de `ls --color=auto`, et `ll` de `ls -l`.
+
+### Les détails de ls -l
+
+`ls -l` commence par une ligne **`total`** : les blocs occupés par les fichiers affichés, en blocs de **1 Kio** sous Debian (512 octets sur d'autres systèmes ; le cours écrit « Kio » par erreur).
+
+Chaque ligne suit ensuite le même ordre : type, permissions, liens physiques, propriétaire, groupe, taille en octets, date de modification, nom (chapitre 1). Pour un périphérique, la taille est remplacée par deux numéros qui l'identifient : `brw-rw---- 1 root disk 8, 9 … /dev/sda9`.
+
+<Terminal
+  bash
+  titre="Types de fichiers et options de ls"
+  intro="Le répertoire rep1 du cours. La troisième commande crée le lien symbolique : compare les affichages avant et après."
+  cwd="/home/eleve/rep1"
+  fs={{ home: { eleve: { rep1: { fic1: '', '.fic_cache': 'abc\n', truc: '\u007fELF exécutable', 'un-rep': { unfic: 'Un petit fichier.\n', 'unautrefic.txt': 'Un autre fichier, un peu plus long.\n', autrerep: {} } } } } }}
+  droits={{ '/home/eleve/rep1/truc': '755 eleve:eleve' }}
+  suggestions={['ls', 'ls -a', 'ln -s fic1 lien', 'ls -aF', 'ls -l', 'file fic1 .fic_cache lien truc un-rep', 'ls -l un-rep', 'ls -ld un-rep', 'ls -lS', 'ls -i']}
+/>
+
+<Verifie question="Pourquoi ls -l un-rep et ls -ld un-rep n'affichent-ils pas la même chose ?">
+Sans `-d`, `ls` affiche le **contenu** de `un-rep` (une ligne par fichier, plus `total`). Avec `-d`, il affiche une seule ligne : les détails de `un-rep` **lui-même**.
+</Verifie>
+
+## Créer et supprimer des répertoires
+
+`mkdir [-vp] référence {référence}` (*make directory*), commande externe :
+
+- chaque référence est un répertoire à créer, **dans l'ordre** de la ligne de commande ;
+- si la référence contient des `/`, les répertoires du chemin doivent exister, sauf avec **`-p`** (*parents*), qui les crée aussi ;
+- **`-v`** (*verbeux*) affiche un message pour chaque répertoire créé ;
+- n'importe quelle référence, absolue ou relative, est valable : `mkdir ../rep1/rep1_2`.
+
+`mkdir -v rep1/rep1_1/rep1_1_1 rep1/rep1_1` échoue pour le premier : `rep1/rep1_1` n'existait pas **au moment** de sa création, même s'il existe à la fin de la commande. Dans l'autre ordre, tout passe. `mkdir -p rep2/rep2_1/rep2_1_1` crée `rep2_1` puis `rep2_1_1` d'un coup.
+
+`rmdir [-vp] référence {référence}` (*remove directory*) supprime des répertoires **vides**. Si elle est autorisée, la suppression est **irréversible**.
+
+- **`-v`** affiche un message pour chaque répertoire.
+- **`-p`** supprime tout le chemin : d'abord le répertoire le plus profond, puis celui du dessus, etc. `rmdir -p a/b/c` équivaut à `rmdir a/b/c a/b a`.
+
+Pour supprimer un répertoire **non vide**, c'est `rm -r`.
+
+<Terminal
+  bash
+  titre="mkdir et rmdir, les exemples du cours"
+  intro="Tu es dans essais, vide. Joue les commandes dans l'ordre et observe ce qui échoue."
+  cwd="/home/eleve/essais"
+  fs={{ home: { eleve: { essais: {} } } }}
+  suggestions={['mkdir rep1 rep2', 'mkdir -v rep1/rep1_1/rep1_1_1 rep1/rep1_1', 'mkdir -v rep1/rep1_1/rep1_1_1 rep1/rep1_1/rep1_1_1/rep1_1_1_1', 'mkdir -v rep2/rep2_1/rep2_1_1', 'mkdir -v -p rep2/rep2_1/rep2_1_1', 'ls -R', 'rmdir -v rep1', 'rmdir -vp rep1/rep1_1/rep1_1_1/rep1_1_1_1', 'rmdir -v rep2/rep2_1/rep2_1_1/ rep2/rep2_1 rep2', 'ls -a']}
+/>
+
+<Verifie question="Exercice du cours : un répertoire vide contient quand même quelque chose. Quoi ?">
+Les deux entrées cachées **`.`** (lui-même) et **`..`** (le répertoire du dessus). `ls -a` les montre.
+</Verifie>
+
+## Copier, déplacer, supprimer
+
+### cp
+
+`cp [-adfirpv] source {source} destination` (*copy*), commande externe.
+
+- Sans **`-r`**, les sources ne peuvent pas être des répertoires.
+- Avec **plusieurs sources**, la destination doit être un **répertoire existant**, qui reçoit une copie de chacune, sous le même nom.
+- Avec **une seule source**, la destination peut aussi être le **nouveau nom** de la copie.
+
+<Retenir titre="À qui appartient la copie ?">
+Une copie **nouvelle** appartient à l'utilisateur qui copie (et à son groupe). Ses permissions sont celles de l'original, **moins celles du masque** (`umask`). Exemple du cours : un fichier en `rwxr-xr-x`, copié avec `umask 267`, donne une copie en `r-x--x---`.
+</Retenir>
+
+Si la destination est un fichier **qui existe**, `cp` **remplace son contenu** (il faut le droit `w` dessus) : elle garde son propriétaire, son groupe et ses permissions.
+
+| Option | Effet |
+|---|---|
+| `-r` | copie les répertoires et toute leur arborescence |
+| `-i` | demande confirmation avant d'écraser un fichier |
+| `-f` | si la destination n'est pas modifiable, la supprime puis copie |
+| `-v` | affiche chaque copie |
+| `-d` | copie les liens symboliques eux-mêmes, et non les fichiers qu'ils désignent |
+| `-p` | garde propriétaire, groupe, permissions et dates (surtout utile à root) |
+| `-a` | garde tout ce qui peut l'être, et active `-d` et `-r` : idéal pour une sauvegarde |
+
+### mv
+
+`mv [-ivf] source {source} destination` (*move*) **déplace** ou **renomme**, ou les deux à la fois.
+
+- La source est **déplacée dans** `destination` si c'est un répertoire existant, sinon elle est **renommée** en `destination`.
+- Avec plusieurs sources, la destination doit être un répertoire existant.
+- `-i` demande confirmation avant d'écraser, `-f` ne demande jamais, `-v` affiche chaque opération.
+
+```bash
+mv pastiche.txt mon-pastiche.txt      # renomme
+mv -v un-rep/fic2.txt fichier         # déplace ici ET renomme en fichier
+mv fichier un-rep ..                  # déplace les deux dans le répertoire du dessus
+```
+
+**Les droits nécessaires.** Dans une même partition, il faut pouvoir traverser (`x`) et modifier (`w`) les répertoires **source et destination**. **Aucun droit sur le fichier** n'est nécessaire. D'une partition à l'autre, il faut en plus **lire** le fichier, car son contenu est copié avant d'être supprimé.
+
+**L'écrasement.** Déplacer un fichier peut en supprimer un autre du même nom, quelles que soient ses permissions : seuls comptent `w` et `x` sur le répertoire de destination. Un répertoire n'en remplace un autre que **s'il est vide**, et un fichier ne remplace jamais un répertoire (ni l'inverse).
+
+### rm
+
+`rm [-ifrv] référence {référence}` (*remove*). La suppression est **souvent irréversible**.
+
+- `-i` demande confirmation pour chaque fichier (plus prudent).
+- `-r` supprime toute l'arborescence d'un répertoire ; sans `-r`, `rm` refuse les répertoires.
+- `-f`, placé après `-i`, annule les confirmations, même celle d'un fichier protégé en écriture dont on est propriétaire.
+- `-v` affiche chaque suppression.
+
+<Terminal
+  bash
+  titre="cp, mv et rm"
+  intro="Tu es dans rep1, qui contient fic1, fic2.txt et un-rep (vide). pastiche.txt est dans le répertoire du dessus."
+  cwd="/home/eleve/rep1"
+  fs={{ home: { eleve: { 'pastiche.txt': 'Un pastiche.\n', rep1: { fic1: 'Contenu de fic1\n', 'fic2.txt': 'Contenu de fic2\n', 'un-rep': {} } } } }}
+  suggestions={['cp fic1 fic1.sve', 'cp ../pastiche.txt .', 'cp -v fic1 fic2.txt un-rep', 'cp -v un-rep un-rep.copie', 'cp -vr un-rep un-rep.copie', 'mv -v un-rep/fic2.txt fichier', 'mv fichier un-rep ..', 'ls . ..', 'rm -i fic1.sve', 'rm un-rep.copie', 'rm -rv un-rep.copie']}
+/>
+
+<Verifie question="Un fichier en r-------- appartient à toto. bob a les droits w et x sur les deux répertoires concernés, sur la même partition. Peut-il le déplacer ? Et si le fichier part sur une autre partition ?">
+Sur la même partition, **oui** : seuls les droits sur les répertoires comptent. Vers une autre partition, **non** : il faudrait lire le fichier pour le copier, et bob n'a pas `r`.
+</Verifie>
+
+## L'occupation du disque
+
+### df : la place qui reste
+
+`df [-H] {référence}` (*disk free*) affiche l'occupation de **tous les systèmes de fichiers montés** (partitions, lecteurs réseau, certains systèmes virtuels), ou seulement de ceux qui contiennent les références données. Six colonnes : le nom, la taille en **blocs de 1 Kio**, les blocs utilisés, les blocs disponibles, le pourcentage d'occupation et le point de montage.
+
+`-H` donne des tailles lisibles en puissances de **1000** ; `-h` (hors cours, le plus utilisé) en puissances de **1024**.
+
+### du : ce que pèse un répertoire
+
+`du [-askbhc] {référence}` (*disk usage*) calcule l'occupation des fichiers ou répertoires. La taille d'un répertoire, c'est son propre fichier **plus toute son arborescence**. Sans option, `du` affiche la taille en blocs de **chaque répertoire** rencontré ; sans argument, il traite le répertoire de travail.
+
+| Option | Effet |
+|---|---|
+| `-a` | affiche aussi chaque fichier |
+| `-s` | seulement le total de chaque argument |
+| `-k` / `-b` | en Kio / en octets (taille apparente, le contenu réel) |
+| `-h` | tailles lisibles : K, M, G |
+| `-c` | ajoute une ligne `total` pour l'ensemble des arguments |
+
+Sans `-b`, les tailles sont celles des **blocs occupés** sur le disque.
+
+Dépannage : `df -h` montre `/home` plein à 98 %, `du -sh /home/*` trouve l'utilisateur, puis `du -sh /home/bob/*` le répertoire coupable.
+
+### quota : la limite autorisée
+
+Sur un disque partagé, l'administrateur fixe pour chacun une **limite d'occupation**, le **quota**, pour qu'un seul utilisateur ne sature pas l'espace. Il s'applique par système de fichiers, en **nombre de blocs**, en **nombre de fichiers**, ou les deux, selon l'utilisateur ou le groupe.
+
+`quota` affiche ses propres quotas, `quota -u utilisateur` ou `quota -g groupe` ceux d'autres comptes (seul root peut voir ceux des autres).
+
+```text
+toto$ quota
+Quotas disque pour user toto (uid 6745) :
+Système fichiers   blocs   quota  limite  sursis fichiers   quota  limite  sursis
+       /dev/sda9     252   30000   30500              48       0       0
+       /dev/sda8      22    1000    1500               1       0       0
+```
+
+Sur `/dev/sda9`, toto utilise 252 blocs. Il sera **averti** à 30 000 blocs (limite douce) et ne doit pas dépasser **30 500** (limite dure, environ 30 Mo). Le **sursis** est le temps qui reste pour faire le ménage. Les quatre dernières colonnes font de même pour le nombre de fichiers (0 = pas de limite).
+
+## Propriété et permissions
+
+Les **permissions** protègent les fichiers de l'indiscrétion et de la malveillance des autres. Le chapitre 3 les détaille ; voici l'essentiel du cours.
+
+À chaque opération, le système compare l'utilisateur et ses groupes au **propriétaire**, au **groupe** et aux **permissions** du fichier. Le propriétaire est en général celui qui a créé le fichier, et le groupe, son groupe principal.
+
+Les permissions ont 3 parties : propriétaire (`u`), membres du groupe (`g`), autres (`o`). **Seule la catégorie la plus précise s'applique** : un propriétaire peut avoir moins de droits que les autres, mais il peut toujours se les rendre.
+
+| Droit | Sur un fichier | Sur un répertoire |
+|---|---|---|
+| `r` (4) | lire le contenu | lister les noms qu'il contient |
+| `w` (2) | modifier le contenu, mais **pas le supprimer** | créer, supprimer, renommer des entrées, même sans droit sur elles (inutile sans `x`) |
+| `x` (1) | exécuter un programme ; un script demande aussi `r` | le traverser : `cd`, atteindre un fichier, voir ses détails avec `ls -l` |
+
+Il faut `x` sur **tous les répertoires du chemin** pour atteindre un fichier.
+
+| Commande | Rôle | Qui peut ? |
+|---|---|---|
+| `chmod 751 fic` | droits en octal : `rwxr-x--x` | le propriétaire, ou root |
+| `chmod u+x,go=x,g+r fic` | mode symbolique, opérations faites dans l'ordre | le propriétaire, ou root |
+| `chmod -R 700 rep` | récursif (`-R` majuscule : `-r` voudrait dire « retirer la lecture ») | le propriétaire, ou root |
+| `umask 022` | droits **retirés** aux fichiers **à leur création** | propre à chaque shell |
+| `chgrp users fic` | change le groupe | le propriétaire (vers un de ses groupes), ou root |
+| `chown bob: fic` | change le propriétaire (et le groupe avec `:`) | **root seulement** |
+
+Les programmes demandent `666` pour un fichier, `mkdir` demande `777`, et `cp` reprend le mode de l'original : avec `umask 022`, on obtient `644` et `755`. Le masque ne change rien aux fichiers existants, ni aux autres terminaux.
+
+<Terminal
+  bash
+  titre="Permissions : les exemples du cours"
+  intro="Les fichiers du cours : fic1 en 644, fic2 en 624, fic3 en 666. Rejoue chmod en octal puis en symbolique, puis l'effet de umask 267."
+  cwd="/home/eleve/tp"
+  fs={{ home: { eleve: { tp: { fic1: 'Hello, World\n', fic2: 'Hello, World\n', fic3: 'Hello, World\n', rep: { 'a.txt': 'A\n' } } } } }}
+  droits={{ '/home/eleve/tp/fic1': '644 eleve:eleve', '/home/eleve/tp/fic2': '624 eleve:eleve', '/home/eleve/tp/fic3': '666 eleve:eleve', '/home/eleve/tp/rep': '755 eleve:eleve' }}
+  suggestions={['ls -l', 'chmod 140 fic1', 'chmod 751 fic2', 'chmod -R 700 rep', 'chmod u+x,go=x,g+r fic3', 'ls -l', 'umask', 'umask 267', 'cp fic2 fic4', 'mkdir rep2', 'ls -ld fic4 rep2']}
+/>
+
+<Verifie question="Le fichier fic3 est en rw-rw-rw-. Que donne chmod u+x,go=x,g+r fic3 ?">
+Les opérations se font dans l'ordre : `u+x` donne `rwx` au propriétaire, `go=x` laisse seulement `x` au groupe et aux autres, puis `g+r` rend la lecture au groupe. Résultat : `rwxr-x--x`, soit **751**.
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+## Les 7 types de fichiers
+
+| Lettre | Type |
+|---|---|
+| `-` | fichier ordinaire |
+| `d` | répertoire |
+| `l` | lien symbolique |
+| `c` / `b` | périphérique mode caractère / mode bloc |
+| `s` / `p` | socket / tube nommé |
+
+L'extension ne compte pas pour Linux : `file` donne le vrai contenu. Noms : tout sauf `/`, sensibles à la casse (pas en FAT32), cachés s'ils commencent par un point.
+
+## Arborescence et références
+
+Répertoires ajoutés au chapitre 1 : `/mnt` (montages manuels), `/opt` (applications tierces), `/srv` (données des services), `/proc` et `/sys` (virtuels, créés par le noyau).
+
+- **Absolue** : commence par `/`. `/` final permis pour un répertoire, jamais pour un fichier.
+- **Relative** : part du répertoire de travail, ne commence jamais par `/`.
+- `.` = le répertoire lui-même, `..` = celui du dessus ; le `..` de la racine est la racine. Une référence n'est pas unique : `mbox`, `./mbox`, `/home/./toto/mbox`.
+- `cp /etc/passwd .` copie ici.
+
+## Partitions et montage
+
+- Une partition est **montée** sur un **point de montage**. `mount` affiche les montages (`quoi on où type FS (options)`), `umount` démonte.
+- Minimum : **racine + swap**. Conseillé : `/home` à part.
+- `/etc/fstab` : montages au démarrage. `/media` : supports amovibles. Partages réseau : Samba.
+- Disques en mode bloc dans `/dev` (`sda`, `sda1`…), liste dans `/proc/partitions`, table avec `fdisk -l` (root), vérification avec `file`.
+
+## Systèmes de fichiers et unités
+
+FAT32 : fichiers de 4 Gio au plus, sans casse. NTFS : Windows. ext4 : Linux, fichiers de 16 Tio. Un fichier occupe un **nombre entier de blocs** (1200 octets en blocs de 1 Kio = 2 Kio). **1 Ko = 1000 octets, 1 Kio = 1024 octets** ; un disque de 1 To fait environ 931 Gio.
+
+## Les commandes
+
+| Commande | À retenir |
+|---|---|
+| `cd` / `pwd` | `cd` seul, `cd -` (affiche le chemin) ; `pwd` donne le chemin absolu |
+| `ls` | `-a` `-l` `-d` `-R` `-h` `-i` `-F` ; tri `-S` taille, `-t` date, `-u` accès, `-U` aucun, `-r` inverse |
+| `mkdir` | créés dans l'ordre ; `-p` parents, `-v` bavard |
+| `rmdir` | répertoires **vides** (ils contiennent `.` et `..`) ; `-p` tout le chemin |
+| `cp` | `-r` répertoires, `-i` confirme, `-f` force, `-p`/`-a` gardent tout ; copie = droits de l'original moins l'umask |
+| `mv` | dans un répertoire existant : déplace, sinon renomme ; droits sur les **répertoires** seulement (plus `r` si on change de partition) |
+| `rm` | `-r` récursif, `-i` confirme, `-f` après `-i` annule ; irréversible |
+| `df` | place par système de fichiers ; `-H` (1000), `-h` (1024) |
+| `du` | poids des répertoires ; `-s` total, `-a` fichiers, `-h` lisible, `-c` total général |
+| `quota` | limites douce et dure, en blocs et en fichiers ; sursis |
+
+`ls -l` : `total` en blocs de 1 Kio, puis type, droits, liens, propriétaire, groupe, taille (ou numéros du périphérique), date, nom.
+
+## Permissions (détails au chapitre 3)
+
+Une seule catégorie s'applique : **u**, sinon **g**, sinon **o**. Sur un répertoire : `r` lister, `w` créer/supprimer (avec `x`), `x` traverser. Supprimer un fichier dépend donc des droits du **répertoire**, pas du fichier. `chmod` (octal ou symbolique, `-R`) : propriétaire ou root. `umask` retire des droits à la création (fichier 666, répertoire 777). `chgrp` : propriétaire ou root. `chown` : root seulement.
+
+</Resume>

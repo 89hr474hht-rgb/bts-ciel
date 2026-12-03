@@ -1,7 +1,7 @@
-# Quiz du cours « Scripts bash : décisions, boucles et tableaux » (leroy-07-scripts-decisions-boucles)
+# Quiz du cours « Scripts bash : décisions, boucles et tableaux » (leroy-09-scripts-decisions-boucles)
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des tests et des lignes à écrire
-cours: leroy-07-scripts-decisions-boucles
+cours: leroy-09-scripts-decisions-boucles
 
 themes:
   tests: { titre: Le status et les tests, ancre: le-status-et-les-tests }

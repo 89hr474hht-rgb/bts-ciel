@@ -1,7 +1,7 @@
-# Quiz du cours « Les droits sur les fichiers » (leroy-01-droits)
+# Quiz du cours « Les droits sur les fichiers » (leroy-03-droits)
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des commandes et des droits à écrire
-cours: leroy-01-droits
+cours: leroy-03-droits
 
 themes:
   categories: { titre: Les trois catégories d'utilisateurs, ancre: les-trois-catégories-dutilisateurs }
@@ -210,6 +210,26 @@ test:
       - Le droit X de chmod a été utilisé
     reponse: 0
     explication: "Minuscule (t) : bit spécial avec x. Majuscule (T) : bit spécial sans x. Ce répertoire est en 1770."
+
+  - id: t-partage-groupe
+    type: qcm
+    theme: chmod
+    question: "Un répertoire et ses fichiers doivent être partagés avec le groupe (lecture et écriture), sans rien pour les autres. Quels modes donner au répertoire et aux fichiers ?"
+    choix: ['777 et 666', '755 et 644', '770 et 660', '700 et 600']
+    reponse: 2
+    explication: "Le répertoire a besoin de x pour être traversé : 770 (rwxrwx---). Les fichiers de données n'ont pas besoin de x : 660 (rw-rw----)."
+
+  - id: t-passwd-setuid
+    type: qcm
+    theme: speciaux
+    question: "Pourquoi le programme /usr/bin/passwd (propriétaire root) a-t-il le bit setuid ?"
+    choix:
+      - Pour que tout le monde puisse le lire
+      - Pour pouvoir écrire dans /etc/shadow, réservé à root, quand un utilisateur change son mot de passe
+      - Pour que les fichiers qu'il crée héritent du groupe root
+      - Pour empêcher les autres utilisateurs de le supprimer
+    reponse: 1
+    explication: "Avec le setuid, passwd s'exécute avec les droits de son propriétaire, root : il peut modifier /etc/shadow, mais seulement pour changer ce mot de passe. L'héritage du groupe, c'est le setgid ; l'interdiction de supprimer, le sticky."
 
   - id: t-rep-660
     type: qcm

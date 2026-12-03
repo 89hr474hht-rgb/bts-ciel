@@ -1,7 +1,7 @@
-# Quiz du cours « Scripts bash : bases, variables et fonctions » (leroy-06-scripts-bases)
+# Quiz du cours « Scripts bash : bases, variables et fonctions » (leroy-08-scripts-bases)
 # - quiz : rapide, QCM, l'essentiel du cours
 # - test : test blanc, plus dur, avec des commandes à écrire
-cours: leroy-06-scripts-bases
+cours: leroy-08-scripts-bases
 
 themes:
   ecrire: { titre: Écrire un script, ancre: écrire-un-script }

@@ -14,9 +14,15 @@ fichiers:
   - nom: "Sujet TP2b : permissions (PDF)"
     chemin: tp/leroy/TP2/TP2b_Permissions.pdf
     origine: prof
-  - nom: TP2 complet, sujets + cigale.txt (zip)
+  - nom: TP2 complet, sujets, cigale.txt, version refaite et script (zip)
     chemin: tp/leroy/TP2.zip
     origine: prof
+  - nom: "TP2 refait : énoncé reformulé et corrigé intégré (PDF)"
+    chemin: tp/leroy/TP2/TP2-fichiers-permissions-refait.pdf
+    origine: refait
+  - nom: Script pour préparer la VM comme au lycée (setup-lycee.sh)
+    chemin: tp/leroy/TP2/setup-lycee.sh
+    origine: refait
 ---
 
 Le TP2 se fait dans une machine virtuelle **Debian (Xfce)**, en deux feuilles de 1 h 30.
@@ -28,9 +34,19 @@ Le TP2 se fait dans une machine virtuelle **Debian (Xfce)**, en deux feuilles de
 
 **Fichier fourni :** `cigale.txt` (TP2b).
 
+## Préparer la VM chez soi
+
+Le sujet suppose une VM réglée comme au lycée : comptes `root` et `eleve`, un compte personnel (mot de passe = login) dans le groupe `vboxsf`, un `umask` de `0002`, des répertoires personnels en `700`, `cigale.txt` sur le Bureau. Le script `setup-lycee.sh` fait tout cela et affiche un bilan ; il peut être relancé sans risque.
+
+1. Fais d'abord un **instantané** de la VM (étape 13 du TP1), pour pouvoir revenir en arrière.
+2. Glisse le script sur le Bureau de la VM, ouvre un terminal et tape `su -` (mot de passe de root).
+3. Lance `bash /home/<login>/Bureau/setup-lycee.sh`, donne le login demandé, puis déconnecte-toi et reconnecte-toi.
+
+Le script autorise aussi la connexion graphique de root (TP2a Q1) et garde des mots de passe faciles : à réserver à une VM d'entraînement.
+
 ## Aide-mémoire pour le TP2a
 
-Le document « 02_Les fichiers » cité par le sujet n'est pas disponible : voici les commandes utiles.
+Le document « 02_Les fichiers » cité par le sujet est le [chapitre 2](../../cours/leroy-02-fichiers/) ; les chemins et les commandes de base sont aussi au [chapitre 1](../../cours/leroy-01-systeme-fichiers/). Voici les commandes utiles.
 
 | But | Commande |
 |---|---|

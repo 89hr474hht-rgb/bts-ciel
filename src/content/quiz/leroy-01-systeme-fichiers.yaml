@@ -1,0 +1,284 @@
+# Quiz du cours « Le système de fichiers sous Linux » (leroy-01-systeme-fichiers)
+# - quiz : rapide, QCM, l'essentiel du cours
+# - test : test blanc, plus dur, avec des chemins et des commandes à écrire
+cours: leroy-01-systeme-fichiers
+
+themes:
+  disque: { titre: Du disque aux fichiers, ancre: du-disque-aux-fichiers }
+  partitions: { titre: Les partitions, ancre: les-partitions }
+  fs: { titre: Les systèmes de fichiers, ancre: les-systèmes-de-fichiers }
+  arborescence: { titre: L'arborescence, ancre: larborescence }
+  peripheriques: { titre: Les périphériques sont des fichiers, ancre: les-périphériques-sont-des-fichiers }
+  montage: { titre: Le montage, ancre: le-montage }
+  chemins: { titre: Les chemins absolus et relatifs, ancre: les-chemins-absolus-et-relatifs }
+  navigation: { titre: Se déplacer et lister, ancre: se-déplacer-et-lister }
+  manipulation: { titre: "Créer, copier, déplacer, supprimer", ancre: créer-copier-déplacer-supprimer }
+
+quiz:
+  - id: q-blocs
+    type: qcm
+    theme: disque
+    question: "Avant tout partitionnement, comment le système voit-il un disque ?"
+    choix:
+      - Comme une suite de blocs de données numérotés
+      - Comme une arborescence de répertoires
+      - Comme une liste de fichiers
+      - Comme une lettre de lecteur, par exemple C
+    reponse: 0
+    explication: "Un disque n'est qu'une suite de blocs numérotés. Les fichiers et les répertoires n'apparaissent qu'avec le système de fichiers d'une partition."
+
+  - id: q-logique
+    type: qcm
+    theme: partitions
+    question: "Sur un disque MBR, comment s'appelle le premier lecteur logique de la partition étendue ?"
+    choix: ['sda1', 'sda4', 'sda5', 'sda3']
+    reponse: 2
+    explication: "Les primaires (et l'étendue) prennent les numéros 1 à 4. Les lecteurs logiques commencent toujours à 5."
+
+  - id: q-formater
+    type: qcm
+    theme: fs
+    question: "Pourquoi faut-il formater une partition avant de s'en servir ?"
+    choix:
+      - Pour lui donner un numéro dans la table des partitions
+      - Pour y créer un système de fichiers, qui organise ses blocs en répertoires et fichiers
+      - Pour l'accrocher à l'arborescence
+      - Pour effacer la table des partitions
+    reponse: 1
+    explication: "Formater, c'est créer un système de fichiers (ext4, FAT32, NTFS…). L'accrocher à l'arborescence, c'est le montage, une autre étape."
+
+  - id: q-racine
+    type: qcm
+    theme: arborescence
+    question: "Que désigne / sous Linux ?"
+    choix:
+      - Le répertoire personnel de root
+      - Le premier disque dur
+      - Le répertoire des commandes
+      - La racine, le point d'entrée unique de toute l'arborescence
+    reponse: 3
+    explication: "Il n'y a pas de lettre de lecteur : tout part de la racine /. Le répertoire personnel de root est /root."
+
+  - id: q-etc
+    type: qcm
+    theme: arborescence
+    question: "Dans quel répertoire se trouvent les fichiers de configuration du système ?"
+    choix: ['/etc', '/var', '/usr', '/dev']
+    reponse: 0
+    explication: "/etc contient la configuration (/etc/passwd, /etc/hostname…). /var contient les données variables comme les journaux, /dev les périphériques."
+
+  - id: q-tout-fichier
+    type: qcm
+    theme: peripheriques
+    question: "Que veut dire « sous Unix, tout est fichier » ?"
+    choix:
+      - Tous les fichiers contiennent du texte
+      - Il n'existe pas de répertoires
+      - Chaque périphérique est représenté par un fichier spécial, dans /dev
+      - Chaque programme est un script
+    reponse: 2
+    explication: "Lire le fichier d'un périphérique, c'est recevoir ses données ; écrire dedans, c'est lui en envoyer. Exemples : /dev/sda pour le premier disque, /dev/null pour jeter une sortie."
+
+  - id: q-montage
+    type: qcm
+    theme: montage
+    question: "Que fait la commande mount /dev/sda2 /home, tapée en root ?"
+    choix:
+      - Elle rend le système de fichiers de sda2 accessible dans le répertoire /home
+      - Elle copie le contenu de sda2 dans /home
+      - Elle formate sda2
+      - Elle crée la partition sda2
+    reponse: 0
+    explication: "On monte le système de fichiers de sda2 sur le point de montage /home : aller dans /home, c'est désormais aller dans sda2."
+
+  - id: q-absolu
+    type: qcm
+    theme: chemins
+    question: "Lequel de ces chemins est absolu ?"
+    choix: ['../etc/passwd', 'projets/bidule', './mbox', '/home/toto/mbox']
+    reponse: 3
+    explication: "Un chemin absolu commence toujours par / (la racine). Les autres partent du répertoire de travail : ils sont relatifs."
+
+  - id: q-cd-tiret
+    type: qcm
+    theme: navigation
+    question: "Que fait la commande cd - ?"
+    choix:
+      - Elle monte au répertoire parent
+      - Elle ramène au répertoire où l'on était avant le dernier cd
+      - Elle ramène au répertoire personnel
+      - Elle va à la racine
+    reponse: 1
+    explication: "cd - revient au répertoire précédent et l'affiche. Le parent, c'est cd .. ; le répertoire personnel, cd tout seul."
+
+  - id: q-rmdir
+    type: qcm
+    theme: manipulation
+    question: "rmdir projets refuse de supprimer le répertoire projets. Quelle est la raison la plus probable ?"
+    choix:
+      - projets est un répertoire caché
+      - rmdir ne supprime que des fichiers
+      - Il manque l'option -p
+      - projets n'est pas vide
+    reponse: 3
+    explication: "rmdir ne supprime que des répertoires vides. Pour supprimer un répertoire et son contenu : rm -r projets."
+
+test:
+  - id: t-derniere-primaire
+    type: qcm
+    theme: partitions
+    question: "Un disque MBR contient dans l'ordre : 2 primaires, 1 étendue avec 3 lecteurs logiques, puis 1 primaire. Comment s'appelle cette dernière primaire ?"
+    choix: ['sda8', 'sda6', 'sda4', 'sda5']
+    reponse: 2
+    explication: "Les primaires sont numérotées de 1 à 4 dans l'ordre du disque : sda1, sda2, sda3 (l'étendue), puis sda4. Les logiques sont sda5, sda6 et sda7."
+
+  - id: t-mbr
+    type: qcm
+    theme: partitions
+    question: "Qu'est-ce qui est vrai pour une table de partitions MBR ? (plusieurs réponses)"
+    choix:
+      - Elle accepte 4 partitions primaires au plus
+      - Une partition étendue occupe une des places de primaire
+      - Les lecteurs logiques sont numérotés à partir de 4
+      - Elle gère jusqu'à 128 partitions
+    reponse: [0, 1]
+    explication: "MBR : 4 primaires au plus, dont éventuellement une étendue qui contient des logiques numérotés à partir de 5. Les 128 partitions, c'est GPT."
+
+  - id: t-fs-cle
+    type: qcm
+    theme: fs
+    question: "Une clé USB doit pouvoir être lue sous Windows, macOS et Linux. Quel système de fichiers choisir ?"
+    choix: ['ext4', 'ISO 9660', 'FAT32 ou exFAT', 'NTFS seulement']
+    reponse: 2
+    explication: "FAT32 et exFAT se lisent partout. ext4 est fait pour Linux, ISO 9660 pour les CD."
+
+  - id: t-root-racine
+    type: qcm
+    theme: arborescence
+    question: "Quelle est la différence entre / et /root ?"
+    choix:
+      - Aucune, ce sont deux noms du même répertoire
+      - /root est la racine et / le répertoire de root
+      - /root contient les commandes d'administration
+      - / est la racine de toute l'arborescence, /root est le répertoire personnel de root
+    reponse: 3
+    explication: "/ est la racine. /root est un répertoire sous la racine : le répertoire personnel de l'administrateur. Les commandes d'administration sont dans /sbin et /usr/sbin."
+
+  - id: t-dev-bloc
+    type: qcm
+    theme: peripheriques
+    question: "Que signifie le b au début de cette ligne ?"
+    code: 'brw-rw---- 1 root disk 8, 1 déc. 3 10:12 /dev/sda1'
+    choix:
+      - C'est un fichier spécial de périphérique en mode bloc
+      - C'est un fichier binaire
+      - C'est un fichier de sauvegarde
+      - C'est un lien vers un autre fichier
+    reponse: 0
+    explication: "b = périphérique en mode bloc (disques, partitions). c = mode caractère (terminal, clavier). 8, 1 identifie le périphérique pour le noyau."
+
+  - id: t-dev-null
+    type: qcm
+    theme: peripheriques
+    question: "Que produit la commande find / -name passwd 2> /dev/null ?"
+    choix:
+      - Rien ne s'affiche
+      - Les résultats sont enregistrés dans /dev/null
+      - Les résultats s'affichent, les messages d'erreur sont jetés
+      - Seuls les messages d'erreur s'affichent
+    reponse: 2
+    explication: "2> envoie les messages d'erreur vers /dev/null, qui jette tout. Les résultats, eux, s'affichent toujours."
+
+  - id: t-relatif-mail
+    type: qcm
+    theme: chemins
+    question: "Le répertoire de travail est /home/toto. Quel chemin relatif mène au fichier /var/spool/mail/toto ?"
+    choix: ['../var/spool/mail/toto', '../../var/spool/mail/toto', '/var/spool/mail/toto', './var/spool/mail/toto']
+    reponse: 1
+    explication: "Un .. mène à /home, un second à /. On redescend ensuite dans var/spool/mail. /var/spool/mail/toto est le chemin absolu."
+
+  - id: t-mv
+    type: qcm
+    theme: manipulation
+    question: "Le répertoire sauvegarde existe. Que fait mv notes.txt sauvegarde ?"
+    choix:
+      - Elle renomme notes.txt en sauvegarde
+      - Elle copie notes.txt dans sauvegarde
+      - Elle déplace notes.txt dans sauvegarde, sous le même nom
+      - Elle affiche une erreur, car sauvegarde existe déjà
+    reponse: 2
+    explication: "Si la destination est un répertoire existant, mv déplace dedans. Sinon, il renomme. mv ne copie jamais : le fichier quitte son ancien emplacement."
+
+  - id: t-cp-echec
+    type: qcm
+    theme: manipulation
+    question: "tp1 est un répertoire, a.txt et b.txt des fichiers, notes n'existe pas. Quelles commandes échouent ? (plusieurs réponses)"
+    choix:
+      - 'cp tp1 tp1_copie'
+      - 'cp -r tp1 tp1_copie'
+      - 'cp a.txt b.txt notes'
+      - 'cp a.txt b.txt'
+    reponse: [0, 2]
+    explication: "Sans -r, cp refuse de copier un répertoire. Avec plusieurs sources, la destination doit être un répertoire existant. cp a.txt b.txt écrase b.txt avec le contenu de a.txt."
+
+  - id: t-ls-ld
+    type: qcm
+    theme: navigation
+    question: "Quelle commande affiche les détails du répertoire un-rep lui-même, et pas de son contenu ?"
+    choix: ['ls -l un-rep', 'ls -R un-rep', 'ls -a un-rep', 'ls -ld un-rep']
+    reponse: 3
+    explication: "-d demande le répertoire lui-même, -l les détails. Sans -d, ls liste le contenu de un-rep."
+
+  - id: t-absolu-fic1
+    type: saisie
+    theme: chemins
+    question: "Dans l'arborescence du cours, écris le chemin absolu du fichier fic1 de rep1 (rep1 est dans /home/bob/public/unix/essais)."
+    placeholder: '/…'
+    casse: true
+    reponses: ['/home/bob/public/unix/essais/rep1/fic1']
+    solution: '/home/bob/public/unix/essais/rep1/fic1'
+    explication: "Un chemin absolu part de la racine et cite tous les répertoires traversés, séparés par des /. Pas de / à la fin d'un nom de fichier."
+
+  - id: t-relatif-fic1
+    type: saisie
+    theme: chemins
+    question: "Le répertoire de travail est /home/toto. Écris le chemin relatif du fichier /home/bob/public/unix/essais/rep2/fic1."
+    placeholder: '../…'
+    casse: true
+    reponses: ['../bob/public/unix/essais/rep2/fic1', './../bob/public/unix/essais/rep2/fic1']
+    solution: '../bob/public/unix/essais/rep2/fic1'
+    explication: "Un .. pour remonter de /home/toto à /home, le premier répertoire commun, puis on redescend dans bob."
+
+  - id: t-mkdir-p
+    type: saisie
+    theme: manipulation
+    question: "Écris la commande qui crée d'un coup cours/linux/tp1, même si cours et linux n'existent pas encore."
+    placeholder: 'mkdir …'
+    casse: true
+    reponses: ['mkdir -p cours/linux/tp1', 'mkdir -pv cours/linux/tp1', 'mkdir -vp cours/linux/tp1', 'mkdir -p -v cours/linux/tp1', 'mkdir --parents cours/linux/tp1']
+    motifs:
+      - '^mkdir\s+(-p|-pv|-vp|--parents|-p\s+-v|-v\s+-p)\s+(\./)?cours/linux/tp1/?$'
+    solution: 'mkdir -p cours/linux/tp1'
+    explication: "-p (parents) crée les répertoires intermédiaires qui manquent. Sans lui, mkdir échoue car cours n'existe pas."
+
+  - id: t-mount
+    type: saisie
+    theme: montage
+    question: "En root, écris la commande qui monte le système de fichiers de la partition /dev/sdb1 sur le répertoire /mnt."
+    placeholder: 'mount …'
+    casse: true
+    reponses: ['mount /dev/sdb1 /mnt', 'sudo mount /dev/sdb1 /mnt', 'mount /dev/sdb1 /mnt/']
+    solution: 'mount /dev/sdb1 /mnt'
+    explication: "mount périphérique point_de_montage. Le périphérique d'abord, le répertoire ensuite. On démonte avec umount /mnt."
+
+  - id: t-cp-r
+    type: saisie
+    theme: manipulation
+    question: "Écris la commande qui copie le répertoire tp1 et tout son contenu dans un nouveau répertoire tp1_sauvegarde."
+    placeholder: 'cp …'
+    casse: true
+    reponses: ['cp -r tp1 tp1_sauvegarde', 'cp -R tp1 tp1_sauvegarde', 'cp -a tp1 tp1_sauvegarde', 'cp -rv tp1 tp1_sauvegarde']
+    motifs:
+      - '^cp\s+(-r|-R|-a|-rv|-vr|-Rv|-vR|-r\s+-v|-v\s+-r|--recursive)\s+(\./)?tp1/?\s+(\./)?tp1_sauvegarde/?$'
+    solution: 'cp -r tp1 tp1_sauvegarde'
+    explication: "-r (récursif) est obligatoire pour copier un répertoire. Comme tp1_sauvegarde n'existe pas, la copie prend ce nom."

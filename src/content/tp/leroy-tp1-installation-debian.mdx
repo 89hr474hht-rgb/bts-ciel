@@ -1,0 +1,66 @@
+---
+titre: "TP1 — Installer Debian 13 dans VirtualBox"
+matiere: Informatique
+prof: leroy
+date: 2026-09-02
+numero: 1
+version: original
+resume: "Créer une machine virtuelle VirtualBox, y installer Debian 13 avec le bureau Xfce, puis la mettre à jour, installer les Additions invité et faire un instantané : la VM servira à tous les TP Linux."
+tags: [linux, debian, virtualbox, installation, partitions]
+fichiers:
+  - nom: "Sujet : installation avec l'image DVD/Live, au lycée (PDF)"
+    chemin: tp/leroy/TP1/TP1-installation-debian13-dvd.pdf
+    origine: prof
+  - nom: "Sujet : installation avec l'image netinst, à la maison (PDF)"
+    chemin: tp/leroy/TP1/TP1-installation-debian13-netinst.pdf
+    origine: prof
+  - nom: "Fiche : installer VirtualBox sous Windows (PDF)"
+    chemin: tp/leroy/TP1/TP1-fiche-virtualbox-windows.pdf
+    origine: prof
+  - nom: "Fiche : installer VirtualBox sous Debian (PDF)"
+    chemin: tp/leroy/TP1/TP1-fiche-virtualbox-debian.pdf
+    origine: prof
+  - nom: "Fiche : gérer ses machines virtuelles (PDF)"
+    chemin: tp/leroy/TP1/TP1-fiche-gestion-vm.pdf
+    origine: prof
+  - nom: "TP1 refait : les deux sujets et les trois fiches en un seul parcours (PDF)"
+    chemin: tp/leroy/TP1/TP1-installation-debian13-refait.pdf
+    origine: refait
+  - nom: TP1 complet, sujets, fiches et version refaite (zip)
+    chemin: tp/leroy/TP1.zip
+    origine: prof
+---
+
+Le TP1 crée la **machine virtuelle** (VM) Debian 13 qui servira à **tous les TP Linux**. La VM est un ordinateur simulé par VirtualBox à l'intérieur du vrai PC (l'**hôte**) : on peut y faire des essais sans risque.
+
+## Deux méthodes
+
+| | Au lycée : image **DVD/Live** | À la maison : image **netinst** |
+|---|---|---|
+| Principe | l'ISO contient déjà tous les logiciels | système minimal, le reste est téléchargé pendant l'installation |
+| Pourquoi | le réseau bloque les téléchargements tant que le certificat de la Région n'est pas installé | Internet ordinaire : pas de blocage |
+| VM | `deb13-L01`, 2048 Mo de mémoire, disque de 20 Go | `deb13-01`, 1024 Mo de mémoire, disque de 8 Go |
+
+## Les étapes
+
+1. **VirtualBox** et son **pack d'extensions**, de la même version (déjà installés au lycée ; voir les fiches Windows et Debian).
+2. **L'image ISO** de Debian 13 : copiée depuis les ressources réseau au lycée, téléchargée sur `debian.org` à la maison.
+3. **Créer la VM** depuis l'outil Accueil de VirtualBox : type Linux, Debian 64 bits, et cocher **« Skip Unattended Installation »**. Régler ensuite presse-papier et glisser-déposer bidirectionnels, et cocher le cache d'E/S de l'hôte.
+4. **Installer Debian** en français : mot de passe root `root`, un utilisateur simple (mot de passe = identifiant), partitionnement assisté sur le disque entier, **tout dans une seule partition**, GRUB sur `/dev/sda`.
+5. **Mettre à jour** avec Synaptic (sans dépôts `deb-src`).
+6. **Installer les Additions invité** (`./VBoxLinuxAdditions.run` en root) : écran qui suit la fenêtre, souris libre, presse-papier partagé.
+7. Installer quelques paquets avec `apt`, créer l'utilisateur `eleve`, éteindre la VM et faire un **instantané**.
+
+Au lycée, l'ordre est Additions invité, certificat, puis mises à jour ; à la maison, mises à jour puis Additions invité.
+
+## Les pièges
+
+- Ne jamais créer la VM dans le groupe **« originelles »** : ce sont des modèles protégés.
+- Ne jamais déplacer ou supprimer les fichiers `.vbox` et `.vdi` avec l'explorateur : toujours passer par VirtualBox.
+- Activer **Verr Num** avant de taper les mots de passe, et ne pas perdre celui de root.
+- Pour cloner une VM, **régénérer les adresses MAC**, sinon les VM de la salle entrent en conflit sur le réseau.
+- Le disque virtuel grossit mais ne rétrécit jamais : faire le ménage après les mises à jour.
+
+## Le cours lié
+
+L'installation crée `sda1` (racine, en ext4), une partition étendue `sda2` et le swap `sda5` : c'est tout le [chapitre 1](../../cours/leroy-01-systeme-fichiers/) (partitions, systèmes de fichiers, montage). La version refaite détaille chaque écran de l'installateur avec des captures.

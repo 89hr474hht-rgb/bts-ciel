@@ -2,7 +2,7 @@
 titre: Les caractères spéciaux de bash
 matiere: Informatique
 prof: leroy
-chapitre: 4
+chapitre: 5
 date: 2026-09-23
 duree: 35 min
 resume: "Comprendre comment bash découpe et transforme une ligne avant de l'exécuter : tilde, motifs, accolades, et les trois façons de protéger un caractère spécial."
@@ -17,21 +17,24 @@ tags: [linux, bash, shell, motifs, protections]
 tp: [3]
 fichiers:
   - nom: Cours original du prof (PDF)
-    chemin: cours/leroy/04-caracteres-speciaux-complet.pdf
+    chemin: cours/leroy/05-caracteres-speciaux-complet.pdf
     role: complet
     origine: prof
   - nom: Résumé de la page (PDF)
-    chemin: cours/leroy/04-caracteres-speciaux-resume.pdf
+    chemin: cours/leroy/05-caracteres-speciaux-resume.pdf
     role: resume
     origine: refait
   - nom: Cours refait du TP3 (PDF)
     chemin: cours/leroy/refaits/tp3-cours.pdf
     origine: refait
+  - nom: Fiche de révision refaite (PDF)
+    chemin: cours/leroy/refaits/cours5-caracteres-speciaux.pdf
+    origine: refait
 ---
 
 <Complet>
 
-Quand tu tapes `cp ~toto/*.txt .`, la commande `cp` ne voit jamais le tilde ni l'étoile. Avant de la lancer, bash **transforme** la ligne : il remplace certains caractères, puis donne à `cp` une simple liste de noms. Le chapitre 2 « Les commandes et le shell » explique ce qu'est une commande, une option, un argument. Ici, on regarde ce que bash fait de la ligne **avant** de lancer la commande, et comment l'en empêcher.
+Quand tu tapes `cp ~toto/*.txt .`, la commande `cp` ne voit jamais le tilde ni l'étoile. Avant de la lancer, bash **transforme** la ligne : il remplace certains caractères, puis donne à `cp` une simple liste de noms. Comme un secrétaire qui reçoit « envoie ça à toute l'équipe » et le transforme en vraie liste de destinataires avant de transmettre. Le chapitre 4 « Les commandes et le shell » explique ce qu'est une commande, une option, un argument. Ici, on regarde ce que bash fait de la ligne **avant** de lancer la commande, et comment l'en empêcher.
 
 Les parties I, III et IV du TP3 (« Commandes bash ») s'appuient sur ce chapitre.
 
@@ -67,6 +70,8 @@ cp un\ fichier.txt fic    # juste : 2 arguments (« un fichier.txt » et fic)
 ```
 
 La première ligne demande de copier **deux** fichiers, `un` et `fichier.txt`, vers `fic`. Dans la seconde, le backslash **protège** l'espace, qui n'est plus un séparateur. Bash retire ensuite ce backslash : `cp` ne le voit jamais.
+
+Astuce : la touche **Tab** (complétion automatique) ajoute toute seule les backslashs nécessaires dans un nom de fichier.
 
 ### La variable IFS
 
@@ -244,6 +249,8 @@ Un motif mélange des caractères normaux, qui ne signifient qu'eux-mêmes, et d
 
 Aucun d'eux ne représente le `/`, et `*` et `?` ne représentent jamais le **point initial** qui cache un fichier.
 
+Image : un motif est une grille de mots croisés à trous. `?` est une case vide (une lettre, n'importe laquelle), `*` « autant de lettres qu'on veut, même aucune », et `[…]` une case où seules certaines lettres sont permises.
+
 ### Les règles des crochets
 
 - `[` ouvre l'ensemble et `]` le ferme. Le tout représente **un seul** caractère.
@@ -360,6 +367,14 @@ La forme générale est `X{m1,m2,…,mn}Y`, remplacée par `Xm1Y Xm2Y … XmnY`.
 
 L'ordre des éléments est **conservé**. Donc la liste obtenue n'est plus forcément triée, et ses noms ne sont plus forcément ceux de fichiers existants. Ne mets pas d'espace après la virgule : il couperait le mot.
 
+Trois usages très pratiques en administration :
+
+```bash
+mkdir -p projet/{src,doc,tests}    # crée trois sous-répertoires d'un coup
+cp config.conf{,.bak}              # devient cp config.conf config.conf.bak : sauvegarde avant modification
+touch tp{1..5}.sh                  # crée tp1.sh à tp5.sh (séquence, plus bas)
+```
+
 ### Les exemples du cours
 
 Les fichiers non cachés de `/bin` et de `/usr/bin`, de trois façons :
@@ -399,8 +414,8 @@ Dans les deux derniers cas, les mots obtenus sont des motifs, ensuite soumis à 
   intro="Les accolades créent des mots, que les fichiers existent ou non."
   cwd="/home/eleve"
   user="eleve"
-  fs={{ home: { eleve: { 'trac.txt': 't\n', 'truculent.txt': 't\n' } } }}
-  suggestions={['echo {truc,bidule}.txt', 'echo {tr*,bidule}.txt', 'echo {a..e} {e..a} {1..5}', 'echo {a..e,fic}', 'echo {{a..e},fic}', 'echo {a..c}{1,2} {a}', 'mkdir -p projet/{src,doc,test}', 'ls projet', 'echo ~{root,eleve}']}
+  fs={{ home: { eleve: { 'trac.txt': 't\n', 'truculent.txt': 't\n', 'config.conf': 'port=80\n' } } }}
+  suggestions={['echo {truc,bidule}.txt', 'echo {tr*,bidule}.txt', 'echo {a..e} {e..a} {1..5}', 'echo {a..e,fic}', 'echo {{a..e},fic}', 'echo {a..c}{1,2} {a}', 'mkdir -p projet/{src,doc,test}', 'ls projet', 'echo ~{root,eleve}', 'cp -v config.conf{,.bak}']}
 />
 
 <Verifie question="Dans un répertoire vide, qu'affichent echo fic[12].txt et echo fic{1,2}.txt ?">
@@ -413,7 +428,7 @@ Le backslash protège un caractère à la fois. Pour protéger une **chaîne ent
 
 ### Les apostrophes protègent tout
 
-Entre deux apostrophes, **aucun** caractère spécial n'est interprété : ni `$`, ni `*`, ni `!`, ni le backslash, ni les blancs, ni les retours à la ligne.
+Entre deux apostrophes, **aucun** caractère spécial n'est interprété : ni `$`, ni `*`, ni `!`, ni le backslash, ni les blancs, ni les retours à la ligne. Image : les apostrophes sont un coffre scellé, rien ne bouge. Les guillemets (plus bas) sont un coffre muni d'une fente, par laquelle passent les `$`.
 
 ```bash
 ls -l *fic?.txt       # bash remplace le motif par la liste des fichiers
@@ -446,6 +461,15 @@ echo "$V \$V \" \\ \a \* * ~ '$V'"
 ```
 
 Les apostrophes sont protégées entre guillemets, et inversement : ci-dessus, `'$V'` ne protège plus rien, car ses apostrophes sont de simples caractères.
+
+La différence qui tombe souvent, pour l'utilisateur toto :
+
+```bash
+echo 'Bonjour $USER, tu es dans ~'     # affiche : Bonjour $USER, tu es dans ~
+echo "Bonjour $USER, tu es dans ~"     # affiche : Bonjour toto, tu es dans ~
+```
+
+Entre guillemets, `$USER` est remplacé, mais le tilde reste protégé.
 
 **Précision sur `!`.** `"!!"` est remplacé par la commande précédente, même entre guillemets. Pour afficher `!!`, utilise les apostrophes : `echo 'Bravo !!'`. Hors guillemets, `!` suivi d'un espace en tête de commande est l'opérateur d'inversion (not) : `! cmd` inverse le résultat de `cmd`.
 
