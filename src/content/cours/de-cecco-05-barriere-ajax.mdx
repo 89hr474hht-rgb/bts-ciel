@@ -7,26 +7,42 @@ date: 2026-10-09
 duree: 35 min
 resume: Commander la barrière de parking de la salle C031 depuis une page web avec des requêtes AJAX, et lire l'état de ses capteurs bit par bit avec des masques.
 objectifs:
-  - Situer le matériel (Raspberry Pi, bus I2C) et l'API cmd_set.php / cmd_get.php
-  - Découper une URL et faire la différence entre GET et POST
+  - Situer le matériel (Raspberry Pi, bus I2C) et le rôle de cmd_set.php et cmd_get.php
+  - Découper une URL et distinguer GET et POST
   - Expliquer chaque ligne d'une requête AJAX avec XMLHttpRequest
-  - Scruter l'état toutes les secondes avec setInterval
-  - Convertir en hexadécimal et binaire, isoler un bit avec un masque
-  - Écrire testEtat, les fonctions des boutons et la sécurité de fermeture
-tags: [javascript, ajax, http, binaire, masques, côté client]
+  - Écrire la scrutation de l'état avec setInterval
+  - Convertir en hexadécimal et en binaire, et isoler un bit avec un masque
+  - Écrire testEtat, les fonctions des boutons et la règle de fermeture, puis expliquer pourquoi elle ne protège pas la barrière
+prerequis:
+  - "Écrire une fonction et utiliser setTimeout / setInterval (chapitre 03)"
+  - "Retrouver une balise avec getElementById et changer src, style ou disabled (chapitre 03)"
+  - Compter en binaire sur 8 bits
+sources: "Rédigé par le site à partir du sujet du mini-projet (PDF du prof, 6 p.), des fichiers fournis avec le sujet (index.html, barriere2.js, barriere.min.js) et de la fiche refaite par un élève. Non relu par le prof."
+verification: "Code JavaScript (testEtat, masques, boutons, règle de fermeture) testé avec Node (macOS) sur des valeurs de E1 et E2 simulées, avec un faux DOM. Simulateur de la page non retesté dans un navigateur pour cette version. Rien n'a été testé sur la vraie barrière : les widgets de la page sont des simulations sans requête réseau."
+aVerifier:
+  - "Sens des capteurs (un capteur actif met-il son bit à 1 ?) : à vérifier en salle dans la console (F12)."
+  - "L'adresse réelle du Raspberry n'est pas publiée : utiliser celle donnée en classe."
+  - "Les commandes curl de la partie sécurité n'ont pas été lancées ; ne pas les essayer sur la barrière avec quelqu'un dessous."
+tags: [javascript, ajax, http, binaire, masques, sécurité, côté client]
 tp: [5]
 fichiers:
   - nom: Sujet du TP5 (PDF)
     chemin: tp/TP5/TP5-sujet-mini-projet-barriere.pdf
-    origine: prof
+    origine: copie
+    nature: sujet
+    note: "adresse IP du Raspberry remplacée par 192.0.2.10"
   - nom: Cours complet refait (PDF)
     chemin: cours/de-cecco/05-barriere-ajax-cours.pdf
     role: complet
     origine: refait
+    nature: cours
+    note: "adresse IP du Raspberry remplacée par 192.0.2.10"
   - nom: Fiche de révision refaite (PDF)
     chemin: cours/de-cecco/05-barriere-ajax-fiche.pdf
     role: resume
     origine: refait
+    nature: fiche
+    note: "adresse IP du Raspberry remplacée par 192.0.2.10"
 ---
 
 <Complet>
@@ -50,7 +66,7 @@ Le Raspberry contient une **API**, des programmes tout prêts :
 - `cmd_set.php` **reçoit une commande** (ouvrir, fermer, allumer, éteindre) ;
 - `cmd_get.php` **renvoie l'état** des capteurs.
 
-Côté page, `barriere.min.js` fournit **`sendSetRequest(cmd)`** et **`sendGetRequest()`**. Le site est « sans serveur » car **ta** page n'est hébergée nulle part (tu ouvres `index.html` depuis ton disque), mais elle discute avec le serveur du Raspberry, en `172.16.12.29`.
+Côté page, `barriere.min.js` fournit **`sendSetRequest(cmd)`** et **`sendGetRequest()`**. Le site est « sans serveur » car **ta** page n'est hébergée nulle part (tu ouvres `index.html` depuis ton disque), mais elle discute avec le serveur du Raspberry. Dans ce cours, son adresse est remplacée par `192.0.2.10`, une adresse réservée aux exemples de documentation : mets l'adresse donnée en classe.
 
 ### La structure du site
 
@@ -107,17 +123,17 @@ Quand tu cherches « methode GET » sur Google, la barre d'adresse affiche `http
 - Avec **POST**, elles voyagent **dans le corps de la requête**. C'est plus discret mais **pas chiffré** : quelqu'un qui écoute le réseau lit un POST envoyé en `http://`. Seul **HTTPS** chiffre.
 
 ```js
-// GET  : dans l'URL    -> http://172.16.12.29/cmd_set.php?cmd=OB
+// GET  : dans l'URL    -> http://192.0.2.10/cmd_set.php?cmd=OB   (mets l'adresse donnée en classe)
 // POST : dans le corps -> xhr.send("cmd=OB");
 ```
 
-Envoie la même commande en GET puis en POST, et compare ce qui part vers le Raspberry.
+Envoie la même commande en GET puis en POST, et compare ce qui partirait vers le Raspberry (simulation : rien n'est envoyé).
 
 <Requete
   titre="GET ou POST vers cmd_set.php"
   methode="GET"
   choixMethode
-  action="http://172.16.12.29/cmd_set.php"
+  action="http://192.0.2.10/cmd_set.php"
   champs={[{ nom: 'cmd', label: 'Commande', valeur: 'OB' }]}
 />
 
@@ -186,7 +202,7 @@ Choisis une commande et envoie-la comme le ferait `sendSetRequest` : la requête
   titre="sendSetRequest(cmd) en AJAX"
   methode="POST"
   ajax
-  action="http://172.16.12.29/cmd_set.php"
+  action="http://192.0.2.10/cmd_set.php"
   champs={[{ nom: 'cmd', label: 'Commande', valeur: 'OB', options: ['OB', 'FB', 'AG', 'EG'] }]}
   reponse={{ OB: 'OB : ouverture de la barrière (boutons bloqués 3 s)', FB: 'FB : fermeture de la barrière (boutons bloqués 3 s)', AG: 'AG : gyrophare allumé', EG: 'EG : gyrophare éteint' }}
 />
@@ -499,9 +515,58 @@ Elles sont écrites dans `testEtat` et lues dans `fermerBarriere` ; une locale n
 Il quitte la fonction, donc `sendSetRequest("FB")` n'est pas atteint.
 </Verifie>
 
+Attention : ce contrôle ne tourne que dans le navigateur. Il aide l'utilisateur, mais il ne protège pas vraiment la barrière (voir « Ce que ce code ne protège pas »).
+
+## Ce que ce code ne protège pas
+
+### Une sécurité qui ne tourne que dans le navigateur
+
+La règle III.2 est vérifiée dans `fermerBarriere`, donc **dans le navigateur**. Le Raspberry, lui, exécute toute commande `FB` qu'il reçoit. Deux façons de passer outre, sans rien modifier dans ta page :
+
+- dans la console (F12), taper `sendSetRequest("FB")` : on appelle l'API directement, sans passer par `fermerBarriere` ;
+- depuis n'importe quel ordinateur du réseau, envoyer la commande sans aucune page web :
+
+```bash
+curl -d "cmd=FB" http://192.0.2.10/cmd_set.php    # mets l'adresse donnée en classe
+```
+
+N'essaie jamais ça sur la vraie barrière avec une voiture ou une personne dessous.
+
+### Une API sans authentification
+
+`cmd_set.php` n'a ni mot de passe ni jeton : toute machine qui peut joindre le Raspberry peut ouvrir, fermer ou allumer le gyrophare. C'est acceptable pour une maquette en salle de TP, pas pour une vraie barrière.
+
+### Les balises meta Access-Control ne font rien
+
+L'`index.html` du dossier fourni contient `<meta http-equiv="Access-Control-Allow-Origin" content="*">`. Cette balise ne sert à rien. Le **CORS** en cinq points :
+
+1. Par défaut, le JavaScript d'une page ne peut pas **lire** la réponse d'une autre **origine** (protocole + nom ou adresse + port). Ta page ouverte depuis le disque et le Raspberry sont deux origines différentes.
+2. C'est le **serveur** qui autorise la lecture, en ajoutant à sa réponse l'**en-tête HTTP** `Access-Control-Allow-Origin`.
+3. Le navigateur cherche cet en-tête dans la réponse du serveur, pas dans la page qui fait la demande : une balise `<meta>` est ignorée.
+4. Si ta page lit bien les réponses du Raspberry en classe, c'est que son serveur envoie déjà cet en-tête.
+5. CORS ne protège pas la barrière : une requête POST simple comme celle de `sendSetRequest` part quand même (le navigateur bloque seulement la lecture de la réponse), et `curl` ignore complètement CORS.
+
+### Où mettre la vraie sécurité
+
+La règle « pas de fermeture si une voiture est présente » doit être appliquée **côté serveur ou dans l'automate**, par le programme qui lit directement les capteurs et commande la lisse : lui seul ne peut pas être contourné depuis le navigateur. La page web peut garder sa vérification, mais comme **confort** (un message clair pour l'utilisateur), pas comme sécurité. Et `cmd_set.php` devrait exiger une authentification.
+
+Les outils de cette page (« GET ou POST », « sendSetRequest en AJAX », le simulateur de la barrière) sont des **simulations** : ils n'envoient aucune requête, ni au Raspberry ni ailleurs.
+
+<Retenir type="attention">
+Une vérification en JavaScript n'est **jamais** une sécurité : elle se contourne depuis la console ou avec `curl`. Ce qui protège les personnes et le matériel doit être vérifié **par le serveur ou l'automate**.
+</Retenir>
+
+<Verifie question="Ta page refuse FB quand une voiture est présente. Comment quelqu'un peut-il fermer quand même ?">
+En tapant `sendSetRequest("FB")` dans la console (F12), ou en envoyant `cmd=FB` à `cmd_set.php` avec `curl`, sans passer par la page.
+</Verifie>
+
+<Verifie question="La balise meta Access-Control-Allow-Origin de index.html configure-t-elle le CORS ?">
+Non. CORS est un **en-tête HTTP envoyé par le serveur** dans sa réponse ; le navigateur ignore cette balise dans la page.
+</Verifie>
+
 ## La barrière en direct
 
-Voici tout le mini-projet assemblé, avec les images du TP. Le réseau est remplacé par un **faux Raspberry** : `sendSetRequest` et `sendGetRequest` gardent leur rôle, mais au lieu d'envoyer une requête à `172.16.12.29`, elles agissent sur des variables locales après un petit délai (comme une vraie réponse asynchrone). Le reste, c'est le `barriere2.js` corrigé du cours.
+Voici tout le mini-projet assemblé, avec les images du TP. Le réseau est remplacé par un **faux Raspberry** : `sendSetRequest` et `sendGetRequest` gardent leur rôle, mais au lieu d'envoyer une requête au Raspberry, elles agissent sur des variables locales après un petit délai (comme une vraie réponse asynchrone). Le reste, c'est le `barriere2.js` corrigé du cours.
 
 Essaie : ouvre la barrière (les boutons sont grisés 3 s), coche « voiture dehors », puis tente de fermer. Allume le gyrophare. Observe E1 et E2 changer bit par bit.
 
@@ -742,7 +807,7 @@ Entre guillemets, `${...}` s'affiche tel quel. Un gabarit s'écrit entre accents
 
 <Resume>
 
-La page web commande la barrière de la salle C031 en envoyant des **requêtes AJAX** au Raspberry Pi (`172.16.12.29`), sans jamais recharger la page. Le Raspberry répond l'état des capteurs sous forme de deux nombres hexadécimaux, **E1** et **E2**, dont chaque **bit** est un capteur : tout le travail consiste à isoler le bon bit avec un **masque**.
+La page web commande la barrière de la salle C031 en envoyant des **requêtes AJAX** au Raspberry Pi (adresse donnée en classe ; `192.0.2.10` dans les exemples), sans jamais recharger la page. Le Raspberry répond l'état des capteurs sous forme de deux nombres hexadécimaux, **E1** et **E2**, dont chaque **bit** est un capteur : tout le travail consiste à isoler le bon bit avec un **masque**.
 
 ## Matériel et structure
 
@@ -816,6 +881,10 @@ function fermerBarriere() {
 ```
 
 **Améliorations.** III.1 : deux images, voiture dehors (b0, capteur d'entrée) et dedans (b1, capteur de sortie). III.2 : refuser FB si la barrière est ouverte avec une voiture.
+
+## Ce que ce code ne protège pas
+
+La règle III.2 ne tourne que **dans le navigateur** : `sendSetRequest("FB")` dans la console (F12) ou `curl -d "cmd=FB" http://192.0.2.10/cmd_set.php` (adresse donnée en classe) ferment quand même. `cmd_set.php` n'a **aucune authentification**. Les balises `<meta http-equiv="Access-Control-Allow-Origin">` ne font rien : **CORS** est un **en-tête HTTP envoyé par le serveur**, qui autorise le JS d'une autre origine à **lire** la réponse ; il ne protège pas la barrière. La vraie sécurité est **côté serveur ou dans l'automate**, qui lisent les capteurs.
 
 ## Les pièges
 

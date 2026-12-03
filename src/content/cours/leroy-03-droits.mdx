@@ -11,22 +11,33 @@ objectifs:
   - Distinguer l'effet de r, w et x sur un fichier et sur un répertoire
   - Lire une ligne de ls -l et la traduire en octal
   - Modifier les droits avec chmod, en lettres, en chiffres et en récursif
-  - Changer le propriétaire et le groupe, et savoir qui en a le droit
+  - Changer le propriétaire et le groupe, et dire qui en a le droit
   - Calculer l'effet d'un umask et reconnaître setuid, setgid et sticky
 tags: [linux, bash, droits, chmod, chown, umask]
 tp: [2]
+prerequis:
+  - "Chapitre 2 : lire toutes les colonnes de ls -l"
+  - "Chapitre 2 : chemins et commandes de base (cd, ls, mkdir, cp)"
+  - "Savoir ce qu'est un compte et un groupe (détaillé au chapitre 6)"
+sources: "Page rédigée par le site à partir du cours du prof « Gestion des droits sous Linux » (PDF, 17 diapos). Trois erreurs du diaporama (diapos 11, 12 et 15) sont signalées par des encadrés « Écart ». Valeur de umask sous Debian 13 : page Permissions du wiki Debian (wiki.debian.org/Permissions). Fiches de révision et résumés : refaits par le site, pas des documents du prof. Non relu par le prof."
+verification: "Testé sous macOS (bash 3.2), pas sur Debian : chmod par le propriétaire sur un fichier en 444 et en 000 (accepté), affichage S et T par ls -l (chmod 4644, 1770), calculs de umask 002, 022, 027, 033, 066 et 077 par l'arithmétique de bash (666 & ~umask, 777 & ~umask)."
+aVerifier:
+  - "Valeur de umask sur la VM Debian 13 du lycée, pour le compte élève et pour root (attendu d'après le wiki Debian : 0002 et 0022)."
 fichiers:
   - nom: Cours original du prof (PDF)
     chemin: cours/leroy/03-droits-complet.pdf
     role: complet
     origine: prof
+    nature: cours
   - nom: Résumé de la page (PDF)
     chemin: cours/leroy/03-droits-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Fiche de révision refaite (PDF)
     chemin: cours/leroy/refaits/cours3-droits.pdf
     origine: refait
+    nature: fiche
 ---
 
 <Complet>
@@ -361,7 +372,11 @@ Précision : `chown toto: fic1` équivaut à `chown toto:toto fic1` quand le gro
 
 Un membre du groupe propriétaire **ne peut pas** faire `chmod`. Si tu n'es pas le propriétaire, il faut passer administrateur avec `su` ou `sudo`, si tu y es autorisé.
 
-Le droit `w` du fichier **ne compte pas** ici : être propriétaire suffit pour `chmod`, même sur un fichier en lecture seule. Il faut seulement pouvoir traverser (`x`) les répertoires du chemin. Le diaporama du cours affirme qu'il faut le droit d'écriture sur le fichier : c'est inexact, comme le dit le chapitre 2 et comme le montre l'essai ci-dessous.
+Le droit `w` du fichier **ne compte pas** ici : être propriétaire suffit pour `chmod`, même sur un fichier en lecture seule. Il faut seulement pouvoir traverser (`x`) les répertoires du chemin.
+
+<Ecart document="Cours du prof (PDF), diapo 11" dit="Pour modifier les propriétaires et les permissions sur un fichier qui lui appartient, un utilisateur doit absolument disposer de la permission d'écriture sur ce fichier.">
+Le droit `w` du fichier ne compte pas. Le **propriétaire** peut faire `chmod` même sur un fichier en `444` ou en `000` (essai ci-dessous). Changer le **propriétaire** (`chown`) demande root, avec ou sans `w`. C'est aussi ce que dit le chapitre 2 et ce que décrit `man chmod`.
+</Ecart>
 
 ```bash
 chmod 000 note.txt     # plus aucun droit, même pour toi
@@ -415,7 +430,19 @@ umask -S       # les droits conservés, en lettres : u=rwx,g=rwx,o=rx
 umask 0027     # change le masque du terminal en cours
 ```
 
-Le premier `0` concerne les droits spéciaux, on l'ignore ici. Selon le cours, le masque par défaut est **0002** depuis Debian 13, et **0022** avant. Vérifie toujours avec `umask` : la valeur dépend de la configuration et du compte.
+Le premier `0` concerne les droits spéciaux, on l'ignore ici.
+
+**La valeur par défaut dépend de la configuration** (version de Debian, compte, fichiers de démarrage). Ce qui est documenté pour Debian 13 (*trixie*) :
+
+- un compte **utilisateur** dont le groupe principal porte son nom (cas normal avec `adduser`) : **0002** ;
+- **root**, ou un compte dont le groupe principal est partagé (ex. `users`) : **0022** ;
+- Debian 12 et avant : **0022** pour tout le monde.
+
+Source : page *Permissions* du wiki Debian (wiki.debian.org/Permissions). Debian 13 active le module `pam_umask` avec l'option `usergroups` ; ce module ne s'applique pas à root. Le cours dit simplement « 0002 par défaut depuis Debian 13 → Avant : 0022 » : c'est le cas d'un compte élève normal.
+
+<Retenir>
+Sur ta VM, tape `umask` dans ton terminal, puis dans un terminal root : c'est **la seule valeur qui compte**. Dans un exercice de calcul, le masque utilisé est toujours donné dans l'énoncé.
+</Retenir>
 
 | umask | Nouveau fichier | Nouveau répertoire |
 |---|---|---|
@@ -427,6 +454,10 @@ Le premier `0` concerne les droits spéciaux, on l'ignore ici. Selon le cours, l
 ### Le bon calcul
 
 Avec 002, la soustraction tombe juste : 777 - 002 = 775 et 666 - 002 = 664. Mais ce n'est pas une vraie soustraction. Le système fait un **ET logique avec le complément du masque** : `777 & ~umask` ou `666 & ~umask`. Autrement dit, il garde les droits qui ne sont **pas** dans le masque.
+
+<Ecart document="Cours du prof (PDF), diapo 15" dit="(*En fait, le système effectue une opération 777 & umask) [...] (*En fait, le système effectue une opération 666 & umask)">
+Il manque le `~` (le complément). `777 & 002` donnerait `002`, ce qui n'a pas de sens. Le bon calcul est `777 & ~umask` pour un répertoire et `666 & ~umask` pour un fichier : on **garde** ce qui n'est pas dans le masque.
+</Ecart>
 
 Méthode sûre : écris les droits en lettres et barre ceux du masque. Avec `umask 027` sur un fichier :
 
@@ -521,7 +552,9 @@ drwxrwxrwt 2 root root   4096 nov.  28 13:17 tmp/        sticky
 Minuscule (`s`, `t`) = bit spécial **avec** `x`. Majuscule (`S`, `T`) = bit spécial **sans** `x`, souvent une erreur de réglage. Ne confonds pas avec le `X` de `chmod`, que `ls` n'affiche jamais.
 </Retenir>
 
-Attention : le diaporama dit l'inverse (« `S` = s + x ») et écrit `X` pour le sticky. Retiens le tableau ci-dessus : c'est ce qu'affiche `ls` et ce que décrit `man chmod`.
+<Ecart document="Cours du prof (PDF), diapo 12" dit="Si celui-ci est donné en même temps, passent en majuscule → 'S' (=s+x) ou 'X' (=t+x).">
+C'est l'inverse : la **minuscule** (`s`, `t`) veut dire bit spécial **avec** `x`, la **majuscule** (`S`, `T`) bit spécial **sans** `x`. Et le sticky s'écrit `t` ou `T`, jamais `X`. Retiens le tableau ci-dessus : c'est ce qu'affiche `ls -l` (`chmod 4644` donne `-rwSr--r--`, `chmod 1770` donne `drwxrwx--T`).
+</Ecart>
 
 <Verifie question="Que signifie le s dans -rwsr-xr-x 1 root root /usr/bin/passwd ? Quel est le mode en octal ?">
 C'est le **setuid**, avec `x` : le programme s'exécute avec les droits de son propriétaire, root. Mode **4755**.
@@ -604,6 +637,8 @@ Courants : **755** exécutables et répertoires, **644** données, **700** et **
 | 0022 | 644 | 755 |
 | 0027 | 640 | 750 |
 | 0077 | 600 | 700 |
+
+Masque par défaut : **dépend de la configuration**. Debian 13 : `0002` pour un compte créé avec `adduser`, `0022` pour root ; Debian 12 et avant : `0022`. Tape `umask` sur ta VM.
 
 `umask` affiche, `umask 0027` change pour le terminal en cours. Pour toutes les sessions : fichier d'initialisation (`~/.bash_profile`, ou `~/.profile` sous Debian). Les fichiers existants ne changent pas.
 

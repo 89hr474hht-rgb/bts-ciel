@@ -173,7 +173,7 @@ test:
     expr: '884'
     solution: '$f_c\approx884$ Hz'
     placeholder: 'valeur en Hz'
-    explication: '$\tau=1{,}8\times100=180$ µs et $f_c=\frac{1}{2\pi\tau}=\frac{1}{2\pi\times180\times10^{-6}}\approx884$ Hz. Sans le $2\pi$, on obtient $\omega_0\approx5556$ rad/s.'
+    explication: '$\tau=1{,}8\times100=180$ µs et $f_c=\frac{1}{2\pi\tau}=\frac{1}{2\pi\times180\times10^{-6}}\approx884$ Hz. Sans le $2\pi$, on obtient $\omega_c\approx5556$ rad/s, la pulsation de coupure (notée $\omega_0$ dans le sujet du TP2).'
 
   - id: t-phase-coupure
     type: qcm
@@ -275,3 +275,14 @@ test:
     choix: ['$\tau$ entré en millisecondes', '$f$ confondue avec $\omega$', 'K vaut encore 100', '$d_0$ et $d_1$ inversés']
     reponse: 2
     explication: '$20\log(100)=40$ dB : le classeur arrive avec un exemple où K vaut 100. Il faut mettre K à 1.'
+
+  - id: t-fc-tp1
+    type: saisie
+    theme: coupure
+    question: 'Montage du TP1 : $R=1$ kΩ et $C=0{,}05$ µF. Calcule $f_c$ en Hz (arrondi à l''unité).'
+    reponses: ['3183', '3183Hz', '3,183kHz']
+    motifs: ['^318[234]([.,]\d+)?\s*(hz)?$']
+    expr: '3183'
+    solution: '$f_c\approx3183$ Hz'
+    placeholder: 'valeur en Hz'
+    explication: '$\tau=1000\times0{,}05\times10^{-6}=5\times10^{-5}$ s, $\omega_c=\frac1\tau=20\,000$ rad/s et $f_c=\frac{\omega_c}{2\pi}\approx3183$ Hz. Répondre 20 000, c''est donner $\omega_c$ en rad/s au lieu de $f_c$.'

@@ -21,12 +21,12 @@ quiz:
     theme: ecrire
     question: "Quelle première ligne de script est correcte ?"
     choix:
-      - "#/usr/bin/bash"
-      - "!#/usr/bin/bash"
-      - "#!/usr/bin/bash"
-      - "# !/usr/bin/bash"
+      - "#/bin/bash"
+      - "!#/bin/bash"
+      - "#!/bin/bash"
+      - "# !/bin/bash"
     reponse: 2
-    explication: "Le shebang commence par # puis !, collés, suivis du chemin du programme. Sans le !, ce n'est qu'un commentaire."
+    explication: "Le shebang commence par # puis !, collés, suivis du chemin du programme. Sans le !, ce n'est qu'un commentaire. Les feuilles du TP5 écrivent #!/usr/bin/bash : sur Debian 13, c'est le même bash."
 
   - id: q-fins-ligne
     type: qcm
@@ -199,7 +199,7 @@ test:
     theme: fonctions
     question: "Qu'affiche ce script ?"
     code: |-
-      #!/usr/bin/bash
+      #!/bin/bash
       x=1
       y=2
       f() {

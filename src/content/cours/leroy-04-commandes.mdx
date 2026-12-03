@@ -15,21 +15,31 @@ objectifs:
   - Retrouver une page de manuel avec whatis et apropos
 tags: [linux, bash, shell, commandes, path]
 tp: [3]
+prerequis:
+  - "Chapitre 2 : se déplacer et lancer une commande"
+  - "Chapitre 3 : le droit x sur un fichier"
+sources: "Page rédigée par le site à partir du cours du prof « Les commandes – Nature, localisation et aide » (PDF, 10 pages). Le cours refait du TP3 et la fiche de révision sont faits par le site. Non relu par le prof."
+verification: "Relecture technique R-LINUX (décembre 2026) : renvoi « variables au chapitre 5 » corrigé (chapitre 8). Commandes non retestées sur une VM Debian lors de cette relecture."
+aVerifier: []
 fichiers:
   - nom: Cours original du prof (PDF)
     chemin: cours/leroy/04-commandes-complet.pdf
     role: complet
     origine: prof
+    nature: cours
   - nom: Résumé de la page (PDF)
     chemin: cours/leroy/04-commandes-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Cours refait du TP3 (PDF)
-    chemin: cours/leroy/refaits/tp3-cours.pdf
+    chemin: tp/leroy/TP3/TP3-cours-refait.pdf
     origine: refait
+    nature: cours
   - nom: Fiche de révision refaite (PDF)
     chemin: cours/leroy/refaits/cours4-commandes.pdf
     origine: refait
+    nature: fiche
 ---
 
 <Complet>
@@ -134,7 +144,7 @@ Bash regarde d'abord dans `/usr/local/bin`, ne trouve pas `ls`, passe à `/usr/b
 
 ### Un PATH personnalisable
 
-Le PATH se modifie comme une variable (les variables sont vues au chapitre 5).
+Le PATH se modifie comme une variable (les variables sont vues au chapitre 8, et le remplacement de `$PATH` par sa valeur au chapitre 5).
 
 ```bash
 $ PATH=$PATH:/opt/outils      # ajoute un répertoire à la fin, dans ce terminal seulement

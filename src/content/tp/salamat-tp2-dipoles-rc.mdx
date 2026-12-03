@@ -7,46 +7,105 @@ numero: 2
 version: original
 resume: "Mesurer deux montages avec une résistance et un condensateur, tracer leurs diagrammes de Bode et en déduire leur rôle."
 tags: [RC, filtre, Bode]
+preparation:
+  - "Durée prévue par le sujet : 4 heures (« Temps alloué », page 1)."
+  - "Un GBF réglé en sinus d'amplitude 5 V, de fréquence variable (de 10 Hz à 100 kHz d'après les tableaux du sujet)."
+  - "Un oscilloscope à deux voies : Ve sur une voie, Vs sur l'autre (partie A du sujet)."
+  - "Partie A : R = 10 kΩ et C = 100 nF. Partie C : C = 470 nF et R = 1 kΩ (autres composants, autre montage)."
+  - "Papier semi-logarithmique (fichier « papier-logarithmique.pdf ») : une feuille pour le gain, une pour la phase."
+  - "Le classeur Bode.xls (Excel) pour la question B-3, et une calculatrice (touche log, arc tangente)."
+securite:
+  - "Les masses du GBF et des deux voies de l'oscilloscope sont reliées entre elles par la terre du secteur (rappel du sujet du TP1) : les deux pinces noires vont au même point, la masse du montage."
+sources: "Page rédigée par le site à partir du sujet PDF du TP2 (4 pages) et du classeur Bode.xls fourni. Aucun cours du prof n'était disponible. Non relue par le prof."
+verification: "Valeurs des composants relues sur le PDF du sujet. Ordres de grandeur calculés avec Python (formules du filtre RC du chapitre 2). Figure de la page 4 mesurée par ajustement de sinusoïdes sur l'image extraite du PDF. Formules et graphiques de Bode.xls lus avec xlrd (Python), sans Excel. Aucune mesure faite sur le matériel de la salle."
+aVerifier:
+  - "Numérotation du TP : le titre enregistré dans le PDF est « TP 24 : dipôles RLC » (3 h), la page 1 annonce « TP2 » (4 heures)."
+  - "Modèle du GBF et de l'oscilloscope de la salle : non précisé par le sujet."
 fichiers:
   - nom: "Sujet : dipôles RC (PDF)"
     chemin: tp/salamat/TP2/TP2-dipole-rc.pdf
     origine: prof
+    nature: sujet
   - nom: Papier logarithmique (PDF)
     chemin: tp/salamat/TP2/papier-logarithmique.pdf
     origine: prof
+    nature: depart
+    note: "Papier semi-log de 1 à 5 modules, pour tracer le gain et la phase."
   - nom: Classeur Bode (Excel)
     chemin: tp/salamat/TP2/Bode.xls
     origine: prof
+    nature: depart
+    note: "Classeur de Fabrice Sincère (mention dans le fichier). Il arrive avec un exemple déjà rempli (K = 100) : à effacer avant usage."
   - nom: TP2 complet (zip)
     chemin: tp/salamat/TP2.zip
     origine: prof
+    nature: sujet
+    note: "Sujet, papier semi-log et Bode.xls."
 ---
 
-**But** : voir comment un montage RC traite chaque fréquence, le résumer dans un diagramme de Bode, puis vérifier avec la théorie. Ce TP est **noté** : cette page explique la démarche, les mesures et les conclusions sont à faire toi-même.
+**But** : voir comment un montage RC traite chaque fréquence, le résumer dans un diagramme de Bode, puis vérifier avec la théorie. Ce TP est **noté** (date de rendu : voir « À faire » sur l'accueil) : cette page explique la démarche, les mesures et les conclusions sont à faire toi-même.
 
 **Matériel** : GBF, oscilloscope à deux voies, résistances et condensateurs du sujet, papier semi-logarithmique, un tableur.
 
 | Partie | Ce qu'on te demande, en clair | À relire (chapitre 2) |
 |---|---|---|
-| **A** | À chaque fréquence : lire les deux amplitudes, calculer le rapport et les décibels, mesurer le déphasage en radians | *Amplitude et déphasage selon la fréquence*, *Le décibel* |
+| **A** | Montage **RC** du sujet : R = **10 kΩ**, C = **100 nF**, sortie Vs aux bornes de C, entrée sinus d'amplitude 5 V. À chaque fréquence du tableau (10 Hz à 100 kHz) : lire les deux amplitudes, calculer le rapport et les décibels, mesurer le déphasage en radians | *Amplitude et déphasage selon la fréquence*, *Le décibel* |
 | **B-1** | Placer les points sur le papier : une feuille pour le gain, une pour la phase | *L'échelle logarithmique*, *Le diagramme de Bode* |
-| **B-2** | Calculer la constante de temps avec la formule du sujet | *La constante de temps* |
-| **B-3** | Entrer les coefficients de la fonction de transfert dans le classeur, comparer aux mesures | *Comparer mesure et théorie* |
+| **B-2** | Calculer la constante de temps τ = R.C (formule du sujet), puis la pulsation de coupure donnée par le sujet | *La constante de temps* |
+| **B-3** | Entrer les coefficients de la fonction de transfert H(p) = 1 / (1 + τp) dans le classeur, comparer aux mesures | *Comparer mesure et théorie* |
 | **B-4** | Dire ce que le montage laisse passer, et où il coupe | *Passe-bas ou passe-haut* |
-| **C** | Tout refaire en échangeant R et C | *La fonction de transfert* |
+| **C** | **Nouveau montage « CR »**, avec **d'autres valeurs** : C = **470 nF** en série, R = **1 kΩ**, sortie Vs aux bornes de **R**. Refaire les mesures avec le **nouveau tableau** de fréquences (10 Hz à 100 kHz, dont 338 Hz), puis refaire toute la partie B avec la nouvelle fonction de transfert H(p) = τp / (1 + τp) | *La fonction de transfert* |
 
-La dernière page du sujet rappelle la méthode pour le déphasage, aussi expliquée au chapitre 1 (*Mesurer un déphasage*).
+La partie C n'est **pas** la partie A avec R et C échangés : le condensateur passe en série, la sortie est prise sur R, **et** les valeurs changent. Recalcule τ avec C = 470 nF et R = 1 kΩ : la coupure n'est plus au même endroit.
+
+La dernière page du sujet rappelle la méthode pour le déphasage, aussi expliquée au chapitre 1 (*Mesurer un déphasage*). Attention à son calcul final (encadré plus bas).
+
+<Retenir type="astuce" titre="Ordres de grandeur attendus">
+
+Ces repères servent à détecter une erreur de montage ou de calcul pendant la séance. Le compte rendu de ce TP est noté : les fréquences de coupure et les résultats attendus ne sont volontairement pas donnés ici.
+
+- **Près de la coupure** : rapport proche de **0,7**, gain proche de **−3 dB**, déphasage proche de **45°** en valeur absolue (environ **0,79 rad**).
+- Le rapport ne dépasse **jamais 1** (0 dB), et le déphasage ne dépasse **jamais 90°** (1,57 rad) en valeur absolue.
+- Les composants ont une tolérance (souvent 5 % à 10 %) : un écart de quelques pour cent avec le calcul est normal.
+
+</Retenir>
 
 <Retenir type="attention">
 
 - Vérifie l'amplitude d'entrée **à chaque fréquence** : elle peut changer un peu.
 - Change de calibre quand la sortie devient petite.
-- L'axe du papier est en **rad/s** : convertis tes fréquences (ω = 2πf).
+- L'axe du papier est en **rad/s** : convertis tes fréquences (ω = 2πf). Le sujet appelle la pulsation de coupure **ω₀** ; le cours du site l'écrit **ωc** : c'est la même grandeur.
 - Calculatrice : touche **log**, pas **ln** ; déphasage en **radians**, avec son signe.
-- Classeur : remets **K à 1** et efface l'exemple ; τ en **secondes**.
 - Ne relie pas les points à la règle : trace une courbe lisse.
 
 </Retenir>
+
+<Retenir type="attention" titre="Le classeur Bode.xls">
+
+- Il arrive avec un **exemple** : K = 100 (case I3) et un dénominateur du second ordre (C26 et D26). Remets **K à 1**, mets **0** dans les cases inutiles et τ **en secondes**.
+- Les cases I11, C26 et D26 contiennent au départ des **formules** de l'exemple : tape simplement ta valeur par-dessus.
+- Les graphiques du classeur sont tracés en fonction de la **fréquence en Hz** (colonne O), pas de ω : ne compare pas directement avec ton papier en rad/s.
+- La feuille **Bode Phase** trace une phase comprise entre **−360° et 0°**. Pour la partie C, une avance de +45° y apparaît donc à **−315°** (même angle, un tour plus bas). Sous la fréquence testée (I11), la case **I16** (« ou : ») donne la valeur avec 360° de plus.
+
+</Retenir>
+
+<Ecart document="Sujet du TP2 (PDF), page 4, « Méthodologie mesure du déphasage »" dit="φ = −360 · 1/5,5 = −65°">
+
+Sur la figure, à 1 ms/div, la période T occupe **5 carreaux** et le retard Δt **1 carreau** (mesure faite sur l'image du PDF). Le calcul donne donc φ = −360° × 1/5 = **−72°** (environ −1,26 rad). Le 5,5 ne correspond pas à la figure. La méthode, elle, est juste : règle de trois sur la période, et signe négatif pour un retard.
+
+</Ecart>
+
+<Ecart document="Sujet du TP2 (PDF), page 4" dit="un déphasage de 2π ou 360°C correspond à un retard temporel d'une période">
+
+Il faut lire **360°** (degrés d'angle). « °C » désigne des degrés Celsius, une température.
+
+</Ecart>
+
+<Ecart document="Sujet du TP2 (PDF), titre enregistré dans le fichier" dit="TP 24 : dipôles RLC en sinusoïdal. (3h)">
+
+C'est le titre que peut afficher l'onglet du navigateur à l'ouverture du PDF. La page 1 annonce « TP2 Dipôles R C en régime sinusoïdal », 4 heures, et le sujet ne contient ni bobine ni L. Le site suit la page 1 : TP2, montages R et C seulement. La numérotation est à confirmer.
+
+</Ecart>
 
 <Verifie question="Comment savoir si une mesure est cohérente avant de continuer ?">
 

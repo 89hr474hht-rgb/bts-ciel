@@ -306,9 +306,13 @@ Une différence subtile : dans la version `for`, `x` n'existe plus après la bou
 
 <Serie titre="Écrire" texte="Un tour d'abord, la boucle ensuite." />
 
-<Exo n="8" titre="Saisie contrôlée" niveau={2} duree="10 min">
+<Exo n="8" titre="Saisie contrôlée" niveau={2} duree="12 min">
 
-Écris un programme qui demande un numéro de port entre 1 et 65535, le redemande tant qu'il est faux, puis affiche « Port N retenu apres X essai(s) ».
+Écris un programme qui demande un numéro de port entre 1 et 65535, le redemande tant qu'il est faux, puis affiche « Port N retenu apres X essai(s) ». Une saisie qui n'est pas un nombre (`http`) compte comme un essai faux : elle ne doit pas bloquer le programme.
+
+<Indice>
+Après `http`, `cin` est en échec et `port` vaut 0 : la condition de la boucle redemande bien, mais plus aucune lecture ne marche tant que `cin` n'est pas réparé.
+</Indice>
 
 <Corrige>
 
@@ -323,8 +327,17 @@ int main()
     do
     {
         cout << "Port (1 a 65535) : ";
-        cin >> port;
         essais++;
+        if (!(cin >> port))             // pas un nombre : port vaut 0, on recommencera
+        {
+            if (cin.eof())              // Ctrl + D : plus rien a lire
+            {
+                cout << endl << "Aucun port saisi" << endl;
+                return 1;
+            }
+            cin.clear();                // cin peut de nouveau lire
+            cin.ignore(1000, '\n');     // jette le reste de la ligne
+        }
     } while (port < 1 || port > 65535);
     cout << "Port " << port << " retenu apres " << essais << " essai(s)" << endl;
     return 0;
@@ -334,6 +347,9 @@ int main()
 - **do…while**, car il faut demander au moins une fois.
 - On **recommence** si le port est mauvais : trop petit **ou** trop grand.
 - `essais` est un compteur : 0 avant la boucle, `++` à chaque tour.
+- Si la lecture échoue, `port` vaut 0 : la condition fait recommencer. Mais il faut **réparer** `cin` (`clear`, puis `ignore` pour jeter `http`), sinon les lectures suivantes ne lisent plus rien et la boucle tourne sans fin.
+- Fin de l'entrée (Ctrl + D) : réparer ne sert à rien, il n'y a plus rien à lire. On s'arrête.
+- Jeu d'essai : `0`, `70000`, `443` donne « Port 443 retenu apres 3 essai(s) » ; `http`, `80` donne « Port 80 retenu apres 2 essai(s) ».
 
 </Corrige>
 
@@ -341,7 +357,7 @@ int main()
 
 <Exo n="9" titre="Statistiques avec sentinelle" niveau={2} duree="15 min">
 
-On tape des temps de réponse en millisecondes, terminés par -1. Écris le programme qui affiche le nombre de mesures, la moyenne et le plus petit temps. S'il n'y a aucune mesure, afficher « Aucune mesure ».
+On tape des temps de réponse en millisecondes, terminés par -1. Écris le programme qui affiche le nombre de mesures, la moyenne et le plus petit temps. S'il n'y a aucune mesure, afficher « Aucune mesure ». Si l'on tape autre chose qu'un nombre avant le -1, la saisie s'arrête là avec un message, et le programme affiche les mesures déjà tapées.
 
 <Corrige>
 
@@ -357,7 +373,7 @@ int main()
     int min = 0;
     cout << "Temps (-1 pour finir) : ";
     cin >> temps;
-    while (temps != -1)
+    while (cin && temps != -1)          // cin faux : ce n'etait pas un nombre
     {
         if (nb == 0 || temps < min)
         {
@@ -366,6 +382,10 @@ int main()
         somme += temps;
         nb++;
         cin >> temps;
+    }
+    if (!cin)
+    {
+        cout << "Saisie arretee avant le -1" << endl;
     }
     if (nb == 0)
     {
@@ -380,8 +400,10 @@ int main()
 ```
 
 - On lit une **première** fois avant la boucle, puis à la **fin** de chaque tour : la valeur -1 n'est ainsi jamais comptée.
+- `cin && temps != -1` : on continue tant que la dernière lecture a **réussi** et que ce n'est pas la sentinelle. Sans le test de `cin`, `fin` donne `temps = 0`, `cin` reste en échec, la lecture suivante ne fait plus rien, et la boucle compte des 0 sans fin.
 - `nb == 0 || temps < min` : la première mesure devient le minimum, quelle qu'elle soit. Commencer avec `min = 0` sans ce test donnerait toujours 0.
 - `(float)somme / nb` évite la division entière, et le `if` évite la division par zéro.
+- Jeu d'essai : `12`, `30`, `7`, `-1` donne « 3 mesures, moyenne 16.3333, min 7 » ; `12`, `30`, `fin` donne « Saisie arretee avant le -1 » puis « 2 mesures, moyenne 21, min 12 ».
 
 </Corrige>
 
@@ -602,7 +624,10 @@ int main()
     do
     {
         afficherCarte();
-        cin >> choix;
+        if (!(cin >> choix))
+        {
+            choix = 'p';            // plus rien a lire (Ctrl + D) : on paie et on s'arrete
+        }
         float prix = prixArticle(choix);
         if (prix > 0)
         {
@@ -624,6 +649,7 @@ Avec `a`, `b`, `z`, `b`, `p` : 3 articles, total 8.1 euros, et un « Choix incon
 - Pas de `break` après un `return` : la fonction est déjà terminée.
 - `prix` peut être créée dans le bloc, car la condition ne s'en sert pas. `choix`, non.
 - Sans le test `choix != 'p'`, payer afficherait « Choix inconnu ».
+- Le test de la lecture sert en fin d'entrée (Ctrl + D) : sans lui, `choix` garderait sa dernière valeur et la carte défilerait sans fin.
 
 </Corrige>
 

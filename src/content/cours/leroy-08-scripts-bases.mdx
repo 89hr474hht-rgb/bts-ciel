@@ -15,24 +15,37 @@ objectifs:
   - Utiliser les paramètres d'un script, le calcul, read et le heredoc
 tags: [linux, bash, script, variables, fonctions]
 tp: [5]
+prerequis:
+  - "Chapitre 3 : rendre un fichier exécutable (chmod +x)"
+  - "Chapitre 4 : le PATH et ./programme"
+  - "Chapitre 5 : guillemets, apostrophes et backslash"
+  - "Chapitre 7 : redirections"
+sources: "Page rédigée par le site à partir des feuilles 1 et 2 du TP5 et de la fiche « Les fonctions » du prof. Le site écrit le shebang #!/bin/bash ; les feuilles écrivent #!/usr/bin/bash (même bash sur Debian 13). Le cours refait du TP5 est fait par le site. Non relu par le prof."
+verification: "Relecture technique R-LINUX (décembre 2026) : shebang uniformisé, renvois de chapitre vérifiés. Les scripts des exemples tournent dans le terminal simulé du site ; non retestés sur une VM Debian lors de cette relecture."
+aVerifier: []
 fichiers:
   - nom: "Fiche du prof : les fonctions (PDF)"
     chemin: tp/leroy/TP5/Fiche_Bash_Les-fonctions.pdf
     role: complet
     origine: prof
+    nature: fiche
   - nom: "Feuille 1 du TP5 : les bases (PDF)"
     chemin: tp/leroy/TP5/TP5-1_Bash_Les-bases.pdf
     origine: prof
+    nature: sujet
   - nom: "Feuille 2 du TP5 : les variables (PDF)"
     chemin: tp/leroy/TP5/TP5-2_Bash_Variables.pdf
     origine: prof
+    nature: sujet
   - nom: Résumé de la page (PDF)
     chemin: cours/leroy/08-scripts-bases-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Cours refait du TP5 (PDF)
-    chemin: cours/leroy/refaits/tp5-cours.pdf
+    chemin: tp/leroy/TP5/TP5-cours-refait.pdf
     origine: refait
+    nature: cours
 
 ---
 
@@ -44,17 +57,17 @@ Ce chapitre est écrit à partir des feuilles 1 et 2 du TP5 et de la fiche « Le
 
 ## Écrire un script
 
-Un script est un simple fichier texte. Voici celui de la feuille 1 :
+Un script est un simple fichier texte. Voici celui de la feuille 1, avec le shebang écrit `#!/bin/bash` comme partout sur le site :
 
 ```bash
-#!/usr/bin/bash
+#!/bin/bash
 
 MonNom=toto
 MaPhrase="Mon nom est ${MonNom}"
 echo ${MaPhrase}
 ```
 
-- La première ligne, le **shebang**, commence par **`#!`** et donne le programme qui doit lire le fichier. On rencontre aussi `#!/bin/bash` : depuis Debian 10, les programmes système sont rangés dans `/usr`, et `/bin` n'est plus qu'un lien vers `/usr/bin`. Les deux écritures fonctionnent ; la seconde est peut-être la plus portable.
+- La première ligne, le **shebang**, commence par **`#!`** et donne le programme qui doit lire le fichier. Les feuilles du TP5 écrivent `#!/usr/bin/bash`. Sur une Debian récente, `/bin` n'est qu'un lien vers `/usr/bin` : les deux lignes lancent le même bash. Le site écrit `#!/bin/bash`, qui marche aussi sur les systèmes où `/bin` et `/usr/bin` sont séparés.
 - L'extension **`.sh`** est un rappel pour toi. Linux ne s'en sert pas.
 - Un `#` ailleurs commence un **commentaire**.
 - On termine toujours le script par une **ligne vide**.
@@ -62,7 +75,7 @@ echo ${MaPhrase}
 On peut l'écrire avec l'éditeur Geany. Le TP range tous les scripts dans un dossier `TP` du répertoire d'accueil.
 
 <Retenir type="attention">
-Le shebang commence par `#` **puis** `!`, sur la toute première ligne. `#/usr/bin/bash` (sans `!`) n'est qu'un commentaire et `!#/bin/bash` est à l'envers : dans les deux cas, le système ne sait plus quel programme utiliser.
+Le shebang commence par `#` **puis** `!`, sur la toute première ligne. `#/bin/bash` (sans `!`) n'est qu'un commentaire et `!#/bin/bash` est à l'envers : dans les deux cas, le système ne sait plus quel programme utiliser.
 </Retenir>
 
 ### bash ou sh
@@ -99,7 +112,7 @@ Un nom de commande **sans barre oblique** est cherché dans les dossiers du **PA
   intro="Le script vient d'être créé : il n'a pas encore le droit x. Prévois chaque résultat."
   cwd="/home/eleve"
   user="eleve"
-  fs={{ home: { eleve: { TP: { 'script1.sh': '#!/usr/bin/bash\n\nMonNom=toto\nMaPhrase="Mon nom est ${MonNom}"\necho ${MaPhrase}\n' } } } }}
+  fs={{ home: { eleve: { TP: { 'script1.sh': '#!/bin/bash\n\nMonNom=toto\nMaPhrase="Mon nom est ${MonNom}"\necho ${MaPhrase}\n' } } } }}
   suggestions={['bash TP/script1.sh', 'TP/script1.sh', 'chmod +x TP/script1.sh', 'TP/script1.sh', 'cd TP', 'script1.sh', './script1.sh', 'bash -x script1.sh', 'source script1.sh']}
 />
 
@@ -156,7 +169,7 @@ La forme moderne des accents graves est **`$(commande)`**, remplacée par ce que
 
 <Script
   titre="script1.sh"
-  code={`#!/usr/bin/bash\n\nMonNom=toto\nMaPhrase="Mon nom est \${MonNom}"\necho \${MaPhrase}\n`}
+  code={`#!/bin/bash\n\nMonNom=toto\nMaPhrase="Mon nom est \${MonNom}"\necho \${MaPhrase}\n`}
 />
 
 Modifie-le et relance à chaque fois : un espace avant le `=`, puis après, plus de `$`, des apostrophes à la place des guillemets, des accents graves… Explique chaque résultat avant de passer au suivant.
@@ -204,7 +217,7 @@ Un script s'exécute **là où tu te trouves** quand tu le lances, pas dans le d
   intro="ville.sh affiche ville et crée couleur. Compare la variable non exportée, source, puis export."
   cwd="/home/eleve"
   user="eleve"
-  fs={{ home: { eleve: { TP: { 'ville.sh': '#!/usr/bin/bash\n\necho "Dans le script : ville=${ville}, dossier $(pwd)"\ncouleur=bleu\n' } } } }}
+  fs={{ home: { eleve: { TP: { 'ville.sh': '#!/bin/bash\n\necho "Dans le script : ville=${ville}, dossier $(pwd)"\ncouleur=bleu\n' } } } }}
   droits={{ '/home/eleve/TP/ville.sh': '755 eleve:eleve' }}
   suggestions={['ville=Paris', 'env | grep ville', 'bash TP/ville.sh', 'echo "couleur=${couleur}"', '. TP/ville.sh', 'echo "couleur=${couleur}"', 'export ville', 'env | grep ville', 'TP/ville.sh']}
 />
@@ -224,7 +237,7 @@ Une **bibliothèque** est un fichier de code prêt à être réutilisé, pour ne
 Pour s'en servir, ses fonctions doivent arriver **dans le bash qui exécute ton script**. D'après la section précédente, une seule forme le permet : **`source`** (ou le point). Les deux autres créeraient les fonctions dans un bash fils, qui meurt aussitôt. La bibliothèque n'a donc pas besoin du droit `x`.
 
 ```bash
-#!/usr/bin/bash
+#!/bin/bash
 
 PATH=~/TP:$PATH        # ajoute TP devant les dossiers déjà connus
 
@@ -241,7 +254,7 @@ Sans barre oblique, `. outils.sh` cherche dans le **PATH**, puis dans le dossier
   intro="outils.sh définit la variable Auteur et la fonction saluer. essai.sh s'en sert."
   cwd="/home/eleve"
   user="eleve"
-  fs={{ home: { eleve: { TP: { 'outils.sh': '#!/usr/bin/bash\n\nAuteur=toto\n\nsaluer()\n{\n   echo "Bonjour ${1}"\n}\n', 'essai.sh': '#!/usr/bin/bash\n\nPATH=~/TP:$PATH\n\n. outils.sh\n\nsaluer "${1}"\n' } } } }}
+  fs={{ home: { eleve: { TP: { 'outils.sh': '#!/bin/bash\n\nAuteur=toto\n\nsaluer()\n{\n   echo "Bonjour ${1}"\n}\n', 'essai.sh': '#!/bin/bash\n\nPATH=~/TP:$PATH\n\n. outils.sh\n\nsaluer "${1}"\n' } } } }}
   suggestions={['cat TP/outils.sh', 'bash TP/outils.sh', 'saluer alice', '. TP/outils.sh', 'saluer alice', 'echo ${Auteur}', 'cat TP/essai.sh', 'bash TP/essai.sh bob']}
 />
 
@@ -274,7 +287,7 @@ ma_fonction rouge vert     # appel : le nom, sans parenthèses, puis les argumen
 
 <Script
   titre="retour.sh"
-  code={`#!/usr/bin/bash\n\nsomme_return() {\n   return $(( \${1} + \${2} ))\n}\n\nsomme_echo() {\n   echo $(( \${1} + \${2} ))\n}\n\nsomme_return 10 20\necho "return, 10 + 20 : $?"\n\nsomme_return 100 200\necho "return, 100 + 200 : $?"\n\nresultat=$(somme_echo 100 200)\necho "echo, 100 + 200 : \${resultat}"\n`}
+  code={`#!/bin/bash\n\nsomme_return() {\n   return $(( \${1} + \${2} ))\n}\n\nsomme_echo() {\n   echo $(( \${1} + \${2} ))\n}\n\nsomme_return 10 20\necho "return, 10 + 20 : $?"\n\nsomme_return 100 200\necho "return, 100 + 200 : $?"\n\nresultat=$(somme_echo 100 200)\necho "echo, 100 + 200 : \${resultat}"\n`}
 />
 
 À essayer : remplace `100 200` par `128 128` et explique le 0. Pour renvoyer plusieurs valeurs, la fiche propose de remplir un tableau global (chapitre 9).
@@ -288,7 +301,7 @@ ma_fonction rouge vert     # appel : le nom, sans parenthèses, puis les argumen
 
 <Script
   titre="portee.sh"
-  code={`#!/usr/bin/bash\n\ncompteur=1\nville=Paris\n\nchanger() {\n   local ville=Lyon\n   compteur=2\n   pays=France\n   echo "Dedans : compteur=\${compteur} ville=\${ville} pays=\${pays}"\n}\n\necho "Avant  : compteur=\${compteur} ville=\${ville} pays=\${pays}"\nchanger\necho "Après  : compteur=\${compteur} ville=\${ville} pays=\${pays}"\n`}
+  code={`#!/bin/bash\n\ncompteur=1\nville=Paris\n\nchanger() {\n   local ville=Lyon\n   compteur=2\n   pays=France\n   echo "Dedans : compteur=\${compteur} ville=\${ville} pays=\${pays}"\n}\n\necho "Avant  : compteur=\${compteur} ville=\${ville} pays=\${pays}"\nchanger\necho "Après  : compteur=\${compteur} ville=\${ville} pays=\${pays}"\n`}
 />
 
 À essayer : enlève `local`, puis place l'appel `changer` avant la définition de la fonction.
@@ -340,7 +353,7 @@ En dehors de `(( ))`, `*` est un **joker** : sur la ligne de commande, il est re
 <Script
   titre="parametres.sh"
   args="10 20 trente"
-  code={`#!/usr/bin/bash\n\necho "Nom du script : $0"\necho "Nombre d'arguments : $#"\necho "Premier : \${1}"\necho "Deuxième : \${2}"\necho "Tous : $@"\necho "Somme des deux premiers : $(( \${1} + \${2} ))"\n`}
+  code={`#!/bin/bash\n\necho "Nom du script : $0"\necho "Nombre d'arguments : $#"\necho "Premier : \${1}"\necho "Deuxième : \${2}"\necho "Tous : $@"\necho "Somme des deux premiers : $(( \${1} + \${2} ))"\n`}
 />
 
 À essayer : remplace `+` par `/`, puis échange `${1}` et `${2}` dans la division.
@@ -369,7 +382,7 @@ S'il y a moins de mots que de variables, les variables en trop sont **vides**. S
 <Script
   titre="saisie.sh"
   clavier={['cp -r docs sauvegarde', 'secret']}
-  code={`#!/usr/bin/bash\n\nread -p "Une commande : " cmd args\necho "cmd=\${cmd}"\necho "args=\${args}"\n\nread -s -p "Mot de passe : " mdp\necho\necho "Vous avez entré : \${mdp}"\n`}
+  code={`#!/bin/bash\n\nread -p "Une commande : " cmd args\necho "cmd=\${cmd}"\necho "args=\${args}"\n\nread -s -p "Mot de passe : " mdp\necho\necho "Vous avez entré : \${mdp}"\n`}
 />
 
 À essayer : ajoute une troisième variable au premier `read` et affiche-la. Qui reçoit le reste de la ligne maintenant ?
@@ -392,7 +405,7 @@ Il faut alors faire très attention à la **protection des caractères**. Avec `
 
 <Script
   titre="config.sh"
-  code={`#!/usr/bin/bash\n\nserveur=srv1\n\ncat << EOF > avec.txt\nnom=\${serveur}\nEOF\n\ncat << 'EOF' > sans.txt\nnom=\${serveur}\nEOF\n\necho "--- avec.txt"\ncat avec.txt\necho "--- sans.txt"\ncat sans.txt\n`}
+  code={`#!/bin/bash\n\nserveur=srv1\n\ncat << EOF > avec.txt\nnom=\${serveur}\nEOF\n\ncat << 'EOF' > sans.txt\nnom=\${serveur}\nEOF\n\necho "--- avec.txt"\ncat avec.txt\necho "--- sans.txt"\ncat sans.txt\n`}
 />
 
 À essayer : mets un `\` devant le premier `${serveur}`, puis supprime la ligne `serveur=srv1` et relance. Attention aussi : un fichier créé ainsi n'a **pas** le droit `x`. Si c'est un script, il reste un `chmod +x` à faire.
@@ -425,7 +438,7 @@ Un script est un fichier de commandes lu par Bash. **Bash transforme d'abord la 
 
 ## Écrire un script
 
-- Première ligne : `#!/usr/bin/bash` (shebang). `#/usr/bin/bash` n'est qu'un commentaire.
+- Première ligne : `#!/bin/bash` (shebang ; les feuilles écrivent `#!/usr/bin/bash`, même bash sur Debian 13). `#/bin/bash` n'est qu'un commentaire.
 - `.sh` ne sert que de rappel. Fins de ligne **Unix**. Une ligne vide à la fin.
 - `chmod +x script.sh` pour le rendre exécutable.
 

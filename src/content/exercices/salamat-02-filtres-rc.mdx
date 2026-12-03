@@ -1,0 +1,233 @@
+---
+titre: Exercices sur les filtres RC et le diagramme de Bode
+intro: "Exercices écrits par le site, avec les composants du TP1 (1 kΩ, 0,05 µF) et d'autres valeurs. Le compte rendu du TP2 est noté : ses résultats ne sont pas donnés ici, fais ton compte rendu seul. Les trois premiers sont guidés : ouvre les indices un par un, seulement si tu bloques. Corrigés proposés par le site, non relus par le prof ; valeurs calculées avec Python."
+---
+
+<Serie titre="Les calculs de base" texte="Exercices guidés sur le montage du TP1 : R = 1 kΩ, C = 0,05 µF." />
+
+<Exo n="1" titre="Constante de temps et coupure du montage du TP1" niveau={1} guide>
+
+On associe en série une résistance `$R=1$` kΩ et un condensateur `$C=0{,}05$` µF.
+
+1. Calculer la constante de temps `$\tau$`.
+2. Au bout de combien de temps le condensateur est-il pratiquement chargé ?
+3. Calculer la pulsation de coupure `$\omega_c$`, puis la fréquence de coupure `$f_c$`.
+
+<Indice titre="Indice 1 : les unités">Convertis avant de multiplier : `$1\ \text{kΩ}=1000$` Ω et `$1\ \text{µF}=10^{-6}$` F. Le résultat est en secondes.</Indice>
+
+<Indice titre="Indice 2 : la charge">On considère le condensateur plein après `$5\tau$`.</Indice>
+
+<Indice titre="Indice 3 : la coupure">`$\omega_c=\frac1\tau$` en rad/s, puis `$f_c=\frac{\omega_c}{2\pi}$` en Hz. Ne confonds pas les deux.</Indice>
+
+<Corrige>
+
+1. `$\tau=RC=1000\times0{,}05\times10^{-6}=5\times10^{-5}$` s `$=50$` µs. (Raccourci : 1 kΩ × 0,05 µF = 0,05 ms.)
+2. `$5\tau=250$` µs.
+3. `$\omega_c=\frac{1}{5\times10^{-5}}=20\,000$` rad/s. `$f_c=\frac{20\,000}{2\pi}\approx3183$` Hz `$\approx3{,}18$` kHz.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Rapport, gain et phase à 1 kHz et à 10 kHz" niveau={1} guide>
+
+Même montage, sortie prise aux bornes de C (passe-bas, `$f_c\approx3183$` Hz). L'entrée a une amplitude `$V_e=5$` V.
+
+Pour `$f=1$` kHz puis `$f=10$` kHz, calculer : le rapport `$\frac{V_s}{V_e}$`, l'amplitude `$V_s$`, le gain en dB et le déphasage en degrés et en radians.
+
+<Indice titre="Indice 1">Calcule d'abord `$x=\frac{f}{f_c}$`. Tout s'exprime avec `$x$`.</Indice>
+
+<Indice titre="Indice 2">Passe-bas : `$\frac{V_s}{V_e}=\frac{1}{\sqrt{1+x^2}}$` et `$\varphi=-\arctan(x)$`. Gain : `$20\log\frac{V_s}{V_e}$` (touche log, pas ln).</Indice>
+
+<Indice titre="Indice 3">Calculatrice en mode degrés pour `$\arctan$`, puis `$\text{rad}=\text{degrés}\times\frac{\pi}{180}$`.</Indice>
+
+<Corrige>
+
+| | `$f=1$` kHz | `$f=10$` kHz |
+|---|---|---|
+| `$x=\frac{f}{f_c}$` | 0,314 | 3,14 |
+| Rapport | `$\frac{1}{\sqrt{1+0{,}314^2}}\approx0{,}954$` | `$\frac{1}{\sqrt{1+3{,}14^2}}\approx0{,}303$` |
+| `$V_s$` | 4,77 V | 1,52 V |
+| Gain | −0,41 dB | −10,4 dB |
+| `$\varphi$` | −17,4° = −0,30 rad | −72,3° = −1,26 rad |
+
+1 kHz et 10 kHz sont à environ une demi-décade de part et d'autre de la coupure (`$x\approx0{,}31$` et `$x\approx3{,}1$`). En dessous, la sortie suit presque l'entrée. Au-dessus, elle a perdu 70 % de son amplitude et presque un quart de période de retard. Ce sont les ordres de grandeur de la partie C-2-2 du TP1.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Asymptotes et diagramme de Bode du passe-bas" niveau={2} guide>
+
+On veut tracer le diagramme de Bode du même passe-bas (`$f_c\approx3{,}18$` kHz) de 100 Hz à 100 kHz.
+
+1. Combien de modules (décades) faut-il sur l'axe des fréquences ?
+2. Donner l'équation des deux asymptotes du gain. Que vaut l'asymptote à 10 kHz et à 100 kHz ? Comparer au gain réel à 3,18 kHz, 10 kHz et 100 kHz.
+3. Le papier du TP2 est gradué en pulsation (rad/s). Où se place la coupure ? Combien de modules faut-il cette fois ?
+
+<Indice titre="Indice 1">De 100 à 100 000, combien de fois multiplie-t-on par 10 ?</Indice>
+
+<Indice titre="Indice 2">Avant `$f_c$` : 0 dB. Après : `$G=-20\log\frac{f}{f_c}$`, soit −20 dB par décade. Le gain réel se calcule avec `$20\log\frac{1}{\sqrt{1+x^2}}$`.</Indice>
+
+<Indice titre="Indice 3">`$\omega=2\pi f$`. Convertis 100 Hz et 100 kHz, puis cherche les puissances de 10 qui les encadrent.</Indice>
+
+<Corrige>
+
+1. 100 → 1 000 → 10 000 → 100 000 : **3 modules**.
+2. Asymptotes : `$G=0$` dB pour `$f<f_c$`, et `$G=-20\log\frac{f}{f_c}$` pour `$f>f_c$`. Elles se croisent à `$f_c$`, sur 0 dB.
+
+| `$f$` | Asymptote | Gain réel | Écart |
+|---|---|---|---|
+| 3,18 kHz | 0 dB | −3,0 dB | 3,0 dB |
+| 10 kHz | −9,9 dB | −10,4 dB | 0,4 dB |
+| 100 kHz | −29,9 dB | −29,9 dB | moins de 0,01 dB |
+
+La courbe réelle passe 3 dB sous le croisement, puis rejoint l'asymptote dès qu'on s'éloigne d'une décade.
+
+3. `$\omega_c=2\pi f_c=20\,000$` rad/s. 100 Hz donne 628 rad/s, 100 kHz donne 628 000 rad/s : l'axe va de `$10^2$` à `$10^6$` rad/s, soit **4 modules**. Le nombre de modules peut changer quand on passe des Hz aux rad/s : regarde toujours l'unité de l'axe.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="S'entraîner seul" texte="Difficulté croissante. Rédige : formule, valeurs, résultat avec unité." />
+
+<Exo n="4" titre="Impédance et partage des tensions" niveau={1}>
+
+Montage du TP1 (`$R=1$` kΩ, `$C=0{,}05$` µF), entrée `$V_e=5$` V.
+
+1. Calculer `$Z_C$` à 1 kHz et à 10 kHz.
+2. À quelle fréquence a-t-on `$Z_C=R$` ?
+3. À 1 kHz, l'amplitude du courant vaut `$I=\frac{V_e}{\sqrt{R^2+Z_C^2}}$`. Calculer `$I$`, `$V_R=RI$` et `$V_C=Z_CI$`.
+4. Que vaut `$V_R+V_C$` ? Et `$V_R^2+V_C^2$` ? Expliquer.
+
+<Corrige>
+
+1. `$Z_C=\frac{1}{2\pi fC}$`. À 1 kHz : `$\frac{1}{2\pi\times1000\times5\times10^{-8}}\approx3183$` Ω. À 10 kHz : dix fois moins, **318 Ω**.
+2. `$Z_C=R$` quand `$\frac{1}{2\pi fC}=R$`, soit `$f=\frac{1}{2\pi RC}=f_c\approx3183$` Hz.
+3. `$\sqrt{1000^2+3183^2}\approx3336$` Ω, donc `$I=\frac{5}{3336}\approx1{,}50$` mA. `$V_R=1000\times0{,}0015\approx1{,}50$` V et `$V_C=3183\times0{,}0015\approx4{,}77$` V.
+4. `$V_R+V_C\approx6{,}27$` V, plus que les 5 V d'entrée ! Les deux tensions n'atteignent pas leur sommet en même temps (décalées d'un quart de période) : on ne peut pas additionner les amplitudes. En revanche `$1{,}50^2+4{,}77^2\approx25=5^2$` : c'est Pythagore.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Le même montage en passe-haut" niveau={1}>
+
+On garde `$R=1$` kΩ et `$C=0{,}05$` µF, mais on place le condensateur en série et on prend la sortie aux bornes de R. `$V_e=5$` V.
+
+1. Quelle est la nature de ce filtre ? Sa fréquence de coupure change-t-elle ?
+2. Calculer le rapport, le gain et le déphasage à 1 kHz et à 10 kHz.
+3. Comparer avec l'exercice 2.
+
+<Corrige>
+
+1. À très basse fréquence, C est un fil coupé : pas de courant, `$V_s=0$`. À très haute fréquence, C est un fil : `$V_s=V_e$`. C'est un **passe-haut**. Mêmes R et C, donc même coupure : `$f_c\approx3183$` Hz.
+2. Passe-haut : `$\frac{V_s}{V_e}=\frac{x}{\sqrt{1+x^2}}$` et `$\varphi=90°-\arctan(x)$`, avec `$x=\frac{f}{f_c}$`.
+
+| | `$f=1$` kHz (`$x=0{,}314$`) | `$f=10$` kHz (`$x=3{,}14$`) |
+|---|---|---|
+| Rapport | 0,300 | 0,953 |
+| `$V_s$` | 1,50 V | 4,76 V |
+| Gain | −10,5 dB | −0,42 dB |
+| `$\varphi$` | +72,6° = +1,27 rad | +17,7° = +0,31 rad |
+
+3. Les rôles s'échangent : ce que le passe-bas garde, le passe-haut l'atténue. La phase est **positive** : la sortie est en **avance**. Remarque : à chaque fréquence, `$V_R$` et `$V_C$` sont les deux tensions de l'exercice 4 (1,50 V et 4,77 V à 1 kHz).
+
+</Corrige>
+
+</Exo>
+
+<Exo n="6" titre="Vérifier un calcul avec Bode.xls" niveau={2}>
+
+On veut contrôler les résultats des exercices 2 et 5 avec le classeur Bode.xls fourni avec le TP2.
+
+1. Quelles valeurs mettre dans les cases jaunes pour le passe-bas de l'exercice 2 ? Et pour le passe-haut de l'exercice 5 ?
+2. On tape 3183 en I11. Qu'affichent I13, I14 et I15 pour le passe-bas ? Et pour le passe-haut ?
+3. Un camarade obtient un gain de +37 dB à la coupure. Quelle erreur a-t-il faite ?
+
+<Corrige>
+
+1. Dans les deux cas : K = 1 (I3), n = 1 (I5), `$d_0=1$` (B26), `$d_1=\tau=0{,}00005$` (C26), et **0** dans toutes les autres cases des lignes 23 et 26, y compris D26. Passe-bas : `$n_0=1$` (B23), `$n_1=0$`. Passe-haut : `$n_0=0$`, `$n_1=0{,}00005$` (C23).
+2. Passe-bas : I13 ≈ 0,707, I14 ≈ −3,01 dB, I15 = −45°. Passe-haut : I13 et I14 identiques, mais I15 = **−315°** et I16 = **+45°** : le classeur range la phase entre −360° et 0°, et −315° est le même angle que +45°.
+3. `$20\log(100\times0{,}707)\approx+37$` dB : il a laissé **K = 100**, la valeur de l'exemple. Toutes les courbes sont alors décalées de +40 dB.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Identifier un filtre à partir de mesures" niveau={2}>
+
+On mesure un montage RC inconnu, avec `$V_e=5$` V. On sait seulement que `$R=10$` kΩ.
+
+| `$f$` (Hz) | 30 | 100 | 300 | 1 000 | 3 000 | 30 000 |
+|---|---|---|---|---|---|---|
+| `$V_s$` (V) | 4,98 | 4,77 | 3,64 | 1,52 | 0,528 | 0,053 |
+| `$\varphi$` | −5° | −17° | −43° | −72° | −84° | −89° |
+
+1. Calculer le gain en dB pour chaque fréquence.
+2. Quelle est la nature du filtre ? Où est prise la sortie ?
+3. Estimer la fréquence de coupure de deux façons : avec le gain (ou la phase), puis avec l'asymptote de pente −20 dB/décade.
+4. En déduire la valeur de C.
+
+<Corrige>
+
+1. Gains : 0,0 ; −0,4 ; −2,8 ; −10,3 ; −19,5 ; −39,5 dB.
+2. Les basses fréquences passent, les hautes sont atténuées, la phase est négative (retard) : **passe-bas**, sortie aux bornes de **C**.
+3. Le gain vaut −2,8 dB et la phase −43° à 300 Hz : la coupure (−3 dB, −45°) est **un peu au-dessus de 300 Hz**. Avec l'asymptote : entre 3 kHz et 30 kHz, le gain perd 20 dB, c'est bien la pente −20 dB/décade. Sur cette droite, `$G=-20\log\frac{f}{f_c}$` ; à 30 kHz, `$-39{,}5=-20\log\frac{30\,000}{f_c}$` donne `$f_c=\frac{30\,000}{10^{39{,}5/20}}\approx318$` Hz.
+4. `$C=\frac{1}{2\pi Rf_c}=\frac{1}{2\pi\times10^4\times318}\approx5{,}0\times10^{-8}$` F, soit **50 nF** (0,05 µF, le condensateur du TP1).
+
+</Corrige>
+
+</Exo>
+
+<Exo n="8" titre="Corriger une copie" niveau={2}>
+
+Voici des extraits de copie sur le passe-bas du TP1 (`$R=1$` kΩ, `$C=0{,}05$` µF, `$V_e=5$` V). Trouver l'erreur de chaque ligne et la corriger.
+
+1. « `$f_c=\frac{1}{RC}=20\,000$` Hz. »
+2. « À 10 kHz, rapport 0,303, donc `$G=20\ln(0{,}303)=-23{,}9$` dB. »
+3. « À 10 kHz, la sortie est en retard, donc `$\varphi=+72°$`. »
+4. « À 10 kHz, `$V_s=3{,}03$` V (lu crête à crête), donc rapport `$=\frac{3{,}03}{5}=0{,}61$`. »
+5. « Sur le papier, j'ai placé 10 kHz au milieu du module qui va de 1 kHz à 10 kHz. »
+
+<Corrige>
+
+1. `$\frac{1}{RC}=20\,000$` est la **pulsation** `$\omega_c$`, en rad/s. La fréquence vaut `$f_c=\frac{20\,000}{2\pi}\approx3183$` Hz.
+2. Il faut le logarithme décimal : `$G=20\log(0{,}303)\approx-10{,}4$` dB.
+3. Retard veut dire phase **négative** : `$\varphi\approx-72°$`.
+4. 3,03 V est une valeur crête à crête, 5 V une amplitude : on compare deux choses différentes. L'amplitude de sortie est `$\frac{3{,}03}{2}\approx1{,}52$` V, et le rapport `$\frac{1{,}52}{5}\approx0{,}30$`.
+5. 10 kHz est la **fin** du module (le trait épais du module suivant). Le milieu du module 1 kHz – 10 kHz vaut environ 3,16 kHz.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="9" titre="Choisir les composants d'un filtre" niveau={3}>
+
+Un capteur fournit un signal utile de 50 Hz, pollué par un parasite à 5 kHz. On veut un filtre RC passe-bas qui :
+
+- fait perdre **moins de 1 dB** au signal de 50 Hz ;
+- atténue le parasite d'**au moins 20 dB**.
+
+On dispose de `$R$` = 2,2 kΩ ou 4,7 kΩ, et de `$C$` = 47 nF, 220 nF ou 680 nF.
+
+1. Calculer `$f_c$` pour les six associations possibles.
+2. Traduire chaque condition en une condition sur `$f_c$`.
+3. Quelles associations conviennent ? Laquelle atténue le plus le parasite ? Donner alors l'atténuation à 50 Hz et à 5 kHz.
+
+<Corrige>
+
+1. `$f_c=\frac{1}{2\pi RC}$` :
+
+| | 47 nF | 220 nF | 680 nF |
+|---|---|---|---|
+| 2,2 kΩ | 1539 Hz | 329 Hz | 106 Hz |
+| 4,7 kΩ | 720 Hz | 154 Hz | 49,8 Hz |
+
+2. À 50 Hz : `$20\log\frac{1}{\sqrt{1+x^2}}\geq-1$` dB donne `$x\leq\sqrt{10^{0{,}1}-1}\approx0{,}509$`, soit `$f_c\geq\frac{50}{0{,}509}\approx98$` Hz. À 5 kHz : `$\leq-20$` dB donne `$x\geq\sqrt{10^{2}-1}\approx9{,}95$`, soit `$f_c\leq\frac{5000}{9{,}95}\approx503$` Hz.
+3. Il faut `$98\ \text{Hz}\leq f_c\leq503$` Hz : **329 Hz** (2,2 kΩ, 220 nF), **154 Hz** (4,7 kΩ, 220 nF) et **106 Hz** (2,2 kΩ, 680 nF) conviennent ; 49,8 Hz est trop bas (le signal de 50 Hz perdrait 3 dB). La plus basse coupure qui convient atténue le plus le parasite : avec 2,2 kΩ et 680 nF, le signal de 50 Hz perd 0,87 dB et le parasite −33,4 dB (il est divisé par environ 47).
+
+</Corrige>
+
+</Exo>

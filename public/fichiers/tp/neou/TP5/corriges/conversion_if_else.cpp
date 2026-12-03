@@ -32,7 +32,11 @@ int main()
     }
 
     std::cout << "Température à convertir : ";
-    std::cin >> temperature;
+    if (!(std::cin >> temperature))      // lettres au lieu d'un nombre : la lecture échoue
+    {
+        std::cout << "Température non valide" << std::endl;
+        return 1;
+    }
 
     if (choix == '1')
     {

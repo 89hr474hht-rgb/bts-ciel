@@ -10,7 +10,11 @@ int main()
     float resultat = 0.0;             // résultat du calcul
 
     std::cout << "Entrer le calcul à effectuer : ";
-    std::cin >> val1 >> operateur >> val2;
+    if (!(std::cin >> val1 >> operateur >> val2))   // une lettre à la place d'un nombre
+    {
+        std::cout << "Erreur : saisie non valide" << std::endl;
+        return -1;
+    }
 
     if (operateur == "+")
     {
@@ -26,6 +30,11 @@ int main()
     }
     else if (operateur == "/")
     {
+        if (val2 == 0)                // diviser par 0 n'a pas de sens : pas de calcul
+        {
+            std::cout << "Erreur : division par zéro" << std::endl;
+            return -1;
+        }
         resultat = val1 / val2;
     }
     else

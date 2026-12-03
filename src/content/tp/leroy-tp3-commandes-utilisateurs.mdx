@@ -7,29 +7,60 @@ numero: 3
 version: original
 resume: "Comprendre ce que bash fait d'une ligne de commande (TP3a), puis créer les comptes, les groupes et les dossiers partagés d'une entreprise (TP3b)."
 tags: [linux, bash, utilisateurs, groupes]
+preparation:
+  - "La VM Debian 13 (Xfce) du TP1, et le mot de passe de root (les commandes du TP3b se font en root)."
+  - "Le compte eleve (créé au TP1) et un dossier ~/tp (TP3a, parties III et IV) ; tp3_vm.sh peut les créer."
+  - "Cours cités par les sujets : « 03_Les commandes » et « 04_Caractères spéciaux de Bash » (chapitres 4 et 5 du site), « 08_Utilisateurs et groupes » (chapitre 6)."
+  - "Durée : 1 h 30 pour le TP3b (indiquée sur le sujet) ; non indiquée pour le TP3a."
+securite:
+  - "Le TP3b crée et supprime des comptes et des groupes en root : travaille sur la VM, après un instantané."
+  - "tp3_vm.sh se lance en root : lis-le d'abord, essaie-le avec --simulation, et fais un instantané."
+  - "deluser --remove-home efface le dossier personnel sans corbeille : vérifie le login avant de valider."
+  - "À la fin du TP3b, supprime les comptes d'exemple (le sujet demande que toto n'existe plus)."
+sources: "Page rédigée par le site à partir des sujets TP3a et TP3b du prof. Les trois PDF refaits et tp3_vm.sh ne sont pas des documents du prof. Non relu par le prof."
+verification: "fic5 : écrire sans pouvoir lire testé sous macOS (bash 3.2, fichier en -w-, cat refusé, echo x > fic5 accepté), pas sur Debian. tp3_vm.sh : syntaxe vérifiée (bash -n), puis tous les cas (refus sans root, utilisateur inconnu, simulation, création, relance, nettoyage, comptes préexistants) testés sous macOS avec des commandes système remplacées par des bouchons ; jamais exécuté sur une vraie VM. shellcheck n'était pas disponible."
+aVerifier:
+  - "tp3_vm.sh n'a pas encore tourné sur une Debian 13 : à essayer d'abord avec --simulation, sur une VM avec un instantané."
+  - "Comportement exact de nano quand il ne peut pas lire fic5 (message, tampon vide) : non observé sur la VM."
 fichiers:
   - nom: "Sujet TP3a : commandes bash (PDF)"
     chemin: tp/leroy/TP3/TP3a_Commandes-bash.pdf
     origine: prof
+    nature: sujet
   - nom: "Sujet TP3b : gestion des utilisateurs (PDF)"
     chemin: tp/leroy/TP3/TP3b_Gestion-des-utilisateurs.pdf
     origine: prof
-  - nom: TP3 complet, les deux sujets (zip)
+    nature: sujet
+  - nom: TP3 complet, sujets, documents refaits et script (zip)
     chemin: tp/leroy/TP3.zip
     origine: prof
-  - nom: TP3 à faire + corrigé (PDF)
-    chemin: cours/leroy/refaits/tp3-a-faire-corrige.pdf
+  - nom: "TP3 à faire + corrigé (PDF)"
+    chemin: tp/leroy/TP3/TP3-a-faire-corrige-refait.pdf
     origine: refait
-  - nom: Cours du TP3 (PDF)
-    chemin: cours/leroy/refaits/tp3-cours.pdf
+    nature: corrige
+    note: "Mêmes questions que les sujets, consignes raccourcies, erreurs du sujet signalées, corrigé proposé à la fin (non officiel). Ton compte y est appelé eleve."
+  - nom: "Cours du TP3 (PDF)"
+    chemin: tp/leroy/TP3/TP3-cours-refait.pdf
     origine: refait
-  - nom: Résumé du TP3 (PDF)
-    chemin: cours/leroy/refaits/tp3-resume.pdf
+    nature: cours
+    note: "Annexe : reprend les chapitres 4, 5 et 6 du site."
+  - nom: "Résumé du TP3 (PDF)"
+    chemin: tp/leroy/TP3/TP3-resume-refait.pdf
     origine: refait
+    nature: fiche
+    note: "Annexe : fiche de révision de 3 pages."
   - nom: "Script qui prépare la VM (tp3_vm.sh)"
-    chemin: cours/leroy/refaits/tp3_vm.sh
+    chemin: tp/leroy/TP3/tp3_vm.sh
     origine: refait
+    nature: script
+    note: "À lire avant de le lancer en root, sur une VM avec un instantané. Mode --simulation pour voir ce qu'il ferait."
 ---
+## Par quoi commencer
+
+1. **Le sujet du prof** : TP3a, puis TP3b. C'est lui qui est fait en séance. Garde à côté les chapitres [4](../../cours/leroy-04-commandes/) et [5](../../cours/leroy-05-caracteres-speciaux/) pour le TP3a, le [chapitre 6](../../cours/leroy-06-utilisateurs/) pour le TP3b.
+2. **Pour vérifier** : le PDF « TP3 à faire + corrigé ». Mêmes questions, erreurs du sujet signalées, corrigé à la fin. Cherche d'abord, corrige ensuite.
+3. **En annexe** : le « Cours du TP3 » et le « Résumé du TP3 » répètent les chapitres 4 à 6 ; les PDF de ces chapitres aussi. Ouvre-les seulement si tu préfères le papier.
+
 
 | Feuille | Au programme |
 |---|---|
@@ -49,4 +80,33 @@ Trois : `Je`, `fais` et `partie`. Les espaces séparent les mots, quel que soit 
   suggestions={['sudo addgroup gsec', 'sudo adduser martin_c', 'sudo adduser martin_c gsec', 'groups martin_c', 'tail -n 2 /etc/passwd', 'sudo passwd -l martin_c', 'sudo passwd -S martin_c', 'sudo deluser --remove-home martin_c', 'id martin_c']}
 />
 
-Le document **« à faire + corrigé »** est une version réécrite du TP, avec le corrigé sur une page à part : cherche d'abord, corrige ensuite.
+## Le cas de fic5 (TP3a, partie V)
+
+<Retenir type="attention" titre="fic5 : illisible, mais pas protégé">
+toto est dans la catégorie « autres » pour `fic5` (`-rwxrw--w-`, titi:chose) : il a seulement `w`. Il ne peut donc **pas lire** le fichier : `cat fic5` et l'ouverture dans `nano` échouent. Mais il peut **écrire** : `echo x > fic5` remplace tout le contenu, `echo x >> fic5` ajoute une ligne. Ne réponds pas « modification impossible » : le fichier peut être **écrasé** sans être lu.
+
+La première version du PDF « à faire + corrigé » disait « modification impossible » ; elle a été corrigée.
+</Retenir>
+
+<Verifie question="Un fichier est en --w--w--w- et tu n'en es pas propriétaire. Que donnent cat f, echo salut > f, puis rm f dans un répertoire où tu n'as que r-x ?">
+`cat f` : refusé (pas de `r`). `echo salut > f` : accepté, le contenu est remplacé (`w` sur le fichier). `rm f` : refusé, car supprimer dépend du **répertoire**, où tu n'as pas `w`.
+</Verifie>
+
+## Le script tp3_vm.sh
+
+Il prépare la VM pour refaire le TP3 chez toi. **Lis-le avant de le lancer en root**, et fais un instantané.
+
+| Commande (en root) | Ce qu'elle fait |
+|---|---|
+| `bash tp3_vm.sh --simulation --utilisateur TON_LOGIN preparer` | affiche ce qui serait fait, sans rien changer |
+| `bash tp3_vm.sh --utilisateur TON_LOGIN preparer` | crée le compte `eleve` (avec `~eleve/Public`) et ton dossier `~/tp` (essai1.txt, essai2.txt) |
+| `bash tp3_vm.sh labo` | recrée la partie V du TP3a dans `/srv/tp3-labo` et rejoue les commandes de toto, pour vérifier ton tableau |
+| `bash tp3_vm.sh nettoyer` | supprime le labo (toto, titi, truc, chose, tata, `/srv/tp3-labo`), après confirmation |
+| `bash tp3_vm.sh nettoyer tout` | supprime aussi `eleve` et les fichiers de `~/tp`, s'ils ont été créés par le script |
+
+- Avec `su -`, le script ne sait pas qui tu es : donne `--utilisateur TON_LOGIN`. Avec `sudo bash tp3_vm.sh preparer`, il le trouve seul.
+- Il note tout ce qu'il crée dans `/var/lib/tp3_vm/crees.txt`, et `nettoyer` ne supprime **que** ce qui est noté. Un compte ou un dossier qui existait avant n'est jamais modifié ni supprimé ; si toto existe déjà, `labo` refuse de tourner.
+- `~/tp` n'est supprimé que s'il est vide : ton travail reste.
+- Les comptes créés n'ont pas de mot de passe : on ne peut pas s'y connecter.
+
+Les documents refaits appellent **ton** compte `eleve`. Sur la VM du lycée, `eleve` est un autre compte (TP3a Q15 à Q17) : quand le document parle de « ton compte », remplace `eleve` par ton login.

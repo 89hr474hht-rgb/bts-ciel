@@ -7,29 +7,41 @@ date: 2026-12-03
 duree: 50 min
 resume: "Du fichier .cpp à l'exécutable avec g++, la structure d'un programme, le diagramme d'activité, les variables et leurs types, les constantes, et la lecture de plusieurs valeurs avec cin."
 objectifs:
-  - Compiler et lancer un programme avec g++, et dire ce que fait chaque étape
-  - Lire un message d'erreur du compilateur et le code de retour de main
-  - Reconnaître les quatre parties d'une fonction et le rôle de chaque ligne
+  - Compiler et lancer un programme avec g++, et expliquer ce que fait chaque étape
+  - Retrouver la ligne fautive à partir d'un message du compilateur, et lire le code de retour de main
+  - Nommer les quatre parties d'une fonction et dire le rôle de chaque ligne
   - Traduire un diagramme d'activité en instructions C++
-  - Choisir le bon type, initialiser une variable, écrire une constante
+  - Choisir le type d'une variable, l'initialiser, écrire une constante
   - Prévoir ce que cin range dans chaque variable quand on tape plusieurs valeurs
 tags: [c++, compilation, variables, types, cin, constantes]
 tp: [1, 2]
+prerequis:
+  - "Ouvrir un terminal et taper une commande (cd, mkdir)"
+  - "Aucune notion de programmation n'est supposée"
+sources: "Rédigé par le site à partir des sujets de TP du prof (PDF, TP1 à TP6) : il n'y a pas de cours PDF du prof. Le cours, la fiche, les exercices et leurs corrigés sont écrits par le site. Non relu par le prof."
+verification: "Programmes de la page et des exercices compilés avec clang++ (macOS) et comparés à l'interpréteur du site par des tests automatiques (affichage et code de retour). Pas testé avec g++ sous Linux. Numéros de ligne de l'exercice 10 relevés avec clang++ sur le code exact."
+aVerifier:
+  - "Les messages d'erreur attribués à g++ (le compilateur des TP) viennent de sa documentation et de son comportement connu : seuls ceux de clang++ ont été relevés ici."
+  - "Exercice 10 : la ligne 7 annoncée pour g++ (point-virgule manquant) n'a pas été relevée avec g++."
 fichiers:
   - nom: Cours complet (PDF)
     chemin: cours/neou/01-premiers-programmes-complet.pdf
     role: complet
     origine: refait
+    nature: cours
   - nom: Fiche de révision (PDF)
     chemin: cours/neou/01-premiers-programmes-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Exercices (PDF)
     chemin: cours/neou/01-premiers-programmes-exercices.pdf
     origine: refait
+    nature: complement
   - nom: Exercices corrigés (PDF)
     chemin: cours/neou/01-premiers-programmes-corriges.pdf
     origine: refait
+    nature: corrige
 ---
 
 <Complet>

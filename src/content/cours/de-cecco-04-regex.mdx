@@ -7,29 +7,40 @@ date: 2026-09-25
 duree: 35 min
 resume: Construire une expression régulière en trois étapes et la brancher sur un formulaire pour n'activer le bouton d'envoi que si la saisie a le bon format.
 objectifs:
-  - Comprendre pourquoi un contrôle en JavaScript est un garde-fou et pas une sécurité
+  - Expliquer pourquoi un contrôle en JavaScript est un garde-fou et pas une sécurité
   - Construire une regex en trois étapes (cadre, quel caractère, combien de fois)
-  - Utiliser les crochets, les raccourcis, les quantificateurs, les groupes et l'alternative
+  - Lire et écrire des crochets, les raccourcis, les quantificateurs, les groupes et l'alternative
   - Écrire les regex du TP4, de « que des chiffres » au mot de passe avec lookahead
   - Utiliser test, match, search, replace et split en JavaScript
   - Déverrouiller le bouton « Soumettre » seulement quand la saisie est valide
+prerequis:
+  - "Écrire une fonction et retrouver une balise avec getElementById (chapitre 03)"
+  - "Réagir à un événement comme onkeyup (chapitre 03)"
+sources: "Rédigé par le site à partir du cours du prof sur les regexp (PDF, 5 p.), du sujet du TP4 (PDF du prof, 1 p.), des fichiers fournis et de la fiche refaite par un élève. Non relu par le prof."
+verification: "Les regex du TP4, \\s, \\w, {,max} et les exemples match / search / replace / split testés avec Node (macOS). Le formulaire n'a pas été retesté dans un navigateur pour cette version."
+aVerifier:
+  - "Trois écarts avec le cours du prof (\\w et les chiffres, {,max} en JavaScript, search qui renvoie 6) : voir les encadrés."
 tags: [javascript, regex, formulaire, côté client]
 tp: [4]
 fichiers:
   - nom: Cours du prof sur les regexp (PDF)
     chemin: tp/TP4/TP4-cours-regexp.pdf
     origine: prof
+    nature: cours
   - nom: Sujet du TP4 (PDF)
     chemin: tp/TP4/TP4-sujet-JS-et-securite.pdf
     origine: prof
+    nature: sujet
   - nom: Cours complet refait (PDF)
     chemin: cours/de-cecco/04-regex-cours.pdf
     role: complet
     origine: refait
+    nature: cours
   - nom: Fiche de révision refaite (PDF)
     chemin: cours/de-cecco/04-regex-fiche.pdf
     role: resume
     origine: refait
+    nature: fiche
 
 ---
 
@@ -163,7 +174,9 @@ Certaines classes ont un **raccourci** :
 | `\D` `\W` `\S` | | le contraire : tout sauf un chiffre, tout sauf `[A-Za-z0-9_]`, tout sauf un blanc |
 | `.` | | n'importe quel caractère (sauf le retour à la ligne) |
 
-Le cours du prof décrit `\w` comme « minuscules, majuscules et souligné », mais l'équivalent qu'il donne, `[a-zA-Z0-9_]`, est le bon : **`\w` accepte les chiffres**. Donc `/^\w+$/` ne veut pas dire « que des lettres ».
+<Ecart document="Cours du prof sur les regexp (PDF), page 2" dit={'\\w → Désigne les caractères minuscules, majuscules et souligné. On l’écrit aussi [a-zA-Z0-9_]'}>
+L'équivalent donné, `[a-zA-Z0-9_]`, est le bon : **`\w` accepte aussi les chiffres** (testé avec Node : `/^\w+$/.test("abc123_")` vaut `true`). Donc `/^\w+$/` ne veut pas dire « que des lettres ».
+</Ecart>
 
 <Regex titre="\w accepte aussi les chiffres et le souligné" motif="^\w+$" exemples={['Bob', 'Bob42', 'Bob_42', 'Bob-42', 'Élodie']} />
 
@@ -221,7 +234,9 @@ Un **quantificateur** se place **juste après** l'élément qu'il répète, et n
 
 ### La forme qui n'existe pas en JavaScript
 
-Le cours du prof mentionne aussi `{,max}`. Cette forme **n'existe pas en JavaScript** : `/a{,2}/` y est lu comme le texte « `a{,2}` » tel quel. Écris toujours **`{0,max}`**.
+<Ecart document="Cours du prof sur les regexp (PDF), page 3" dit="{,max} : le nombre de répétition varie entre 0 et la valeur maximale incluse. (Plus bas, dans le tableau des raccourcis : ? = 0 ou 1 répétition, équivalent {,1}.)">
+Cette forme **n'existe pas en JavaScript** : `/a{,2}/` y est lu comme le texte « `a{,2}` » tel quel (testé avec Node : `/^a{,2}$/` accepte `"a{,2}"` et refuse `"aa"`). Écris toujours **`{0,max}`**, et `{0,1}` pour l'équivalent de `?`.
+</Ecart>
 
 ```js
 /^\d{5}$/.test("77500")    // true  : le code postal de Chelles
@@ -401,7 +416,11 @@ La méthode `test()` appartient à la regex. Les quatre autres appartiennent à 
 | `ch.replace(r, "…")` | la chaîne avec le motif remplacé (une seule fois sans `g`) |
 | `ch.split(r)` | un tableau : la chaîne découpée là où le motif est trouvé |
 
-Teste l'exemple du cours du prof : tous les résultats sont justes sauf un. `search` renvoie **6** et non 7, car on compte depuis 0 : U=0, n=1, e=2, espace=3, c=4, h=5, a=6.
+Teste l'exemple du cours du prof : tous les résultats sont justes sauf un.
+
+<Ecart document="Cours du prof sur les regexp (PDF), page 5" dit="ch.search(mask); retourne 7 (la position de la première occurrence ain).">
+`search` renvoie **6**, car on compte depuis 0 : U=0, n=1, e=2, espace=3, c=4, h=5, a=6 (testé avec Node).
+</Ecart>
 
 ```js
 const ch = "Une chaine a tester, une simple chaine de caractères";

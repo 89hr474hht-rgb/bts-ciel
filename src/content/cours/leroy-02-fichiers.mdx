@@ -10,23 +10,32 @@ objectifs:
   - Reconnaître les 7 types de fichiers et lire toutes les colonnes de ls -l
   - Désigner un fichier par une référence absolue ou relative, avec . et ..
   - Lire la sortie de mount, df et du, et distinguer Ko et Kio
-  - Maîtriser les options de cd, ls, mkdir, rmdir, cp, mv et rm
-  - Savoir quels droits il faut pour copier, déplacer ou supprimer
-  - Avoir une première vue de chmod, umask, chgrp et chown
+  - Choisir la bonne option de cd, ls, mkdir, rmdir, cp, mv et rm
+  - Dire quels droits il faut pour copier, déplacer ou supprimer
+  - Reconnaître le rôle de chmod, umask, chgrp et chown (détaillés au chapitre 3)
 tags: [linux, bash, fichiers, ls, cp, mv, rm, df, du]
 tp: [2]
+prerequis:
+  - "Chapitre 1 : arborescence, chemins absolus et relatifs"
+  - "Chapitre 1 : partitions et montage"
+sources: "Page rédigée par le site à partir du cours du prof « Gérer les fichiers » (PDF, 32 pages). Fiches de révision et résumés : refaits par le site, pas des documents du prof. Non relu par le prof."
+verification: "Relecture technique R-LINUX (décembre 2026) : renvois de chapitre vérifiés. Commandes non retestées sur une VM Debian lors de cette relecture."
+aVerifier: []
 fichiers:
   - nom: Cours du prof (PDF)
     chemin: cours/leroy/02-fichiers-complet.pdf
     role: complet
     origine: prof
+    nature: cours
   - nom: Fiche résumé (PDF)
     chemin: cours/leroy/02-fichiers-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Fiche de révision refaite (PDF)
     chemin: cours/leroy/refaits/cours2-gerer-fichiers.pdf
     origine: refait
+    nature: fiche
 ---
 
 <Complet>
@@ -436,7 +445,7 @@ Il faut `x` sur **tous les répertoires du chemin** pour atteindre un fichier.
 | `chgrp users fic` | change le groupe | le propriétaire (vers un de ses groupes), ou root |
 | `chown bob: fic` | change le propriétaire (et le groupe avec `:`) | **root seulement** |
 
-Les programmes demandent `666` pour un fichier, `mkdir` demande `777`, et `cp` reprend le mode de l'original : avec `umask 022`, on obtient `644` et `755`. Le masque ne change rien aux fichiers existants, ni aux autres terminaux.
+Les programmes demandent `666` pour un fichier, `mkdir` demande `777`, et `cp` reprend le mode de l'original : avec `umask 022`, on obtient `644` et `755`. Le masque ne change rien aux fichiers existants, ni aux autres terminaux. Sa valeur par défaut dépend de la configuration (`0002` pour un compte élève sous Debian 13, `0022` pour root) : tape `umask` pour la connaître, et voir le chapitre 3.
 
 <Terminal
   bash

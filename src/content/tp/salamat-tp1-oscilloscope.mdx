@@ -7,13 +7,32 @@ numero: 1
 version: original
 resume: "Prendre en main l'oscilloscope et le GBF, mesurer un signal, puis comparer deux tensions d'un circuit RC."
 tags: [oscilloscope, GBF, déphasage]
+preparation:
+  - "Un oscilloscope numérique à deux voies (la façade dessinée dans le sujet est celle d'un Tektronix TDS 220) et un GBF à sortie 50 Ω."
+  - "Un voltmètre numérique (partie C-2-3)."
+  - "Une résistance de 1000 Ω et un condensateur de 0,05 µF (partie C-1)."
+  - "Des fils de couleur : noirs pour la masse, rouges pour la maille principale, verts (ou autres) pour les dérivations, comme le demande le sujet."
+  - "De quoi relever les oscillogrammes : le sujet demande de les imprimer (B-2)."
+  - "Faire le schéma du circuit avant de câbler (règle de câblage du sujet)."
+securite:
+  - "Les masses de CH1, de CH2 et du GBF sont reliées à la masse du secteur (le sujet le rappelle page 2) : toutes les pinces noires au même point, sinon un composant est court-circuité."
+  - "Câbler de façon lisible, maille principale d'abord, pour pouvoir vérifier le montage avant de le mettre sous tension (règle du sujet)."
+sources: "Page rédigée par le site à partir du sujet PDF du TP1 (4 pages). Aucun cours du prof n'était disponible. Non relue par le prof."
+verification: "Ordres de grandeur calculés avec Python (formules du filtre RC du chapitre 2, valeurs du sujet : 1000 Ω, 0,05 µF). Écarts relevés en relisant le PDF du sujet. Aucune mesure faite sur le matériel de la salle."
+aVerifier:
+  - "Modèle exact de l'oscilloscope et du voltmètre de la salle : le sujet dessine un TDS 220, sans le dire."
+  - "Fréquence de la première mesure de déphasage (C-2-1) : le schéma indique 5000 Hz, le texte ne la redit pas."
+  - "Bande passante du voltmètre de la salle : à lire sur sa notice."
 fichiers:
   - nom: "Sujet : l'oscilloscope (PDF)"
     chemin: tp/salamat/TP1/TP1-oscilloscope-gbf.pdf
     origine: prof
+    nature: sujet
   - nom: TP1 complet (zip)
     chemin: tp/salamat/TP1.zip
     origine: prof
+    nature: sujet
+    note: "Contient le sujet seul."
 ---
 
 **But** : savoir produire un signal, l'afficher correctement, le mesurer, puis comparer deux tensions. Aucune formule compliquée : surtout des gestes à apprendre.
@@ -23,14 +42,43 @@ fichiers:
 | Partie | Ce qu'on te demande, en clair | À relire dans le cours |
 |---|---|---|
 | **A** | Reconnaître les blocs de l'oscilloscope et placer le zéro de chaque voie | *L'oscilloscope bloc par bloc*, *Régler puis mesurer* |
-| **B-1, B-2** | Fabriquer un signal donné, puis relever période, fréquence et tension maximale | *Le signal périodique*, *Le GBF* |
+| **B-1, B-2** | Fabriquer un signal donné, puis relever période, fréquence et tension maximale. La « voie A » du sujet est la voie **CH1** | *Le signal périodique*, *Le GBF* |
 | **B-3, B-5** | Essayer un signal très lent, trouver la bonne façon de le capturer | *Les signaux très lents* |
 | **B-4** | Observer l'effet de l'offset en DC puis en AC | *Offset et couplage AC ou DC* |
-| **C-1** | Câbler le circuit RC et voir deux tensions en même temps | *Brancher un circuit sans court-circuit* |
-| **C-2** | Mesurer un décalage, le transformer en angle, recommencer à d'autres fréquences | *Mesurer un déphasage* |
+| **C-1** | Câbler le circuit RC (1000 Ω, 0,05 µF) et voir deux tensions en même temps | *Brancher un circuit sans court-circuit* |
+| **C-2** | Mesurer un décalage, le transformer en angle, recommencer à 1000 Hz et 10 kHz | *Mesurer un déphasage* |
 | **C-2-3** | Comparer voltmètre et oscilloscope quand la fréquence monte | *Bande passante et erreurs fréquentes* |
 
 **Dans ton compte rendu**, note pour chaque mesure : les calibres utilisés, le nombre de divisions lu, le calcul, le résultat avec son unité. Légende chaque oscillogramme imprimé (voies, calibres, zéro).
+
+<Retenir type="astuce" titre="Ordres de grandeur attendus">
+
+Calculés avec les valeurs du sujet, pour vérifier tes mesures. Une mesure réelle s'en écarte de quelques pour cent (tolérance des composants, résistance de 50 Ω du GBF, lecture à l'écran).
+
+- **B-1** : Vmax = 5 V et T = 20 ms, donc f = 50 Hz, 10 V crête à crête, et environ 3,5 V de valeur efficace (ce qu'affiche un voltmètre en alternatif).
+- **B-2** : à 10 kHz, T = 100 µs ; à 50 Hz, T = 20 ms. Pour 5 V d'amplitude, 2 V/div donne 2,5 carreaux. Pour voir 2,5 périodes sur 10 carreaux : 25 µs/div à 10 kHz, 5 ms/div à 50 Hz.
+- **B-3** : à 1 Hz, T = 1 s. À 0,25 s/div, l'écran met 2,5 s à se remplir.
+- **C** (R = 1000 Ω, C = 0,05 µF, Y2 prise aux bornes de C) : constante de temps 50 µs, coupure vers **3,18 kHz**. Avec une entrée de 5 V d'amplitude :
+
+| Fréquence | Amplitude de Y2 | Déphasage de Y2 par rapport à Y1 | Décalage Δt |
+|---|---|---|---|
+| 1 kHz | ≈ 4,8 V | ≈ −17° | ≈ 48 µs |
+| 5 kHz (schéma du sujet) | ≈ 2,7 V | ≈ −58° | ≈ 32 µs |
+| 10 kHz | ≈ 1,5 V | ≈ −72° | ≈ 20 µs |
+
+</Retenir>
+
+<Ecart document="Sujet du TP1 (PDF), page 2, « Remarques importantes »" dit="Le fil intérieur lie automatiquement la masse de l'oscillo au potentiel 0 du GBF.">
+
+C'est la **tresse** (le conducteur extérieur, autour de l'isolant) qui est reliée à la masse. Le fil intérieur (l'âme) transporte le **signal**. Les masses de l'oscilloscope et du GBF sont en plus reliées entre elles par la terre du secteur, comme le dit la phrase précédente du sujet.
+
+</Ecart>
+
+<Ecart document="Sujet du TP1 (PDF), page 4, figure de la partie C-2" dit="λ">
+
+La flèche notée λ mesure la durée d'un motif : c'est la **période T**, en secondes. La lettre λ désigne d'habitude une longueur d'onde, en mètres. Sur un oscillogramme, on parle de période.
+
+</Ecart>
 
 <Retenir type="attention">
 

@@ -15,24 +15,36 @@ objectifs:
   - Prévoir l'effet des guillemets et de la différence entre @ et *
 tags: [linux, bash, scripts, conditions, boucles, tableaux]
 tp: [5]
+prerequis:
+  - "Chapitre 8 : variables, paramètres et fonctions"
+  - "Chapitre 5 : guillemets et apostrophes"
+  - "Chapitre 7 : redirections et sortie d'erreur"
+sources: "Page rédigée par le site à partir des feuilles 3 et 4 du TP5 et de la fiche « Les tableaux » du prof. Le site écrit le shebang #!/bin/bash ; les feuilles écrivent #!/usr/bin/bash (même bash sur Debian 13). Le cours refait du TP5 est fait par le site. Non relu par le prof."
+verification: "Relecture technique R-LINUX (décembre 2026) : shebang uniformisé, renvois de chapitre vérifiés. Les scripts des exemples tournent dans le terminal simulé du site ; non retestés sur une VM Debian lors de cette relecture."
+aVerifier: []
 fichiers:
   - nom: "Fiche du prof : les tableaux (PDF)"
     chemin: tp/leroy/TP5/Fiche_Bash_Les-tableaux.pdf
     role: complet
     origine: prof
+    nature: fiche
   - nom: "Feuille 3 du TP5 : les décisions (PDF)"
     chemin: tp/leroy/TP5/TP5-3_Bash_Decisions.pdf
     origine: prof
+    nature: sujet
   - nom: "Feuille 4 du TP5 : les boucles (PDF)"
     chemin: tp/leroy/TP5/TP5-4_Bash_Boucles.pdf
     origine: prof
+    nature: sujet
   - nom: Résumé de la page (PDF)
     chemin: cours/leroy/09-scripts-decisions-boucles-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Cours refait du TP5 (PDF)
-    chemin: cours/leroy/refaits/tp5-cours.pdf
+    chemin: tp/leroy/TP5/TP5-cours-refait.pdf
     origine: refait
+    nature: cours
 
 ---
 
@@ -187,7 +199,7 @@ En cas d'erreur, on affiche un message, si possible sur la sortie d'erreur (`>&2
 
 <Script
   titre="verif.sh"
-  code={`#!/usr/bin/bash\n\nif (( $# != 1 )); then\n   echo "Utilisation : donner exactement 1 nom de fichier" >&2\n   exit 1\nfi\n\nif [[ -d "$1" ]]; then\n   echo "$1 est un dossier"\nelif [[ -f "$1" && -s "$1" ]]; then\n   nb=$(wc -l < "$1")\n   echo "$1 est un fichier de \${nb} lignes"\nelif [[ -f "$1" ]]; then\n   echo "$1 est un fichier vide"\nelse\n   echo "$1 n'existe pas" >&2\n   exit 2\nfi\n`}
+  code={`#!/bin/bash\n\nif (( $# != 1 )); then\n   echo "Utilisation : donner exactement 1 nom de fichier" >&2\n   exit 1\nfi\n\nif [[ -d "$1" ]]; then\n   echo "$1 est un dossier"\nelif [[ -f "$1" && -s "$1" ]]; then\n   nb=$(wc -l < "$1")\n   echo "$1 est un fichier de \${nb} lignes"\nelif [[ -f "$1" ]]; then\n   echo "$1 est un fichier vide"\nelse\n   echo "$1 n'existe pas" >&2\n   exit 2\nfi\n`}
   args="data"
   fs={{ home: { eleve: { TP: { data: 'ip=10\nmasque=24\n', 'vide.txt': '', docs: {} } } } }}
 />
@@ -232,7 +244,7 @@ Dans une question du type `[Y/n]`, la lettre **majuscule** est le choix **par d�
 
 <Script
   titre="menu.sh"
-  code={`#!/usr/bin/bash\n\necho "1) Afficher   2) Compter   q) Quitter"\nread -p "Choix [1] : " choix\n\ncase \${choix} in\n   ''|1)\n      cat data ;;\n   2)\n      wc -l < data ;;\n   q|Q)\n      echo "Au revoir" ;;\n   *)\n      echo "Choix inconnu : \${choix}" >&2\n      exit 1 ;;\nesac\necho "Fin du script"\n`}
+  code={`#!/bin/bash\n\necho "1) Afficher   2) Compter   q) Quitter"\nread -p "Choix [1] : " choix\n\ncase \${choix} in\n   ''|1)\n      cat data ;;\n   2)\n      wc -l < data ;;\n   q|Q)\n      echo "Au revoir" ;;\n   *)\n      echo "Choix inconnu : \${choix}" >&2\n      exit 1 ;;\nesac\necho "Fin du script"\n`}
   clavier={['2']}
   fs={{ home: { eleve: { TP: { data: 'ip=10\nmasque=24\n' } } } }}
 />
@@ -259,7 +271,7 @@ Deux conditions pour qu'une boucle fonctionne :
 
 <Script
   titre="login.sh"
-  code={`#!/usr/bin/bash\n\nnom=""\nessais=0\nwhile [[ -z "\${nom}" ]]; do\n   read -p "Login : " nom\n   (( essais++ ))\ndone\necho "Bonjour \${nom} (\${essais} essais)"\n`}
+  code={`#!/bin/bash\n\nnom=""\nessais=0\nwhile [[ -z "\${nom}" ]]; do\n   read -p "Login : " nom\n   (( essais++ ))\ndone\necho "Bonjour \${nom} (\${essais} essais)"\n`}
   clavier={['', '', 'alice']}
 />
 
@@ -344,7 +356,7 @@ Dans les cas simples, tout va bien. Mais la sortie est coupée sur les espaces :
   intro="Compte les tours avant de lancer."
   cwd="/home/eleve/TP"
   user="eleve"
-  fs={{ home: { eleve: { TP: { 's1.sh': '#!/usr/bin/bash\necho un\n', 's2.sh': '#!/usr/bin/bash\necho deux\n', 'mon script.sh': '#!/usr/bin/bash\necho trois\n' } } } }}
+  fs={{ home: { eleve: { TP: { 's1.sh': '#!/bin/bash\necho un\n', 's2.sh': '#!/bin/bash\necho deux\n', 'mon script.sh': '#!/bin/bash\necho trois\n' } } } }}
   suggestions={['for i in 3 5 7 9 11 44; do echo $i; done ; echo "après : $i"', 'for i in {0..20..5}; do echo "i=$i"; done', 'n=3 ; for i in {1..$n}; do echo "i=$i"; done', 'for (( i=1; i<=n; i++ )); do echo "i=$i"; done ; echo "après : $i"', 'for f in *.sh; do echo "$f"; done', 'for f in $(ls *.sh | sort); do echo "$f"; done', 'for f in *.log; do echo "$f"; done', 'for f in *.log; do [[ -f "$f" ]] && echo "$f"; done', 'for f in /home/eleve/TP/*.sh; do basename "$f"; done']}
 />
 
@@ -372,7 +384,7 @@ done
 
 <Script
   titre="imbriquees.sh"
-  code={`#!/usr/bin/bash\n\nfor i in {1..3}; do\n   for j in {1..5}; do\n      if (( j == 2 )); then\n         continue\n      fi\n      if (( j == 4 )); then\n         break\n      fi\n      echo "i=$i j=$j"\n   done\ndone\necho "Fin"\n`}
+  code={`#!/bin/bash\n\nfor i in {1..3}; do\n   for j in {1..5}; do\n      if (( j == 2 )); then\n         continue\n      fi\n      if (( j == 4 )); then\n         break\n      fi\n      echo "i=$i j=$j"\n   done\ndone\necho "Fin"\n`}
 />
 
 Chaque `i` affiche `j=1` et `j=3` : `continue` saute 2, `break` arrête à 4, ce qui fait 6 lignes. À essayer : remplace `break` par `break 2`, il n'en reste que 2 (et « Fin »).
@@ -433,7 +445,7 @@ Le découpage suit la variable **`IFS`**, qui contient par défaut espace, tabul
 
 <Script
   titre="provinces.sh"
-  code={`#!/usr/bin/bash\n\nprovince=( Quebec Ontario Manitoba )\nprovince+=( Alberta "British Columbia" "Nova Scotia" )\n\necho "Nombre : \${#province[@]}"\necho "Indice 4 : \${province[4]}"\necho "Extrait : \${province[@]:1:2}"\n\nn=0\nfor p in "\${province[@]}"; do\n   echo "- $p"\n   (( n++ ))\ndone\necho "$n tours"\n`}
+  code={`#!/bin/bash\n\nprovince=( Quebec Ontario Manitoba )\nprovince+=( Alberta "British Columbia" "Nova Scotia" )\n\necho "Nombre : \${#province[@]}"\necho "Indice 4 : \${province[4]}"\necho "Extrait : \${province[@]:1:2}"\n\nn=0\nfor p in "\${province[@]}"; do\n   echo "- $p"\n   (( n++ ))\ndone\necho "$n tours"\n`}
 />
 
 À essayer : enlève les guillemets du `for` (8 tours), puis remets-les et remplace `@` par `*` (1 tour).
@@ -479,7 +491,7 @@ Le `!` n'est pas ici le « non » logique : il fait partie de l'écriture et dem
 
 <Script
   titre="capitales.sh"
-  code={`#!/usr/bin/bash\n\ndeclare -A Capitales\nCapitales[France]=Paris\nCapitales[Bolivie]="La Paz"\nCapitales[Canada]=Ottawa\n\nfor pays in "\${!Capitales[@]}"; do\n   echo "$pays : \${Capitales[$pays]}"\ndone\n\nunset 'Capitales[Canada]'\necho "Il en reste \${#Capitales[@]}"\n`}
+  code={`#!/bin/bash\n\ndeclare -A Capitales\nCapitales[France]=Paris\nCapitales[Bolivie]="La Paz"\nCapitales[Canada]=Ottawa\n\nfor pays in "\${!Capitales[@]}"; do\n   echo "$pays : \${Capitales[$pays]}"\ndone\n\nunset 'Capitales[Canada]'\necho "Il en reste \${#Capitales[@]}"\n`}
 />
 
 À essayer : enlève le `!`. L'itérateur prend alors les valeurs, et comme `Paris` n'est pas une clé, la partie droite est vide.

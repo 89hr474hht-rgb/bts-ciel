@@ -7,19 +7,29 @@ numero: 2
 version: original
 resume: "Le vocabulaire (variables, types, noms, expressions), puis ce que change chaque opérateur de comparaison dans un if, avec l'attraction du train fou."
 tags: [c++, types, operateurs, if, valeurs-limites]
+preparation:
+  - "Un terminal Linux (les commandes du sujet : mkdir, cd, nano, g++, ./programme), l'éditeur nano et le compilateur g++."
+  - "Le dossier du TP ; dépôt sur le serveur du lycée (depose_travail/CIEL1/Tp_C++/02-TpTypeOperateurControle)."
+sources: "Page rédigée par le site à partir du sujet du prof (PDF, 7 p.). Le sujet refait, le « Sujet + corrigé » et les programmes .cpp sont écrits par le site : ce ne sont pas des corrigés du prof. Non relu par le prof."
+verification: "Programmes corrigés compilés avec clang++ (macOS) et exécutés avec les âges 8, 9, 10, 11, 12, 69, 70 et 71. Pas testé avec g++ sous Linux."
 fichiers:
   - nom: "Sujet du TP2 (PDF)"
     chemin: tp/neou/TP2/02-types-operateurs-controle.pdf
     origine: prof
+    nature: sujet
   - nom: "Sujet refait, sans corrigé (PDF)"
     chemin: tp/neou/TP2/02-sujet-refait.pdf
     origine: refait
+    nature: sujet
   - nom: "Sujet + corrigé (PDF)"
     chemin: tp/neou/TP2/02-sujet-et-corrige.pdf
     origine: refait
-  - nom: TP2 (zip)
+    nature: corrige
+  - nom: "TP2 (zip)"
     chemin: tp/neou/TP2.zip
-    origine: prof
+    origine: refait
+    nature: corrige
+    note: "Tout le dossier du TP : sujet du prof, versions refaites et programmes corrigés (.cpp) écrits par le site"
 ---
 
 **But :** voir précisément ce que change chaque opérateur de comparaison, puis écrire deux `if` imbriqués. La première moitié du sujet est un cours (programme, entrées-sorties, variables, types, noms, expressions) : il est repris dans les chapitres 1 et 2.
@@ -45,5 +55,9 @@ Q-3 et Q-4 utilisent `age > 10` : compare le résultat obtenu pour **10 ans** av
 - Vérifie que chaque `{` a sa `}`, et qu'aucun `;` ne suit la parenthèse d'un `if`.
 
 Le corrigé complet est en ligne (PDF « Sujet + corrigé », programmes dans le zip) : cherche d'abord seul, question par question, et ne l'ouvre que pour vérifier.
+
+<Retenir type="astuce" titre="Même sujet chez A. Salamat">
+Le groupe de A. Salamat a exactement le même sujet de TP2 (même PDF, mêmes pages) : [page TP2 de A. Salamat](../salamat-info-tp2-types-operateurs/). Dans ce groupe, ce TP est **évalué et à rendre** : le corrigé n'y est pas lié.
+</Retenir>
 
 **À relire :** « Tester les valeurs limites » et « Des if imbriqués » au [chapitre 2](../../cours/neou-02-operateurs-decisions/), et « Variables et types » au [chapitre 1](../../cours/neou-01-premiers-programmes/). Exercices 9, 12 et 13 du chapitre 2.

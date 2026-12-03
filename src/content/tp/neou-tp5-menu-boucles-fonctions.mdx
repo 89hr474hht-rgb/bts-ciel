@@ -7,19 +7,33 @@ numero: 5
 version: original
 resume: "Le convertisseur de températures vérifie le choix, tourne dans une boucle jusqu'à q, puis est découpé en fonctions."
 tags: [c++, boucles, do-while, menu, fonctions, temperatures]
+preparation:
+  - "Un terminal Linux (les commandes du sujet : mkdir, cd, nano, g++, ./programme), l'éditeur nano et le compilateur g++."
+  - "Le convertisseur du TP3, que ce TP améliore."
+  - "Le dossier 05-InstructionsIteration ; dépôt sur le serveur du lycée (depose_travail/CIEL1/ProgrammeC++/05-InstructionsIteration)."
+sources: "Page rédigée par le site à partir du sujet du prof (PDF, 4 p.). Le sujet refait, le « Sujet + corrigé » et les programmes .cpp sont écrits par le site : ce ne sont pas des corrigés du prof. Non relu par le prof."
+verification: "Programmes corrigés compilés avec clang++ (macOS, -Wall -Wextra : aucun avertissement) et exécutés avec une saisie correcte, une lettre à la place d'un nombre, une entrée vide (fin de fichier) et une valeur hors plage. Pas testé avec g++ sous Linux. Les trois versions en boucle tournaient sans fin sur « abc » ou en fin d'entrée avant la révision (reproduit) ; elles s'arrêtent maintenant."
+aVerifier:
+  - "Le sujet ne dit pas quoi faire d'une température qui n'est pas un nombre : le message « Température non valide » et le retour au menu sont un choix du site."
+  - "Les saisies invalides ont été testées avec clang++ et sa bibliothèque libc++ (macOS). Avec g++ sous Linux (libstdc++), une saisie comme 37abc pour un float devrait lire 37 au lieu d'échouer : non vérifié ici."
 fichiers:
   - nom: "Sujet du TP5 (PDF)"
     chemin: tp/neou/TP5/05-temperature-menu.pdf
     origine: prof
+    nature: sujet
   - nom: "Sujet refait, sans corrigé (PDF)"
     chemin: tp/neou/TP5/05-sujet-refait.pdf
     origine: refait
+    nature: sujet
   - nom: "Sujet + corrigé (PDF)"
     chemin: tp/neou/TP5/05-sujet-et-corrige.pdf
     origine: refait
-  - nom: TP5 (zip)
+    nature: corrige
+  - nom: "TP5 (zip)"
     chemin: tp/neou/TP5.zip
-    origine: prof
+    origine: refait
+    nature: corrige
+    note: "Tout le dossier du TP : sujet du prof, versions refaites et programmes corrigés (.cpp) écrits par le site (conversion_*.cpp testent la saisie depuis la révision)"
 ---
 
 **But :** améliorer le convertisseur du TP3 en trois étapes : tester le choix avant de demander la température, faire revenir le menu jusqu'à `q`, puis découper le programme en fonctions. Il n'y a pas de TP4 dans cette série.
@@ -42,7 +56,12 @@ Le sujet lit le choix avec `std::getchar()` **sans** `#include <cstdio>`, et dan
 - La condition de la boucle dit quand **continuer** : relis le chapitre 3 sur `&&` et `||`.
 - Une fonction de conversion reçoit un `float`, **calcule et renvoie** ; elle ne lit rien et n'affiche rien.
 - Les fonctions doivent être connues avant `main` : définition au-dessus, ou prototype.
+- **Saisie invalide** : le sujet ne dit pas quoi faire si l'on tape `abc` comme température. Sans test, `cin` reste en échec et le menu défile sans fin. Les programmes corrigés du zip testent la lecture (`clear()`, `ignore()`, voir « Quand l'utilisateur tape n'importe quoi » au chapitre 3) et quittent en fin d'entrée (`Ctrl+D`).
 
-Le corrigé complet est en ligne (PDF « Sujet + corrigé », programmes dans le zip) : cherche d'abord seul, question par question, et ne l'ouvre que pour vérifier.
+Le corrigé complet est en ligne (PDF « Sujet + corrigé », programmes dans le zip) : cherche d'abord seul, question par question, et ne l'ouvre que pour vérifier. Le PDF « Sujet + corrigé » date d'avant cette révision : son code ne teste pas encore la saisie. Les fichiers `.cpp` du zip sont à jour.
+
+<Retenir type="astuce" titre="Même sujet chez A. Salamat">
+Le groupe de A. Salamat a exactement le même sujet de TP5 (même PDF, mêmes pages) : [page TP5 de A. Salamat](../salamat-info-tp5-temperature-menu/). Le sujet indique que le TP est évalué : la page de ce groupe ne renvoie pas vers les corrigés.
+</Retenir>
 
 **À relire :** le [chapitre 3](../../cours/neou-03-boucles-fonctions/) en entier. Exercices 5, 9, 12 et 13 du chapitre 3.

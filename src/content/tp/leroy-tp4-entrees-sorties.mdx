@@ -7,28 +7,78 @@ numero: 4
 version: original
 resume: "Lire des fichiers avec cat et less (TP4a), rediriger les entrées-sorties (TP4b), puis enchaîner les commandes avec des tubes et des filtres (TP4c)."
 tags: [linux, bash, redirections, tubes]
+preparation:
+  - "La VM Debian 13 (Xfce) du TP1 et le dossier ~/tp, où le sujet fait copier les fichiers fournis (glisser-déposer ou dossier partagé)."
+  - "Fichiers fournis : annuaire.txt, cigale.txt, debut.txt, fin.txt, l'exécutable sorties (et son source) et le modèle de schéma tp4_modele.drawio."
+  - "g++ pour recompiler sorties depuis sorties.cxx (voir « Préparer la VM » au TP1)."
+  - "Trois feuilles de 1 h 30 chacune (durée indiquée sur les sujets)."
+securite:
+  - "sorties est un exécutable téléchargé : vérifie son empreinte SHA-256 avant de le lancer, ou recompile-le depuis le source."
+  - "Une redirection > écrase le fichier cible sans prévenir : relis le nom avant de valider (>> ajoute à la fin)."
+sources: "Page rédigée par le site à partir des sujets TP4a, TP4b et TP4c du prof. Les trois PDF refaits et sorties.cxx ne sont pas des documents du prof. Non relu par le prof."
+verification: "Empreinte SHA-256 de sorties calculée avec shasum -a 256. sorties.cxx compilé avec clang++ sous macOS : il affiche les deux mêmes lignes que les chaînes trouvées dans l'exécutable (strings). L'exécutable lui-même (ELF x86-64 Linux) n'a pas été lancé. Commandes de la page rejouées dans le terminal simulé du site."
+aVerifier:
+  - "sorties.cxx n'est pas le source du prof (le sujet TP4b cite un sorties.cxx fourni, que le site n'a pas) : à remplacer par l'original si le prof le donne."
 fichiers:
   - nom: "Sujet TP4a : gestion des entrées-sorties (PDF)"
     chemin: tp/leroy/TP4/TP4a_Gestion-des-entrees-sorties.pdf
     origine: prof
+    nature: sujet
   - nom: "Sujet TP4b : redirections (PDF)"
     chemin: tp/leroy/TP4/TP4b_Redirections.pdf
     origine: prof
+    nature: sujet
   - nom: "Sujet TP4c : utilisation des tubes (PDF)"
     chemin: tp/leroy/TP4/TP4c_Tubes.pdf
     origine: prof
-  - nom: TP4 complet, sujets + fichiers (zip)
+    nature: sujet
+  - nom: "Fichier fourni : annuaire.txt"
+    chemin: tp/leroy/TP4/annuaire.txt
+    origine: prof
+    nature: depart
+  - nom: "Fichier fourni : cigale.txt"
+    chemin: tp/leroy/TP4/cigale.txt
+    origine: prof
+    nature: depart
+  - nom: "Fichier fourni : debut.txt"
+    chemin: tp/leroy/TP4/debut.txt
+    origine: prof
+    nature: depart
+  - nom: "Fichier fourni : fin.txt"
+    chemin: tp/leroy/TP4/fin.txt
+    origine: prof
+    nature: depart
+  - nom: "Exécutable fourni : sorties (Linux x86-64)"
+    chemin: tp/leroy/TP4/sorties
+    origine: prof
+    nature: depart
+    note: "SHA-256 : 3d909a044754bb71ecc7b06d7fac422cae0e4cfebb3fb6fd4bdf93636f3368cd"
+  - nom: "Source de sorties, reconstitué (sorties.cxx)"
+    chemin: tp/leroy/TP4/sorties.cxx
+    origine: refait
+    nature: depart
+    note: "Reconstitué à partir de l'exécutable : ce n'est pas le source du prof. Il affiche les mêmes lignes."
+  - nom: "Modèle de schéma (tp4_modele.drawio)"
+    chemin: tp/leroy/TP4/tp4_modele.drawio
+    origine: prof
+    nature: depart
+  - nom: TP4 complet, sujets, fichiers et documents refaits (zip)
     chemin: tp/leroy/TP4.zip
     origine: prof
-  - nom: TP4 à faire + corrigé (PDF)
-    chemin: cours/leroy/refaits/tp4-a-faire-corrige.pdf
+  - nom: "TP4 à faire + corrigé (PDF)"
+    chemin: tp/leroy/TP4/TP4-a-faire-corrige-refait.pdf
     origine: refait
-  - nom: Cours du TP4 (PDF)
-    chemin: cours/leroy/refaits/tp4-cours.pdf
+    nature: corrige
+    note: "Mêmes questions que les sujets, corrigé proposé à la fin (non officiel). Ton compte y est appelé eleve."
+  - nom: "Cours du TP4 (PDF)"
+    chemin: tp/leroy/TP4/TP4-cours-refait.pdf
     origine: refait
-  - nom: Résumé du TP4 (PDF)
-    chemin: cours/leroy/refaits/tp4-resume.pdf
+    nature: cours
+    note: "Annexe : reprend le chapitre 7 du site."
+  - nom: "Résumé du TP4 (PDF)"
+    chemin: tp/leroy/TP4/TP4-resume-refait.pdf
     origine: refait
+    nature: fiche
 ---
 
 | Feuille | Au programme |
@@ -37,16 +87,34 @@ fichiers:
 | **TP4b** | `>`, `>>`, `<`, `2>`, `2>&1`, `/dev/null` |
 | **TP4c** | `\|`, `wc`, `head`, `tail`, `cut`, `tr`, `sort`, `uniq`, communication entre terminaux |
 
-**Fichiers fournis :** `annuaire.txt`, `cigale.txt`, `debut.txt`, `fin.txt`, l'exécutable `sorties` et le modèle de schéma `tp4_modele.drawio`. Le source `sorties.cxx` a été **reconstitué** à partir de l'exécutable : il sert à le recompiler si la VM n'est pas en x86 (`g++ sorties.cxx -o sorties`).
+**Fichiers fournis :** `annuaire.txt`, `cigale.txt`, `debut.txt`, `fin.txt`, l'exécutable `sorties` et le modèle de schéma `tp4_modele.drawio`.
+
+## L'exécutable sorties
+
+`sorties` est un programme compilé pour Linux x86-64. Avant de lancer un exécutable téléchargé, vérifie qu'il n'a pas été modifié : son empreinte SHA-256 doit être exactement celle-ci.
+
+```bash
+sha256sum sorties
+# 3d909a044754bb71ecc7b06d7fac422cae0e4cfebb3fb6fd4bdf93636f3368cd  sorties
+```
+
+Mieux encore : **recompile-le** depuis le source, avec `g++` (installation : voir « Préparer la VM » au [TP1](../leroy-tp1-installation-debian/)). C'est aussi la seule solution si ta VM n'est pas en x86 (Mac récent, par exemple).
+
+```bash
+g++ sorties.cxx -o sorties
+./sorties
+```
+
+Le sujet TP4b cite un `sorties.cxx` fourni, que le site n'a pas. Le `sorties.cxx` publié ici a été **reconstitué** à partir de l'exécutable : ce n'est pas le source du prof, mais il affiche les mêmes lignes. Petite différence avec le sujet : le sujet montre « Cette ligne a été écrite sur… », l'exécutable affiche « Ce texte a été écrit sur… ». Seul le texte change, pas l'ordre des sorties.
 
 <Terminal
   bash
   titre="Les deux sorties d'une commande"
   intro="sorties écrit deux lignes normales et deux lignes d'erreur. Où vont-elles ?"
   cwd="/home/eleve/tp"
-  fs={{ home: { eleve: { tp: { sorties: '#!/bin/bash\necho "Cette ligne a été écrite sur la sortie standard"\necho "Cette ligne a été écrite sur la sortie d\'erreur" >&2\necho "Cette ligne a été écrite sur la sortie standard"\necho "Cette ligne a été écrite sur la sortie d\'erreur" >&2\n', 'debut.txt': '1ère ligne de debut.txt\n1 2 3 4 5\n', 'fin.txt': '6 7 8 9 10\nDernière ligne de fin.txt\n' } } } }}
+  fs={{ home: { eleve: { tp: { sorties: '#!/bin/bash\necho "Ce texte a été écrit sur la sortie standard"\necho "Ce texte a été écrit sur la sortie d\'erreur" >&2\necho "Ce texte a été écrit sur la sortie standard"\necho "Ce texte a été écrit sur la sortie d\'erreur" >&2\n', 'debut.txt': '1ère ligne de debut.txt\n1 2 3 4 5\n', 'fin.txt': '6 7 8 9 10\nDernière ligne de fin.txt\n' } } } }}
   droits={{ '/home/eleve/tp/sorties': '755 eleve:eleve' }}
   suggestions={['./sorties', './sorties > f1', 'cat f1', './sorties 2> /dev/null', './sorties > f2 2>&1', 'wc -l f1 f2', './sorties 2>&1 | grep -c erreur', 'cat debut.txt fin.txt | wc -l']}
 />
 
-Le document **« à faire + corrigé »** est une version réécrite du TP, avec le corrigé sur une page à part : cherche d'abord, corrige ensuite.
+Le document **« TP4 à faire + corrigé »** est une version réécrite du TP, avec le corrigé à la fin : cherche d'abord, corrige ensuite. Le cours et le résumé refaits du TP4 sont des annexes : le [chapitre 7](../../cours/leroy-07-entrees-sorties/) contient la même chose.

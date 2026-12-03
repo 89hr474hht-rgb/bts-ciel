@@ -7,22 +7,45 @@ numero: 2
 version: original
 resume: "Premiers pas en ligne de commande sous Debian : se déplacer, créer, copier, supprimer (TP2a), puis umask et chmod pour gérer les droits (TP2b)."
 tags: [linux, bash, droits]
+preparation:
+  - "La VM Debian 13 (Xfce) du TP1, avec ton compte personnel et le compte eleve (TP2b, partie V)."
+  - "Le fichier cigale.txt sur le Bureau (fourni, TP2b)."
+  - "Le cours « 02_Les fichiers » cité par les sujets : c'est le chapitre 2 du site (et le chapitre 3 pour les droits)."
+  - "Deux feuilles d'environ 1 h 30 chacune (durée indiquée sur les sujets)."
+securite:
+  - "TP2a : rm ne passe pas par une corbeille. Avec un joker, vérifie d'abord avec ls."
+  - "TP2a Q1 : connexion graphique en root, seulement sur la VM."
+  - "setup-lycee.sh se lance en root et modifie des fichiers système : lis-le, fais un instantané avant, et réserve-le à une VM d'entraînement."
+sources: "Page rédigée par le site à partir des sujets TP2a et TP2b du prof. Le PDF refait et le script setup-lycee.sh ne sont pas des documents du prof. Non relu par le prof."
+verification: "Commandes de l'aide-mémoire rejouées dans le terminal simulé du site. setup-lycee.sh : syntaxe vérifiée (bash -n) et sorties de sécurité testées sous macOS (refus sans root, login invalide, abandon à la confirmation) ; le script n'a pas été exécuté sur une VM Debian."
+aVerifier:
+  - "setup-lycee.sh n'a pas été rejoué en entier sur une Debian 13 après l'ajout des garde-fous."
 fichiers:
   - nom: "Sujet TP2a : répertoires et fichiers (PDF)"
     chemin: tp/leroy/TP2/TP2a_Repertoires-et-fichiers.pdf
     origine: prof
+    nature: sujet
   - nom: "Sujet TP2b : permissions (PDF)"
     chemin: tp/leroy/TP2/TP2b_Permissions.pdf
     origine: prof
+    nature: sujet
+  - nom: "Fichier fourni : cigale.txt"
+    chemin: tp/leroy/TP2/cigale.txt
+    origine: prof
+    nature: depart
   - nom: TP2 complet, sujets, cigale.txt, version refaite et script (zip)
     chemin: tp/leroy/TP2.zip
     origine: prof
   - nom: "TP2 refait : énoncé reformulé et corrigé intégré (PDF)"
     chemin: tp/leroy/TP2/TP2-fichiers-permissions-refait.pdf
     origine: refait
+    nature: corrige
+    note: "Énoncé reformulé avec un corrigé proposé (non officiel). Ce n'est pas un document du prof."
   - nom: Script pour préparer la VM comme au lycée (setup-lycee.sh)
     chemin: tp/leroy/TP2/setup-lycee.sh
     origine: refait
+    nature: script
+    note: "À lire avant de le lancer en root, sur une VM avec un instantané. Garde une copie de chaque fichier système modifié (.avant-setup-lycee)."
 ---
 
 Le TP2 se fait dans une machine virtuelle **Debian (Xfce)**, en deux feuilles de 1 h 30.
@@ -36,13 +59,16 @@ Le TP2 se fait dans une machine virtuelle **Debian (Xfce)**, en deux feuilles de
 
 ## Préparer la VM chez soi
 
-Le sujet suppose une VM réglée comme au lycée : comptes `root` et `eleve`, un compte personnel (mot de passe = login) dans le groupe `vboxsf`, un `umask` de `0002`, des répertoires personnels en `700`, `cigale.txt` sur le Bureau. Le script `setup-lycee.sh` fait tout cela et affiche un bilan ; il peut être relancé sans risque.
+Le sujet suppose une VM réglée comme au lycée : comptes `root` et `eleve`, un compte personnel (mot de passe = login) dans le groupe `vboxsf`, un `umask` de `0002` (TP2b Q13 : « celui-ci a dû revenir à 0002 »), des répertoires personnels en `700`, `cigale.txt` sur le Bureau. Le script `setup-lycee.sh` fait tout cela et affiche un bilan.
 
-1. Fais d'abord un **instantané** de la VM (étape 13 du TP1), pour pouvoir revenir en arrière.
-2. Glisse le script sur le Bureau de la VM, ouvre un terminal et tape `su -` (mot de passe de root).
-3. Lance `bash /home/<login>/Bureau/setup-lycee.sh`, donne le login demandé, puis déconnecte-toi et reconnecte-toi.
+1. Fais d'abord un **instantané** de la VM (dernière question du TP1), pour pouvoir revenir en arrière.
+2. **Lis le script** : il modifie `/etc/login.defs`, `/etc/adduser.conf`, `/etc/pam.d/common-session`, `/etc/bash.bashrc` et `/etc/pam.d/lightdm`.
+3. Glisse-le sur le Bureau de la VM, ouvre un terminal et tape `su -` (mot de passe de root).
+4. Lance `bash /home/TON_LOGIN/Bureau/setup-lycee.sh`, donne ton login, réponds `o` à la confirmation, puis déconnecte-toi et reconnecte-toi.
 
-Le script autorise aussi la connexion graphique de root (TP2a Q1) et garde des mots de passe faciles : à réserver à une VM d'entraînement.
+Le script garde une copie de chaque fichier système avant de le modifier (par exemple `/etc/login.defs.avant-setup-lycee`), ne recrée pas un compte qui existe et n'écrase pas un `cigale.txt` déjà présent. Il autorise aussi la connexion graphique de root (TP2a Q1) et garde des mots de passe faciles : à réserver à une VM d'entraînement.
+
+Avant la question 9 du TP2b, tape `umask` : c'est la valeur de **ta** VM qui compte pour les calculs. Sur Debian 13, un compte dont le groupe principal porte son nom a `0002` par défaut (voir le [chapitre 3](../../cours/leroy-03-droits/#le-masque-umask)).
 
 ## Aide-mémoire pour le TP2a
 

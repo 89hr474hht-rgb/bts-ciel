@@ -17,7 +17,7 @@ On a `int a = 6, b = 10; char c = 'o';`. Pour chaque condition, dis si elle est 
 |---|---|---|
 | `a < b` | 6 < 10 | **vrai** |
 | `a + 4 == b` | 10 == 10 | **vrai** |
-| `a % 2 == 1` | reste de 6 par 2 : 0 | **faux** |
+| `a % 2 == 1` | reste de 6 par 2 : 0 | **faux** (pour tester « impair », préfère `a % 2 != 0` : `-3 % 2` vaut −1) |
 | `a <= 6` | 6 est égal à 6 | **vrai** |
 | `a > 5 && b < 10` | vrai ET faux | **faux** |
 | `a > 5 \|\| b < 10` | vrai OU faux | **vrai** |
@@ -638,7 +638,7 @@ int main()
 
 - `choix < 'a' || choix > 'c'` compare les **codes** des caractères, qui se suivent dans l'alphabet.
 - `taille` est déclarée avant le switch : la déclarer dans un case sans accolades serait une erreur.
-- `default` n'est plus utile, puisque les mauvais choix sont déjà éliminés. Le laisser ne serait pas une faute.
+- Ici, `default` ne serait jamais atteint, puisque les mauvais choix sont déjà éliminés : l'omettre n'est pas une faute. Le garder reste une bonne habitude : si l'on ajoute un choix `d` au menu sans écrire son `case`, il le signalera.
 
 </Corrige>
 

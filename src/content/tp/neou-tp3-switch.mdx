@@ -7,19 +7,29 @@ numero: 3
 version: original
 resume: "Un convertisseur de températures à six choix : afficher le menu, lire le choix dans un char et le traiter avec switch, case, break et default."
 tags: [c++, switch, menu, temperatures]
+preparation:
+  - "Un terminal Linux (les commandes du sujet : mkdir, cd, nano, g++, ./programme), l'éditeur nano et le compilateur g++."
+  - "Le dossier 05-TpInstructionSwitchCaseC++ (nom de la commande de Q1) ; dépôt sur le serveur du lycée (depose_travail/CIEL1/ProgrammeC++/05-TpCielInstructionSwitchCaseC++)."
+sources: "Page rédigée par le site à partir du sujet du prof (PDF, 3 p.). Le sujet refait, le « Sujet + corrigé » et les programmes .cpp sont écrits par le site : ce ne sont pas des corrigés du prof. Non relu par le prof."
+verification: "Programmes corrigés compilés avec clang++ (macOS) et exécutés pour les six choix et un choix inconnu. Les six formules ont été vérifiées avec les repères 0 °C, 100 °C, 212 °F et 373.15 K (calcul en Python). Pas testé avec g++ sous Linux."
 fichiers:
   - nom: "Sujet du TP3 (PDF)"
     chemin: tp/neou/TP3/03-instruction-switch.pdf
     origine: prof
+    nature: sujet
   - nom: "Sujet refait, sans corrigé (PDF)"
     chemin: tp/neou/TP3/03-sujet-refait.pdf
     origine: refait
+    nature: sujet
   - nom: "Sujet + corrigé (PDF)"
     chemin: tp/neou/TP3/03-sujet-et-corrige.pdf
     origine: refait
-  - nom: TP3 (zip)
+    nature: corrige
+  - nom: "TP3 (zip)"
     chemin: tp/neou/TP3.zip
-    origine: prof
+    origine: refait
+    nature: corrige
+    note: "Tout le dossier du TP : sujet du prof, versions refaites et programmes corrigés (.cpp) écrits par le site"
 ---
 
 **But :** traiter un menu de six conversions de températures (Celsius, Fahrenheit, kelvin) avec `switch`, au lieu d'une longue suite de `if`. Ce sujet porte le numéro 03, mais il s'intitule « TP 5 » et nomme ses fichiers `05-…` : garde ces noms de fichiers.
@@ -38,11 +48,15 @@ Le tableau de formules du sujet contient **trois erreurs** : `173.15` au lieu de
 </Retenir>
 
 - `choix` est un `char` : chaque `case` prend des **apostrophes**, `case '1':`.
-- Termine chaque `case` par `break;`, et ajoute un `default` pour les autres touches.
+- Termine chaque `case` par `break;`, et ajoute un `default` pour les autres touches (le sujet ne le demande pas : c'est un conseil du site).
 - Déclare toutes les variables **avant** le `switch`, avec une valeur initiale.
 - Affiche l'unité avec le résultat ; le kelvin s'écrit K, sans signe degré.
 - Avance par étapes : Q3 d'abord, puis remplace un seul message par sa conversion, compile, teste, et continue.
 
 Le corrigé complet est en ligne (PDF « Sujet + corrigé », programmes dans le zip) : cherche d'abord seul, question par question, et ne l'ouvre que pour vérifier.
+
+<Retenir type="astuce" titre="Même sujet chez A. Salamat">
+Le groupe de A. Salamat a exactement le même sujet de TP3 (même PDF, mêmes pages) : [page TP3 de A. Salamat](../salamat-info-tp3-switch/). Dans ce groupe, ce TP est **évalué et à rendre** : le corrigé n'y est pas lié.
+</Retenir>
 
 **À relire :** « Plusieurs cas avec switch » au [chapitre 2](../../cours/neou-02-operateurs-decisions/) et « Les conversions de températures » au [chapitre 3](../../cours/neou-03-boucles-fonctions/). Exercices 6 et 14 du chapitre 2, exercice 8 du chapitre 3.

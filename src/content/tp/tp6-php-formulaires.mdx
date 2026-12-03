@@ -6,12 +6,31 @@ date: 2026-11-20
 numero: 6
 version: original
 resume: Page de connexion et création de compte en PHP (GET/POST, $_POST, fichier logins.txt, require).
-tags: [php, formulaire, côté serveur]
+tags: [php, formulaire, côté serveur, sécurité]
+preparation:
+  - "PHP sur le poste : le sujet lance le site avec le mini serveur, php -S localhost:8888, dans le dossier racine du site (www)."
+  - "Un navigateur et un éditeur de texte."
+  - "Le dossier www : index.php, login.php, creer_compte.php, creation_compte.php, logins.txt, tete.php, pied.php, meteo.php, static/…"
+  - "À rendre (d'après le sujet) : creation_compte.php commenté, avec le compte rendu."
+securite:
+  - "Lance php -S seulement sur localhost : tout fichier du dossier www, logins.txt compris, est envoyé à qui le demande."
+  - "Les mots de passe de logins.txt sont en clair : n'y mets jamais un vrai mot de passe."
+  - "Le site du TP n'est pas sûr (fichier des comptes téléchargeable, injection de ligne, strcmp avec un tableau) : ne le mets jamais en ligne tel quel. Détails et correctifs ci-dessous et au chapitre 06."
+sources: "Résumé rédigé par le site à partir du sujet du TP6 (PDF du prof, 5 p.) et des fichiers publiés avec le TP. Non relu par le prof."
+verification: "PHP non exécuté (pas de PHP sur la machine de rédaction). Les failles sont déduites du code et de la documentation de PHP ; l'injection de ligne dans logins.txt a été simulée en Python."
+aVerifier:
+  - "Le fichier de départ distribué (creation_compte.php avec les // ?) n'est pas disponible sur le site."
+  - "Les attaques et la version corrigée n'ont pas été exécutées avec PHP : à tester avec php -S avant de les considérer comme vérifiées."
 fichiers:
   - nom: Sujet du TP6 (PDF)
     chemin: tp/TP6/TP6-sujet-PHP-formulaires.pdf
+    origine: prof
+    nature: sujet
   - nom: TP6 complet — sujet + fichiers du site (zip)
     chemin: tp/TP6.zip
+    origine: copie
+    nature: depart
+    note: "fichiers déjà commentés : ce n'est pas le fichier de départ distribué"
 ---
 
 **Programmation web — côté serveur.**
@@ -20,3 +39,20 @@ fichiers:
 - Formulaire de connexion en `POST` (`required`, `action="login.php"`), validation JS de la saisie.
 - Lecture de `logins.txt` en PHP (`file`, `foreach`, `explode`, `trim`, `strcmp`, `header`).
 - Création de compte, découpage des pages avec `require` (`tete.php`, `pied.php`).
+
+## Les fichiers publiés
+
+Le zip et le dossier `www` publiés **ne sont pas les fichiers de départ** du TP. `creation_compte.php` y contient déjà tous les commentaires que le sujet demande d'écrire à la place des `// ?`, et `index.php`, `index.js` et `tete.php` sont déjà modifiés. **Le fichier de départ n'est pas disponible** sur le site : pour faire le TP, pars du dossier distribué en classe.
+
+## Ce que ce code ne protège pas
+
+Le site du TP marche, mais il ne résiste pas à quelqu'un qui envoie ses propres requêtes (comportements déduits du code et de la documentation de PHP, non exécutés) :
+
+- **`logins.txt` est dans `www`**, le dossier servi par `php -S` : `localhost:8888/logins.txt` le télécharge, mots de passe en clair compris.
+- **Injection de ligne.** `creation_compte.php` ne vérifie que la longueur. Le login `Jean 1` (avec une espace) ajoute la ligne `Jean 1 abcd`, que `login.php` lit comme le compte **Jean** avec le mot de passe `1`. Un retour à la ligne caché dans le mot de passe ajoute même une ligne entière.
+- **Vérifier seulement le login ne suffit pas** : le retour à la ligne passe par le mot de passe. Il faut contrôler **les deux** champs.
+- **`strcmp(...) == 0` avec un tableau.** Avec `login[]=` au lieu de `login=`, `$_POST["login"]` devient un tableau. En PHP 7, `strcmp` renvoie alors `NULL`, et `NULL == 0` est vrai : connexion sans mot de passe. En PHP 8, c'est une erreur `TypeError`.
+
+<Retenir titre="Le correctif">
+Fichier des comptes **hors de `www`** ; `is_string` puis `preg_match('/^[a-zA-Z0-9_]{4,8}\z/', …)` sur **les deux** champs (`\z` et pas `$`, qui accepte un `\n` final) ; mots de passe stockés avec `password_hash` et vérifiés avec `password_verify` ; comparaison stricte `===`, et `hash_equals` pour comparer deux secrets. Une version corrigée de `login.php` (non exécutée) est dans le chapitre 06, partie « Ce que ce code ne protège pas ».
+</Retenir>

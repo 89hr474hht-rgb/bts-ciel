@@ -7,13 +7,28 @@ numero: 1
 version: original
 resume: "Premier programme C++ : comprendre sa structure, le compiler avec g++, puis construire une calculatrice en mode console, version après version."
 tags: [c++, compilation, cout, cin, if]
+preparation:
+  - "Un terminal Linux (les commandes du sujet : mkdir, cd, nano, g++, ./programme), l'éditeur nano et le compilateur g++."
+  - "Le dossier Tp_C++/01-TpCalculatrice ; dépôt sur le serveur du lycée (depose_travail/CIEL1/Tp_C++/01-TpCalculatrice)."
+sources: "Page rédigée par le site à partir du sujet du prof (PDF, 6 p.), identique à celui du groupe de B. Neou. Non relu par le prof."
+verification: "Texte du sujet comparé à celui du groupe de B. Neou : identique (texte extrait et pages rendues identiques). Le sujet indique que le TP est évalué : aucun corrigé n'est lié depuis cette page."
+aVerifier:
+  - "Le sujet ne dit rien de la division par zéro : le traitement proposé est un conseil du site."
 fichiers:
   - nom: "Sujet du TP1 (PDF)"
     chemin: tp/salamat-info/TP1/01-calculatrice-console.pdf
     origine: prof
-  - nom: TP1 (zip)
+    nature: sujet
+  - nom: "TP1 (zip)"
     chemin: tp/salamat-info/TP1.zip
     origine: prof
+    nature: sujet
+    note: "Le sujet du prof seul"
+  - nom: "Sujet refait, sans corrigé (PDF, groupe de B. Neou)"
+    chemin: tp/neou/TP1/01-sujet-refait.pdf
+    origine: refait
+    nature: sujet
+    note: "Même sujet : version refaite par le site"
 ---
 
 **But :** écrire, compiler et lancer ses premiers programmes, puis les améliorer par petites étapes. Le TP est évalué sur les réponses aux questions.
@@ -33,10 +48,16 @@ Deux questions portent le numéro Q5 : sépare-les bien dans ton rendu.
 L'opérateur est un `std::string` : il se compare à un texte, entre **guillemets**. Le `return -1` quitte `main` aussitôt : réfléchis à ce qui ne doit **pas** s'exécuter après une erreur. Et pense au cas d'un diviseur nul.
 </Retenir>
 
+- **Division par zéro** : le sujet n'en parle pas. Sans test, `5 / 0` affiche `inf` (l'infini) sans planter, ce qui n'est pas un résultat. Le site conseille de la traiter comme un opérateur inconnu : un message et `return -1`, sans calcul.
 - Compare les rôles de `-o` et `-c` : lequel est vraiment utilisé dans la commande ?
+- Le sujet écrit `std::cout`, `std::cin`, `std::string` ; les exemples du cours de ce groupe écrivent `using namespace std;` puis `cout`. Les deux compilent (chapitre 1, « std:: ou using namespace std »).
 - Recompile après **chaque** modification.
 - Le séparateur décimal est le point. `cin` sépare les valeurs sur les espaces.
 - Suis le diagramme au doigt avec un exemple avant de coder.
 - Un nom de dossier change selon les pages : garde un seul nom, sans erreur de frappe.
+
+<Retenir type="astuce" titre="Même sujet chez B. Neou">
+Le groupe de B. Neou a exactement le même sujet de TP1 (même PDF, mêmes pages). Le sujet refait de ce groupe est dans les fichiers ci-dessus. Le sujet indique que le TP est évalué : aucun corrigé n'est lié depuis cette page.
+</Retenir>
 
 **À relire :** tout le [chapitre 1](../../cours/salamat-info-01-premiers-programmes/), puis « if et else » et « Plusieurs cas : else if » du chapitre 2 pour la Q6.

@@ -199,15 +199,15 @@ test:
   - id: t-structure-erreur
     type: qcm
     theme: structure
-    question: "Ce début de page s'affiche, mais il est mal construit. Qu'est-ce qui cloche ? (plusieurs réponses)"
-    code: "<!doctype html>\n<html lang=\"fr\">\n\t<head>\n\t\t<title>Météo Chelles</title>\n\t\t<meta charset=\"UTF-8\">\n\t<body>\n\t\t<h1>RELEVES SUR CHELLES</h2>"
+    question: "Ce début de page s'affiche, mais une balise est vraiment fausse. Laquelle ?"
+    code: "<!doctype html>\n<html lang=\"fr\">\n\t<head>\n\t\t<meta charset=\"UTF-8\">\n\t\t<title>Météo Chelles</title>\n\t</head>\n\t<body>\n\t\t<h1>RELEVES SUR CHELLES</h2>"
     choix:
-      - "Il manque </head> avant <body>"
       - "Le <h1> est fermé par </h2>"
       - "<meta charset> doit obligatoirement être la première ligne du fichier"
       - "lang=\"fr\" n'a rien à faire sur <html>"
-    reponse: [0, 1]
-    explication: "L'en-tête n'est jamais fermé et le titre est fermé par la mauvaise balise. Le navigateur rattrape, mais le code est faux. La première ligne reste le doctype, et lang=\"fr\" se met bien sur <html>."
+      - "Le doctype doit s'écrire <!DOCTYPE html> en majuscules"
+    reponse: 0
+    explication: "Une balise fermante doit correspondre à l'ouvrante : <h1> se ferme par </h1>. La première ligne reste le doctype, qui s'écrit indifféremment en majuscules ou en minuscules, et lang=\"fr\" se met bien sur <html>. (En HTML5, </head> et </body> sont facultatives : le navigateur les déduit ; on les écrit quand même pour la lisibilité.)"
 
   - id: t-ordre
     type: qcm

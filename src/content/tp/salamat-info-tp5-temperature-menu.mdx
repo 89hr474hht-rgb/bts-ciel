@@ -7,13 +7,29 @@ numero: 5
 version: original
 resume: "Un convertisseur de températures avec un menu qui revient, puis découpé en fonctions."
 tags: [c++, boucles, menu, fonctions]
+preparation:
+  - "Un terminal Linux (les commandes du sujet : mkdir, cd, nano, g++, ./programme), l'éditeur nano et le compilateur g++."
+  - "Le convertisseur du TP3, que ce TP améliore."
+  - "Le dossier 05-InstructionsIteration ; dépôt sur le serveur du lycée (depose_travail/CIEL1/ProgrammeC++/05-InstructionsIteration)."
+sources: "Page rédigée par le site à partir du sujet du prof (PDF, 4 p.), identique à celui du groupe de B. Neou. Non relu par le prof."
+verification: "Texte du sujet comparé à celui du groupe de B. Neou : identique (texte extrait et pages rendues identiques). Le sujet indique que le TP est évalué : aucun corrigé n'est lié depuis cette page."
+aVerifier:
+  - "Le sujet ne dit pas quoi faire d'une température qui n'est pas un nombre."
 fichiers:
   - nom: "Sujet du TP5 (PDF)"
     chemin: tp/salamat-info/TP5/05-temperature-menu.pdf
     origine: prof
-  - nom: TP5 (zip)
+    nature: sujet
+  - nom: "TP5 (zip)"
     chemin: tp/salamat-info/TP5.zip
     origine: prof
+    nature: sujet
+    note: "Le sujet du prof seul"
+  - nom: "Sujet refait, sans corrigé (PDF, groupe de B. Neou)"
+    chemin: tp/neou/TP5/05-sujet-refait.pdf
+    origine: refait
+    nature: sujet
+    note: "Même sujet : version refaite par le site"
 ---
 
 **But :** réunir tout ce qui précède, variables, choix, boucles, puis découper le programme en fonctions. Évalué sur le fonctionnement **et** sur la qualité du code ; le compte rendu contient les codes sources et les consoles.
@@ -40,5 +56,9 @@ Le menu est lu avec `std::getchar()` : dans une boucle, le **retour à la ligne*
 <Verifie question="Autre exemple : que doit contenir une fonction float versMiles(float km) ? Où s'affiche le résultat ?">
 Seulement le calcul et un `return`. L'affichage se fait dans `main`, là où la fonction est appelée.
 </Verifie>
+
+<Retenir type="astuce" titre="Même sujet chez B. Neou">
+Le groupe de B. Neou a exactement le même sujet de TP5 (même PDF, mêmes pages). Le sujet refait de ce groupe est dans les fichiers ci-dessus. Le sujet indique que le TP est évalué : aucun corrigé n'est lié depuis cette page.
+</Retenir>
 
 **À relire :** le [chapitre 3](../../cours/salamat-info-03-boucles/) en entier, exercices 8, 11 et 13.

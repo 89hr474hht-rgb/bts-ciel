@@ -7,13 +7,21 @@ numero: 3
 version: original
 resume: "Afficher un menu, lire le choix de l'utilisateur et le traiter avec switch, case, break et default."
 tags: [c++, switch, menu]
+preparation:
+  - "Un terminal Linux (les commandes du sujet : mkdir, cd, nano, g++, ./programme), l'éditeur nano et le compilateur g++."
+  - "Le dossier 05-TpInstructionSwitchCaseC++ (nom de la commande de Q1) ; dépôt sur le serveur du lycée (depose_travail/CIEL1/ProgrammeC++/05-TpCielInstructionSwitchCaseC++)."
+sources: "Page rédigée par le site à partir du sujet du prof (PDF, 3 p.), identique à celui du groupe de B. Neou. Non relu par le prof."
+verification: "Texte du sujet comparé à celui du groupe de B. Neou : identique (texte extrait et pages rendues identiques). Les six formules imprimées ont été recalculées en Python avec 100 °C, 212 °F et 373.15 K : trois ne donnent pas le bon résultat. TP évalué : aucun corrigé n'est lié depuis cette page."
 fichiers:
   - nom: "Sujet du TP3 (PDF)"
     chemin: tp/salamat-info/TP3/03-instruction-switch.pdf
     origine: prof
-  - nom: TP3 (zip)
+    nature: sujet
+  - nom: "TP3 (zip)"
     chemin: tp/salamat-info/TP3.zip
     origine: prof
+    nature: sujet
+    note: "Le sujet du prof seul"
 ---
 
 **But :** utiliser `switch` pour traiter un menu à six choix. **Ce TP est évalué et à rendre**, sur le fonctionnement **et** sur la qualité du code (indentation, commentaires). Le sujet s'intitule « TP 5 » et son dossier commence par `05` : c'est bien celui-ci.
@@ -28,15 +36,19 @@ fichiers:
 Chaque question part du programme précédent : fais-les dans l'ordre, dans trois fichiers, et garde une copie de la console pour **trois choix** à chaque fois.
 
 <Retenir type="attention">
-Le choix est un `char` : les valeurs des `case` prennent des **apostrophes**. Chaque case se termine par `break`. Ajoute un `default` pour les touches inconnues.
+Le choix est un `char` : les valeurs des `case` prennent des **apostrophes**. Chaque case se termine par `break`. Ajoute un `default` pour les touches inconnues (le sujet ne le demande pas : c'est un conseil du site).
 </Retenir>
 
 <Retenir type="astuce" titre="Vérifie les formules avant de coder">
-Toutes les formules imprimées dans le sujet ne sont pas d'accord entre elles. Choisis une température dont tu connais la valeur dans les trois unités, essaie **chaque** formule à la main avec cette valeur, compare au texte de la présentation, et signale dans ton compte rendu celle qui ne convient pas.
+Toutes les formules imprimées dans le sujet ne sont pas d'accord entre elles : **trois** des six ne conviennent pas. Choisis une température dont tu connais la valeur dans les trois unités, essaie **chaque** formule à la main avec cette valeur, compare au texte de la présentation, et signale dans ton compte rendu **toutes** celles qui ne conviennent pas.
 </Retenir>
 
 - Les réels : `float` ou `double`. Attention aux parenthèses d'une fraction quand on l'écrit sur une ligne.
 - Déclare les variables **avant** le `switch`.
 - La température ne sert qu'après un choix valide.
+
+<Retenir type="astuce" titre="Même sujet chez B. Neou">
+Le groupe de B. Neou a exactement le même sujet de TP3 (même PDF, mêmes pages). Corrigé non lié ici : TP à rendre le 7 décembre.
+</Retenir>
 
 **À relire :** « L'instruction switch » et « if ou switch » du [chapitre 2](../../cours/salamat-info-02-conditions/). Les exercices 4, 8, 11 et 14 travaillent les mêmes réflexes sur d'autres sujets.

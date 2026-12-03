@@ -7,29 +7,40 @@ date: 2026-12-03
 duree: 50 min
 resume: "Calculer et comparer sans tomber dans les pièges (division entière, = et ==, intervalles), puis choisir avec if, else, les if imbriqués et switch."
 objectifs:
-  - Connaître les familles d'opérateurs et leurs priorités
-  - Prévoir le résultat d'une division entière et d'un reste
-  - Ne plus confondre = et ==, et écrire un intervalle avec &&
+  - Calculer une expression en appliquant les priorités des opérateurs
+  - Prévoir le résultat d'une division entière et d'un reste, y compris avec un nombre négatif
+  - Distinguer = et ==, et écrire un intervalle avec &&
   - Écrire un if, un else, des else if et des if imbriqués
-  - Tester les valeurs limites d'une condition
+  - Choisir les valeurs limites qui testent une condition
   - Écrire un switch avec case, break et default sur un char
 tags: [c++, operateurs, if, else, switch, conditions]
 tp: [2, 3]
+prerequis:
+  - "Chapitre 1 : variables, types, cin et cout"
+  - "Compiler et lancer un programme avec g++"
+sources: "Rédigé par le site à partir des sujets de TP du prof (PDF, TP1 à TP6) : il n'y a pas de cours PDF du prof. Le cours, la fiche, les exercices et leurs corrigés sont écrits par le site. Non relu par le prof."
+verification: "Programmes de la page et des exercices compilés avec clang++ (macOS) et comparés à l'interpréteur du site par des tests automatiques (affichage et code de retour). Pas testé avec g++ sous Linux. Restes négatifs (-7 % 2 et -3 % 2 valent -1) vérifiés avec clang++."
+aVerifier:
+  - "Les messages d'erreur attribués à g++ (le compilateur des TP) viennent de sa documentation et de son comportement connu : seuls ceux de clang++ ont été relevés ici."
 fichiers:
   - nom: Cours complet (PDF)
     chemin: cours/neou/02-operateurs-decisions-complet.pdf
     role: complet
     origine: refait
+    nature: cours
   - nom: Fiche de révision (PDF)
     chemin: cours/neou/02-operateurs-decisions-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Exercices (PDF)
     chemin: cours/neou/02-operateurs-decisions-exercices.pdf
     origine: refait
+    nature: complement
   - nom: Exercices corrigés (PDF)
     chemin: cours/neou/02-operateurs-decisions-corriges.pdf
     origine: refait
+    nature: corrige
 ---
 
 <Complet>
@@ -84,7 +95,7 @@ Le premier : 3 × 4 = 12 et 6 / 2 = 3, d'où 2 + 12 − 3 = **11**. Le second : 
 
 C'est le piège numéro un. **Entre deux entiers, `/` donne un résultat entier**, sans arrondi : les décimales sont coupées. `7 / 2` vaut **3**. Il suffit qu'un des deux nombres ait une virgule pour obtenir 3.5 : `7.0 / 2`.
 
-Le `%` donne le **reste** de la division entière : `7 % 2` vaut 1. Il ne marche qu'avec des entiers, et il sert par exemple à savoir si un nombre est pair (`n % 2 == 0`).
+Le `%` donne le **reste** de la division entière : `7 % 2` vaut 1. Il ne marche qu'avec des entiers, et il sert par exemple à savoir si un nombre est pair (`n % 2 == 0`). Attention aux négatifs : le reste prend le signe de `n`, et `-7 % 2` vaut **−1**. Pour tester « impair », écris donc `n % 2 != 0`, et non `n % 2 == 1`, qui est faux pour −7.
 
 Conséquence directe pour les températures : `9 / 5 * tc + 32` calcule d'abord `9 / 5`, qui vaut 1, et donne 132 pour 100 °C au lieu de 212. Écris `1.8 * tc + 32`.
 

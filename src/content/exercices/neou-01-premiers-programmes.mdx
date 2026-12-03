@@ -339,9 +339,11 @@ int main()
 
 <Corrige>
 
-1. Ligne 6 : il manque le `;` après `float duree = 0.0`. `g++` le signale souvent à la ligne 7.
+Numéros de ligne relevés avec clang++ sur ce code exact (la ligne 1 est `#include <iostream>`) :
+
+1. Ligne 6 : il manque le `;` après `float duree = 0.0`. `g++` le signale plutôt à la ligne 7, sur le premier mot qui suit (`std`).
 2. Ligne 10 : `Duree` n'existe pas. Majuscules et minuscules comptent : c'est `duree`.
-3. Ligne 11 : `vitesse` n'a jamais été créée. Il faut la définir, avec une valeur initiale.
+3. Ligne 11 : `vitesse` n'a jamais été créée. Il faut la définir, avec une valeur initiale. clang++ le redit ligne 12, où `vitesse` est encore utilisée.
 4. Ligne 12 : `std:endl` avec un seul deux-points. C'est `std::endl`.
 
 ```cpp

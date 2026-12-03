@@ -7,29 +7,40 @@ date: 2026-12-03
 duree: 50 min
 resume: "Écrire, compiler et lancer un programme C++ : sa structure, l'affichage, le clavier, les variables et leurs types, les calculs et les erreurs du compilateur."
 objectifs:
-  - Reconnaître les parties d'un programme C++ et dire à quoi sert chaque ligne
+  - Nommer les parties d'un programme C++ et dire à quoi sert chaque ligne
   - Expliquer le chemin du code source à l'exécutable et compiler avec g++
   - Afficher avec cout et lire le clavier avec cin
   - Choisir le bon type, déclarer et initialiser une variable ou une constante
   - Prévoir le résultat d'un calcul, dont la division entière et le reste
-  - Lire un message d'erreur et corriger le programme
+  - Corriger un programme à partir d'un message d'erreur du compilateur
 tags: [c++, variables, types, compilation]
 tp: [1, 2]
+prerequis:
+  - "Ouvrir un terminal et taper une commande (cd, mkdir)"
+  - "Aucune notion de programmation n'est supposée"
+sources: "Rédigé par le site à partir des sujets de TP du prof (PDF, TP1 à TP5), les mêmes que ceux du groupe de B. Neou : il n'y a pas de cours PDF du prof. Le cours, la fiche, les exercices et leurs corrigés sont écrits par le site. Non relu par le prof."
+verification: "Programmes de la page et des exercices compilés avec clang++ (macOS) et comparés à l'interpréteur du site par des tests automatiques (affichage et code de retour). Pas testé avec g++ sous Linux. Restes négatifs (-7 % 2 vaut -1) vérifiés avec clang++."
+aVerifier:
+  - "Les messages d'erreur attribués à g++ (le compilateur des TP) viennent de sa documentation et de son comportement connu : seuls ceux de clang++ ont été relevés ici."
 fichiers:
   - nom: Cours complet (PDF)
     chemin: cours/salamat-info/01-premiers-programmes-complet.pdf
     role: complet
     origine: refait
+    nature: cours
   - nom: Fiche de révision (PDF)
     chemin: cours/salamat-info/01-premiers-programmes-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Exercices (PDF)
     chemin: cours/salamat-info/01-premiers-programmes-exercices.pdf
     origine: refait
+    nature: complement
   - nom: Exercices corrigés (PDF)
     chemin: cours/salamat-info/01-premiers-programmes-corriges.pdf
     origine: refait
+    nature: corrige
 ---
 
 <Complet>
@@ -373,7 +384,7 @@ Regarde les deux dernières lignes : `float moyenne = total / personnes;` affich
 
 Le reste `%` ne marche qu'avec des entiers. Il est très utile :
 
-- `n % 2` vaut 0 si `n` est **pair** ;
+- `n % 2` vaut 0 si `n` est **pair**. Pour « impair », teste `n % 2 != 0` : avec un négatif, le reste est négatif (`-7 % 2` vaut −1), donc `n % 2 == 1` serait faux ;
 - `n % 10` donne le **dernier chiffre** de `n` ;
 - `135 / 60` et `135 % 60` transforment 135 minutes en 2 h 15.
 

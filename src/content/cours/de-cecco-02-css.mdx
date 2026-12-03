@@ -11,22 +11,32 @@ objectifs:
   - Viser un élément avec un sélecteur de balise, de classe ou d'identifiant
   - Placer un élément avec position, top et left, en choisissant la bonne unité (px, %, vw, vh…)
   - Écrire une couleur par son nom, en hexadécimal, en rgb() et en rgba()
-  - Savoir quelle règle gagne quand deux règles se contredisent
+  - Prévoir quelle règle gagne quand deux règles se contredisent
   - Ajouter des effets au survol avec hover, transition et transform
+prerequis:
+  - "Écrire une page HTML avec des balises, des class et des id (chapitre 01)"
+  - Écrire un chemin relatif vers un fichier
+sources: "Rédigé par le site à partir du sujet du TP2 (PDF du prof, 5 p.), des fichiers fournis et de la fiche refaite par un élève. Non relu par le prof."
+verification: "Conversions hexadécimal / décimal recalculées. Formats de couleur hexadécimale à 3, 4, 6 et 8 chiffres vérifiés d'après la norme CSS Color 4, pas retestés dans un navigateur pour cette version. Les PDF refaits ont été corrigés à la main (3, 4, 6 ou 8 chiffres)."
+aVerifier:
+  - "Le sujet décrit top « par rapport à la partie haute de l'écran » et relative « aux autres » : le site retient la définition de la norme CSS (voir l'encadré dans « Le positionnement »)."
 tags: [css, web, côté client]
 tp: [2]
 fichiers:
   - nom: Sujet du TP2 (PDF)
     chemin: tp/TP2/TP2-sujet-CSS.pdf
     origine: prof
+    nature: sujet
   - nom: Cours complet refait (PDF)
     chemin: cours/de-cecco/02-css-cours.pdf
     role: complet
     origine: refait
+    nature: cours
   - nom: Fiche de révision refaite (PDF)
     chemin: cours/de-cecco/02-css-fiche.pdf
     role: resume
     origine: refait
+    nature: fiche
 ---
 
 <Complet>
@@ -167,10 +177,14 @@ h1 {                    /* toutes les balises h1 */
 
 ## Le positionnement
 
-La propriété **`position`** dit comment l'élément est placé, donc par rapport à quoi `top` et `left` sont mesurés. Le sujet dit « par rapport à l'écran », ce qui n'est vrai que pour `fixed`.
+La propriété **`position`** dit comment l'élément est placé, donc par rapport à quoi `top` et `left` sont mesurés.
+
+<Ecart document="Sujet du TP2 (PDF)" dit="Tableau des propriétés : « top — Distance par rapport à la partie haute de l’écran ». Exemple commenté : « position: relative; — Type de positionnement. Ici relative aux autres. »">
+« Par rapport à l'écran » n'est vrai que pour `fixed`. Et `relative` décale l'élément par rapport à **sa propre place normale**, pas par rapport aux autres : il vaut mieux dire « relative à lui-même ».
+</Ecart>
 
 - Avec **`static`**, la valeur par défaut, l'élément suit le **flux normal** : les blocs s'empilent dans l'ordre du HTML et `top`/`left` sont ignorés.
-- Avec **`relative`**, l'élément est décalé par rapport à **sa propre place normale**, et cette place reste réservée : les voisins ne bougent pas. Le sujet écrit « relative aux autres », il faut plutôt dire « relative à lui-même ».
+- Avec **`relative`**, l'élément est décalé par rapport à **sa propre place normale**, et cette place reste réservée : les voisins ne bougent pas.
 - Avec **`absolute`**, l'élément **sort du flux** : les autres font comme s'il n'existait plus et prennent sa place. Il est placé par rapport au **premier parent positionné** (le plus proche ancêtre dont la `position` n'est pas `static`), ou par rapport à la page s'il n'y en a aucun, comme pour les images du TP. Dans le CSS de départ, `.image1` est en `absolute` sans `top` ni `left` : il reste où il était, mais ne prend plus de place, et ce qui suit peut se retrouver caché dessous.
 - Avec **`fixed`**, l'élément est placé par rapport à la **fenêtre** et ne bouge pas quand on fait défiler la page.
 - Avec **`sticky`**, il se comporte comme `relative` puis se **colle** quand il atteint le seuil donné (par exemple `top: 0`) ; sans seuil, il ne fait rien de spécial.
@@ -325,6 +339,8 @@ maj();
 La première écriture est le **nom**, en **anglais** : `white`, `red`, `blue` (le « bleu » du sujet n'existe pas en CSS). Il n'y en a qu'environ 140 ; le bleu acier du sujet s'appelle `steelblue`.
 
 La deuxième est le code **hexadécimal** `#RRGGBB` : une paire pour le rouge, une pour le vert, une pour le bleu. Une paire va de `00` à `FF`, soit de 0 à 255 : un **octet**. Trois octets donnent 256 × 256 × 256 = 16 777 216 couleurs.
+
+Il existe une écriture courte à **3 chiffres**, `#RGB`, où chaque chiffre est doublé : `#F00` = `#FF0000`. Les navigateurs récents acceptent aussi **4 et 8 chiffres** (`#RGBA`, `#RRGGBBAA`) : le dernier chiffre ou la dernière paire donne l'**opacité**, comme l'alpha de `rgba`. Au TP, on écrit 6 chiffres.
 
 Pour convertir une paire, on fait premier chiffre × 16 + second chiffre, avec A=10 jusqu'à F=15. Pour `#4682B4` :
 
@@ -724,7 +740,7 @@ La seconde remplace la première, l'image ne grossit pas : `transform: scale(1.2
 h1 { color: bleu; background-color: #4682B; }
 ```
 
-Les noms sont en anglais (`blue`) et un code hexa a 3 ou 6 chiffres (`#4682B4`). Une valeur invalide est ignorée sans message : l'inspecteur du navigateur (F12) signale les déclarations rejetées.
+Les noms sont en anglais (`blue`) et un code hexa a 3, 4, 6 ou 8 chiffres (`#4682B4`) : avec 5 chiffres, il est invalide. Une valeur invalide est ignorée sans message : l'inspecteur du navigateur (F12) signale les déclarations rejetées.
 
 </Retenir>
 
@@ -800,7 +816,7 @@ Démarre seule, plusieurs étapes possibles. Même nom dans `@keyframes` et `ani
 - Ne pas recopier les mêmes couleurs dans `h1:hover` : échanger `color` et `background-color`.
 - Ne pas mettre `top`/`left` sans `position` : ajouter `position: absolute;`.
 - Ne pas mettre la `transition` seulement dans `:hover` : la mettre dans la règle normale.
-- Ne pas écrire `color: bleu;` ni `#4682B` : écrire `blue` et 3 ou 6 chiffres hexa.
+- Ne pas écrire `color: bleu;` ni `#4682B` : écrire `blue` et un code hexa complet (`#4682B4`, 6 chiffres au TP).
 - Ne pas oublier le `;` après `position: absolute` (la ligne suivante serait perdue aussi) : finir chaque déclaration par `;`.
 
 </Resume>

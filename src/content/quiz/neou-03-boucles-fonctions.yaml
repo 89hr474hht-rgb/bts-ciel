@@ -8,6 +8,7 @@ themes:
   for: { titre: La boucle for, ancre: la-boucle-for }
   menu: { titre: Le menu do while, ancre: un-menu-qui-revient-avec-do-while }
   getchar: { titre: getchar et Entrée, ancre: getchar-et-la-touche-entrée }
+  saisie: { titre: Saisies invalides, ancre: quand-lutilisateur-tape-nimporte-quoi }
   fonctions: { titre: Écrire une fonction, ancre: écrire-une-fonction }
   prototype: { titre: Définition ou prototype, ancre: avant-main-définition-ou-prototype }
   temperatures: { titre: Les conversions de températures, ancre: les-conversions-de-températures }
@@ -98,6 +99,20 @@ quiz:
     choix: ['K = C - 273.15', 'K = C + 173.15', 'K = 1.8 * C + 32', 'K = C + 273.15']
     reponse: 3
     explication: '0 °C = 273.15 K : on ajoute 273.15. Le rappel du TP5 écrit « – 273.15 » et le TP3 « 173.15 » : deux coquilles.'
+  - id: q-cin-echec
+    type: qcm
+    theme: saisie
+    question: 'int n = 5; puis std::cin >> n; et l’utilisateur tape abc. Que se passe-t-il ?'
+    choix: ['n vaut 0, cin passe en échec et les lectures suivantes ne lisent plus rien', 'Le programme s’arrête avec un message d’erreur', 'n garde la valeur 5 et abc est oublié', 'n reçoit le code du caractère a']
+    reponse: 0
+    explication: 'Depuis C++11, une lecture ratée met 0 dans n. abc reste en attente et cin passe en échec : il faut std::cin.clear() puis std::cin.ignore(1000, ''\n'') avant de pouvoir relire. Dans un menu, sans cette réparation, la boucle tourne sans fin.'
+  - id: q-clear-ignore
+    type: qcm
+    theme: saisie
+    question: 'Après une lecture ratée, comment répare-t-on cin pour relire ?'
+    choix: ['std::cin.clear(); puis std::cin.ignore(1000, ''\n'');', 'std::cin.ignore(1000, ''\n''); puis std::cin.clear();', 'std::cin.clear(); seul', 'On ne peut pas : il faut relancer le programme']
+    reponse: 0
+    explication: 'clear() d’abord : tant que cin est en échec, ignore ne fait rien non plus. clear() seul ne suffit pas : abc est toujours là et la lecture suivante échoue encore.'
 
 test:
   - id: t-ou-infini
@@ -297,3 +312,20 @@ test:
     reponses: ['10']
     solution: '10'
     explication: 'La touche Entrée produit le caractère ''\n'', de code 10. C’est lui que getchar récupère après un cin >> nombre.'
+  - id: t-test-lecture
+    type: saisie
+    theme: saisie
+    question: 'Écris la condition (sans le if) vraie quand la lecture std::cin >> x échoue.'
+    placeholder: '…'
+    casse: true
+    reponses: ['!(std::cin >> x)']
+    motifs: ['^!\s*\(\s*(std::)?cin\s*>>\s*x\s*\)$']
+    solution: '!(std::cin >> x)'
+    explication: 'std::cin >> x lit, puis vaut faux si la lecture a échoué : le ! l’inverse. if (!(std::cin >> x)) lit et teste en une ligne. Les parenthèses sont obligatoires : sans elles, !std::cin >> x se lit (!std::cin) >> x, et rien n’est lu (avec un int, clang++ le compile sans rien dire).'
+  - id: t-float-egal
+    type: qcm
+    theme: temperatures
+    question: 'Un float solde reçoit 0.6, puis + 0.8, puis − 1.4 (trois variables float). Quelle condition teste correctement « le solde est nul » ?'
+    choix: ['std::fabs(solde) < 0.001', 'solde == 0', 'solde = 0', '(int)solde == 0']
+    reponse: 0
+    explication: 'Le solde vaut 1.19209e-07 (vérifié avec clang++) : solde == 0 est faux. On compare l’écart à une tolérance, avec std::fabs de <cmath>. solde = 0 range 0 au lieu de comparer. (int)solde == 0 serait vrai aussi pour 0.9 euro.'

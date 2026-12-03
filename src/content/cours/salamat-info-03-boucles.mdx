@@ -4,31 +4,44 @@ matiere: Informatique
 prof: salamat-info
 chapitre: 3
 date: 2026-12-03
-duree: 50 min
-resume: "Répéter avec while, do…while et for, construire un menu qui revient, et découper un programme en fonctions."
+duree: 60 min
+resume: "Répéter avec while, do…while et for, construire un menu qui revient, résister aux saisies invalides, et découper un programme en fonctions."
 objectifs:
   - Écrire une boucle while, do…while ou for et choisir la bonne
   - Suivre une boucle tour par tour et repérer une boucle infinie
-  - Compter, additionner, chercher un maximum
-  - Contrôler une saisie et construire un menu qui revient
+  - Écrire un compteur, un accumulateur et la recherche d'un maximum
+  - Contrôler une saisie, même quand ce n'est pas un nombre (clear, ignore), et construire un menu qui revient
   - Écrire et appeler une fonction, avec ou sans résultat
+  - Comparer deux réels avec une tolérance plutôt qu'avec ==
 tags: [c++, while, for, boucles, menu, fonctions]
 tp: [5]
+prerequis:
+  - "Chapitre 2 : conditions, et, ou, non, switch"
+  - "Chapitre 1 : variables, cin et cout"
+sources: "Rédigé par le site à partir des sujets de TP du prof (PDF, TP1 à TP5), les mêmes que ceux du groupe de B. Neou : il n'y a pas de cours PDF du prof. Le cours, la fiche, les exercices et leurs corrigés sont écrits par le site. Non relu par le prof."
+verification: "Programmes de la page et des exercices compilés avec clang++ (macOS) et comparés à l'interpréteur du site par des tests automatiques (affichage et code de retour). Pas testé avec g++ sous Linux. Saisies invalides (lettre, valeur hors plage, entrée vide ou fin de fichier) testées avec clang++ sur note-robuste.cpp et les exercices 8 et 9 ; l'échec de lecture de cin est simulé par l'interpréteur (38 cas comparés à clang++)."
+aVerifier:
+  - "Les messages d'erreur attribués à g++ (le compilateur des TP) viennent de sa documentation et de son comportement connu : seuls ceux de clang++ ont été relevés ici."
+  - "Saisies invalides testées avec clang++ et sa bibliothèque libc++ (macOS). Avec g++ sous Linux (libstdc++), une saisie comme 37abc pour un float devrait lire 37 au lieu d'échouer : non vérifié ici, l'interpréteur du site suit libstdc++."
 fichiers:
   - nom: Cours complet (PDF)
     chemin: cours/salamat-info/03-boucles-complet.pdf
     role: complet
     origine: refait
+    nature: cours
   - nom: Fiche de révision (PDF)
     chemin: cours/salamat-info/03-boucles-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Exercices (PDF)
     chemin: cours/salamat-info/03-boucles-exercices.pdf
     origine: refait
+    nature: complement
   - nom: Exercices corrigés (PDF)
     chemin: cours/salamat-info/03-boucles-corriges.pdf
     origine: refait
+    nature: corrige
 ---
 
 <Complet>
@@ -322,6 +335,37 @@ while (valeur != -1)
 Parce que multiplier par 0 donne toujours 0 : le produit resterait nul. 1 ne change rien à une multiplication, comme 0 ne change rien à une addition.
 </Verifie>
 
+### Ne compare pas des float avec ==
+
+Un `float` garde environ 7 chiffres : la plupart des nombres à virgule sont stockés **arrondis**. Un accumulateur additionne ces petites erreurs. Dans un porte-monnaie en `float`, ajoute 0.6 puis 0.8, puis retire 1.4 : le solde affiché est `1.19209e-07`, pas 0, et `solde == 0` est **faux**.
+
+Compare plutôt l'**écart** avec une petite marge, la **tolérance**. `fabs` (valeur absolue d'un réel) demande `#include <cmath>`.
+
+<Cpp
+  titre="tolerance.cpp"
+  aide="Change les montants, ou la tolérance."
+  code={`#include <iostream>
+#include <cmath>
+using namespace std;
+
+const float TOLERANCE = 0.001;     // un millieme d'euro
+
+int main()
+{
+    float depot1 = 0.6, depot2 = 0.8, retrait = 1.4;
+    float solde = 0;
+    solde = solde + depot1;
+    solde = solde + depot2;
+    solde = solde - retrait;
+    cout << "Solde : " << solde << endl;
+    cout << "solde == 0 : " << (solde == 0) << endl;
+    cout << "ecart < tolerance : " << (fabs(solde - 0) < TOLERANCE) << endl;
+    return 0;
+}`}
+/>
+
+La tolérance dépend de l'unité : plus grande que les erreurs d'arrondi, plus petite que la plus petite différence qui compte. Pour des euros, un millième d'euro convient ; pour des valeurs proches de 1, on voit souvent `fabs(a - b) < 1e-6`. Pour de l'argent, le plus sûr reste de compter en **centimes** dans un `int`.
+
 ## Interrompre et imbriquer
 
 - **`break`** sort **tout de suite** de la boucle (ou du switch).
@@ -452,6 +496,107 @@ Pense aussi à la **casse** : `'q'` et `'Q'` sont deux caractères différents.
 
 <Verifie question="Un menu lit un char et doit s'arrêter sur 'f' ou 'F'. Quelle condition de fin pour le do…while ?">
 `while (choix != 'f' && choix != 'F');` On continue tant que ce n'est **ni** l'un **ni** l'autre.
+</Verifie>
+
+## Quand l'utilisateur tape n'importe quoi
+
+`cin >> age` attend un nombre. Si l'utilisateur tape `abc`, la lecture **échoue**, et trois choses se passent :
+
+1. `age` reçoit **0** (c'est la règle depuis la norme C++11) ;
+2. `abc` **reste** dans l'entrée, sans être lu ;
+3. `cin` passe en **état d'échec** : toutes les lectures suivantes ne font **plus rien**, tant qu'on ne l'a pas réparé.
+
+Essaie dans distributeur.cpp : choisis 2, puis tape `abc` comme montant. Le montant vaut 0, il est refusé, puis le `cin >> choix` suivant ne lit plus rien : `choix` garde la valeur 2, et le programme redemande un montant sans fin. Même chose dans note.cpp : `abc` donne une note de 0, acceptée sans un mot.
+
+<Cpp
+  titre="echec.cpp"
+  aide="Lance avec abc, puis remplace abc par 30 : plus aucun échec."
+  clavier={['abc', '17']}
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int age = -1;
+    cout << "Age : ";
+    cin >> age;
+    cout << "age = " << age << ", echec : " << cin.fail() << endl;
+    cout << "Age : ";
+    cin >> age;                     // ne lit rien : cin est toujours en echec
+    cout << endl << "age = " << age << endl;
+    cin.clear();                    // 1. cin peut de nouveau lire
+    cin.ignore(1000, '\\n');         // 2. jette le reste de la ligne : abc
+    cout << "Age : ";
+    cin >> age;                     // lit enfin 17
+    cout << "age = " << age << ", echec : " << cin.fail() << endl;
+    return 0;
+}`}
+/>
+
+| Écriture | Ce qu'elle fait |
+|---|---|
+| `if (!(cin >> x))` | lit **et** teste : la condition est vraie si la lecture a échoué |
+| `cin.fail()` | vaut vrai (1) quand `cin` est en échec |
+| `cin.clear()` | efface l'état d'échec : `cin` peut de nouveau lire |
+| `cin.ignore(1000, '\n')` | jette jusqu'à 1000 caractères, jusqu'à la fin de la ligne comprise |
+| `while (cin >> x)` | lit tant que la lecture réussit |
+
+L'ordre compte : `clear()` **d'abord**. Tant que `cin` est en échec, `ignore` ne fait rien non plus. Et `clear()` seul ne suffit pas : `abc` est toujours là, et la lecture suivante échoue de nouveau.
+
+<Exemple titre="note.cpp, version qui résiste à abc">
+
+1. **Ce qui doit faire recommencer** : la lecture a échoué, **ou** la note est sous 0, **ou** au-dessus de 20. Cela donne `!(cin >> note) || note < 0 || note > 20`.
+2. **Pourquoi tester la lecture** : après `abc`, `note` vaut 0, une note valable. Sans ce test, `abc` passe pour un 0. Grâce à l'évaluation paresseuse (chapitre 2), si la lecture échoue, les comparaisons ne sont même pas faites.
+3. **Pourquoi un `while`** : la lecture est **dans** la condition, donc faite avant chaque test. Si la première note est bonne, on ne rentre jamais dans la boucle.
+4. **Dans la boucle** : on répare `cin` avec `clear()`, on jette la ligne avec `ignore`, puis on repose la question.
+5. **Fin de l'entrée** : si l'utilisateur tape **Ctrl + D** (sous Linux), ou si le programme lit un fichier qui se termine, il n'y a plus rien à lire. `clear()` n'y peut rien : la lecture échouerait pour toujours. On le détecte avec `cin.eof()`, et on arrête.
+
+<Cpp
+  titre="note-robuste.cpp"
+  aide="Essaie abc, 25, -3, puis une vraie note."
+  clavier={['abc', '25', '14']}
+  code={`#include <iostream>
+using namespace std;
+
+int main()
+{
+    int note = -1;
+    cout << "Note entre 0 et 20 : ";
+    while (!(cin >> note) || note < 0 || note > 20)
+    {
+        if (cin.eof())              // Ctrl + D : plus rien a lire
+        {
+            cout << endl << "Saisie abandonnee" << endl;
+            return 1;
+        }
+        cin.clear();                // 1. cin peut de nouveau lire
+        cin.ignore(1000, '\\n');     // 2. jette le reste de la ligne
+        cout << "Note entre 0 et 20 : ";
+    }
+    cout << "Note retenue : " << note << endl;
+    return 0;
+}`}
+/>
+
+</Exemple>
+
+Dans un **menu**, deux réflexes. Pour le choix, on teste la lecture : en cas d'échec (lettre pour un `int`, ou fin de l'entrée), on quitte comme avec le choix « fin ». Ne compte pas sur `while (cin && …)` seul : le choix lu au tour précédent serait traité une fois de plus. Pour un nombre lu dans un `case`, on teste la lecture, et en cas d'échec on répare, on prévient et on revient au menu.
+
+```cpp
+if (!(cin >> choix))       // lettre, ou plus rien a lire (Ctrl + D)
+{
+    choix = 0;             // on quitte comme avec 0
+}
+```
+
+Le clavier du site ne se ferme jamais : le cas Ctrl + D ne se voit qu'avec un vrai terminal. Pour le tester, lance le programme avec une entrée vide : `./note < /dev/null`.
+
+<Retenir type="attention">
+Teste toujours un programme avec quatre sortes de saisies : une valeur correcte, une **lettre** à la place d'un nombre, une valeur **hors plage**, et la **fin de l'entrée** (Ctrl + D). Un programme qui défile sans fin sur `abc` n'est pas fini.
+</Retenir>
+
+<Verifie question="Après cin >> n; avec la saisie abc, que valent n et cin.fail() ? Que fait le cin >> n; suivant ?">
+`n` vaut 0 et `cin.fail()` vaut 1 (vrai). Le `cin >> n;` suivant ne lit rien et ne change pas `n` : il faut d'abord `cin.clear();` puis `cin.ignore(1000, '\n');`.
 </Verifie>
 
 ## Découper en fonctions
@@ -640,7 +785,7 @@ Trois ingrédients : **initialisation, condition (pour continuer), évolution**.
 | multiplier | `int p = 1;` | `p *= x;` |
 | maximum | `max` = première valeur | `if (x > max) { max = x; }` |
 
-Saisie contrôlée : `do { cin >> note; } while (note < 0 || note > 20);` (la condition dit quand **recommencer**).
+Saisie contrôlée : `do { cin >> note; } while (note < 0 || note > 20);` (la condition dit quand **recommencer**). Elle accepte `abc` comme un 0 : voir « Saisies invalides ».
 
 `break` sort de la boucle ou du switch. `continue` passe au tour suivant. Boucles imbriquées : tours × tours.
 
@@ -663,6 +808,15 @@ do
 
 - Sortie sur `'f'` ou `'F'` : `while (c != 'f' && c != 'F');`
 - `cin >> c` saute les retours à la ligne. `getchar()` (`<cstdio>`) lit **tout**, y compris le `'\n'` laissé par Entrée.
+
+## Saisies invalides
+
+- `abc` tapé pour un nombre : la variable vaut 0, `abc` reste en attente, `cin` passe en échec et **toutes** les lectures suivantes ne font plus rien. Dans un menu : boucle sans fin.
+- Tester : `if (!(cin >> x))` ou `cin.fail()`. Réparer, dans cet ordre : `cin.clear();` puis `cin.ignore(1000, '\n');`.
+- Redemander : `while (!(cin >> note) || note < 0 || note > 20) { clear ; ignore ; reposer la question }`.
+- Fin de l'entrée (Ctrl + D) : `cin.eof()` est vrai, `clear()` n'y peut rien. Dans un menu : `if (!(cin >> choix)) { choix = 0; }`.
+- Jeu d'essai : valeur correcte, lettre, valeur hors plage, fin de l'entrée.
+- Réels : pas de `==` entre deux `float` calculés (0.6 + 0.8 − 1.4 donne `1.19209e-07`). Écart et tolérance : `fabs(a - b) < 0.001` (`#include <cmath>`).
 
 ## Fonctions
 
@@ -702,12 +856,14 @@ int main()
 7. `;` oublié après `while (…)` d'un `do`.
 8. Appel sans parenthèses, ou `cout << f()` avec une fonction `void`.
 9. Division par le nombre de valeurs sans vérifier qu'il n'est pas nul.
+10. Un `cin` jamais testé : `abc` fait tourner la boucle sans fin.
+11. `solde == 0` avec un `float` calculé.
 
 ## À savoir écrire de tête
 
 - Compter de 1 à n, compter à rebours, de 2 en 2.
 - Somme et moyenne de n valeurs lues au clavier.
-- Saisie redemandée tant qu'elle est fausse.
+- Saisie redemandée tant qu'elle est fausse, y compris quand ce n'est pas un nombre.
 - Un menu `do … while` + `switch`.
 - Transformer un `for` en `while` et inversement.
 - Une fonction `void`, une fonction qui renvoie un réel, son prototype, son appel.

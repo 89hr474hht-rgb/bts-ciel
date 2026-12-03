@@ -120,7 +120,7 @@ std::cout << (a > 5 || b < 10) << !(a == b) << (c == 'o') << std::endl;
 |---|---|---|
 | `a < b` | 1 | `6 < 10` |
 | `a + 4 == b` | 1 | 10 == 10 |
-| `a % 2 == 1` | 0 | 6 est pair, le reste vaut 0 |
+| `a % 2 == 1` | 0 | 6 est pair, le reste vaut 0. Pour tester « impair » dans un programme, préfère `a % 2 != 0` : `-3 % 2` vaut −1 |
 | `a > 5 && b < 10` | 0 | `b < 10` est faux, donc le ET est faux |
 | `a > 5 \|\| b < 10` | 1 | `a > 5` est vrai, ça suffit pour le OU |
 | `!(a == b)` | 1 | `a == b` est faux, son contraire est vrai |

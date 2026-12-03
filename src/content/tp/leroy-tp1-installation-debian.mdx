@@ -7,25 +7,47 @@ numero: 1
 version: original
 resume: "Créer une machine virtuelle VirtualBox, y installer Debian 13 avec le bureau Xfce, puis la mettre à jour, installer les Additions invité et faire un instantané : la VM servira à tous les TP Linux."
 tags: [linux, debian, virtualbox, installation, partitions]
+preparation:
+  - "Un PC avec VirtualBox et son pack d'extensions, de la même version (déjà installés au lycée ; fiches Windows et Debian sinon)."
+  - "L'image ISO de Debian 13 : DVD/Live au lycée (ressources réseau), netinst à la maison (debian.org, connexion Internet nécessaire)."
+  - "VM du lycée : deb13-L01, 2048 Mo de mémoire, disque de 20 Go. VM de la maison : deb13-01, 1024 Mo, disque de 8 Go."
+  - "Au lycée : le certificat RIDF_CA.crt (question 13 du sujet DVD), sans lequel le réseau bloque les téléchargements."
+securite:
+  - "Mots de passe imposés par le sujet (root = root, utilisateur = son login) : acceptables sur une VM d'entraînement, jamais sur une vraie machine."
+  - "Ne jamais créer la VM dans le groupe « originelles » ni déplacer ou supprimer les fichiers .vbox et .vdi avec l'explorateur : toujours passer par VirtualBox."
+  - "Pour cloner une VM, régénérer les adresses MAC, sinon les VM de la salle entrent en conflit sur le réseau."
+  - "Faire un instantané VM éteinte à la fin du TP1, puis avant chaque TP : c'est le retour arrière si une commande en root casse quelque chose."
+sources: "Page rédigée par le site à partir des deux sujets du prof (DVD et netinst) et des trois fiches VirtualBox. La version refaite en PDF n'est pas un document du prof. Non relu par le prof."
+verification: "Rien n'a été exécuté sur une VM Debian pour cette page : les étapes et réglages sont repris des sujets. Les commandes su, sudo, adduser et apt de la section « Préparer la VM » sont des commandes Debian standard, non testées ici (machine de rédaction sous macOS)."
+aVerifier:
+  - "Sur la VM du lycée (image DVD), g++ est-il déjà installé ? Le sujet netinst fait installer build-essential (Q16), le sujet DVD n'en parle pas."
+  - "Avec un mot de passe root choisi à l'installation, le paquet sudo est-il présent sur la VM ? À vérifier avec « which sudo »."
 fichiers:
   - nom: "Sujet : installation avec l'image DVD/Live, au lycée (PDF)"
     chemin: tp/leroy/TP1/TP1-installation-debian13-dvd.pdf
     origine: prof
+    nature: sujet
   - nom: "Sujet : installation avec l'image netinst, à la maison (PDF)"
     chemin: tp/leroy/TP1/TP1-installation-debian13-netinst.pdf
     origine: prof
+    nature: sujet
   - nom: "Fiche : installer VirtualBox sous Windows (PDF)"
     chemin: tp/leroy/TP1/TP1-fiche-virtualbox-windows.pdf
     origine: prof
+    nature: complement
   - nom: "Fiche : installer VirtualBox sous Debian (PDF)"
     chemin: tp/leroy/TP1/TP1-fiche-virtualbox-debian.pdf
     origine: prof
+    nature: complement
   - nom: "Fiche : gérer ses machines virtuelles (PDF)"
     chemin: tp/leroy/TP1/TP1-fiche-gestion-vm.pdf
     origine: prof
+    nature: complement
   - nom: "TP1 refait : les deux sujets et les trois fiches en un seul parcours (PDF)"
     chemin: tp/leroy/TP1/TP1-installation-debian13-refait.pdf
     origine: refait
+    nature: sujet
+    note: "Version refaite pour réviser à partir des sujets du prof, avec captures d'écran. Ce n'est pas un document du prof."
   - nom: TP1 complet, sujets, fiches et version refaite (zip)
     chemin: tp/leroy/TP1.zip
     origine: prof
@@ -60,6 +82,60 @@ Au lycée, l'ordre est Additions invité, certificat, puis mises à jour ; à la
 - Activer **Verr Num** avant de taper les mots de passe, et ne pas perdre celui de root.
 - Pour cloner une VM, **régénérer les adresses MAC**, sinon les VM de la salle entrent en conflit sur le réseau.
 - Le disque virtuel grossit mais ne rétrécit jamais : faire le ménage après les mises à jour.
+
+## Préparer la VM pour les TP suivants
+
+Les TP2 à TP5 se font **tous dans la VM Debian 13 (Xfce) créée ici** : les sujets indiquent « Machine virtuelle Debian (environnement xfce) ». Garde-la, ne la réinstalle pas à chaque TP.
+
+### Devenir root : su - ou sudo ?
+
+Beaucoup de questions se font en **root** (créer un compte, installer un paquet). Deux façons d'y arriver :
+
+| | `su -` | `sudo commande` |
+|---|---|---|
+| Mot de passe demandé | celui de **root** | **le tien** |
+| Effet | ouvre un shell root, jusqu'à `exit` | lance **une seule** commande en root |
+| Condition | connaître le mot de passe root | être membre du groupe **sudo** |
+
+Les sujets utilisent `su`. Écris plutôt **`su -`** : avec `su` seul, ton PATH ne contient pas `/usr/sbin`, et `adduser` est « introuvable ». Les sujets contournent le problème avec `PATH=$PATH:/usr/sbin` ; le tiret règle ça d'un coup. L'invite passe de `$` à `#` : tu es root. Tape `exit` dès que tu as fini.
+
+```bash
+su -              # mot de passe de root (celui choisi à l'installation)
+whoami            # root
+exit              # retour à ton compte
+```
+
+`sudo` ne marche que si ton compte est dans le groupe `sudo`. L'installateur Debian ne l'y met que si on laisse le mot de passe root **vide**. Au TP1, on donne un mot de passe root : ton compte n'est donc **pas** dans le groupe, et `sudo` répond que tu n'es pas autorisé. Pour l'ajouter (facultatif) :
+
+```bash
+su -
+apt install sudo            # seulement si « which sudo » ne répond rien
+adduser TON_LOGIN sudo
+exit
+```
+
+Puis déconnecte-toi et reconnecte-toi. `groups` doit afficher `sudo`.
+
+<Retenir type="attention">
+root peut tout casser, sans corbeille ni confirmation. Ne reste pas en root « au cas où » : `exit` dès que la commande d'administration est faite.
+</Retenir>
+
+### Installer g++ (TP4)
+
+Le TP4 fournit l'exécutable `sorties` et son source `sorties.cxx`. Pour le recompiler, il faut le compilateur C++. Le sujet netinst l'installe avec le paquet `build-essential` (question 16) ; sinon :
+
+```bash
+su -
+apt install g++
+exit
+g++ --version     # vérifie qu'il répond
+```
+
+### Un instantané avant chaque TP
+
+Fais un **instantané** VM éteinte à la fin du TP1, puis **avant chaque TP** : VirtualBox, outil « Instantanés », bouton « Prendre », avec un nom parlant (« Avant TP3 »). Si une commande en root ou un script abîme la VM, tu restaures l'instantané et tu repars de là.
+
+Avant de lancer un script fourni en root (`setup-lycee.sh` au TP2, `tp3_vm.sh` au TP3), **lis-le** et fais d'abord l'instantané.
 
 ## Le cours lié
 

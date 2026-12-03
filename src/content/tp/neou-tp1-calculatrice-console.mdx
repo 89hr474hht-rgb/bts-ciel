@@ -7,19 +7,32 @@ numero: 1
 version: original
 resume: "Écrire, compiler et lancer un premier programme C++, puis le transformer en calculatrice qui lit un calcul sur une ligne."
 tags: [c++, compilation, cin, if]
+preparation:
+  - "Un terminal Linux (les commandes du sujet : mkdir, cd, nano, g++, ./programme), l'éditeur nano et le compilateur g++."
+  - "Le dossier Tp_C++/01-TpCalculatrice ; le travail se dépose ensuite sur le serveur du lycée (depose_travail/CIEL1/Tp_C++/01-TpCalculatrice)."
+sources: "Page rédigée par le site à partir du sujet du prof (PDF, 6 p.). Le sujet refait, le « Sujet + corrigé » et les programmes .cpp sont écrits par le site : ce ne sont pas des corrigés du prof. Non relu par le prof."
+verification: "Programmes corrigés calculatrice1 à 4 compilés avec clang++ (macOS, -Wall -Wextra : aucun avertissement) et exécutés avec une saisie correcte, une lettre à la place d'un nombre, une entrée vide (fin de fichier) et une valeur hors plage. Pas testé avec g++ sous Linux. Division par zéro testée avec 5 / 0, -5 / 0, 0 / 0 et 5 / 0.0."
+aVerifier:
+  - "Le sujet ne dit rien de la division par zéro : le message et le return -1 du corrigé sont un choix du site."
+  - "Les saisies invalides ont été testées avec clang++ et sa bibliothèque libc++ (macOS). Avec g++ sous Linux (libstdc++), une saisie comme 37abc pour un float devrait lire 37 au lieu d'échouer : non vérifié ici."
 fichiers:
   - nom: "Sujet du TP1 (PDF)"
     chemin: tp/neou/TP1/01-calculatrice-console.pdf
     origine: prof
+    nature: sujet
   - nom: "Sujet refait, sans corrigé (PDF)"
     chemin: tp/neou/TP1/01-sujet-refait.pdf
     origine: refait
+    nature: sujet
   - nom: "Sujet + corrigé (PDF)"
     chemin: tp/neou/TP1/01-sujet-et-corrige.pdf
     origine: refait
-  - nom: TP1 (zip)
+    nature: corrige
+  - nom: "TP1 (zip)"
     chemin: tp/neou/TP1.zip
-    origine: prof
+    origine: refait
+    nature: corrige
+    note: "Tout le dossier du TP : sujet du prof, versions refaites et programmes corrigés (.cpp) écrits par le site (calculatrice4.cpp traite la division par zéro depuis la révision)"
 ---
 
 **But :** écrire un premier programme dans `nano`, le compiler avec `g++`, le lancer, puis le faire grandir jusqu'à une calculatrice qui lit `15.6 + 7.3` en une seule saisie.
@@ -44,7 +57,12 @@ Le sujet a **deux questions Q5** : la seconde est notée Q5 bis dans le sujet re
 - Après `return -1`, `echo $?` affiche 255 : c'est normal.
 - Sur le diagramme final, la barre noire veut seulement dire « les chemins se rejoignent ».
 - Recompile après **chaque** modification, et ajoute `#include <string>` si `std::string` n'est pas reconnu.
+- **Division par zéro** : le sujet n'en parle pas. Sans test, `5 / 0` affiche `inf` (l'infini) sans planter, ce qui n'est pas un résultat. Le corrigé du site la traite : message « Erreur : division par zéro » et `return -1`, sans calcul. Il refuse aussi une saisie qui n'est pas un nombre (`abc + 3`).
 
-Le corrigé complet est en ligne (PDF « Sujet + corrigé », programmes dans le zip) : cherche d'abord seul, question par question, et ne l'ouvre que pour vérifier.
+Le corrigé complet est en ligne (PDF « Sujet + corrigé », programmes dans le zip) : cherche d'abord seul, question par question, et ne l'ouvre que pour vérifier. Le PDF « Sujet + corrigé » date d'avant cette révision : il écrit encore que la division par zéro donne `inf`. Le fichier `calculatrice4.cpp` du zip est à jour.
+
+<Retenir type="astuce" titre="Même sujet chez A. Salamat">
+Le groupe de A. Salamat a exactement le même sujet de TP1 (même PDF, mêmes pages) : [page TP1 de A. Salamat](../salamat-info-tp1-calculatrice-console/). Le sujet indique que le TP est évalué : la page de ce groupe ne renvoie pas vers les corrigés.
+</Retenir>
 
 **À relire :** le [chapitre 1](../../cours/neou-01-premiers-programmes/) (compilation, structure, saisie de plusieurs valeurs), puis « Choisir avec if et else » au [chapitre 2](../../cours/neou-02-operateurs-decisions/). Les exercices 9, 13 et 15 du chapitre 1 travaillent les mêmes gestes sur d'autres sujets.

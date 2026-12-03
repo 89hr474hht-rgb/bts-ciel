@@ -241,7 +241,7 @@ test:
   - id: t-ordre-diaporama
     type: qcm
     theme: diaporama
-    question: "Dans quel ordre faut-il mettre ces lignes pour obtenir un diaporama qui fonctionne ?"
+    question: "Voici les lignes d'un diaporama, dans le désordre. Parmi les ordres proposés, lesquels donnent un diaporama qui fonctionne ? Sélectionne tous les ordres qui marchent."
     code: |
       1   }
       2   setInterval(changer, 2000);
@@ -253,13 +253,19 @@ test:
       8   }
       9   var tab = new Array(5);
       10      document.getElementById("image2").src = tab[indice_img];
+    indice: "Le minuteur n'appelle changer qu'au bout de 2 secondes. Pour chaque ordre, demande-toi : qu'est-ce qui est exécuté tout de suite, et dans quel état sont tab et i à ce moment-là ?"
     choix:
       - 9, 3, 7, 5, 8, 4, 6, 10, 1, 2
-      - 4, 6, 10, 1, 9, 3, 7, 5, 8, 2
-      - 9, 3, 4, 6, 10, 1, 7, 5, 8, 2
       - 2, 9, 3, 7, 5, 8, 4, 6, 10, 1
-    reponse: 0
-    explication: "D'abord le tableau et l'indice, puis la boucle qui remplit le tableau, puis la fonction (indice, puis src), et enfin le minuteur. Les deux } sont interchangeables."
+      - 3, 7, 5, 8, 9, 4, 6, 10, 1, 2
+      - 9, 3, 5, 7, 8, 4, 6, 10, 1, 2
+    reponse: [0, 1]
+    explications:
+      - "Il marche : le tableau et l'indice sont créés, la boucle remplit le tableau, puis la fonction est déclarée et le minuteur lancé. C'est l'ordre le plus lisible."
+      - "Il marche aussi : setInterval ne fait qu'enregistrer changer pour plus tard. Quand elle s'exécute, 2 s après, tout le reste du script a déjà tourné, et une fonction déclarée avec function est connue dans tout le script (hoisting)."
+      - "Il plante : var tab existe dès le début du script (hoisting) mais vaut undefined tant que la ligne 9 n'est pas exécutée. Dans la boucle, tab[i] = … donne l'erreur « Cannot set properties of undefined »."
+      - "Il plante : la ligne 5 est avant la boucle, alors que i n'existe que dans la boucle (let i). Erreur « i is not defined »."
+    explication: "Ce qui compte : le tableau doit exister avant d'être rempli, et la ligne qui utilise i doit être dans la boucle. La place de setInterval et de la fonction importe peu, car changer n'est appelée qu'au bout de 2 s. Les quatre ordres ont été exécutés pour vérifier."
 
   - id: t-ordre-compteur
     type: qcm

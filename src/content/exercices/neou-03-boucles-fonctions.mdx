@@ -383,6 +383,8 @@ Note sur 20 : 14.5
 Note enregistrée : 14.5
 ```
 
+Limite : si l'on tape `abc`, la lecture échoue, `note` vaut 0, une note valable, et le programme enregistre 0 sans rien dire. La version qui teste `std::cin` est dans le cours, partie « Quand l'utilisateur tape n'importe quoi ».
+
 </Corrige>
 
 </Exo>
@@ -518,7 +520,10 @@ int main()
     do
     {
         std::cout << "+ ajouter, - retirer, a afficher, q quitter : ";
-        std::cin >> choix;
+        if (!(std::cin >> choix))
+        {
+            choix = 'q';                 // plus rien à lire (Ctrl+D) : on quitte
+        }
         switch (choix)
         {
             case '+':
@@ -561,25 +566,38 @@ Choix non valide
 Score final : 2
 ```
 
-`do … while` car le menu s'affiche au moins une fois ; `&&` dans la condition, car on continue tant que ce n'est ni `q` ni `Q`. Les `case 'q'` et `case 'Q'` évitent que le `default` affiche « Choix non valide » au moment de quitter.
+`do … while` car le menu s'affiche au moins une fois ; `&&` dans la condition, car on continue tant que ce n'est ni `q` ni `Q`. Les `case 'q'` et `case 'Q'` évitent que le `default` affiche « Choix non valide » au moment de quitter. Le test de la lecture sert en fin d'entrée (`Ctrl+D`) : sans lui, `choix` garderait sa dernière valeur et le menu tournerait sans fin.
 
 </Corrige>
 
 </Exo>
 
-<Exo n="13" titre="Une tirelire découpée en fonctions" niveau={3} duree="25 min">
+<Exo n="13" titre="Une tirelire découpée en fonctions" niveau={3} duree="30 min">
 
 Écris un programme de tirelire :
 
 - `void afficherMenu()` affiche `d - Déposer   r - Retirer   s - Solde   q - Quitter` puis `Votre choix : ` ;
+- `float lireMontant()` affiche `Montant : `, lit le montant et renvoie −1 si ce qui est tapé n'est pas un nombre ;
 - `float deposer(float solde, float montant)` renvoie le nouveau solde ;
 - `bool retraitPossible(float solde, float montant)` renvoie vrai si le solde suffit ;
-- `main` fait tourner le menu jusqu'à `q` ou `Q`. Un retrait trop gros affiche « Solde insuffisant ».
+- `main` fait tourner le menu jusqu'à `q` ou `Q`. Un retrait trop gros affiche « Solde insuffisant ». Un montant négatif ou qui n'est pas un nombre affiche « Montant non valide », et le menu revient.
+
+Teste ensuite : dépose 3.3, retire 1.1, puis retire 2.2. Le dernier retrait doit être accepté.
+
+<Indice titre="Indice 1 : la saisie">
+Après `abc`, `std::cin` est en échec : sans `std::cin.clear()` puis `std::cin.ignore(1000, '\n')`, plus aucune lecture ne marche et le menu défile sans fin. Voir « Quand l'utilisateur tape n'importe quoi » dans le cours.
+</Indice>
+
+<Indice titre="Indice 2 : le retrait de 2.2">
+Le solde vaut 2.1999998 et non 2.2 : un `float` n'est pas exact. Compare avec une petite marge, une tolérance.
+</Indice>
 
 <Corrige>
 
 ```cpp
 #include <iostream>
+
+#define TOLERANCE 0.001                  // un millième d'euro : moins, c'est une erreur d'arrondi
 
 // Affiche le menu de la tirelire
 void afficherMenu()
@@ -588,16 +606,30 @@ void afficherMenu()
     std::cout << "Votre choix : ";
 }
 
+// Lit un montant ; renvoie -1 si la saisie n'est pas un nombre
+float lireMontant()
+{
+    float montant = 0.0;
+    std::cout << "Montant : ";
+    if (!(std::cin >> montant))          // « abc » : la lecture échoue
+    {
+        std::cin.clear();                // cin peut de nouveau lire
+        std::cin.ignore(1000, '\n');     // jette le reste de la ligne
+        return -1;
+    }
+    return montant;
+}
+
 // Renvoie le solde après un dépôt
 float deposer(float solde, float montant)
 {
     return solde + montant;
 }
 
-// Vrai si le solde permet le retrait
+// Vrai si le solde permet le retrait, à la tolérance près
 bool retraitPossible(float solde, float montant)
 {
-    return montant <= solde;
+    return montant <= solde + TOLERANCE;
 }
 
 int main()
@@ -608,18 +640,30 @@ int main()
     do
     {
         afficherMenu();
-        std::cin >> choix;
+        if (!(std::cin >> choix))
+        {
+            choix = 'q';                 // plus rien à lire (Ctrl+D) : on quitte
+        }
         switch (choix)
         {
             case 'd':
-                std::cout << "Montant : ";
-                std::cin >> montant;
-                solde = deposer(solde, montant);
+                montant = lireMontant();
+                if (montant < 0)
+                {
+                    std::cout << "Montant non valide" << std::endl;
+                }
+                else
+                {
+                    solde = deposer(solde, montant);
+                }
                 break;
             case 'r':
-                std::cout << "Montant : ";
-                std::cin >> montant;
-                if (retraitPossible(solde, montant))
+                montant = lireMontant();
+                if (montant < 0)
+                {
+                    std::cout << "Montant non valide" << std::endl;
+                }
+                else if (retraitPossible(solde, montant))
                 {
                     solde = solde - montant;
                 }
@@ -643,7 +687,7 @@ int main()
 }
 ```
 
-{/* clavier: ["d", "50", "r", "80", "r", "20", "s", "q"] */}
+{/* clavier: ["d", "50", "r", "80", "d", "abc", "r", "20", "s", "q"] */}
 
 ```text
 d - Déposer   r - Retirer   s - Solde   q - Quitter
@@ -654,6 +698,10 @@ Votre choix : r
 Montant : 80
 Solde insuffisant
 d - Déposer   r - Retirer   s - Solde   q - Quitter
+Votre choix : d
+Montant : abc
+Montant non valide
+d - Déposer   r - Retirer   s - Solde   q - Quitter
 Votre choix : r
 Montant : 20
 d - Déposer   r - Retirer   s - Solde   q - Quitter
@@ -663,8 +711,11 @@ d - Déposer   r - Retirer   s - Solde   q - Quitter
 Votre choix : q
 ```
 
-- Les fonctions de calcul **reçoivent** leurs données et **renvoient** un résultat ; c'est `main` qui lit et affiche.
+- Les fonctions de calcul **reçoivent** leurs données et **renvoient** un résultat. `lireMontant` lit, c'est son rôle, mais ne calcule rien ; c'est `main` qui affiche.
 - `deposer` ne peut pas modifier le `solde` de `main` (le paramètre est une copie) : on range sa valeur de retour, `solde = deposer(solde, montant);`.
+- **Saisie invalide** : sans le test de `std::cin`, `abc` donne 0, `cin` reste en échec, le `std::cin >> choix` suivant ne lit plus rien et le menu défile sans fin. `clear()` répare `cin`, `ignore` jette `abc`. Le −1 sert de signal : un vrai montant n'est jamais négatif.
+- **Fin de l'entrée** (`Ctrl+D`) : la lecture du choix échoue, et on quitte comme avec `q`.
+- **Tolérance** : sans elle, avec `return montant <= solde;`, le retrait de 2.2 est refusé (« Solde insuffisant ») alors que le solde affiche 2.2, car il vaut 2.1999998. Avec la tolérance, il est accepté ; le solde affiché devient alors `-2.38419e-07`, c'est-à-dire 0 à l'arrondi près. Pour de l'argent, le plus sûr est de compter en centimes, dans un `int`.
 - `main` dépasse la quinzaine de lignes : on pourrait encore sortir le `switch` dans une fonction `float traiterChoix(char choix, float solde)` qui renvoie le nouveau solde.
 
 </Corrige>

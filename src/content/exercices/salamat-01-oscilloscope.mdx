@@ -1,0 +1,198 @@
+---
+titre: Exercices sur l'oscilloscope et le GBF
+intro: "Exercices écrits par le site avec les valeurs des sujets de TP (TP1 : 5 V, 20 ms, 10 kHz, 1000 Ω et 0,05 µF). Les trois premiers sont guidés : ouvre les indices un par un, seulement si tu bloques. Les suivants sont de plus en plus proches d'un contrôle. Corrigés proposés par le site, non relus par le prof ; valeurs calculées avec Python."
+---
+
+<Serie titre="Lire un oscillogramme" texte="Exercices guidés : compter les carreaux, multiplier par le calibre, convertir." />
+
+<Exo n="1" titre="Le signal à 10 kHz du TP1" niveau={1} guide>
+
+On règle le GBF comme dans la partie B-2 du TP1 et on obtient l'écran ci-dessous (2 V/div, 25 µs/div, zéro sur la ligne du milieu).
+
+<Oscillo titre="Signal relevé" voies={[{ f: 10000, a: 5, vdiv: 2 }]} sdiv={2.5e-5} reglages={[]} />
+
+1. Lire la valeur crête à crête `$U_{cc}$`, puis l'amplitude `$\hat U$`.
+2. Lire la période `$T$`, puis calculer la fréquence `$f$`.
+3. Calculer la valeur efficace `$U_{eff}$` et la pulsation `$\omega$`.
+
+<Indice titre="Indice 1 : la hauteur">Compte les carreaux du point le plus bas au point le plus haut, puis multiplie par 2 V. L'amplitude, c'est la moitié.</Indice>
+
+<Indice titre="Indice 2 : la largeur">Repère deux passages par zéro **en montant** qui se suivent. Compte les carreaux entre eux et multiplie par 25 µs.</Indice>
+
+<Indice titre="Indice 3 : les formules">`$f=\frac1T$` avec `$T$` en secondes. Pour un sinus : `$U_{eff}=\frac{\hat U}{\sqrt2}$`. Et `$\omega=2\pi f$`.</Indice>
+
+<Corrige>
+
+1. La courbe occupe 5 carreaux de bas en haut : `$U_{cc}=5\times2=10$` V. Amplitude : `$\hat U=\frac{10}{2}=5$` V.
+2. Une période occupe 4 carreaux : `$T=4\times25=100$` µs `$=1\times10^{-4}$` s. Donc `$f=\frac{1}{10^{-4}}=10\,000$` Hz `$=10$` kHz.
+3. `$U_{eff}=\frac{5}{\sqrt2}\approx3{,}54$` V. `$\omega=2\pi\times10\,000\approx62\,800$` rad/s.
+
+**Méthode à rédiger** : « calibre × nombre de divisions = valeur », toujours avec l'unité. Ne mélange pas : `$U_{cc}$` (10 V), `$\hat U$` (5 V) et `$U_{eff}$` (3,54 V) sont trois nombres différents pour le même signal.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Choisir les calibres avant de mesurer" niveau={1} guide>
+
+L'écran a 10 carreaux en largeur et 8 en hauteur (4 au-dessus du zéro, placé au milieu). Calibres disponibles :
+
+- vertical : 0,2 ; 0,5 ; 1 ; 2 ; 5 V/div ;
+- horizontal : 10 µs ; 25 µs ; 50 µs ; 1 ms ; 2,5 ms ; 5 ms ; 10 ms par division.
+
+Pour chaque signal, choisir le calibre vertical qui donne la **plus grande courbe sans dépasser**, et un calibre horizontal qui montre **1 à 3 périodes**.
+
+1. Sinus d'amplitude 5 V à 50 Hz (TP1, B-2).
+2. Sinus d'amplitude 1,5 V à 10 kHz (la tension du condensateur dans le montage du TP1, à 10 kHz).
+
+<Indice titre="Indice 1 : le vertical">Divise l'amplitude par chaque calibre : tu obtiens le nombre de carreaux au-dessus du zéro. Il faut 4 au plus, et le plus près possible de 4.</Indice>
+
+<Indice titre="Indice 2 : l'horizontal">Calcule d'abord `$T=\frac1f$`. L'écran dure 10 × (calibre). Divise cette durée par `$T$` : c'est le nombre de périodes affichées.</Indice>
+
+<Corrige>
+
+**1. 5 V à 50 Hz.**
+
+- Vertical : `$\frac{5}{5}=1$` carreau (trop petit), `$\frac52=2{,}5$` carreaux (bien), `$\frac51=5$` carreaux (dépasse). On prend **2 V/div**.
+- Horizontal : `$T=\frac{1}{50}=20$` ms. À 5 ms/div, l'écran dure 50 ms, soit **2,5 périodes** : bien. À 2,5 ms/div, 1,25 période : correct aussi. À 10 ms/div, 5 périodes : trop serré.
+
+**2. 1,5 V à 10 kHz.**
+
+- Vertical : `$\frac{1{,}5}{1}=1{,}5$` carreau, `$\frac{1{,}5}{0{,}5}=3$` carreaux, `$\frac{1{,}5}{0{,}2}=7{,}5$` carreaux (dépasse). On prend **0,5 V/div**.
+- Horizontal : `$T=\frac{1}{10\,000}=100$` µs. À 25 µs/div, l'écran dure 250 µs : **2,5 périodes**. À 10 µs/div : 1 période, correct aussi. À 50 µs/div : 5 périodes, trop serré.
+
+Quand deux voies n'ont pas la même amplitude, chaque voie a **son propre** calibre vertical : note-les tous les deux sur l'oscillogramme.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Oscilloscope ou voltmètre ?" niveau={1} guide>
+
+On envoie un sinus de 100 Hz. L'oscilloscope montre une courbe de 10 V crête à crête, centrée sur zéro. Un voltmètre numérique, en mode alternatif, est branché sur la même tension.
+
+1. Quelle valeur doit afficher le voltmètre ?
+2. On monte la fréquence sans toucher à l'amplitude du GBF. Supposons qu'à une fréquence élevée l'oscilloscope montre toujours 10 V crête à crête, mais que le voltmètre n'affiche plus que 2,0 V. Quel appareil se trompe, et pourquoi ?
+
+<Indice titre="Indice 1">Le voltmètre en alternatif affiche la valeur **efficace**. Pars de l'amplitude.</Indice>
+
+<Indice titre="Indice 2">Chaque appareil a une **bande passante** : la plage de fréquences où il mesure correctement. Lequel des deux a la plus petite ?</Indice>
+
+<Corrige>
+
+1. Amplitude : `$\hat U=\frac{10}{2}=5$` V. Valeur efficace : `$U_{eff}=\frac{5}{\sqrt2}\approx3{,}54$` V. Le voltmètre doit afficher environ **3,5 V**.
+2. Le signal n'a pas changé : l'oscilloscope le montre toujours avec 5 V d'amplitude. C'est le **voltmètre** qui est sorti de sa **bande passante** : au-delà, il affiche une valeur trop petite. Sa bande passante est bien plus petite que celle de l'oscilloscope (voir sa notice). C'est ce que la partie C-2-3 du TP1 fait constater.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Régler et interpréter" texte="Sans indices : rédige comme sur une copie." />
+
+<Exo n="4" titre="Offset, couplage DC et AC" niveau={1}>
+
+Le GBF délivre un sinus d'amplitude 2 V, avec un offset de 3 V, à 1 kHz.
+
+1. Entre quelles valeurs la tension varie-t-elle ? Quelle est sa valeur moyenne ?
+2. En couplage DC, à 1 V/div, zéro au milieu de l'écran : la courbe tient-elle dans l'écran ? Sinon, propose deux réglages qui la font tenir.
+3. On passe en couplage AC. Entre quelles valeurs voit-on la courbe ? Qu'est-ce qui a disparu ?
+
+<Corrige>
+
+1. La tension va de `$3-2=1$` V à `$3+2=5$` V. Sa moyenne est l'offset : **3 V**.
+2. Le sommet à 5 V est à 5 carreaux au-dessus du zéro : l'écran n'en a que 4, **ça dépasse**. Deux solutions : passer à **2 V/div** (sommet à 2,5 carreaux), ou garder 1 V/div et **descendre le zéro** avec POSITION (par exemple 2 carreaux plus bas : la courbe va alors de −1 à +3 carreaux par rapport au milieu).
+3. En AC, la partie continue est bloquée : la courbe est recentrée sur zéro, entre **−2 V et +2 V**. L'offset a disparu de l'écran, pas du circuit. Pour mesurer l'offset, il faut le couplage **DC**.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Un signal à 1 Hz (TP1, B-3 et B-5)" niveau={2}>
+
+Le GBF est réglé sur 1 Hz.
+
+1. Quelle est la période ?
+2. Parmi 0,1 ; 0,25 et 0,5 s/div, quel calibre horizontal montre 1 à 3 périodes ? Combien de temps l'écran met-il alors à se remplir ?
+3. Pourquoi l'image est-elle difficile à exploiter en fonctionnement normal ? Quelle fonction de l'oscilloscope utiliser ?
+4. Pourquoi faut-il rester en couplage DC ?
+
+<Corrige>
+
+1. `$T=\frac1f=1$` s.
+2. L'écran dure 10 carreaux. À 0,1 s/div : 1 s, soit 1 période. À 0,25 s/div : 2,5 s, soit **2,5 périodes**. À 0,5 s/div : 5 périodes (trop). On prend 0,25 s/div (ou 0,1 s/div), et l'écran met **2,5 s** à se remplir.
+3. Pendant ces 2,5 s, on ne voit qu'un point qui avance : on ne peut pas lire une courbe entière. En plus, en mode de déclenchement Auto, l'appareil peut tracer sans attendre le bon moment. Il faut **mémoriser** l'écran : mode **Single** (monocoup) ou **RUN/STOP**, puis lire l'image figée.
+4. En AC, le condensateur d'entrée de l'oscilloscope gêne tout ce qui varie très lentement : à 1 Hz, l'amplitude affichée serait fausse et un signal carré serait déformé. On reste en **DC**.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="6" titre="Déphasage à 10 kHz dans le montage du TP1" niveau={2}>
+
+Montage du TP1 : GBF, résistance de 1000 Ω, condensateur de 0,05 µF. CH1 (bleu) montre l'entrée, CH2 (orange) la tension du condensateur. Calibres : CH1 2 V/div, CH2 0,5 V/div, 10 µs/div. Les deux zéros sont sur la ligne du milieu.
+
+<Oscillo titre="Entrée (CH1) et sortie (CH2) à 10 kHz" voies={[{ f: 10000, a: 5, vdiv: 2 }, { f: 10000, a: 1.517, phase: -72.34, vdiv: 0.5 }]} sdiv={1e-5} reglages={[]} />
+
+1. Lire la période et vérifier la fréquence.
+2. Lire les deux amplitudes. Attention aux calibres.
+3. Lire le décalage `$\Delta t$` entre les passages par zéro montants. En déduire `$\varphi$` en degrés et en radians, avec son signe (référence : CH1).
+4. Calculer le rapport des amplitudes.
+
+<Corrige>
+
+1. La période occupe les 10 carreaux : `$T=10\times10=100$` µs, donc `$f=10$` kHz.
+2. CH1 : 2,5 carreaux × 2 V = **5 V**. CH2 : environ 3 carreaux × 0,5 V = **1,5 V**. Sur l'écran, les deux courbes ont presque la même hauteur, mais pas la même amplitude : ce sont les calibres qui diffèrent.
+3. La courbe orange passe par zéro en montant environ **2 carreaux** après la bleue : `$\Delta t=2\times10=20$` µs. `$|\varphi|=360\times\frac{20}{100}=72°$`. L'orange arrive plus tard : elle est en retard, `$\varphi\approx-72°$`, soit `$-2\pi\times\frac{20}{100}\approx-1{,}26$` rad.
+4. `$\frac{V_s}{V_e}=\frac{1{,}5}{5}=0{,}30$`.
+
+Le chapitre 2 donne la théorie de ce montage : rapport 0,303 et `$\varphi=-72{,}3°$` à 10 kHz. La lecture est cohérente.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Déphasage à 1 kHz : améliorer la précision" niveau={2}>
+
+Même montage, à 1 kHz. Les deux voies sont à 2 V/div.
+
+<Oscillo titre="Lecture à 100 µs/div" voies={[{ f: 1000, a: 5, vdiv: 2 }, { f: 1000, a: 4.77, phase: -17.44, vdiv: 2 }]} sdiv={1e-4} reglages={[]} />
+
+1. À 100 µs/div, le décalage entre les passages par zéro montants vaut environ un demi-carreau. Calculer `$\varphi$`. Si la lecture est juste à 0,1 carreau près, entre quelles valeurs se trouve `$\varphi$` ?
+2. On passe à 25 µs/div : la période ne tient plus dans l'écran, mais le décalage occupe maintenant environ 1,9 carreau. Recalculer `$\varphi$` et son intervalle (lecture à 0,1 carreau près). Comment connaît-on `$T$` sans le voir en entier ?
+3. Quelle leçon pour le compte rendu ?
+
+<Corrige>
+
+1. `$T=1$` ms `$=10$` carreaux. `$\Delta t\approx0{,}5\times100=50$` µs, donc `$\varphi\approx-360\times\frac{50}{1000}=-18°$` (retard). Avec 0,4 à 0,6 carreau : `$\varphi$` entre **−14,4° et −21,6°**, soit ±20 % environ.
+2. `$\Delta t\approx1{,}9\times25=47{,}5$` µs, donc `$\varphi\approx-360\times\frac{47{,}5}{1000}\approx-17{,}1°$`. Avec 1,8 à 2,0 carreaux : entre **−16,2° et −18,0°**. La période se mesure d'abord sur un calibre plus lent (ou se calcule : `$T=\frac1f$` avec la fréquence lue sur l'oscilloscope), puis on étale pour mesurer `$\Delta t$`.
+3. Quand le décalage est petit, on **étale** la base de temps pour qu'il occupe plusieurs carreaux, et on indique la précision de lecture. La théorie (chapitre 2) donne `$\varphi\approx-17{,}4°$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="8" titre="Compte rendu de mesure à 5 kHz" niveau={3}>
+
+Montage du TP1 à 5 kHz (la fréquence indiquée sur le schéma du sujet) : GBF, puis R = 1000 Ω, puis C = 0,05 µF, puis retour au GBF par la masse.
+
+<Oscillo titre="Entrée (CH1) et tension du condensateur (CH2) à 5 kHz" voies={[{ f: 5000, a: 5, vdiv: 2 }, { f: 5000, a: 2.685, phase: -57.52, vdiv: 1 }]} sdiv={2.5e-5} reglages={[]} />
+
+Calibres : CH1 2 V/div, CH2 1 V/div, 25 µs/div.
+
+1. Dire où brancher CH1, CH2 et leurs pinces noires.
+2. Rédiger la mesure de la période et de la fréquence.
+3. Rédiger la mesure du déphasage de CH2 par rapport à CH1 (le décalage vaut environ 1,3 carreau), avec un intervalle pour une lecture à 0,1 carreau près.
+4. Calculer le rapport des amplitudes (CH2 culmine vers 2,7 carreaux).
+
+<Corrige>
+
+1. Pince rouge de **CH1** à la sortie du GBF (avant R), pince rouge de **CH2** entre R et C. Les **deux pinces noires** sur la masse, en bas du montage (côté du condensateur relié au GBF). Une pince noire posée entre R et C court-circuiterait le condensateur.
+2. « Une période occupe 8 divisions à 25 µs/div : `$T=8\times25=200$` µs `$=2\times10^{-4}$` s, d'où `$f=\frac1T=5\,000$` Hz. »
+3. « Le passage par zéro montant de CH2 suit celui de CH1 de 1,3 division : `$\Delta t=1{,}3\times25=32{,}5$` µs. `$|\varphi|=360\times\frac{32{,}5}{200}\approx58{,}5°$`. CH2 est en retard, donc `$\varphi\approx-58{,}5°\approx-1{,}02$` rad. » Avec 1,2 à 1,4 division : `$\varphi$` entre **−54° et −63°**.
+4. `$V_e=2{,}5\times2=5$` V, `$V_s\approx2{,}7\times1=2{,}7$` V, rapport `$\approx\frac{2{,}7}{5}=0{,}54$`.
+
+La théorie (chapitre 2) donne `$\varphi=-57{,}5°$` et un rapport de 0,537 : dans l'intervalle de mesure. Une copie complète donne pour chaque résultat : calibre, divisions lues, calcul, résultat avec unité et signe.
+
+</Corrige>
+
+</Exo>

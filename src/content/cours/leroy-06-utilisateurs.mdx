@@ -15,18 +15,29 @@ objectifs:
   - Mettre en place un dossier partagé (groupe, 770, g+s, umask 002)
 tags: [linux, debian, utilisateurs, groupes, administration]
 tp: [3]
+prerequis:
+  - "Chapitre 3 : droits, chown, umask et setgid"
+  - "Chapitre 2 : les dossiers /etc et /home, ls -l"
+  - "Chapitre 4 : la variable PATH"
+sources: "Page rédigée par le site à partir du cours du prof « Gestion des utilisateurs sous Linux » (PDF, 37 diapos) et du sujet TP3b. Valeur de umask sous Debian 13 : page Permissions du wiki Debian (wiki.debian.org/Permissions). Le cours refait du TP3 est fait par le site. Non relu par le prof."
+verification: "Relecture technique R-LINUX (décembre 2026) : passage sur le umask par défaut corrigé (il dépend de la configuration). Commandes d'administration non retestées sur une VM Debian lors de cette relecture."
+aVerifier:
+  - "Valeur de umask d'un compte créé avec adduser sur la VM Debian 13 du lycée (attendu : 0002)."
 fichiers:
   - nom: Cours original du prof (PDF)
     chemin: cours/leroy/06-utilisateurs-complet.pdf
     role: complet
     origine: prof
+    nature: cours
   - nom: Résumé de la page (PDF)
     chemin: cours/leroy/06-utilisateurs-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Cours refait du TP3 (PDF)
-    chemin: cours/leroy/refaits/tp3-cours.pdf
+    chemin: tp/leroy/TP3/TP3-cours-refait.pdf
     origine: refait
+    nature: cours
 ---
 
 <Complet>
@@ -440,9 +451,11 @@ Dans `chown :gsec`, rien n'est écrit avant les deux-points : le propriétaire n
 | `chown :gsec` | le dossier est au groupe `root`, les membres n'ont aucun droit |
 | `770` | les autres entrent, ou le groupe ne peut pas écrire |
 | `g+s` | un nouveau fichier prend le groupe primaire de son créateur, pas `gsec` |
-| `umask 002` | un nouveau fichier est en `644` : les collègues le lisent mais ne le modifient pas |
+| `umask 002` | avec un masque `022`, un nouveau fichier est en `644` : les collègues le lisent mais ne le modifient pas |
 
-Avec le `umask 022` habituel, un fichier naît en `644` ; avec `002`, il naît en `664`. La ligne `umask 002` s'ajoute à la fin du fichier `.profile` de **chaque** membre. Comme `.profile` est lu à la connexion, il faut se reconnecter.
+Avec un masque `022`, un fichier naît en `644` ; avec `002`, il naît en `664`. Le masque par défaut **dépend de la configuration** (voir le chapitre 3) : sous Debian 13, un compte créé avec `adduser` a en principe déjà `0002`, alors que root, ou un compte dont le groupe principal est partagé, a `0022`. Tape `umask` sous le compte du membre pour le savoir.
+
+Le sujet du TP3b ajoute la ligne `umask 002` à la fin du fichier `.profile` de **chaque** membre : c'est sans effet si le masque y est déjà, et cela garantit le réglage quelle que soit la configuration. Comme `.profile` est lu à la connexion, il faut se reconnecter.
 
 <Terminal
   bash
@@ -544,7 +557,7 @@ chmod 770 /home/partage_bureau         # rien pour les autres
 chmod g+s /home/partage_bureau         # les nouveaux fichiers prennent le groupe bureau
 ```
 
-Puis `umask 002` à la fin du `.profile` de chaque membre : les fichiers naissent en `664` au lieu de `644`. Résultat attendu : `drwxrws---`.
+Puis `umask 002` à la fin du `.profile` de chaque membre : les fichiers naissent en `664`, même si le masque par défaut du compte était `022`. Résultat attendu : `drwxrws---`.
 
 <Retenir>
 `g+s` règle le **groupe** des nouveaux fichiers, `umask 002` règle leurs **droits**. Il faut les deux.

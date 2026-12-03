@@ -7,26 +7,37 @@ date: 2026-10-06
 duree: 35 min
 resume: Rendre la page météo de Chelles vivante en JavaScript — retrouver une balise, la modifier au bon moment (au chargement, au clic, à intervalles réguliers) et animer le logo en CSS.
 objectifs:
-  - Savoir où et quand s'exécute un script JavaScript
-  - Manipuler variables, chaînes, modulo, fonctions et tableaux
+  - Expliquer où et quand s'exécute un script JavaScript (chargement, événement, minuterie)
+  - Prévoir le résultat d'un code avec variables, chaînes, modulo, fonctions et tableaux
+  - Choisir entre var, let et const, et distinguer == de ===
   - Retrouver une balise avec getElementById ou getElementsByClassName et modifier son contenu
-  - Réagir aux actions de l'utilisateur avec les événements onclick, onmouseover…
+  - Brancher une fonction sur un événement (onclick, onmouseover…)
   - Utiliser setTimeout et setInterval pour afficher la date et faire défiler des images
   - Animer un élément avec @keyframes en CSS
+prerequis:
+  - "Écrire une page HTML avec des id et des class (chapitre 01)"
+  - "Relier une feuille de style et modifier une propriété CSS (chapitre 02)"
+sources: "Rédigé par le site à partir du sujet du TP3 (PDF du prof, 6 p.), des fichiers fournis et de la fiche refaite par un élève. Non relu par le prof."
+verification: "Exemples var / let / const et == / === testés avec Node (macOS). Le reste (DOM, minuteries, animation) n'a pas été retesté dans un navigateur pour cette version. Les PDF refaits ne contiennent pas encore les encadrés var / let / const et == / ===."
+aVerifier:
+  - "Le sujet cite getElementsByName pour une classe : le site retient getElementsByClassName (voir l'encadré)."
 tags: [javascript, dom, web, côté client]
 tp: [3]
 fichiers:
   - nom: Sujet du TP3 (PDF)
     chemin: tp/TP3/TP3-sujet-JS.pdf
     origine: prof
+    nature: sujet
   - nom: Cours complet refait (PDF)
     chemin: cours/de-cecco/03-javascript-cours.pdf
     role: complet
     origine: refait
+    nature: cours
   - nom: Fiche de révision refaite (PDF)
     chemin: cours/de-cecco/03-javascript-fiche.pdf
     role: resume
     origine: refait
+    nature: fiche
 ---
 
 <Complet>
@@ -98,11 +109,44 @@ Pour que les balises existent déjà quand le script les cherche. Sinon `getElem
 
 Une **variable** est une boîte qui porte un nom. On la crée avec :
 
-- **`var`** : l'ancienne façon, celle du sujet ;
+- **`var`** : l'ancienne façon, celle du sujet et de tout le code des TP ;
 - **`let`** : la variable n'existe que dans le bloc entre accolades où elle est créée ;
 - **`const`** : pour une valeur qui ne changera plus (la modifier provoque une erreur).
 
 JS devine le **type** tout seul : **nombre** (`5`), **chaîne** (`"chelles"`), **booléen** (`true`, `false`), **tableau**, **objet**.
+
+<Retenir titre="var, let ou const : où la variable existe">
+
+| | `var` | `let` | `const` |
+|---|---|---|---|
+| **Portée** : où on peut l'utiliser | toute la **fonction** (partout si elle est déclarée hors de toute fonction : globale) | le **bloc** `{ }` seulement | le **bloc** `{ }` seulement |
+| **Redéclarer** le même nom dans le même bloc | accepté, sans erreur | `SyntaxError` | `SyntaxError` |
+| **Utiliser avant la ligne** de déclaration | `undefined` (la déclaration est « remontée » en haut : **hoisting**) | `ReferenceError` | `ReferenceError` |
+| **Réaffecter** | oui | oui | non : `TypeError` |
+
+```js
+// chaque résultat a été vérifié avec Node, ligne par ligne
+function test() {
+    if (true) {
+        var a = 1;      // var : visible dans toute la fonction
+        let b = 2;      // let : visible seulement dans ce bloc if
+    }
+    console.log(a);     // 1
+    console.log(b);     // ReferenceError: b is not defined
+}
+console.log(x);         // undefined : la déclaration de var est remontée, pas la valeur
+var x = 5;
+const n = 3;
+n = 4;                  // TypeError: Assignment to constant variable.
+```
+
+Les TP utilisent `var` et ça marche. Le piège arrive quand on remet `var` devant une variable globale **dans** une fonction : on crée une **nouvelle variable locale**, et la globale ne change pas (c'est le bug de la barrière au chapitre 05).
+
+</Retenir>
+
+<Verifie question="Après for (var i = 0; i < 5; i++) { }, que vaut i ? Et avec let à la place de var ?">
+Avec `var`, `i` existe encore après la boucle et vaut **5** (la dernière valeur, celle qui a arrêté la boucle). Avec `let`, `i` n'existe que dans la boucle : l'utiliser après donne `ReferenceError: i is not defined`.
+</Verifie>
 
 ### Le signe plus : additionner ou coller
 
@@ -153,6 +197,28 @@ Dès qu'une chaîne entre dans le calcul, le `+` **colle**, de gauche à droite.
 
 <Verifie question="Que vaut 12 % 5 ?">
 2 (12 = 2 × 5 + **2**).
+</Verifie>
+
+### Comparer : == ou ===
+
+Pour tester une égalité, JS a deux opérateurs. **`==`** convertit d'abord les deux valeurs dans le même type, puis compare : c'est l'égalité « large ». **`===`** compare la valeur **et** le type, sans rien convertir : c'est l'égalité « stricte ». Même chose pour « différent » : `!=` et `!==`.
+
+<Retenir titre="== ou === : la conversion cachée">
+
+```js
+"5" == 5      // true  : la chaîne "5" est convertie en nombre
+"5" === 5     // false : une chaîne et un nombre, types différents
+0 == ""       // true  : la chaîne vide est convertie en 0
+0 === ""      // false
+"0" == ""     // false : deux chaînes, comparées telles quelles
+```
+
+`0 == ""` est vrai et `0 == "0"` aussi, mais `"0" == ""` est faux : avec `==`, les résultats sont difficiles à prévoir. Utilise **`===`** par défaut, comme `xhr.readyState === 4` dans l'AJAX du chapitre 05. Les `==` du code des TP (`cmd == "OB"`) comparent deux chaînes : là, `==` et `===` donnent le même résultat.
+
+</Retenir>
+
+<Verifie question='Que valent "5" == 5 et "5" === 5 ?'>
+`"5" == 5` vaut `true` (la chaîne est convertie en nombre) ; `"5" === 5` vaut `false` (une chaîne n'est pas un nombre).
 </Verifie>
 
 ## Les fonctions
@@ -208,9 +274,9 @@ Il faut d'abord **retrouver** la balise.
 - Avec un **`id`**, on écrit **`document.getElementById("p1")`**. Un `id` est **unique**, donc on obtient **un** élément. Le `document.` devant est obligatoire, même si le sujet l'oublie dans ses premiers exemples.
 - Avec une **`class`**, la bonne fonction est **`document.getElementsByClassName("image1")`**. Note le **s** de `Elements` : plusieurs balises peuvent partager une classe, elle renvoie donc une **liste**, et on prend la première avec **`[0]`**. C'est utile ici, car le logo a `class="image1"` mais pas d'`id`.
 
-<Retenir type="attention" titre="Erreur dans le sujet">
-Le sujet indique `getElementsByName` pour retrouver une classe. Mais cette fonction cherche l'attribut **`name`**, pas la classe. La bonne fonction est `document.getElementsByClassName("image1")[0]`.
-</Retenir>
+<Ecart document="Sujet du TP3 (PDF), partie II.1" dit={'En effet, on a respectivement : getElementById("image1") et getElementsByName("image1").'}>
+`getElementsByName` cherche l'attribut **`name`**, pas la classe. Pour une classe, la bonne fonction est `document.getElementsByClassName("image1")[0]`.
+</Ecart>
 
 ### Modifier la balise
 
@@ -800,7 +866,7 @@ Le `<script>` se place **à la fin du `<body>`**, pour que les balises existent 
 
 ## Variables et opérateurs
 
-`var`, `let` (limitée au bloc), `const` (ne change plus). Le **`+`** additionne les nombres mais **colle** dès qu'il y a une chaîne, de gauche à droite. Le **`%`** donne le reste et sert à **revenir à 0**.
+`var` (portée : toute la fonction ; redéclaration acceptée ; utilisable avant sa ligne, elle vaut alors `undefined`), `let` (limitée au bloc), `const` (bloc, ne change plus). `"5" == 5` est vrai (conversion), `"5" === 5` est faux : on compare avec **`===`**. Le **`+`** additionne les nombres mais **colle** dès qu'il y a une chaîne, de gauche à droite. Le **`%`** donne le reste et sert à **revenir à 0**.
 
 ```js
 "chelles" + 0 + 1        // "chelles01"

@@ -7,20 +7,35 @@ date: 2026-12-03
 duree: 45 min
 resume: "Produire un signal, l'afficher, le mesurer et comparer deux tensions : tout ce qu'il faut pour être à l'aise devant la paillasse."
 objectifs:
-  - Expliquer ce que sont une tension et une masse
-  - Nommer et calculer les grandeurs d'un signal périodique
-  - Régler un GBF et un oscilloscope sans tâtonner
-  - Choisir entre DC et AC, et capturer un signal très lent
-  - Brancher deux voies sans créer de court-circuit
-  - Mesurer un déphasage et donner son signe
+  - Calculer une tension entre deux points à partir de leurs potentiels
+  - Calculer amplitude, crête à crête, valeur efficace, période, fréquence et pulsation à partir d'un oscillogramme
+  - Choisir les calibres (V/div, s/div) et le niveau de déclenchement pour afficher un signal stable
+  - Choisir entre les couplages DC et AC, et capturer un signal très lent
+  - Placer les voies et les pinces de masse sans court-circuiter un composant
+  - Mesurer un déphasage en degrés et en radians, avec son signe
+prerequis:
+  - Convertir avec les préfixes m, µ et k (ms, µs, kHz)
+  - Faire une règle de trois (proportionnalité)
+  - Connaître la loi d'Ohm u = R × i
+sources: "Cours rédigé par le site à partir des sujets de TP (TP1 et TP2) : aucun cours du prof n'était disponible. Non relu par le prof."
+verification: "Calculs des exemples, des « Vérifie-toi » et des exercices refaits avec Python. Les oscilloscopes de la page sont des simulations du site, pas un appareil réel : rien n'a été testé sur le matériel de la salle."
+aVerifier:
+  - "Bande passante du voltmètre de la salle : le cours ne donne qu'un ordre de grandeur général."
+  - "Emplacement du mode Single (monocoup) sur l'oscilloscope de la salle."
 tags: [oscilloscope, GBF, mesure, déphasage, masse]
 tp: [1]
 fichiers:
-  - { nom: "Cours complet (PDF)", chemin: cours/salamat/01-oscilloscope-complet.pdf, role: complet, origine: refait }
-  - { nom: "Synthèse (PDF)", chemin: cours/salamat/01-oscilloscope-resume.pdf, role: resume, origine: refait }
+  - { nom: "Cours complet (PDF)", chemin: cours/salamat/01-oscilloscope-complet.pdf, role: complet, origine: refait, nature: cours }
+  - { nom: "Synthèse (PDF)", chemin: cours/salamat/01-oscilloscope-resume.pdf, role: resume, origine: refait, nature: fiche }
 ---
 
 <Complet>
+
+<Retenir titre="Notations">
+
+`$u(t)$` : tension à l'instant `$t$`, en volts (V). `$\hat U$` : amplitude. `$V_{max}$` : valeur la plus haute. `$U_{cc}$` : valeur crête à crête. `$U_{eff}$` : valeur efficace. `$U_0$` : partie continue (offset). `$T$` : période (s). `$f$` : fréquence (Hz). `$\omega=2\pi f$` : pulsation (rad/s). `$\Delta t$` : décalage entre deux courbes (s). `$\varphi$` : déphasage (degrés ou radians). Les sujets de TP écrivent aussi `$Y_1$`, `$Y_2$` (TP1) ou `$V_e$`, `$V_s$` (TP2) pour les deux tensions comparées, et `$\hat V_e$` pour une amplitude.
+
+</Retenir>
 
 ## Tension et masse
 
@@ -177,10 +192,18 @@ Une lecture, c'est toujours **nombre de divisions × calibre** :
 
 `$$U=\text{divisions en hauteur}\times\text{V/div}\qquad \Delta t=\text{divisions en largeur}\times\text{s/div}$$`
 
-Exemple : la courbe fait 5 divisions de bas en haut en 2 V/div, et 4 divisions de large par période en 0,25 ms/div.
+<Exemple titre="Le signal de la partie B-1 du TP1">
 
-- `$U_{cc}=5\times 2=10$` V, donc amplitude `$=5$` V.
-- `$T=4\times 0{,}25=1$` ms, donc `$f=1$` kHz.
+Le sujet demande un sinus de `$V_{max}=5$` V et de période `$T=20$` ms. On règle 2 V/div et 5 ms/div.
+
+<Oscillo titre="Le signal du TP1 (B-1)" voies={[{ f: 50, a: 5, vdiv: 2 }]} sdiv={5e-3} reglages={[]} legende="2 V/div et 5 ms/div. Le zéro est sur la ligne du milieu." />
+
+1. **Hauteur** : du creux au sommet, la courbe occupe 5 divisions. `$U_{cc}=5\times 2=10$` V, donc `$\hat U=5$` V. Le signal est centré sur zéro : c'est aussi `$V_{max}$`.
+2. **Largeur** : entre deux passages par zéro en montant, il y a 4 divisions. `$T=4\times 5=20$` ms.
+3. **Fréquence** : `$f=\frac1T=\frac{1}{0{,}020}=50$` Hz.
+4. **Contrôle des calibres** : 5 V sur 2 V/div donne 2,5 carreaux au-dessus du zéro (moins de 4 : ça tient). 20 ms sur 5 ms/div donne 4 carreaux par période, donc 2,5 périodes à l'écran.
+
+</Exemple>
 
 Pour la période, mesure **plusieurs motifs** et divise : l'erreur de lecture est partagée. Et mesure aux endroits où la courbe **coupe le zéro** : elle y est raide, on voit bien où. Au sommet, elle est plate et on hésite.
 
@@ -263,6 +286,8 @@ Méthode : d'abord la boucle principale, en partant du générateur et en y reve
 
 Le câble coaxial contient **deux** conducteurs : le fil central (le signal) et la tresse (la masse). Or la tresse est reliée, à l'intérieur de l'appareil, à la **terre du secteur**. C'est vrai pour CH1, pour CH2, **et pour le GBF**. Toutes ces masses sont donc **le même point**, même si tu ne vois aucun fil entre elles.
 
+Attention : le sujet du TP1 écrit que c'est le « fil intérieur » qui relie les masses. C'est une erreur du document : la masse passe par la **tresse**, le fil central porte le signal (voir l'encadré sur la page du TP1).
+
 Conséquence : une pince noire posée quelque part met cet endroit **à 0 V**. Si tu poses deux pinces noires à deux endroits différents, tu relies ces deux endroits par un fil invisible.
 
 <Masse legende="Étape 2 : en voulant mesurer la tension de R, on a relié B à la masse. Le condensateur est court-circuité, la mesure n'a plus de sens." />
@@ -295,6 +320,19 @@ On pourrait donner le décalage en secondes. Mais 1 ms de retard, c'est énorme 
 `$$|\varphi|=360°\times\frac{\Delta t}{T}\qquad\text{ou}\qquad|\varphi|=2\pi\times\frac{\Delta t}{T}\ \text{(rad)}$$`
 
 Exemple : `$T=2{,}4$` ms, décalage `$\Delta t=0{,}4$` ms. Alors `$|\varphi|=360\times\frac{0{,}4}{2{,}4}=60°$`, soit `$\frac{\pi}{3}\approx 1{,}05$` rad.
+
+<Exemple titre="La figure de la fiche méthode du TP2 (page 4 du sujet)">
+
+L'oscillogramme du sujet est réglé à 1 ms/div. L'entrée (rouge) est la référence, la sortie (bleue) arrive plus tard.
+
+1. **Période** : entre deux sommets de la courbe rouge, on compte 5 carreaux. `$T=5\times1=5$` ms, donc `$f=200$` Hz.
+2. **Décalage** : entre le passage par zéro montant de la rouge et celui de la bleue, 1 carreau. `$\Delta t=1$` ms.
+3. **Angle** : `$|\varphi|=360\times\frac{1}{5}=72°$`, soit `$2\pi\times\frac15\approx1{,}26$` rad.
+4. **Signe** : la bleue est à droite, donc en retard : `$\varphi=-72°\approx-1{,}26$` rad.
+
+Le sujet écrit `$-360\times\frac{1}{5{,}5}=-65°$` : le 5,5 ne correspond pas à la figure (voir l'encadré sur la page du TP2). La méthode reste la bonne.
+
+</Exemple>
 
 ### Avance ou retard : le signe
 

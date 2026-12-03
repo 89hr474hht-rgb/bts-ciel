@@ -7,37 +7,59 @@ numero: 5
 version: original
 resume: "Écrire des scripts bash en quatre feuilles : les bases, les variables, les décisions et les boucles, avec deux fiches sur les fonctions et les tableaux."
 tags: [linux, bash, script]
+preparation:
+  - "La VM Debian 13 (Xfce) du TP1, une console sous ton compte (pas root), un dossier TP dans ton répertoire d'accueil."
+  - "Un éditeur de texte : Geany (cité par la feuille 1) ou nano."
+  - "Cours cités par les feuilles : « Les scripts Bash » (chapitres 8 et 9 du site) et la fiche « Les fonctions »."
+  - "Script écrit sous Windows : fins de ligne Unix obligatoires (Notepad++ : Édition > Convertir les sauts de lignes)."
+securite:
+  - "Travaille sous ton compte, pas en root : un script qui se trompe de dossier ne peut alors abîmer que tes fichiers."
+  - "La boucle infinie de la feuille 4 (Q14) s'arrête avec Ctrl+C."
+sources: "Page rédigée par le site à partir des quatre feuilles et des deux fiches du prof. Les trois PDF refaits ne sont pas des documents du prof. Non relu par le prof."
+verification: "Numéros de ligne vérifiés sur le rendu des listings du sujet (feuille 1) et du PDF refait : les lignes vides comptent. script1.sh rejoué dans l'éditeur de script du site. Pas de test sur Debian."
+aVerifier: []
 fichiers:
   - nom: "Feuille 1 : les bases (PDF)"
     chemin: tp/leroy/TP5/TP5-1_Bash_Les-bases.pdf
     origine: prof
+    nature: sujet
   - nom: "Feuille 2 : les variables (PDF)"
     chemin: tp/leroy/TP5/TP5-2_Bash_Variables.pdf
     origine: prof
+    nature: sujet
   - nom: "Feuille 3 : les décisions (PDF)"
     chemin: tp/leroy/TP5/TP5-3_Bash_Decisions.pdf
     origine: prof
+    nature: sujet
   - nom: "Feuille 4 : les boucles (PDF)"
     chemin: tp/leroy/TP5/TP5-4_Bash_Boucles.pdf
     origine: prof
+    nature: sujet
   - nom: "Fiche : les fonctions (PDF)"
     chemin: tp/leroy/TP5/Fiche_Bash_Les-fonctions.pdf
     origine: prof
+    nature: fiche
   - nom: "Fiche : les tableaux (PDF)"
     chemin: tp/leroy/TP5/Fiche_Bash_Les-tableaux.pdf
     origine: prof
-  - nom: TP5 complet, feuilles + fiches (zip)
+    nature: fiche
+  - nom: TP5 complet, feuilles, fiches et documents refaits (zip)
     chemin: tp/leroy/TP5.zip
     origine: prof
-  - nom: TP5 à faire + corrigé (PDF)
-    chemin: cours/leroy/refaits/tp5-a-faire-corrige.pdf
+  - nom: "TP5 à faire + corrigé (PDF)"
+    chemin: tp/leroy/TP5/TP5-a-faire-corrige-refait.pdf
     origine: refait
-  - nom: Cours du TP5 (PDF)
-    chemin: cours/leroy/refaits/tp5-cours.pdf
+    nature: corrige
+    note: "Mêmes questions que les feuilles, corrigé proposé à la fin (non officiel). Listings non numérotés : les lignes vides comptent (voir la page)."
+  - nom: "Cours du TP5 (PDF)"
+    chemin: tp/leroy/TP5/TP5-cours-refait.pdf
     origine: refait
-  - nom: Résumé du TP5 (PDF)
-    chemin: cours/leroy/refaits/tp5-resume.pdf
+    nature: cours
+    note: "Annexe : reprend les chapitres 8 et 9 du site."
+  - nom: "Résumé du TP5 (PDF)"
+    chemin: tp/leroy/TP5/TP5-resume-refait.pdf
     origine: refait
+    nature: fiche
 ---
 
 Les feuilles portent les numéros TP1 à TP4 dans leur titre : ce sont les quatre parties de ce **TP5**.
@@ -50,12 +72,36 @@ Les feuilles portent les numéros TP1 à TP4 dans leur titre : ce sont les quatr
 | **4. Les boucles** | `while`, `until`, `for`, `break`, `continue`, tableaux |
 
 <Retenir type="attention">
-Un script écrit sous Windows doit être enregistré avec les fins de ligne **Unix**, et sa première ligne doit être `#!/usr/bin/bash`, avec le point d'exclamation.
+Un script écrit sous Windows doit être enregistré avec les fins de ligne **Unix**. Sa première ligne est le shebang, `#` **puis** `!` : le site écrit `#!/bin/bash`. Les feuilles écrivent `#!/usr/bin/bash` : sous Debian 13, `/bin` est un lien vers `/usr/bin`, les deux lancent le même bash (la feuille 1 le dit aussi).
 </Retenir>
+
+## Les numéros de ligne
+
+Les questions de la feuille 1 citent des numéros de ligne (« un espace avant le `=` de la ligne 3 », « commentez la ligne 3 de script3.sh »). **Les lignes vides comptent** : la ligne 2 de `script1.sh` est vide. Les listings du PDF « TP5 à faire + corrigé » ne sont pas numérotés ; voici la correspondance.
+
+```text
+script1.sh                              script3.sh
+1  #!/bin/bash                          1  #!/bin/bash
+2                                       2
+3  MonNom=toto                          3  PATH=~/TP:$PATH
+4  MaPhrase="Mon nom est ${MonNom}"     4
+5  echo ${MaPhrase}                     5  bash mabibli.sh     # première forme
+                                        6
+                                        7  echo ${MonNom}
+                                        8  function1
+```
+
+| Question | Ligne | Contenu |
+|---|---|---|
+| Q1, modifications 1 et 2 (espace avant / après le `=`) | 3 de script1.sh | `MonNom=toto` |
+| Q1, modifications 5 à 7 (guillemets) | 4 de script1.sh | `MaPhrase="Mon nom est ${MonNom}"` |
+| Q1, modifications 3 et 4 (`$`, accolades) | 5 de script1.sh | `echo ${MaPhrase}` |
+| Q13 (les trois formes) | 5 de script3.sh | `bash mabibli.sh` |
+| Q16 (commenter) | 3 de script3.sh | `PATH=~/TP:$PATH` |
 
 <Script
   titre="script1.sh"
-  code={`#!/usr/bin/bash
+  code={`#!/bin/bash
 
 MonNom=toto
 MaPhrase="Mon nom est \${MonNom}"
@@ -64,3 +110,5 @@ echo \${MaPhrase}
 />
 
 Essaie les modifications de la feuille 1 (une espace avant le `=`, des apostrophes simples…) et **prédis le résultat avant de lancer**.
+
+Le document **« TP5 à faire + corrigé »** reprend les quatre feuilles avec un corrigé à la fin : cherche d'abord, corrige ensuite. Le cours et le résumé refaits du TP5 sont des annexes : les [chapitres 8](../../cours/leroy-08-scripts-bases/) et [9](../../cours/leroy-09-scripts-decisions-boucles/) contiennent la même chose.

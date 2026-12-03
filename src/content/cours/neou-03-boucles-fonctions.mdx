@@ -4,31 +4,45 @@ matiere: Informatique
 prof: neou
 chapitre: 3
 date: 2026-12-03
-duree: 55 min
-resume: "Répéter avec while, do while et for, faire revenir un menu jusqu'à « q », comprendre le piège de getchar, découper un programme en fonctions, et convertir des températures sans erreur de formule."
+duree: 65 min
+resume: "Répéter avec while, do while et for, faire revenir un menu jusqu'à « q », comprendre le piège de getchar, résister aux saisies invalides, découper un programme en fonctions, et convertir des températures sans erreur de formule."
 objectifs:
   - Choisir entre while, do while et for, et compter les tours d'une boucle
   - Écrire la condition d'un menu qui s'arrête sur q ou Q
-  - Expliquer pourquoi getchar lit la touche Entrée, et l'éviter
+  - Expliquer le piège de getchar, tester une lecture de cin et réparer une saisie invalide (clear, ignore)
   - Écrire, appeler et placer une fonction (paramètre, return, void, prototype)
-  - Connaître les six formules de conversion de températures et les vérifier
+  - Écrire les six formules de conversion de températures et les vérifier avec un repère
+  - Comparer deux réels avec une tolérance plutôt qu'avec ==
 tags: [c++, boucles, do-while, for, menu, fonctions, getchar, temperatures]
 tp: [3, 5]
+prerequis:
+  - "Chapitre 2 : if, else, switch sur un char"
+  - "Chapitre 1 : float, cin et cout"
+  - "Le convertisseur de températures du TP3"
+sources: "Rédigé par le site à partir des sujets de TP du prof (PDF, TP1 à TP6) : il n'y a pas de cours PDF du prof. Le cours, la fiche, les exercices et leurs corrigés sont écrits par le site. Non relu par le prof."
+verification: "Programmes de la page et des exercices compilés avec clang++ (macOS) et comparés à l'interpréteur du site par des tests automatiques (affichage et code de retour). Pas testé avec g++ sous Linux. Saisies invalides (lettre, valeur hors plage, entrée vide ou fin de fichier) testées avec clang++ sur note.cpp, la tirelire de l'exercice 13 et les corrigés du TP5 ; l'échec de lecture de cin est simulé par l'interpréteur (38 cas comparés à clang++). Le solde 1.19209e-07 de la tirelire est reproduit avec clang++."
+aVerifier:
+  - "Les messages d'erreur attribués à g++ (le compilateur des TP) viennent de sa documentation et de son comportement connu : seuls ceux de clang++ ont été relevés ici."
+  - "Saisies invalides testées avec clang++ et sa bibliothèque libc++ (macOS). Avec g++ sous Linux (libstdc++), une saisie comme 37abc pour un float devrait lire 37 au lieu d'échouer : non vérifié ici, l'interpréteur du site suit libstdc++."
 fichiers:
   - nom: Cours complet (PDF)
     chemin: cours/neou/03-boucles-fonctions-complet.pdf
     role: complet
     origine: refait
+    nature: cours
   - nom: Fiche de révision (PDF)
     chemin: cours/neou/03-boucles-fonctions-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Exercices (PDF)
     chemin: cours/neou/03-boucles-fonctions-exercices.pdf
     origine: refait
+    nature: complement
   - nom: Exercices corrigés (PDF)
     chemin: cours/neou/03-boucles-fonctions-corriges.pdf
     origine: refait
+    nature: corrige
 ---
 
 <Complet>
@@ -221,6 +235,105 @@ Le sujet du TP5 utilise `std::getchar()` **sans** `#include <cstdio>`, et cette 
 Le caractère Entrée, `'\n'` (code 10), resté en attente après la saisie de 37. Le programme affiche « Choix non valide », puis le menu une deuxième fois.
 </Verifie>
 
+## Quand l'utilisateur tape n'importe quoi
+
+`std::cin >> age` attend un nombre. Si l'utilisateur tape `abc`, la lecture **échoue**, et trois choses se passent :
+
+1. `age` reçoit **0** (c'est la règle depuis la norme C++11) ;
+2. `abc` **reste** dans l'entrée, sans être lu ;
+3. `std::cin` passe en **état d'échec** : toutes les lectures suivantes ne font **plus rien**, tant qu'on ne l'a pas réparé.
+
+Dans un menu, c'est la boucle sans fin assurée : le `std::cin >> choix` suivant ne lit rien, `choix` garde son ancienne valeur, et le menu défile à toute vitesse. Essaie dans `caisse.cpp` plus haut : choisis 1, puis tape `abc` comme prix. Les corrigés du TP5 avaient ce défaut ; ils le traitent maintenant.
+
+<Cpp
+  titre="echec.cpp"
+  aide="Lance avec abc, puis remplace abc par 30 : plus aucun échec."
+  clavier={['abc', '17']}
+  code={`#include <iostream>
+
+int main()
+{
+    int age = -1;
+    std::cout << "Âge : ";
+    std::cin >> age;
+    std::cout << "age = " << age << ", échec : " << std::cin.fail() << std::endl;
+    std::cout << "Âge : ";
+    std::cin >> age;                     // ne lit rien : cin est toujours en échec
+    std::cout << std::endl << "age = " << age << std::endl;
+    std::cin.clear();                    // 1. cin peut de nouveau lire
+    std::cin.ignore(1000, '\\n');         // 2. jette le reste de la ligne : « abc »
+    std::cout << "Âge : ";
+    std::cin >> age;                     // lit enfin 17
+    std::cout << "age = " << age << ", échec : " << std::cin.fail() << std::endl;
+    return 0;
+}`}
+/>
+
+| Écriture | Ce qu'elle fait |
+|---|---|
+| `if (!(std::cin >> x))` | lit **et** teste : la condition est vraie si la lecture a échoué |
+| `std::cin.fail()` | vaut vrai (1) quand `cin` est en échec |
+| `std::cin.clear()` | efface l'état d'échec : `cin` peut de nouveau lire |
+| `std::cin.ignore(1000, '\n')` | jette jusqu'à 1000 caractères, jusqu'à la fin de la ligne comprise |
+| `while (std::cin >> x)` | lit tant que la lecture réussit |
+
+L'ordre compte : `clear()` **d'abord**. Tant que `cin` est en échec, `ignore` ne fait rien non plus. Et `clear()` seul ne suffit pas : `abc` est toujours là, et la lecture suivante échoue de nouveau.
+
+<Exemple titre="Redemander une note tant que ce n'est pas un nombre entre 0 et 20">
+
+1. **Ce qui doit faire recommencer** : la lecture a échoué, **ou** la note est trop petite, **ou** trop grande. Cela donne `!(std::cin >> note) || note < 0 || note > 20`.
+2. **Pourquoi tester la lecture** : après `abc`, `note` vaut 0, une note valable. Sans le test de `cin`, la boucle de la partie « Répéter avec une boucle » accepte `abc` comme un 0.
+3. **Pourquoi un `while`** : la lecture est **dans** la condition, donc faite avant chaque test. Si la condition est fausse dès la première lecture, on ne rentre jamais dans la boucle.
+4. **Dans la boucle** : on répare `cin` avec `clear()`, on jette la ligne avec `ignore`, puis on repose la question.
+5. **Fin de l'entrée** : si l'utilisateur tape `Ctrl+D` (sous Linux), ou si le programme lit un fichier qui se termine, il n'y a plus rien à lire. `clear()` n'y peut rien : la lecture échouerait pour toujours. On le détecte avec `std::cin.eof()`, et on arrête.
+
+<Cpp
+  titre="note.cpp"
+  aide="Essaie abc, 25, -3, puis une vraie note."
+  clavier={['abc', '25', '14.5']}
+  code={`#include <iostream>
+
+int main()
+{
+    float note = -1;
+    std::cout << "Note sur 20 : ";
+    while (!(std::cin >> note) || note < 0 || note > 20)
+    {
+        if (std::cin.eof())                  // Ctrl+D : plus rien à lire
+        {
+            std::cout << std::endl << "Saisie abandonnée" << std::endl;
+            return 1;
+        }
+        std::cin.clear();                    // 1. cin peut de nouveau lire
+        std::cin.ignore(1000, '\\n');         // 2. jette le reste de la ligne tapée
+        std::cout << "Note impossible, recommence : ";
+    }
+    std::cout << "Note enregistrée : " << note << std::endl;
+    return 0;
+}`}
+/>
+
+</Exemple>
+
+Dans un **menu**, il suffit de deux réflexes. Pour le choix (un `char`), une lettre ne fait jamais échouer la lecture : seule la fin de l'entrée le peut, et on quitte alors comme avec `q`. Pour un nombre lu dans un `case`, on teste la lecture, et en cas d'échec on répare, on prévient et on revient au menu.
+
+```cpp
+if (!(std::cin >> choix))      // plus rien à lire (Ctrl+D)
+{
+    choix = 'q';               // on quitte comme avec q
+}
+```
+
+Le clavier du site ne se ferme jamais : le cas `Ctrl+D` ne se voit qu'avec un vrai terminal. Pour le tester, lance le programme avec une entrée vide : `./note < /dev/null`.
+
+<Retenir type="attention">
+Teste toujours un programme avec quatre sortes de saisies : une valeur correcte, une **lettre** à la place d'un nombre, une valeur **hors plage**, et la **fin de l'entrée** (`Ctrl+D`). Un programme qui défile sans fin sur `abc` n'est pas fini.
+</Retenir>
+
+<Verifie question="Après std::cin >> n; avec la saisie abc, que valent n et std::cin.fail() ? Que fait le std::cin >> n; suivant ?">
+`n` vaut 0 et `std::cin.fail()` vaut 1 (vrai). Le `std::cin >> n;` suivant ne lit rien et ne change pas `n` : il faut d'abord `std::cin.clear();` puis `std::cin.ignore(1000, '\n');`.
+</Verifie>
+
 ## Écrire une fonction
 
 Une fonction est un morceau de programme qui porte un **nom**, et qu'on peut **appeler** autant de fois qu'on veut. Elle évite de recopier du code et rend `main` lisible. La bonne pratique des sujets : une fonction ne dépasse pas **une quinzaine de lignes**.
@@ -379,6 +492,38 @@ int main()
 
 Une conversion peut afficher `-7.45985e-06` au lieu de 0 : c'est la **précision limitée** du `float` (environ 7 chiffres), pas une erreur de formule. Par exemple, −459.67 °F converti en kelvins devrait donner exactement 0.
 
+### Ne compare pas des float avec ==
+
+Ces petites erreurs rendent `==` dangereux entre deux réels calculés. Dans une tirelire en `float`, dépose 0.6 puis 0.8, puis retire 1.4 : le solde affiché est `1.19209e-07`, pas 0, et `solde == 0` est **faux**. Dépose 3.3, retire 1.1, puis 2.2 : le solde s'affiche `2.2`, mais il vaut en réalité 2.1999998, et `2.2 <= solde` est faux. Le retrait est refusé.
+
+Compare plutôt l'**écart** avec une petite marge, la **tolérance**. `std::fabs` (valeur absolue d'un réel) demande `#include <cmath>`.
+
+<Cpp
+  titre="tolerance.cpp"
+  aide="Change les montants, ou la tolérance."
+  code={`#include <iostream>
+#include <cmath>
+
+#define TOLERANCE 0.001                // un millième d'euro
+
+int main()
+{
+    float depot1 = 0.6;
+    float depot2 = 0.8;
+    float retrait = 1.4;
+    float solde = 0.0;
+    solde = solde + depot1;
+    solde = solde + depot2;
+    solde = solde - retrait;
+    std::cout << "Solde : " << solde << std::endl;
+    std::cout << "solde == 0 : " << (solde == 0) << std::endl;
+    std::cout << "écart < tolérance : " << (std::fabs(solde - 0) < TOLERANCE) << std::endl;
+    return 0;
+}`}
+/>
+
+La tolérance dépend de l'unité : elle doit être plus grande que les erreurs d'arrondi, et plus petite que la plus petite différence qui compte. Pour des euros, un millième d'euro convient. Pour des valeurs proches de 1, on voit souvent `std::fabs(a - b) < 1e-6`. Pour de l'argent, le plus sûr reste de compter en **centimes** dans un `int`. Comparer avec `==` à une valeur **tapée** telle quelle reste juste : `val2 == 0` dans la calculatrice teste bien un diviseur nul.
+
 <Retenir type="attention">
 Les formules imprimées dans les sujets contiennent des coquilles. Le tableau du **TP3** écrit `C = K − 173.15` et `K = C + 173.15` au lieu de **273.15**, et `F = (K − 273.15) / 1.8 + 32` alors qu'il faut **multiplier** par 1.8. Le rappel du **TP5** écrit `K = °C – 273.15` : c'est **plus** 273.15. Le même TP dit que la température en kelvins « ne possède pas d'unité » : son unité est le kelvin, noté K, simplement sans le signe degré. Utilise le tableau ci-dessus.
 </Retenir>
@@ -438,6 +583,15 @@ for (int i = 0; i < 12; i++) { ... }               // 12 tours, i de 0 à 11
 - Structure : `do { afficher le menu ; lire le choix ; switch } while (…);`. Les variables sont déclarées **avant** le `do`, le `switch` est **dans** la boucle, et `q` / `Q` ont leur `case` (sinon le `default` affiche « Choix non valide » en quittant).
 - `std::getchar()` lit **un** caractère, y compris Entrée (`'\n'`, code 10) laissée par `cin >> nombre` : « Choix non valide » et menu en double. Remède : `std::cin >> choix;` (saute les Entrée). Sinon `#include <cstdio>`.
 
+## Saisies invalides
+
+- `abc` tapé pour un nombre : la variable vaut 0, `abc` reste en attente, `std::cin` passe en échec et **toutes** les lectures suivantes ne font plus rien. Dans un menu : boucle sans fin.
+- Tester : `if (!(std::cin >> x))` ou `std::cin.fail()`. Réparer, dans cet ordre : `std::cin.clear();` puis `std::cin.ignore(1000, '\n');`.
+- Redemander : `while (!(std::cin >> note) || note < 0 || note > 20) { clear ; ignore ; reposer la question }`.
+- Fin de l'entrée (`Ctrl+D`) : `std::cin.eof()` est vrai, `clear()` n'y peut rien. Dans un menu : `if (!(std::cin >> choix)) { choix = 'q'; }`.
+- Jeu d'essai : valeur correcte, lettre, valeur hors plage, fin de l'entrée.
+- Réels : pas de `==` entre deux `float` calculés (0.6 + 0.8 − 1.4 donne `1.19209e-07`). Écart et tolérance : `std::fabs(a - b) < 0.001` (`#include <cmath>`).
+
 ## Fonctions
 
 ```cpp
@@ -480,6 +634,8 @@ afficherLigne();                         // parenthèses obligatoires
 5. `afficherMenu;` sans parenthèses : rien n'est appelé.
 6. `9 / 5 * c + 32` (division entière) ou `F - 32 / 1.8` (parenthèses oubliées).
 7. Une somme créée dans la boucle : elle repart de 0 à chaque tour.
+8. Un `cin` jamais testé : `abc` fait défiler le menu sans fin.
+9. `solde == 0` avec un `float` calculé.
 
 ## À savoir écrire de tête
 
@@ -487,5 +643,6 @@ afficherLigne();                         // parenthèses obligatoires
 - Un `for` de N tours qui lit N valeurs et en fait la somme.
 - Une fonction `float` à un paramètre, son prototype, et son appel.
 - Les six formules, et leur vérification avec un repère.
+- Une lecture testée, réparée avec `clear()` et `ignore()` en cas d'échec.
 
 </Resume>

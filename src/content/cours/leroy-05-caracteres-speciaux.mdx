@@ -8,28 +8,38 @@ duree: 35 min
 resume: "Comprendre comment bash découpe et transforme une ligne avant de l'exécuter : tilde, motifs, accolades, et les trois façons de protéger un caractère spécial."
 objectifs:
   - Compter les arguments qu'une commande reçoit vraiment
-  - Connaître l'ordre des transformations faites par bash
+  - Remettre dans l'ordre les transformations faites par bash
   - Utiliser le tilde pour désigner un répertoire d'accueil
   - "Écrire des motifs de noms de fichiers avec l'étoile, le point d'interrogation et les crochets"
   - Fabriquer des listes de mots avec les accolades
   - Choisir entre le backslash, les apostrophes et les guillemets
 tags: [linux, bash, shell, motifs, protections]
 tp: [3]
+prerequis:
+  - "Chapitre 2 : chemins et commandes de fichiers"
+  - "Chapitre 4 : comment bash trouve et lance une commande"
+sources: "Page rédigée par le site à partir du cours du prof « Caractères spéciaux de bash » (PDF, 8 pages). Le cours refait du TP3 et la fiche de révision sont faits par le site. Non relu par le prof."
+verification: "Relecture technique R-LINUX (décembre 2026) : renvois de chapitre vérifiés. Commandes non retestées sur une VM Debian lors de cette relecture."
+aVerifier: []
 fichiers:
   - nom: Cours original du prof (PDF)
     chemin: cours/leroy/05-caracteres-speciaux-complet.pdf
     role: complet
     origine: prof
+    nature: cours
   - nom: Résumé de la page (PDF)
     chemin: cours/leroy/05-caracteres-speciaux-resume.pdf
     role: resume
     origine: refait
+    nature: fiche
   - nom: Cours refait du TP3 (PDF)
-    chemin: cours/leroy/refaits/tp3-cours.pdf
+    chemin: tp/leroy/TP3/TP3-cours-refait.pdf
     origine: refait
+    nature: cours
   - nom: Fiche de révision refaite (PDF)
     chemin: cours/leroy/refaits/cours5-caracteres-speciaux.pdf
     origine: refait
+    nature: fiche
 ---
 
 <Complet>

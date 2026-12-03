@@ -7,19 +7,30 @@ numero: 6
 version: original
 resume: "Douze températures mensuelles rangées dans un tableau : saisie, affichage, minimum, maximum, moyenne et conversion en Fahrenheit."
 tags: [c++, tableaux, for, minimum, maximum, moyenne]
+preparation:
+  - "Un terminal Linux (les commandes du sujet : mkdir, cd, nano, g++, ./programme), l'éditeur nano et le compilateur g++."
+  - "Le dossier 06-TableauTemperatures ; dépôt sur le serveur du lycée (depose_travail/Ciel1/Tp_C++/06-TableauTemperatures)."
+  - "Douze températures relevées au dixième de degré (une par mois) pour tester."
+sources: "Page rédigée par le site à partir du sujet du prof (PDF, 3 p.). Le sujet refait, le « Sujet + corrigé » et les programmes .cpp sont écrits par le site : ce ne sont pas des corrigés du prof. Non relu par le prof."
+verification: "Programmes corrigés compilés avec clang++ (macOS) et exécutés avec douze valeurs positives, douze valeurs négatives et une lettre au milieu de la saisie (le programme se termine : la boucle for fait ses 12 tours, les lectures suivantes échouent). Pas testé avec g++ sous Linux."
 fichiers:
   - nom: "Sujet du TP6 (PDF)"
     chemin: tp/neou/TP6/06-tableau-temperatures.pdf
     origine: prof
+    nature: sujet
   - nom: "Sujet refait, sans corrigé (PDF)"
     chemin: tp/neou/TP6/06-sujet-refait.pdf
     origine: refait
+    nature: sujet
   - nom: "Sujet + corrigé (PDF)"
     chemin: tp/neou/TP6/06-sujet-et-corrige.pdf
     origine: refait
-  - nom: TP6 (zip)
+    nature: corrige
+  - nom: "TP6 (zip)"
     chemin: tp/neou/TP6.zip
-    origine: prof
+    origine: refait
+    nature: corrige
+    note: "Tout le dossier du TP : sujet du prof, versions refaites et programmes corrigés (.cpp) écrits par le site"
 ---
 
 **But :** ranger une température par mois pendant un an dans un tableau, puis en tirer des statistiques. Tout se fait dans un seul fichier, `06-TableauTemperatures.cpp`, complété question par question.

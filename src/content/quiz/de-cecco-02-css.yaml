@@ -286,7 +286,7 @@ test:
     question: "Lesquelles de ces valeurs donnent un rouge pur, opaque ? (plusieurs réponses)"
     choix: ['red', 'rouge', '#F00', 'rgb(255, 0, 0)', '#FF00', 'rgba(255, 0, 0, 0)']
     reponse: [0, 2, 3]
-    explication: "Les noms sont en anglais (rouge n'existe pas). Un code hexa a 3 ou 6 chiffres (#F00 = #FF0000). Avec un alpha à 0, la couleur est totalement transparente."
+    explication: "Les noms sont en anglais (rouge n'existe pas). Un code hexa peut avoir 3, 4, 6 ou 8 chiffres : #F00 = #FF0000 (rouge opaque), mais #FF00 est un code à 4 chiffres (#RGBA) qui vaut rgba(255, 255, 0, 0), un jaune totalement transparent. Avec un alpha à 0, rgba(255, 0, 0, 0) est transparent aussi."
 
   - id: t-hover
     type: saisie

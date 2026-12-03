@@ -7,26 +7,40 @@ date: 2026-11-20
 duree: 40 min
 resume: "Le site passe côté serveur avec PHP : recevoir un formulaire en GET ou en POST, vérifier un login dans un fichier, créer un compte et rediriger le navigateur."
 objectifs:
-  - Lancer le site avec le mini serveur PHP et comprendre ce que reçoit le navigateur
+  - Lancer le site avec php -S et expliquer ce que reçoit le navigateur (du HTML, jamais le code PHP)
   - Écrire un formulaire avec action, method, name et required
-  - Faire la différence entre GET et POST et lire les données dans $_GET et $_POST
+  - Distinguer GET et POST et lire les données dans $_GET et $_POST
   - Expliquer login.php ligne par ligne (file, foreach, explode, trim, strcmp, header)
-  - Ajouter un compte dans un fichier avec fopen, fwrite et fclose sans tout effacer
-  - Repérer les pièges de header, des guillemets et de la sécurité (XSS, vérification côté serveur)
-tags: [php, formulaire, get, post, côté serveur]
+  - Ajouter un compte dans un fichier avec fopen, fwrite et fclose sans effacer les autres
+  - Diagnostiquer les failles du site (XSS, fichier de comptes téléchargeable, injection de ligne) et écrire la vérification côté serveur
+prerequis:
+  - Écrire un formulaire HTML (chapitre 01)
+  - Lire une regex simple comme ^[a-zA-Z0-9_]+$ (chapitre 04)
+  - Savoir ce que sont une requête HTTP, GET et POST (chapitre 05)
+  - Ouvrir un terminal dans un dossier
+sources: "Rédigé par le site à partir du sujet du TP6 (PDF du prof, 5 p.), des fichiers du site distribués avec le TP et de la fiche refaite par un élève. Non relu par le prof."
+verification: "JavaScript et regex testés avec Node (macOS). PHP non exécuté (pas de PHP sur la machine de rédaction) : les comportements PHP décrits (require, strcmp avec un tableau, $ et \\z) viennent de la documentation de PHP, l'injection de ligne dans logins.txt a été simulée en Python et les sorties du terminal sont simulées."
+aVerifier:
+  - "Les exemples PHP, y compris la version corrigée de la partie sécurité, n'ont pas été exécutés : à tester avec php -S."
+  - "Version de PHP des postes de la salle (7 ou 8) : à confirmer, elle change ce que fait strcmp avec un tableau."
+  - "Les fichiers du dossier www publiés ne sont pas les fichiers de départ du TP : creation_compte.php y est déjà commenté et index.php, index.js et tete.php sont déjà modifiés."
+tags: [php, formulaire, get, post, sécurité, côté serveur]
 tp: [6]
 fichiers:
   - nom: Sujet du TP6 (PDF)
     chemin: tp/TP6/TP6-sujet-PHP-formulaires.pdf
     origine: prof
+    nature: sujet
   - nom: Cours complet refait (PDF)
     chemin: cours/de-cecco/06-php-formulaires-cours.pdf
     role: complet
     origine: refait
+    nature: cours
   - nom: Fiche de révision refaite (PDF)
     chemin: cours/de-cecco/06-php-formulaires-fiche.pdf
     role: resume
     origine: refait
+    nature: fiche
 ---
 
 <Complet>
@@ -48,7 +62,7 @@ php -S localhost:8888
 
 Tu n'as tapé aucun nom de fichier, et la page de connexion s'affiche quand même : quand on demande un dossier, le serveur envoie sa **page par défaut**, `index.php`. C'est pour ça que la page météo s'appelle maintenant `meteo.php` et que `index.php` est la page de connexion.
 
-Voici le dossier du TP. Va dans `www`, regarde les fichiers, affiche `logins.txt` et `login.php`, puis lance le serveur. Les deux commandes `curl` jouent le rôle du navigateur (dans la réalité, on les tape dans un **second** terminal, car le serveur occupe le premier).
+Voici le dossier du TP. Va dans `www`, regarde les fichiers, affiche `logins.txt` et `login.php`, puis lance le serveur. Les commandes `curl` jouent le rôle du navigateur (dans la réalité, on les tape dans un **second** terminal, car le serveur occupe le premier). Ce terminal est une **simulation** : les réponses affichées n'ont pas été produites par un vrai PHP. La dernière commande montre un problème de sécurité expliqué plus bas : `logins.txt` se télécharge.
 
 <Terminal
   titre="Le dossier du TP6"
@@ -58,8 +72,9 @@ Voici le dossier du TP. Va dans `www`, regarde les fichiers, affiche `logins.txt
     'php -S localhost:8888': '[Fri Nov 20 10:12:03 2026] PHP 8.3.14 Development Server (http://localhost:8888) started',
     'curl http://localhost:8888/pied.php': '<div class="time">\n\t<p>\n\tLe Fri 20/11/2026\t</p>\n</div>\n<br>\n<div class="commentaire">\n\t<p> <i>Votre nom - LPO G. Bachelard - FRANCE</i></p>\n</div>',
     'curl -i -d "login=Jean&pwd=123" http://localhost:8888/login.php': 'HTTP/1.1 302 Found\nHost: localhost:8888\nDate: Fri, 20 Nov 2026 09:14:27 GMT\nConnection: close\nX-Powered-By: PHP/8.3.14\nLocation: meteo.php\nContent-type: text/html; charset=UTF-8',
+    'curl http://localhost:8888/logins.txt': 'Jean 123\nJacques 456\nPaul 789',
   }}
-  suggestions={['ls', 'cd www', 'cat logins.txt', 'cat login.php', 'cat pied.php', 'php -S localhost:8888', 'curl http://localhost:8888/pied.php', 'curl -i -d "login=Jean&pwd=123" http://localhost:8888/login.php']}
+  suggestions={['ls', 'cd www', 'cat logins.txt', 'cat login.php', 'cat pied.php', 'php -S localhost:8888', 'curl http://localhost:8888/pied.php', 'curl -i -d "login=Jean&pwd=123" http://localhost:8888/login.php', 'curl http://localhost:8888/logins.txt']}
 />
 
 ### Le client ne voit jamais le PHP
@@ -88,7 +103,7 @@ C'est la **page par défaut** : le serveur l'envoie quand on demande le dossier 
 </Verifie>
 
 <Verifie question="Avec Ctrl+U sur la page de connexion, vois-tu require('tete.php') ?">
-Non. On voit seulement le HTML de `tete.php`, déjà collé à sa place par le serveur.
+Non. On voit seulement le HTML produit par `tete.php`, déjà inséré à sa place par le serveur.
 </Verifie>
 
 ## La syntaxe PHP de base
@@ -294,7 +309,7 @@ Teste la règle des logins. Ajoute tes propres essais, puis retire `^` et `$` du
 />
 
 <Retenir type="attention">
-Sans `^` et `$`, un seul bon caractère suffit : `"a<>!"` passerait grâce au `a`. C'est la version que décrit le compte rendu fourni (« rechercher un seul caractère »). Autre piège : dans le site, `creer_compte.php` a bien le `onsubmit`, mais pas `index.php`, donc la connexion n'est jamais vérifiée par `valider()`.
+Sans `^` et `$`, un seul bon caractère suffit : `"a<>!"` passerait grâce au `a`. Autre piège : dans le site, `creer_compte.php` a bien le `onsubmit`, mais pas `index.php`, donc la connexion n'est jamais vérifiée par `valider()`.
 </Retenir>
 
 Voici le formulaire avec la vraie fonction `valider()` du TP (l'`alert` est remplacée par un message dans la page). Essaie `Jean` / `123`, puis `Jean-Paul` / `123`, puis un champ vide.
@@ -385,7 +400,7 @@ Paul 789
 | `header('location: meteo.php')` | ajoute à la réponse un **en-tête HTTP** `Location` qui dit au navigateur d'aller sur `meteo.php` | |
 | `break` | sort de la boucle | |
 
-Sans `trim`, `"123\n"` ne serait jamais égal à `"123"`. Et `strcmp(...) == 0` veut dire « égales » : c'est plus sûr que `==`, qui compare comme des nombres les textes qui y ressemblent (`"123" == "0123"` est vrai). Le nom de l'en-tête ignore les majuscules : `location` ou `Location`, c'est pareil.
+Sans `trim`, `"123\n"` ne serait jamais égal à `"123"`. Et `strcmp(...) == 0` veut dire « égales » : la comparaison se fait caractère par caractère, alors que `==` compare comme des nombres les textes qui y ressemblent (`"123" == "0123"` est vrai, d'après la documentation de PHP). Ce n'est pas pour autant une protection : avec une saisie qui n'est pas une chaîne, `strcmp` se comporte mal (voir « Ce que ce code ne protège pas »). Le nom de l'en-tête ignore les majuscules : `location` ou `Location`, c'est pareil.
 
 Voici l'équivalent **en JavaScript** de `login.php` (`split` pour `explode`, `.trim()` pour `trim`, `===` pour `strcmp(...) == 0`). Il affiche ce que vaut chaque variable à chaque tour. Change la saisie (`"Jacques"`, `"456"`) pour voir les autres cas.
 
@@ -553,7 +568,9 @@ Les en-têtes partent avant le corps ; une fois du texte envoyé, c'est trop tar
 
 ## Réutiliser du code avec require
 
-Toutes les pages ont le même logo en haut et la même signature en bas. On écrit ce code une fois dans `tete.php` et `pied.php`, et **`require('tete.php')`** le **colle à cet endroit**, avant l'exécution du PHP. Changer le logo dans `tete.php` change toutes les pages.
+Toutes les pages ont le même logo en haut et la même signature en bas. On écrit ce code une fois dans `tete.php` et `pied.php`, et **`require('tete.php')`** l'**insère à cet endroit** : quand l'exécution **arrive à cette ligne**, PHP ouvre `tete.php`, l'exécute, et ce qu'il produit prend place dans la page. Changer le logo dans `tete.php` change toutes les pages.
+
+Ce n'est pas un copier-coller fait avant que le script démarre. Ce qui est écrit avant le `require` est déjà exécuté quand le fichier est chargé, et un `require` placé dans un `if` dont la condition est fausse ne charge rien du tout.
 
 ```php
 <body>
@@ -563,14 +580,18 @@ Toutes les pages ont le même logo en haut et la même signature en bas. On écr
 </body>
 ```
 
-**`include`** fait pareil, sauf si le fichier est introuvable : `include` affiche un avertissement et **continue**, `require` provoque une erreur fatale et **arrête** tout. Pour le TP, `tete.php` contient `<img src="./static/images/logo_bachelard2.gif" alt="Logo Lycée G. Bachelard">` et `pied.php` ta signature.
+**`include`** fait pareil, sauf si le fichier est introuvable : `include` affiche un avertissement et **continue**, `require` provoque une erreur fatale et **arrête** le script. Pour le TP, `tete.php` contient `<img src="./static/images/logo_bachelard2.gif" alt="Logo Lycée G. Bachelard">` et `pied.php` ta signature.
 
-<Verifie question="Le fichier est-il collé avant ou après l'exécution du PHP ?">
-Avant.
+<Ecart document="Sujet du TP6 (PDF), partie III" dit={'la fonction require("fic.php") prend le contenu du fichier fic.php et l’insère dans la page appelante. C’est ensuite que le script PHP est interprété.'}>
+`require` est une instruction comme les autres : elle est exécutée **quand le script arrive à sa ligne**, pas avant que le script démarre. L'image du « collage » aide à comprendre le résultat (une seule page HTML envoyée au navigateur), mais pas le moment où le fichier est chargé. Comportement décrit dans la documentation de PHP, non exécuté ici.
+</Ecart>
+
+<Verifie question="Le fichier de require est-il chargé avant le démarrage du script, ou quand l'exécution arrive à sa ligne ?">
+Quand l'exécution arrive à sa ligne. Un `require` dans un `if` faux ne charge rien.
 </Verifie>
 
 <Verifie question="Que fait include si le fichier n'existe pas ?">
-Il affiche un avertissement et continue (alors que `require` arrête tout).
+Il affiche un avertissement et continue (alors que `require` provoque une erreur fatale et arrête le script).
 </Verifie>
 
 ## Les sessions pour rester connecté
@@ -646,7 +667,7 @@ Une ligne de texte comme `25 60 1013 87`.
 
 ### Mots de passe en clair
 
-Les **mots de passe sont en clair** dans `logins.txt` : qui lit le fichier les voit tous. Un vrai site stocke une empreinte avec `password_hash()` et vérifie avec `password_verify()`.
+Les **mots de passe sont en clair** dans `logins.txt` : qui lit le fichier les voit tous. Un vrai site stocke une **empreinte** avec `password_hash()` et vérifie avec `password_verify()`.
 
 ### La faille XSS
 
@@ -658,14 +679,79 @@ echo("<h1>RELEVES SUR CHELLES pour M. " . htmlspecialchars($_GET["user"]) . "</h
 
 ### Revérifier côté serveur
 
-Il faut **revérifier côté serveur** : `valider()` tourne chez le client, qui peut désactiver JavaScript ou envoyer la requête POST à la main. `creation_compte.php` contrôle la longueur mais pas les caractères, et un login avec un espace casserait le format du fichier. En PHP, **`preg_match(motif, texte)`** renvoie 1 si le texte correspond à la regex, 0 sinon.
+Il faut **revérifier côté serveur** : `valider()` tourne chez le client, qui peut désactiver JavaScript ou envoyer la requête POST à la main avec `curl`. `creation_compte.php` contrôle la longueur mais pas les caractères. En PHP, **`preg_match(motif, texte)`** renvoie 1 si le texte correspond à la regex, 0 sinon. On vérifie **les deux champs**, et on termine le motif par **`\z`** (vraie fin du texte) plutôt que par `$` : en PHP, `$` accepte aussi un `\n` final, donc `"Jean\n"` passerait `/^\w+$/`.
 
 ```php
-if (preg_match('/^[a-zA-Z0-9_]+$/', $_POST["login"])) { ... }
+$motif = '/^[a-zA-Z0-9_]{4,8}\z/';    // la règle de valider(), et 4 à 8 caractères
+if (is_string($_POST["login"]) and is_string($_POST["pwd"])
+    and preg_match($motif, $_POST["login"]) and preg_match($motif, $_POST["pwd"])) { ... }
+```
+
+### Ce que ce code ne protège pas
+
+Le site du TP marche, mais il ne résiste pas à quelqu'un qui envoie ses propres requêtes. Voici quatre attaques, avec les commandes `curl` qui les montrent. Elles viennent de la lecture du code et de la documentation de PHP : **elles n'ont pas été exécutées** pour ce cours (la deuxième a été simulée en Python). Ne les essaie que sur ton propre `php -S localhost:8888`.
+
+**1. Le fichier des comptes se télécharge.** `logins.txt` est dans le dossier `www`, celui que sert `php -S`. Un fichier qui n'est pas du PHP est envoyé tel quel : `curl http://localhost:8888/logins.txt` affiche tous les logins et mots de passe.
+
+**2. Une espace ou un retour à la ligne crée un faux compte.** `creation_compte.php` écrit `login mdp` sans regarder les caractères (`valider()` les refuse, mais elle tourne chez le client). Le login `Jean 1` (6 caractères, avec une espace, `%20` dans la requête) n'existe pas encore, il est donc accepté et ajoute la ligne `Jean 1 abcd`. `login.php` la découpe en `["Jean", "1", "abcd"]` : on se connecte ensuite comme **Jean** avec le mot de passe `1`. Un mot de passe qui contient un retour à la ligne (`%0A`) ajoute même une ligne entière, donc n'importe quel compte.
+
+```bash
+curl -d "login=Jean%201&pwd=abcd" http://localhost:8888/creation_compte.php
+curl -i -d "login=Jean&pwd=1" http://localhost:8888/login.php     # Location: meteo.php
+```
+
+**3. Vérifier seulement le login ne suffit pas.** Une correction qui ne contrôle que `$_POST["login"]` bloque l'espace dans le login, mais laisse passer le retour à la ligne caché dans le mot de passe. Le motif doit s'appliquer aux **deux** champs.
+
+**4. `strcmp(...) == 0` avec un tableau.** En écrivant `login[]=` au lieu de `login=`, on fait de `$_POST["login"]` un **tableau**. D'après la documentation de PHP, en **PHP 7**, `strcmp` reçoit alors un tableau, affiche un avertissement et renvoie `NULL` ; or `NULL == 0` est vrai, donc le test passe dès la première ligne du fichier : connexion **sans mot de passe**. En **PHP 8**, le même envoi provoque une erreur (`TypeError`) et le script s'arrête. Comportement documenté de PHP, non exécuté ici.
+
+```bash
+curl -i -d "login[]=&pwd[]=" http://localhost:8888/login.php
+```
+
+### Le correctif
+
+- Ranger le fichier des comptes **hors du dossier servi** (par exemple `../comptes.txt`).
+- Vérifier le **type** avec `is_string`, puis le **format** des **deux** champs avec `preg_match` et `\z`.
+- Ne stocker qu'une **empreinte** : `password_hash` à la création, `password_verify` à la connexion.
+- Comparer avec `===` (pas de conversion de type). Pour comparer deux secrets générés par le serveur, comme un jeton, `hash_equals($attendu, $recu)` compare sans fuite de temps ; pour un mot de passe, `password_verify` s'en charge déjà.
+
+Une version corrigée de `login.php` (**non exécutée**, à tester avec `php -S`) :
+
+```php
+<?php
+$fichier = __DIR__ . "/../comptes.txt";        // hors de www : pas téléchargeable
+$login = $_POST["login"] ?? "";
+$pwd   = $_POST["pwd"] ?? "";
+$motif = '/^[a-zA-Z0-9_]{4,8}\z/';
+if (!is_string($login) || !is_string($pwd)
+    || !preg_match($motif, $login) || !preg_match($motif, $pwd)) {
+    header('Location: index.php');
+    exit;
+}
+$comptes = is_file($fichier) ? file($fichier, FILE_IGNORE_NEW_LINES) : [];
+foreach ($comptes as $ligne) {
+    $logs = explode(" ", $ligne, 2);           // login, puis empreinte
+    if (count($logs) == 2 && $logs[0] === $login && password_verify($pwd, $logs[1])) {
+        header('Location: meteo.php');
+        exit;
+    }
+}
+header('Location: index.php');
+exit;
+?>
+```
+
+Et dans `creation_compte.php`, après les mêmes vérifications et la recherche du login, on écrit l'empreinte au lieu du mot de passe :
+
+```php
+$empreinte = password_hash($pwd, PASSWORD_DEFAULT);   // ne contient ni espace ni retour à la ligne
+file_put_contents($fichier, $login . " " . $empreinte . "\n", FILE_APPEND | LOCK_EX);
+header('Location: info_compte_cree.php');
+exit;
 ```
 
 <Retenir>
-Trois réflexes : ne pas stocker les mots de passe en clair (`password_hash`), passer toute saisie réaffichée dans `htmlspecialchars`, et **toujours revérifier côté serveur** ce que le JavaScript a déjà vérifié.
+Trois réflexes : ne pas stocker les mots de passe en clair (`password_hash`), passer toute saisie réaffichée dans `htmlspecialchars`, et **toujours revérifier côté serveur**, type et format de **chaque** champ, ce que le JavaScript a déjà vérifié. Et rien de secret dans le dossier servi.
 </Retenir>
 
 <Verifie question={'Que donne htmlspecialchars("<b>") ?'}>
@@ -673,14 +759,22 @@ Trois réflexes : ne pas stocker les mots de passe en clair (`password_hash`), p
 </Verifie>
 
 <Verifie question="Pourquoi la vérification JavaScript ne suffit-elle pas ?">
-Elle tourne chez le client, qui peut la contourner (JavaScript désactivé, requête envoyée à la main).
+Elle tourne chez le client, qui peut la contourner (JavaScript désactivé, requête envoyée à la main avec `curl`).
+</Verifie>
+
+<Verifie question="Avec le site du TP, pourquoi le login Jean 1 permet-il d'entrer sur le compte de Jean ?">
+La ligne écrite est `Jean 1 abcd`. `login.php` coupe à chaque espace : `$logs[0]` vaut `Jean` et `$logs[1]` vaut `1`. Le couple Jean / 1 est donc accepté.
+</Verifie>
+
+<Verifie question="Pourquoi écrire \z plutôt que $ à la fin d'un motif preg_match ?">
+En PHP, `$` accepte aussi un `\n` juste avant la fin : `"Jean\n"` passerait. `\z` est la vraie fin du texte.
 </Verifie>
 
 ## Le TP question par question
 
 **Lancer le site avec le mini serveur PHP.** Dans le dossier `www`, taper `php -S localhost:8888`, puis aller sur `localhost:8888` : le serveur envoie `index.php`.
 
-**Qu'est-ce que la méthode GET ?** Une méthode du protocole HTTP (pas « un protocole » comme le dit le compte rendu fourni) qui envoie les données dans l'adresse, après `?`, en `nom=valeur` séparés par `&`. Tout est visible : à éviter pour un mot de passe.
+**Qu'est-ce que la méthode GET ?** Une méthode du protocole HTTP (ce n'est pas un protocole à elle seule) qui envoie les données dans l'adresse, après `?`, en `nom=valeur` séparés par `&`. Tout est visible : à éviter pour un mot de passe.
 
 **Qu'est-ce que la méthode POST ?** Elle envoie les données dans le corps de la requête. Invisibles dans l'adresse, mais **pas chiffrées** : seul HTTPS chiffre.
 
@@ -698,13 +792,13 @@ Elle tourne chez le client, qui peut la contourner (JavaScript désactivé, requ
 
 **L11 `strcmp()`.** Renvoie 0 si les deux chaînes sont identiques : on exige que login et mot de passe correspondent.
 
-**L13 et L18 `header()`.** Envoie un en-tête `Location` qui redirige le navigateur : vers `meteo.php` si c'est bon, vers `index.php` sinon. Contrairement au compte rendu fourni, la ligne 18 ne s'exécute pas « une fois la boucle terminée » mais à chaque ligne fausse ; ça marche parce que seul le dernier `header` compte.
+**L13 et L18 `header()`.** Envoie un en-tête `Location` qui redirige le navigateur : vers `meteo.php` si c'est bon, vers `index.php` sinon. Attention, la ligne 18 ne s'exécute pas « une fois la boucle terminée » mais à chaque ligne fausse ; ça marche parce que seul le dernier `header` compte.
 
 **Modifier le lien.** `<a href="creer_compte.php">`.
 
 **Quel fichier est exécuté à la soumission ?** `creation_compte.php`, donné par l'`action` du formulaire de `creer_compte.php`.
 
-**Commenter `creation_compte.php`.** Expliquer le test de longueur (4 à 8), le drapeau `$logExist`, la boucle de recherche, la redirection si le login existe, l'ajout en mode `"a"` puis `fclose`, et la redirection si la longueur est mauvaise. Les commentaires du site sont justes, mais il manque le bug du dernier `header` (voir « Rediriger avec header »).
+**Commenter `creation_compte.php`.** Expliquer le test de longueur (4 à 8), le drapeau `$logExist`, la boucle de recherche, la redirection si le login existe, l'ajout en mode `"a"` puis `fclose`, et la redirection si la longueur est mauvaise. Le `creation_compte.php` publié avec le TP est **déjà commenté** : ce n'est pas le fichier de départ distribué (celui-ci n'est pas disponible sur le site). Ses commentaires sont justes, mais ils ne signalent pas le bug du dernier `header` (voir « Rediriger avec header ») ni les failles de la partie sécurité.
 
 **Modifier `tete.php` et `pied.php`.** Une balise `<img>` vers `./static/images/logo_bachelard2.gif` dans `tete.php`, ton nom dans `pied.php` ; `require` les ajoute à toutes les pages.
 
@@ -832,7 +926,7 @@ exit;
 
 ## Require et sessions
 
-**`require('tete.php')`** colle le fichier à cet endroit avant l'exécution. Fichier manquant : `require` **arrête**, `include` **avertit et continue**.
+**`require('tete.php')`** insère et exécute le fichier à cet endroit, **quand l'exécution arrive à cette ligne** (pas avant le démarrage du script). Fichier manquant : `require` **arrête** (erreur fatale), `include` **avertit et continue**.
 
 HTTP n'a pas de mémoire. **`session_start()`** (tout en haut) ouvre la session ; l'identifiant (`session_id()`) voyage dans un **cookie** ; **`$_SESSION`** est rangé **sur le serveur** et suit le visiteur de page en page. `login.php` doit y mettre `$_SESSION["id"] = session_id();`, `meteo.php` doit commencer par `require('redir.php')`, et `logout.php` vide la case.
 
@@ -840,7 +934,9 @@ HTTP n'a pas de mémoire. **`session_start()`** (tout en haut) ouvre la session 
 
 ## Sécurité
 
-Mots de passe en clair dans `logins.txt` (un vrai site utilise `password_hash`). `echo $_GET["user"]` sans `htmlspecialchars` = **faille XSS**. La vérification JS se contourne : il faut **revérifier côté serveur** (`preg_match`).
+Mots de passe en clair dans `logins.txt` (un vrai site utilise `password_hash` / `password_verify`). `echo $_GET["user"]` sans `htmlspecialchars` = **faille XSS**. La vérification JS se contourne : il faut **revérifier côté serveur** le type (`is_string`) et le format des **deux** champs (`preg_match` avec `\z`).
+
+Ce que le site du TP ne protège pas (documenté, non exécuté) : `logins.txt` est dans `www`, donc téléchargeable ; un login avec une espace (`Jean 1`) ou un mot de passe avec un retour à la ligne crée un faux compte ; `strcmp(...) == 0` avec `login[]=` laisse entrer sans mot de passe en PHP 7 (`NULL == 0`), et plante en PHP 8 (`TypeError`). Correctif : fichier hors de `www`, `is_string` + `preg_match` sur les deux champs, `password_hash`.
 
 ## Pièges à éviter
 

@@ -7,19 +7,28 @@ date: 2026-12-03
 duree: 70 min
 resume: "Lire, dériver, encadrer par des limites puis étudier une fonction de A à Z : tout pour tracer une courbe et la comprendre."
 objectifs:
-  - Reconnaître les fonctions de référence et leur courbe
-  - Simplifier avec ln et exp, et résoudre des équations
-  - Trouver le signe d'une expression et dresser son tableau
-  - Calculer une dérivée et en déduire les variations
+  - Associer une fonction de référence à sa courbe et à son tableau de signes
+  - Simplifier une expression avec ln et exp, et résoudre une équation qui en contient
+  - Dresser le tableau de signes d'un produit ou d'un quotient
+  - Calculer une dérivée (somme, produit, quotient, composée) et en déduire les variations
   - Calculer une limite et l'interpréter par une asymptote
-  - Mener une étude complète de fonction
+  - Mener l'étude complète d'une fonction et tracer l'allure de sa courbe
+prerequis:
+  - Résoudre une équation et une inéquation du premier degré
+  - Trouver les racines d'un trinôme du second degré avec le discriminant
+  - Placer des points et lire des coordonnées dans un repère
 tags: [fonctions, dérivée, limites, asymptotes, ln, exponentielle]
+sources: "Rédigé par le site à partir de la fiche d'exercices du prof (3 pages, 12 exercices), seul document du prof disponible. Le cours, la synthèse et les exercices 13 à 20 sont écrits par le site. Non relu par le prof."
+verification: "Calculs vérifiés avec sympy (Python) : sondage de 5 résultats des corrigés (dérivées 6.6 et 6.17, exercices 10, 12 et 16), tous justes. Les tracés de courbes et les tableaux ne sont pas vérifiés par programme."
+aVerifier:
+  - "Fiche du prof, exercice 3, cas 15 à 17 : la dernière ligne utilise « > » (x > 0, x > 5, x > 6), donc la valeur en 0, 5 ou 6 n'est pas définie ; le site écrit « ≥ » (f(0) = 1 pour l'échelon, f(5) = 0, f(6) = 0)."
+  - "Fiche du prof, exercice 10 : la fonction est notée f(x) mais écrite avec t ; le site écrit f(t) partout."
 fichiers:
-  - { nom: "Fiche d'exercices (original)", chemin: cours/el-handouz/01-fonctions-fiche-originale.pdf, origine: prof }
-  - { nom: "Cours complet (PDF)", chemin: cours/el-handouz/01-fonctions-complet.pdf, role: complet, origine: refait }
-  - { nom: "Synthèse (PDF)", chemin: cours/el-handouz/01-fonctions-resume.pdf, role: resume, origine: refait }
-  - { nom: "Fiche d'exercices refaite (PDF)", chemin: cours/el-handouz/01-fonctions-exercices.pdf, origine: refait }
-  - { nom: "Corrigé détaillé (PDF)", chemin: cours/el-handouz/01-fonctions-corriges.pdf, origine: refait }
+  - { nom: "Fiche d'exercices (original)", chemin: cours/el-handouz/01-fonctions-fiche-originale.pdf, origine: prof, nature: sujet }
+  - { nom: "Cours complet (PDF)", chemin: cours/el-handouz/01-fonctions-complet.pdf, role: complet, origine: refait, nature: cours }
+  - { nom: "Synthèse (PDF)", chemin: cours/el-handouz/01-fonctions-resume.pdf, role: resume, origine: refait, nature: fiche }
+  - { nom: "Fiche d'exercices refaite (PDF)", chemin: cours/el-handouz/01-fonctions-exercices.pdf, origine: refait, nature: complement, note: "Exercices 1 à 12 de la fiche du prof remis au propre, puis 8 études en plus" }
+  - { nom: "Corrigé détaillé (PDF)", chemin: cours/el-handouz/01-fonctions-corriges.pdf, origine: refait, nature: corrige, note: "Corrigé proposé par le site, pas un corrigé du prof" }
 ---
 
 <Complet>

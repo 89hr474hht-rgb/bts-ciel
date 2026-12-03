@@ -7,26 +7,36 @@ date: 2026-09-30
 duree: 35 min
 resume: Écrire une page HTML complète (balises, attributs, chemins, images, liens, listes) en complétant la page météo de Chelles du TP1.
 objectifs:
-  - Faire la différence entre le fond (HTML) et la forme (CSS), et entre un fichier lu sur le disque et une page servie
+  - Distinguer le fond (HTML) de la forme (CSS), et un fichier lu sur le disque d'une page servie par un serveur
   - Lire et écrire des balises ouvrantes, fermantes et orphelines, avec leurs attributs
   - Écrire des chemins relatifs et absolus qui marchent, par double-clic comme sur un serveur
   - Expliquer chaque ligne du squelette d'une page (doctype, head, meta charset, title, body)
-  - Insérer des listes, une barre de progression, des images et des liens (images cliquables, nouvel onglet)
+  - Insérer dans une page des listes, une barre de progression, des images et des liens (images cliquables, nouvel onglet)
   - Distinguer éléments bloc et en ligne, et préparer le CSS avec class et id
+prerequis:
+  - Créer, renommer et enregistrer un fichier texte dans un dossier
+  - Ouvrir un fichier dans un éditeur de code et dans un navigateur
+sources: "Rédigé par le site à partir du sujet du TP1 (PDF du prof, 4 p.), du fichier meteo.html fourni et de la fiche refaite par un élève. Non relu par le prof."
+verification: "Non vérifié par un validateur HTML ni rouvert dans un navigateur pour cette version : relu à la main. Le PDF refait a été corrigé à la question 13 (balise </head> facultative en HTML5)."
+aVerifier:
+  - "Le sujet écrit target=\"blank\" : le site retient target=\"_blank\" (voir l'encadré dans « Les liens »)."
 tags: [html, web, chemins, côté client]
 tp: [1]
 fichiers:
   - nom: Sujet du TP1 (PDF)
     chemin: tp/TP1/TP1-sujet-HTML.pdf
     origine: prof
+    nature: sujet
   - nom: Cours complet refait (PDF)
     chemin: cours/de-cecco/01-html-cours.pdf
     role: complet
     origine: refait
+    nature: cours
   - nom: Fiche de révision refaite (PDF)
     chemin: cours/de-cecco/01-html-fiche.pdf
     role: resume
     origine: refait
+    nature: fiche
 ---
 
 <Complet>
@@ -350,6 +360,10 @@ Les images ci-dessous viennent du vrai dossier du TP. Essaie : retire le `<br>` 
 Pour une image **cliquable**, on met le `<img>` **à l'intérieur** du `<a>` : tout ce qui est entre `<a>` et `</a>` devient cliquable.
 
 `target` dit où ouvrir la cible. `_blank`, avec un tiret bas, ouvre un **nouvel onglet** à chaque clic. Le sujet écrit `target="blank"` : sans tiret bas, ce n'est pas le mot-clé mais un **nom d'onglet**. Le premier clic ouvre un onglet nommé « blank », puis tous les liens `target="blank"` rechargent ce même onglet. Les mots-clés commencent tous par un tiret bas : `_self` (par défaut), `_blank`, `_parent`, `_top`.
+
+<Ecart document="Sujet du TP1 (PDF), partie III.4" dit={'Il est possible d’utiliser l’attribut target="blank".'}>
+Pour ouvrir un nouvel onglet à chaque clic, le mot-clé est `target="_blank"`, avec le tiret bas.
+</Ecart>
 
 ```html
 <a href="https://www.chelles.fr/" target="_blank"><img class="image2" src="./static/images/mairie_chelles.png" alt="Mairie de Chelles" title="Site de la ville de Chelles"></a>

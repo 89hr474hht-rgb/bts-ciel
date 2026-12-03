@@ -316,10 +316,10 @@ test:
   - id: t-ecrire-impair
     type: saisie
     theme: division
-    question: 'Écris la condition (sans le if) vraie quand l’entier n est impair.'
+    question: 'Écris la condition (sans le if) vraie quand l’entier n est impair, même s’il est négatif.'
     placeholder: 'n …'
     casse: true
-    reponses: ['n % 2 == 1']
-    motifs: ['^\(?\s*n\s*%\s*2\s*(==\s*1|!=\s*0)\s*\)?$']
-    solution: 'n % 2 == 1'
-    explication: 'Un nombre impair a un reste de 1 quand on le divise par 2. n % 2 != 0 marche aussi, même pour les négatifs.'
+    reponses: ['n % 2 != 0']
+    motifs: ['^\(?\s*n\s*%\s*2\s*!=\s*0\s*\)?$']
+    solution: 'n % 2 != 0'
+    explication: 'Un nombre impair n’est pas divisible par 2 : son reste n’est pas nul. n % 2 == 1 ne suffit pas : en C++, le reste a le signe de n, et -3 % 2 vaut -1 (vérifié avec clang++). La condition serait donc fausse pour -3, qui est pourtant impair.'

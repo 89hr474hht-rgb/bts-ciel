@@ -7,19 +7,28 @@ date: 2026-12-03
 duree: 60 min
 resume: "Forme algébrique, plan complexe, module, argument, forme exponentielle, équations, et leur usage en électronique."
 objectifs:
-  - Calculer avec la forme algébrique (somme, produit, conjugué, quotient)
-  - Placer un nombre complexe dans le plan et utiliser son affixe
-  - Trouver le module et un argument d'un nombre complexe
+  - Calculer une somme, un produit, un conjugué et un quotient sous forme algébrique
+  - Placer un point d'affixe donnée et lire l'affixe d'un point
+  - Calculer le module et un argument d'un nombre complexe
   - Passer d'une forme à l'autre (algébrique, trigonométrique, exponentielle)
-  - Résoudre des équations du premier et du second degré
-  - Calculer une impédance et comprendre un filtre RC
+  - Résoudre une équation du premier degré (avec ou sans conjugué) et du second degré
+  - Calculer une impédance et le gain d'un filtre RC
+prerequis:
+  - Calcul littéral (développer, factoriser, identités remarquables)
+  - "Valeurs exactes de cos et sin pour 0, π/6, π/4, π/3 et π/2"
+  - Résoudre une équation du second degré dans les réels (discriminant)
 tags: [complexes, module, argument, exponentielle, équations, impédance]
+sources: "Rédigé par le site à partir de la fiche d'exercices du prof (8 pages, 31 exercices, avec deux rappels de cours), seul document du prof disponible. Le cours, la synthèse et les 32 exercices d'entraînement complémentaire sont écrits par le site. Non relu par le prof."
+verification: "Calculs vérifiés avec sympy (Python) : les résultats des 31 exercices de la fiche du prof (script fiche_prof_c2.py, chaque résultat et son écriture LaTeX recontrôlés) et un sondage de 5 résultats des corrigés du site (exercices 3, 11, 16, 29, 32), tous justes. Les figures du plan complexe ne sont pas vérifiées par programme."
+aVerifier:
+  - "Fiche du prof, exercice 14, question 4 : l'exposant est imprimé sans i (√2 e^(−3π/4)). Le site donne les deux lectures ; le i manquant est probable mais à confirmer."
+  - "Électronique : le cours note la pulsation de coupure ω_c et utilise jω ; le cours de physique note ω₀ et H(p). Même grandeur, notations différentes."
 fichiers:
-  - { nom: "Fiche d'exercices (original)", chemin: cours/el-handouz/02-nombres-complexes-fiche-originale.pdf, origine: prof }
-  - { nom: "Cours complet (PDF)", chemin: cours/el-handouz/02-nombres-complexes-complet.pdf, role: complet, origine: refait }
-  - { nom: "Synthèse (PDF)", chemin: cours/el-handouz/02-nombres-complexes-resume.pdf, role: resume, origine: refait }
-  - { nom: "Fiche d'exercices refaite (PDF)", chemin: cours/el-handouz/02-nombres-complexes-exercices.pdf, origine: refait }
-  - { nom: "Corrigé détaillé (PDF)", chemin: cours/el-handouz/02-nombres-complexes-corriges.pdf, origine: refait }
+  - { nom: "Fiche d'exercices (original)", chemin: cours/el-handouz/02-nombres-complexes-fiche-originale.pdf, origine: prof, nature: sujet, note: "Résultats des 31 exercices sur la page Exercices (sauf les questions du devoir maison)" }
+  - { nom: "Cours complet (PDF)", chemin: cours/el-handouz/02-nombres-complexes-complet.pdf, role: complet, origine: refait, nature: cours }
+  - { nom: "Synthèse (PDF)", chemin: cours/el-handouz/02-nombres-complexes-resume.pdf, role: resume, origine: refait, nature: fiche }
+  - { nom: "Fiche d'exercices refaite (PDF)", chemin: cours/el-handouz/02-nombres-complexes-exercices.pdf, origine: refait, nature: complement, note: "Exercices du site, avec d'autres valeurs que la fiche du prof" }
+  - { nom: "Corrigé détaillé (PDF)", chemin: cours/el-handouz/02-nombres-complexes-corriges.pdf, origine: refait, nature: corrige, note: "Corrigé proposé par le site, pas un corrigé du prof" }
 ---
 
 <Complet>

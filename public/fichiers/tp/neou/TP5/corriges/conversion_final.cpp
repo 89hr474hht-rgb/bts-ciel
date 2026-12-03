@@ -50,27 +50,41 @@ int main()
 {
     char choix = ' ';            // type de conversion choisi
     float temperature = 0.0;     // température à convertir
+    bool temperatureLue = true;  // faux si la saisie n'était pas un nombre
 
     do
     {
         afficherMenu();
-        std::cin >> choix;
+        if (!(std::cin >> choix))
+        {
+            choix = 'q';             // plus rien à lire (Ctrl+D) : on quitte comme avec q
+        }
+        temperatureLue = true;
         if (choix >= '1' && choix <= '6')
         {
             std::cout << "Température à convertir : ";
-            std::cin >> temperature;
+            if (!(std::cin >> temperature))      // lettres au lieu d'un nombre : cin est en échec
+            {
+                std::cin.clear();                // 1. cin peut de nouveau lire
+                std::cin.ignore(1000, '\n');     // 2. jette le reste de la ligne tapée
+                std::cout << "Température non valide : tape un nombre" << std::endl;
+                temperatureLue = false;          // pas de conversion, retour au menu
+            }
         }
-        switch (choix)
+        if (temperatureLue)
         {
-            case '1': std::cout << convertirCF(temperature) << " °F" << std::endl; break;
-            case '2': std::cout << convertirCK(temperature) << " K"  << std::endl; break;
-            case '3': std::cout << convertirFC(temperature) << " °C" << std::endl; break;
-            case '4': std::cout << convertirFK(temperature) << " K"  << std::endl; break;
-            case '5': std::cout << convertirKC(temperature) << " °C" << std::endl; break;
-            case '6': std::cout << convertirKF(temperature) << " °F" << std::endl; break;
-            case 'q':
-            case 'Q': std::cout << "Au revoir" << std::endl; break;
-            default:  std::cout << "Choix non valide" << std::endl; break;
+            switch (choix)
+            {
+                case '1': std::cout << convertirCF(temperature) << " °F" << std::endl; break;
+                case '2': std::cout << convertirCK(temperature) << " K"  << std::endl; break;
+                case '3': std::cout << convertirFC(temperature) << " °C" << std::endl; break;
+                case '4': std::cout << convertirFK(temperature) << " K"  << std::endl; break;
+                case '5': std::cout << convertirKC(temperature) << " °C" << std::endl; break;
+                case '6': std::cout << convertirKF(temperature) << " °F" << std::endl; break;
+                case 'q':
+                case 'Q': std::cout << "Au revoir" << std::endl; break;
+                default:  std::cout << "Choix non valide" << std::endl; break;
+            }
         }
     } while (choix != 'q' && choix != 'Q');
 

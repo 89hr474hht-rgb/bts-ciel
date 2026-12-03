@@ -7,20 +7,36 @@ date: 2026-12-03
 duree: 60 min
 resume: "Comprendre pourquoi une résistance et un condensateur trient les fréquences, puis le montrer avec des décibels et un diagramme de Bode."
 objectifs:
-  - Expliquer comment un condensateur se charge, et ce que mesure τ
-  - Dire pourquoi il laisse passer les hautes fréquences
-  - Calculer un rapport, un gain en décibels et une coupure
+  - Calculer une constante de temps τ et expliquer ce qu'elle mesure
+  - Calculer l'impédance d'un condensateur et expliquer pourquoi elle baisse quand la fréquence monte
+  - Calculer un rapport, un gain en décibels, une pulsation et une fréquence de coupure
   - Placer et lire un point sur du papier semi-logarithmique
-  - Tracer et lire un diagramme de Bode (gain et phase)
-  - Reconnaître un passe-bas, un passe-haut et leur fonction de transfert
+  - Tracer les asymptotes et lire un diagramme de Bode (gain et phase)
+  - Distinguer un passe-bas d'un passe-haut à partir du montage, des mesures ou de la fonction de transfert
+prerequis:
+  - Lire un oscillogramme et mesurer un déphasage avec son signe (chapitre 1)
+  - Convertir avec les préfixes (k, m, µ, n) et les puissances de 10
+  - Utiliser les touches log et arc tangente de la calculatrice
+  - Module et argument d'un nombre complexe (cours de maths) pour la fonction de transfert
+sources: "Cours rédigé par le site à partir des sujets de TP (TP1 et TP2) et du classeur Bode.xls : aucun cours du prof n'était disponible. Non relu par le prof."
+verification: "Calculs des exemples, des tableaux et des exercices refaits avec Python. Le contenu de Bode.xls (cases, formules, graphiques) a été relu avec Python (xlrd), sans Excel. Les figures interactives sont des simulations du site. Rien n'a été mesuré sur le matériel de la salle."
+aVerifier:
+  - "Notation de la pulsation de coupure : le sujet du TP2 écrit ω₀, le site et le cours de maths écrivent ωc. À confirmer avec le prof."
+  - "Tolérances des composants de la salle : le cours donne des valeurs habituelles (5 % pour R, 10 % ou plus pour C), pas celles du matériel."
 tags: [RC, filtre, décibel, Bode, fonction de transfert]
 tp: [2]
 fichiers:
-  - { nom: "Cours complet (PDF)", chemin: cours/salamat/02-filtres-rc-complet.pdf, role: complet, origine: refait }
-  - { nom: "Synthèse (PDF)", chemin: cours/salamat/02-filtres-rc-resume.pdf, role: resume, origine: refait }
+  - { nom: "Cours complet (PDF)", chemin: cours/salamat/02-filtres-rc-complet.pdf, role: complet, origine: refait, nature: cours }
+  - { nom: "Synthèse (PDF)", chemin: cours/salamat/02-filtres-rc-resume.pdf, role: resume, origine: refait, nature: fiche }
 ---
 
 <Complet>
+
+<Retenir titre="Notations">
+
+`$R$` : résistance (Ω). `$C$` : capacité (F). `$\tau=RC$` : constante de temps (s). `$f$` : fréquence (Hz) et `$\omega=2\pi f$` : pulsation (rad/s). `$f_c$` : fréquence de coupure (Hz) et `$\omega_c=2\pi f_c=\frac{1}{RC}$` : pulsation de coupure (rad/s) ; le sujet du TP2 l'écrit `$\omega_0$`, c'est la même grandeur. `$V_e$`, `$V_s$` : amplitudes d'entrée et de sortie (V). `$Z_C$` : impédance du condensateur (Ω). `$H$` : fonction de transfert ; son module `$\lvert H\rvert=\frac{V_s}{V_e}$` est le **rapport** (sans unité) et `$G_{dB}=20\log\lvert H\rvert$` est le **gain** (dB) ; attention, le cours de maths appelle parfois « gain » le rapport lui-même. `$\varphi$` : déphasage de `$V_s$` par rapport à `$V_e$` (degrés ou radians). `$j$` : le nombre complexe tel que `$j^2=-1$` (noté `$i$` en maths). `$p$` : variable des fonctions de transfert, remplacée par `$j\omega$` en régime sinusoïdal.
+
+</Retenir>
 
 ## Résistance et condensateur
 
@@ -80,9 +96,15 @@ Pourquoi un produit ? Un tuyau deux fois plus fin (R double) : deux fois plus lo
 
 On retient deux repères : **63 % après τ**, et « plein » **après 5τ**. Pour la décharge, il reste 37 % après τ, et presque rien après 5τ.
 
-Exemple : `$R=22$` kΩ et `$C=47$` µF. `$\tau=22\,000\times 47\times10^{-6}\approx 1{,}03$` s. Le condensateur est plein en 5 secondes environ. Avec `$R=2{,}2$` kΩ et `$C=47$` nF, `$\tau=2200\times47\times10^{-9}\approx 103$` µs : dix mille fois plus rapide.
+<Exemple titre="La constante de temps du montage du TP1 (1 kΩ et 0,05 µF)">
 
-<Retenir type="astuce">Raccourci d'unités : des **kΩ × nF** donnent des **µs**, des **kΩ × µF** donnent des **ms**. Ici : 2,2 × 47 = 103,4 µs.</Retenir>
+1. **Tout en unités de base** : `$R=1000$` Ω et `$C=0{,}05\ \text{µF}=0{,}05\times10^{-6}=5\times10^{-8}$` F.
+2. **Produit** : `$\tau=RC=1000\times5\times10^{-8}=5\times10^{-5}$` s, soit **50 µs**.
+3. **Durée de charge** : plein après `$5\tau=250$` µs, un quart de milliseconde. À l'échelle humaine, c'est instantané ; à l'oscilloscope, c'est tout à fait visible.
+
+</Exemple>
+
+<Retenir type="astuce">Raccourci d'unités : des **kΩ × nF** donnent des **µs**, des **kΩ × µF** donnent des **ms**. Pour le TP1 : 1 kΩ × 0,05 µF = 0,05 ms = 50 µs.</Retenir>
 
 <Verifie maths question="$R=1{,}5$ kΩ et $C=220$ nF. Que vaut $\tau$ ? Au bout de combien de temps le condensateur est-il plein ?">
 
@@ -107,11 +129,11 @@ Pour un signal sinusoïdal, le condensateur se comporte comme un frein dont la v
 
 `$\omega=2\pi f$` est au **dénominateur** : quand la fréquence grandit, `$Z_C$` diminue.
 
-Avec `$C=47$` nF :
+Avec le condensateur du TP1, `$C=0{,}05$` µF :
 
 | Fréquence | `$100\ \text{Hz}$` | `$1\ \text{kHz}$` | `$10\ \text{kHz}$` | `$100\ \text{kHz}$` |
 |---|---|---|---|---|
-| `$Z_C$` | 33,9 kΩ | 3,39 kΩ | 339 Ω | 33,9 Ω |
+| `$Z_C$` | 31,8 kΩ | 3,18 kΩ | 318 Ω | 31,8 Ω |
 
 Fréquence × 10, impédance ÷ 10. D'où les deux images à garder en tête :
 
@@ -171,7 +193,9 @@ C'est l'inverse : `$V_s$` est presque nulle à basse fréquence et rejoint `$V_e
 
 Il y a une fréquence particulière : celle où R et C freinent **autant** l'un que l'autre, `$Z_C=R$`. On l'appelle la **fréquence de coupure** `$f_c$`.
 
-`$$\omega_0=\frac{1}{RC}=\frac1\tau\qquad f_c=\frac{\omega_0}{2\pi}=\frac{1}{2\pi RC}$$`
+`$$\omega_c=\frac{1}{RC}=\frac1\tau\qquad f_c=\frac{\omega_c}{2\pi}=\frac{1}{2\pi RC}$$`
+
+`$\omega_c$` est la **pulsation de coupure**, en rad/s. Le sujet du TP2 la note `$\omega_0$` : c'est la même grandeur. Le cours de maths, lui, écrit `$\omega_c$`.
 
 Trois faits sont vrais **en même temps** à la coupure, pour les deux montages :
 
@@ -181,13 +205,20 @@ Trois faits sont vrais **en même temps** à la coupure, pour les deux montages 
 
 La coupure n'est pas un mur : le filtre ne coupe pas d'un coup, il atténue de plus en plus.
 
-Exemple : `$R=2{,}2$` kΩ, `$C=47$` nF. `$\omega_0=\frac{1}{103{,}4\times10^{-6}}\approx 9670$` rad/s et `$f_c=\frac{9670}{2\pi}\approx1{,}54$` kHz.
+<Exemple titre="La coupure du montage du TP1 (1 kΩ et 0,05 µF)">
 
-<Retenir type="attention">Ne confonds pas `$\omega_0$` (en rad/s) et `$f_c$` (en Hz) : il y a un facteur `$2\pi\approx 6{,}28$` entre les deux. Regarde toujours **l'unité de l'axe** avant de placer un point.</Retenir>
+1. **Constante de temps** (calculée plus haut) : `$\tau=50$` µs `$=5\times10^{-5}$` s.
+2. **Pulsation de coupure** : `$\omega_c=\frac1\tau=\frac{1}{5\times10^{-5}}=20\,000$` rad/s.
+3. **Fréquence de coupure** : `$f_c=\frac{\omega_c}{2\pi}=\frac{20\,000}{6{,}283}\approx3183$` Hz, soit **3,18 kHz**.
+4. **Ce que ça annonce** : à 3,18 kHz, `$V_s\approx0{,}707\,V_e$` et `$|\varphi|=45°$`. Le TP1 mesure le déphasage à 1 kHz (bien en dessous) puis à 10 kHz (bien au-dessus).
 
-<Verifie maths question="$R=3{,}3$ kΩ et $C=22$ nF. Calcule $\tau$, $\omega_0$ et $f_c$.">
+</Exemple>
 
-`$\tau=3{,}3\times22=72{,}6$` µs. `$\omega_0=\frac1\tau\approx13\,800$` rad/s. `$f_c=\frac{13\,774}{2\pi}\approx2{,}19$` kHz.
+<Retenir type="attention">Ne confonds pas `$\omega_c$` (en rad/s) et `$f_c$` (en Hz) : il y a un facteur `$2\pi\approx 6{,}28$` entre les deux. Regarde toujours **l'unité de l'axe** avant de placer un point.</Retenir>
+
+<Verifie maths question="$R=3{,}3$ kΩ et $C=22$ nF. Calcule $\tau$, $\omega_c$ et $f_c$.">
+
+`$\tau=3{,}3\times22=72{,}6$` µs. `$\omega_c=\frac1\tau\approx13\,800$` rad/s. `$f_c=\frac{13\,774}{2\pi}\approx2{,}19$` kHz.
 
 </Verifie>
 
@@ -201,22 +232,33 @@ Pour chaque fréquence, la méthode est toujours la même :
 4. Calculer le **gain** `$20\log(V_s/V_e)$`, en dB.
 5. Mesurer `$\Delta t$` et `$T$`, calculer `$\varphi=\pm2\pi\frac{\Delta t}{T}$` en radians, avec son **signe** (chapitre 1).
 
-Voici à quoi cela ressemble pour le circuit 2,2 kΩ et 47 nF, sortie sur C, avec `$V_e=4$` V (valeurs calculées) :
+<Exemple titre="Une ligne complète : le montage du TP1 à 10 kHz">
+
+Montage du TP1 : `$R=1$` kΩ, `$C=0{,}05$` µF, sortie sur C, entrée `$V_e=5$` V. À 10 kHz, on lit `$V_s\approx1{,}52$` V, `$T=100$` µs et un retard `$\Delta t\approx20{,}1$` µs (valeurs calculées, que la mesure doit retrouver à quelques % près).
+
+1. **Rapport** : `$\frac{V_s}{V_e}=\frac{1{,}52}{5}\approx0{,}303$`, sans unité.
+2. **Gain** : `$20\log(0{,}303)\approx-10{,}4$` dB.
+3. **Angle** : `$|\varphi|=2\pi\times\frac{20{,}1}{100}\approx1{,}26$` rad, soit 72°.
+4. **Signe** : `$V_s$` arrive après `$V_e$`, elle est en retard : `$\varphi\approx-1{,}26$` rad.
+
+</Exemple>
+
+Voici le tableau complet pour ce montage (valeurs calculées) :
 
 | `$f$` | `$V_s$` | Rapport | Gain | `$\varphi$` |
 |---|---|---|---|---|
-| 150 Hz | 3,98 V | 0,995 | 0,0 dB | −0,10 rad |
-| 500 Hz | 3,80 V | 0,951 | −0,4 dB | −0,31 rad |
-| 1,54 kHz | 2,83 V | 0,707 | −3,0 dB | −0,79 rad |
-| 5 kHz | 1,18 V | 0,294 | −10,6 dB | −1,27 rad |
-| 15 kHz | 0,41 V | 0,102 | −19,8 dB | −1,47 rad |
-| 150 kHz | 0,04 V | 0,010 | −39,8 dB | −1,56 rad |
+| 300 Hz | 4,98 V | 0,996 | 0,0 dB | −0,09 rad |
+| 1 kHz | 4,77 V | 0,954 | −0,4 dB | −0,30 rad |
+| 3,18 kHz | 3,54 V | 0,707 | −3,0 dB | −0,79 rad |
+| 10 kHz | 1,52 V | 0,303 | −10,4 dB | −1,26 rad |
+| 30 kHz | 0,53 V | 0,106 | −19,5 dB | −1,47 rad |
+| 300 kHz | 0,05 V | 0,011 | −39,5 dB | −1,56 rad |
 
 ## Le décibel
 
 ### Pourquoi une nouvelle unité ?
 
-Regarde la dernière colonne de rapports : 0,995… puis 0,010. Sur un graphique ordinaire de 10 cm de haut, 0,010 serait à **1 mm** du bas, et 0,001 serait invisible. Il faut une échelle qui donne autant de place aux petits nombres qu'aux grands. C'est exactement ce que fait le **logarithme**.
+Regarde la colonne des rapports du tableau précédent : 0,996… puis 0,011. Sur un graphique ordinaire de 10 cm de haut, 0,011 serait à **1 mm** du bas, et 0,001 serait invisible. Il faut une échelle qui donne autant de place aux petits nombres qu'aux grands. C'est exactement ce que fait le **logarithme**.
 
 L'idée : au lieu de compter la valeur, on compte **combien de fois on a multiplié ou divisé par 10**.
 
@@ -374,7 +416,7 @@ La fonction de transfert `$H$` résume le filtre en **une seule formule** : c'es
 
 ### D'où vient-elle ?
 
-La lettre `$p$` est une notation pratique. En régime sinusoïdal, on remplace `$p$` par `$j\omega$`, où `$j$` est le nombre complexe que le cours de maths appelle `$i$` (on écrit `$j$` pour ne pas confondre avec le courant). L'impédance du condensateur devient `$\frac{1}{Cp}$`, et le partage de la tension s'écrit comme avec deux résistances. Pour la sortie sur C :
+La lettre `$p$` est une notation pratique. En régime sinusoïdal, on remplace `$p$` par `$j\omega$`, où `$j$` est le nombre complexe que le cours de maths appelle `$i$` (on écrit `$j$` pour ne pas confondre avec le courant, comme dans la partie « Les complexes en électronique » du cours de maths). Le cours de maths souligne aussi les grandeurs complexes (`$\underline H$`, `$\underline Z_C$`) ; ici on écrit simplement `$H$`. L'impédance du condensateur devient `$\frac{1}{Cp}$`, et le partage de la tension s'écrit comme avec deux résistances. Pour la sortie sur C :
 
 `$$H(p)=\frac{\frac{1}{Cp}}{R+\frac{1}{Cp}}=\frac{1}{1+RCp}=\frac{1}{1+\tau p}$$`
 
@@ -422,16 +464,26 @@ Le classeur calcule tout seul le diagramme à partir des **coefficients** de `$H
 | B23 à I23, **Numérateur** `$n_0$` à `$n_7$` | coefficients de `$1$`, `$p$`, `$p^2$`… en haut |
 | B26 à I26, **Dénominateur** `$d_0$` à `$d_7$` | coefficients de `$1$`, `$p$`, `$p^2$`… en bas |
 
-Chaque colonne correspond à une puissance de `$p$` : la première est le nombre seul, la deuxième est devant `$p$`. Par exemple, pour un filtre de constante `$\tau=103{,}4$` µs :
+Chaque colonne correspond à une puissance de `$p$` : la première est le nombre seul, la deuxième est devant `$p$`. Par exemple, pour le montage du TP1, de constante `$\tau=50$` µs `$=0{,}00005$` s :
 
 | | `$n_0$` | `$n_1$` | `$d_0$` | `$d_1$` |
 |---|---|---|---|---|
-| Passe-bas `$\frac{1}{1+\tau p}$` | 1 | 0 | 1 | 0,0001034 |
-| Passe-haut `$\frac{\tau p}{1+\tau p}$` | 0 | 0,0001034 | 1 | 0,0001034 |
+| Passe-bas `$\frac{1}{1+\tau p}$` | 1 | 0 | 1 | 0,00005 |
+| Passe-haut `$\frac{\tau p}{1+\tau p}$` | 0 | 0,00005 | 1 | 0,00005 |
 
-Les courbes sont dans les autres feuilles : **Bode Gain**, **Bode Phase**, **Amplification**… Le bloc situé sous I11 donne, pour la fréquence testée, la pulsation, l'amplification (le rapport), le gain en dB et le déphasage en degrés.
+Les courbes sont dans six feuilles graphiques : **Bode Gain**, **Bode Phase**, **Amplification**, **Phase**, **Nyquist** et **Black**. Elles sont tracées en fonction de la **fréquence en Hz**, pas de `$\omega$`. Le bloc situé sous I11 donne, pour la fréquence testée, la pulsation (I12), l'amplification, c'est-à-dire le rapport (I13), le gain en dB (I14) et le déphasage en degrés (I15, puis I16).
 
-<Retenir type="attention">Le classeur arrive avec un **exemple déjà rempli** : K vaut 100 et `$d_2$` n'est pas nul. Mets **K = 1**, n = 1, et **0** dans toutes les cases dont tu n'as pas besoin. Entre τ **en secondes**.</Retenir>
+<Exemple titre="Tester la coupure du TP1 dans le classeur">
+
+On entre K = 1, n = 1, `$n_0=1$`, `$d_0=1$`, `$d_1=0{,}00005$`, 0 ailleurs, et la fréquence 3183 Hz en I11.
+
+1. **I12** : `$2\pi\times3183\approx20\,000$` rad/s, c'est `$\omega_c$`.
+2. **I13** : 0,707 ; **I14** : −3,01 dB ; **I15** : −45°. Les trois faits de la coupure sont là.
+3. **Passe-haut** (`$n_0=0$`, `$n_1=0{,}00005$`) : I13 et I14 ne changent pas, mais **I15 affiche −315°** et **I16 affiche 45°**. Le classeur range toujours la phase entre −360° et 0° : −315° et +45° sont le même angle, à un tour près. La feuille **Bode Phase** utilise la même convention : pour un passe-haut, sa courbe va de −270° à −360° au lieu de +90° à 0°.
+
+</Exemple>
+
+<Retenir type="attention">Le classeur arrive avec un **exemple déjà rempli** : K vaut 100 et le dénominateur est du second ordre (`$d_2$` n'est pas nul). Mets **K = 1**, n = 1, et **0** dans toutes les cases dont tu n'as pas besoin. Entre τ **en secondes**. Les cases I11, C26 et D26 contiennent au départ des formules de l'exemple : tape simplement ta valeur par-dessus.</Retenir>
 
 ### Pourquoi la mesure ne tombe pas pile
 
@@ -460,6 +512,8 @@ K = 1, `$n_0=1$`, `$n_1=0$`, `$d_0=1$`, `$d_1=0{,}00033$`, et 0 partout ailleurs
 
 ## L'essentiel
 
+Notations : `$f_c$` fréquence de coupure (Hz), `$\omega_c=2\pi f_c$` pulsation de coupure (rad/s, notée `$\omega_0$` dans le sujet du TP2), `$\frac{V_s}{V_e}$` rapport (sans unité), `$G_{dB}$` gain (dB).
+
 Le condensateur est un **réservoir** : sa tension ne peut pas changer d'un coup. À basse fréquence il a le temps de se remplir, à haute fréquence il n'a pas le temps. En le plaçant avec une résistance, on obtient un **filtre** qui trie les fréquences.
 
 ### Formules à connaître
@@ -468,7 +522,7 @@ Le condensateur est un **réservoir** : sa tension ne peut pas changer d'un coup
 |---|---|---|
 | Constante de temps | `$\tau=RC$` | s (Ω × F) |
 | Impédance du condensateur | `$Z_C=\frac{1}{C\omega}=\frac{1}{2\pi fC}$` | Ω |
-| Pulsation de coupure | `$\omega_0=\frac{1}{RC}$` | rad/s |
+| Pulsation de coupure (`$\omega_0$` dans le sujet du TP2) | `$\omega_c=\frac{1}{RC}$` | rad/s |
 | Fréquence de coupure | `$f_c=\frac{1}{2\pi RC}$` | Hz |
 | Gain | `$G_{dB}=20\log\frac{V_s}{V_e}$` | dB |
 | Retour au rapport | `$\frac{V_s}{V_e}=10^{G/20}$` | sans unité |
@@ -528,7 +582,7 @@ Régler la fréquence, vérifier l'amplitude d'entrée, lire l'amplitude de sort
 
 ### Bode.xls
 
-Cases jaunes de la feuille **Données** : K (I3) à **1**, fréquences min. et max. (I7, I8), numérateur en ligne 23, dénominateur en ligne 26, une case par puissance de `$p$`. Passe-bas : `$n_0=1$`, `$d_0=1$`, `$d_1=\tau$`. Passe-haut : `$n_0=0$`, `$n_1=\tau$`, `$d_0=1$`, `$d_1=\tau$`. τ en secondes, 0 partout ailleurs.
+Cases jaunes de la feuille **Données** : K (I3) à **1**, fréquences min. et max. (I7, I8), numérateur en ligne 23, dénominateur en ligne 26, une case par puissance de `$p$`. Passe-bas : `$n_0=1$`, `$d_0=1$`, `$d_1=\tau$`. Passe-haut : `$n_0=0$`, `$n_1=\tau$`, `$d_0=1$`, `$d_1=\tau$`. τ en secondes, 0 partout ailleurs. Les graphiques sont en Hz. La phase est rangée entre −360° et 0° : un passe-haut à +45° s'affiche à −315°, la case I16 redonne +45°.
 
 ### Pièges
 

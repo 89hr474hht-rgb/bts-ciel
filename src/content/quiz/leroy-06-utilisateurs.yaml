@@ -218,7 +218,7 @@ test:
       - "-rw-r--r-- martin_c gsec"
       - "-rwxrws--- root gsec"
     reponse: 2
-    explication: "g+s donne le groupe gsec ; umask 022 donne 644. Le groupe ne peut que lire : il faut umask 002 pour obtenir 664."
+    explication: "g+s donne le groupe gsec ; umask 022 donne 644. Le groupe ne peut que lire : il faut umask 002 pour obtenir 664. Sous Debian 13, un compte créé avec adduser a souvent déjà 0002 : vérifie avec umask."
 
   - id: t-useradd-groupes
     type: qcm

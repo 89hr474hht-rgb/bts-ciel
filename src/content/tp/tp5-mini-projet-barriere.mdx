@@ -6,12 +6,36 @@ date: 2026-10-09
 numero: 5
 version: original
 resume: Site HTML/CSS/JS qui pilote la barrière et le gyrophare de la salle C031 via des requêtes AJAX vers un Raspberry Pi.
-tags: [projet, html, css, javascript, ajax, raspberry]
+tags: [projet, html, css, javascript, ajax, raspberry, sécurité]
+preparation:
+  - "Le dossier client_eleve fourni : index.html, static/css/barriere.css, static/images, static/js/barriere.min.js (l'API du Raspberry, à ne pas modifier) et static/js/barriere2.js (ton code)."
+  - "Pas de serveur web pour ta page : tu ouvres index.html depuis le disque. Elle envoie ses requêtes au Raspberry de la barrière, en salle C031."
+  - "L'adresse du Raspberry est donnée en classe : dans les fichiers publiés ici, elle est remplacée par 192.0.2.10, une adresse réservée aux exemples."
+  - "Durées prévues par le sujet : 0 h 30 de lecture (la partie sur AJAX), 2 h 30 de HTML et CSS, 3 h de JavaScript."
+securite:
+  - "Tu commandes un vrai équipement : ne ferme jamais la barrière avec une personne ou un objet dessous, même pour tester."
+  - "La règle « pas de fermeture si une voiture est présente » écrite en JavaScript ne protège rien : elle se contourne depuis la console (F12) ou avec curl. La vraie protection doit être dans le Raspberry ou l'automate."
+  - "cmd_set.php n'a pas d'authentification : n'envoie des commandes que depuis ta page, pendant la séance."
+sources: "Résumé rédigé par le site à partir du sujet du mini-projet (PDF du prof, 6 p.) et des fichiers fournis. Non relu par le prof."
+verification: "Dans barriere.min.js, seule l'adresse a été remplacée ; la syntaxe JavaScript du fichier modifié a été vérifiée avec Node. Le code du chapitre 05 a été testé avec Node sur des valeurs simulées. Rien n'a été testé sur la vraie barrière."
+aVerifier:
+  - "index.html et barriere.css : fichiers de départ ou déjà retouchés pendant la séance ? À comparer avec le dossier distribué."
 fichiers:
   - nom: Sujet du mini-projet (PDF)
     chemin: tp/TP5/TP5-sujet-mini-projet-barriere.pdf
+    origine: copie
+    nature: sujet
+    note: "adresse IP du Raspberry remplacée par 192.0.2.10"
+  - nom: "L'API du Raspberry (barriere.min.js)"
+    chemin: tp/TP5/client_eleve/static/js/barriere.min.js
+    origine: copie
+    nature: depart
+    note: "adresse IP du Raspberry remplacée par 192.0.2.10 : mets l'adresse donnée en classe"
   - nom: TP5 complet — sujet + fichiers de départ (zip)
     chemin: tp/TP5.zip
+    origine: copie
+    nature: depart
+    note: "adresse IP du Raspberry remplacée par 192.0.2.10 (sujet et barriere.min.js)"
 ---
 
 - Séance 1 : coder la page en HTML et CSS (image de fond, commandes, états).
@@ -20,3 +44,15 @@ fichiers:
 
 **Fichiers de départ :** `client_eleve/` (`index.html`, CSS, images, `barriere.min.js` = API du Raspberry).
 **À rendre :** un `.zip` du site + un compte rendu PDF.
+
+**Adresse du Raspberry.** Dans `barriere.min.js` et dans le sujet publiés ici, l'adresse réelle est remplacée par `192.0.2.10`. Avant de tester en salle, mets l'adresse donnée en classe dans `url_set` et `url_get`.
+
+## Ce que ce code ne protège pas
+
+- **La règle III.2 ne tourne que dans le navigateur.** `fermerBarriere` refuse `FB`, mais `sendSetRequest("FB")` tapé dans la console, ou `curl -d "cmd=FB" http://192.0.2.10/cmd_set.php`, ferme quand même.
+- **`cmd_set.php` n'a pas d'authentification** : toute machine qui joint le Raspberry peut le commander.
+- **Les balises `<meta http-equiv="Access-Control-Allow-Origin">` de `index.html` ne font rien.** Le CORS est un **en-tête HTTP envoyé par le serveur** ; il dit seulement si le JavaScript d'une autre origine peut **lire** la réponse, et il ne bloque pas l'envoi de la commande.
+
+<Retenir type="attention" titre="Où mettre la vraie sécurité">
+Ce qui protège les personnes doit être vérifié **par le Raspberry ou l'automate**, qui lisent directement les capteurs. La vérification dans la page reste utile comme confort (un message clair), pas comme sécurité. Explications et exercices : chapitre 05, partie « Ce que ce code ne protège pas ».
+</Retenir>

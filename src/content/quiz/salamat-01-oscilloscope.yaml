@@ -306,3 +306,15 @@ test:
       - Les deux appareils sont faux
     reponse: 2
     explication: 'À 50 Hz, les deux sont d''accord : $2{,}1\times\sqrt2\approx3$ V. À 200 kHz, l''oscilloscope montre que le signal n''a pas changé, c''est donc le voltmètre qui ne suit plus.'
+
+  - id: t-coaxial
+    type: qcm
+    theme: brancher
+    question: 'Dans un câble coaxial (BNC) branché sur l''oscilloscope, quel conducteur est relié à la masse ?'
+    choix:
+      - La tresse, autour de l'isolant
+      - Le fil central
+      - Les deux, à tour de rôle
+      - Aucun, la masse passe par la prise secteur seulement
+    reponse: 0
+    explication: 'La tresse (conducteur extérieur) porte la masse, le fil central porte le signal. Le sujet du TP1 écrit « fil intérieur » : c''est une erreur du document, signalée sur la page du TP1.'
