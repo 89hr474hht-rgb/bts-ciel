@@ -1,0 +1,287 @@
+# Quiz du cours « Les tableaux » (neou-04-tableaux)
+cours: neou-04-tableaux
+
+themes:
+  pourquoi: { titre: Pourquoi un tableau, ancre: pourquoi-un-tableau }
+  declarer: { titre: Déclarer un tableau, ancre: déclarer-un-tableau }
+  indices: { titre: Les indices, ancre: les-indices-commencent-à-zéro }
+  init: { titre: Initialiser les cases, ancre: donner-des-valeurs-aux-cases }
+  parcours: { titre: Parcourir avec for, ancre: parcourir-avec-une-boucle-for }
+  minmax: { titre: Minimum et maximum, ancre: minimum-et-maximum }
+  moyenne: { titre: Somme et moyenne, ancre: somme-et-moyenne }
+  second: { titre: Un second tableau, ancre: remplir-un-second-tableau }
+  fonctions: { titre: Tableaux et fonctions, ancre: tableaux-et-fonctions }
+
+quiz:
+  - id: q-meme-type
+    type: qcm
+    theme: pourquoi
+    question: 'Que peut-on ranger dans un même tableau ?'
+    choix: ['Des valeurs de types différents', 'Uniquement des nombres entiers', 'Plusieurs valeurs du même type', 'Une seule valeur, très grande']
+    reponse: 2
+    explication: 'Toutes les cases ont le même type, fixé à la déclaration. Pour un nom et une note, il faut deux tableaux qui se correspondent.'
+  - id: q-taille-constante
+    type: qcm
+    theme: declarer
+    question: 'Que peut-on écrire entre les crochets de la déclaration float t[…]; ?'
+    choix: ['Une constante : un nombre, un #define ou une const int', 'N’importe quelle variable', 'Une valeur lue au clavier', 'Rien : la taille s’adapte toute seule']
+    reponse: 0
+    explication: 'La taille est fixée à la compilation. Une valeur lue au clavier n’est pas permise en C++ standard.'
+  - id: q-octets
+    type: qcm
+    theme: declarer
+    question: 'Quelle place occupe le tableau double mesures[10] en mémoire ?'
+    choix: ['10 octets', '40 octets', '18 octets', '80 octets']
+    reponse: 3
+    explication: '10 cases de double, à 8 octets chacune : 80 octets. sizeof(mesures) le confirme.'
+  - id: q-premier-indice
+    type: qcm
+    theme: indices
+    question: 'Quel est l’indice de la première case d’un tableau ?'
+    choix: ['1', '0', '−1', 'Ça dépend de la déclaration']
+    reponse: 1
+    explication: 'Les cases sont numérotées à partir de 0 : t[0] est la première.'
+  - id: q-dernier
+    type: qcm
+    theme: indices
+    question: 'Quel est l’indice de la dernière case de int t[8] ?'
+    choix: ['8', '9', '7', '0']
+    reponse: 2
+    explication: 'De 0 à 7 : la dernière case a l’indice TAILLE − 1. t[8] n’existe pas.'
+  - id: q-hors
+    type: qcm
+    theme: indices
+    question: 'Que se passe-t-il si un programme écrit dans t[12] alors que t a 12 cases ?'
+    choix: ['Le compilateur refuse toujours', 'Le tableau s’agrandit', 'La valeur va dans t[11]', 'Rien n’est vérifié : il écrit ailleurs en mémoire, et peut abîmer une donnée ou planter']
+    reponse: 3
+    explication: 'Le C++ ne vérifie pas les indices. Écrire hors du tableau modifie une autre zone de la mémoire : bug sournois ou plantage.'
+  - id: q-partielle
+    type: qcm
+    theme: init
+    question: 'Après float t[4] = {2.5};, que vaut t[3] ?'
+    choix: ['0', '2.5', 'Une valeur imprévisible', 'Rien : erreur de compilation']
+    reponse: 0
+    explication: 'La liste remplit le début du tableau ; les cases non précisées sont mises à 0.'
+  - id: q-copie
+    type: qcm
+    theme: init
+    question: 'Comment copier le tableau a dans le tableau b, de même taille ?'
+    choix: ['b = a;', 'Avec une boucle : b[i] = a[i]; pour chaque i', 'b[] = a[];', 'std::cin >> b;']
+    reponse: 1
+    explication: 'Un tableau ne se copie pas avec = : on recopie case par case dans une boucle.'
+  - id: q-parcours
+    type: qcm
+    theme: parcours
+    question: 'Quel en-tête de boucle parcourt toutes les cases d’un tableau de N cases ?'
+    choix: ['for (int i = 1; i <= N; i++)', 'for (int i = 0; i <= N; i++)', 'for (int i = 0; i < N; i++)', 'for (int i = 1; i < N; i++)']
+    reponse: 2
+    explication: 'De 0 à N − 1 : départ à 0 et < strict. Pour afficher un numéro humain, on écrit i + 1.'
+  - id: q-max-init
+    type: qcm
+    theme: minmax
+    question: 'Avec quelle valeur faut-il initialiser le maximum avant de parcourir le tableau ?'
+    choix: ['0', 'La plus grande valeur possible', '−1', 'La première case du tableau, t[0]']
+    reponse: 3
+    explication: 'En partant de 0, un tableau de valeurs négatives donnerait 0, une valeur absente du tableau.'
+  - id: q-somme-init
+    type: qcm
+    theme: moyenne
+    question: 'Pour calculer une moyenne, où et comment crée-t-on la variable somme ?'
+    choix: ['Dans la boucle, à 0', 'Avant la boucle, à 0', 'Après la boucle', 'Avant la boucle, sans valeur']
+    reponse: 1
+    explication: 'Avant la boucle, sinon elle repartirait de 0 à chaque tour ; et à 0, sinon elle contiendrait n’importe quoi.'
+  - id: q-second
+    type: qcm
+    theme: second
+    question: 'On remplit le tableau miles à partir du tableau km. Quelle instruction mettre dans la boucle ?'
+    choix: ['miles = km / 1.609;', 'miles[i] = km[i] / 1.609;', 'miles[i + 1] = km[i] / 1.609;', 'km[i] = miles[i] / 1.609;']
+    reponse: 1
+    explication: 'La case de même indice : miles[i] se calcule à partir de km[i]. Un tableau entier ne se calcule pas d’un coup.'
+
+test:
+  - id: t-define-faux
+    type: qcm
+    theme: declarer
+    question: 'Que devient la ligne float t[NB]; si on a écrit #define NB = 12; ?'
+    choix: ['float t[12];', 'float t[= 12;]; : erreur de compilation', 'float t[NB]; : rien n’est remplacé', 'float t[0];']
+    reponse: 1
+    explication: '#define remplace NB par tout le texte qui suit, = et ; compris. Il faut #define NB 12.'
+  - id: t-vla
+    type: qcm
+    theme: declarer
+    question: 'Pourquoi int n; std::cin >> n; float t[n]; est-il une mauvaise idée ?'
+    choix: ['La taille doit être une constante connue à la compilation', 'n est un int', 'Il faut std::cin >> t[n];', 'Il manque = {0}']
+    reponse: 0
+    explication: 'En C++ standard, la taille d’un tableau est une constante. On prévoit une taille maximale et on ne remplit que les n premières cases.'
+  - id: t-inferieur-egal
+    type: qcm
+    theme: indices
+    question: 'Quel est le problème de cette boucle ?'
+    code: |-
+      float notes[5] = {0};
+      for (int i = 0; i <= 5; i++)
+      {
+          std::cin >> notes[i];
+      }
+    choix: ['Aucun', 'Elle oublie la première case', 'Elle fait un 6e tour et écrit dans notes[5], qui n’existe pas', 'Elle ne compile pas']
+    reponse: 2
+    explication: 'Avec <=, i prend les valeurs 0 à 5 : six tours pour cinq cases. Il faut i < 5.'
+  - id: t-cin-tableau
+    type: qcm
+    theme: init
+    question: 'Que fait std::cin >> t; si t est un tableau de 5 int ?'
+    choix: ['Il lit les 5 valeurs d’un coup', 'Il lit seulement t[0]', 'Il lit seulement t[4]', 'Le compilateur refuse : il faut lire t[i] dans une boucle']
+    reponse: 3
+    explication: 'cin ne remplit pas un tableau d’un coup. On lit une case à la fois, std::cin >> t[i], dans une boucle for.'
+  - id: t-trop
+    type: qcm
+    theme: init
+    question: 'Que se passe-t-il avec int t[3] = {1, 2, 3, 4}; ?'
+    choix: ['Le 4 est ignoré', 'Le tableau passe à 4 cases', 'Erreur de compilation : trop de valeurs', 'Le 4 écrase le 1']
+    reponse: 2
+    explication: 'Une liste ne peut pas contenir plus de valeurs que de cases.'
+  - id: t-max-negatifs
+    type: qcm
+    theme: minmax
+    question: 'Qu’affiche ce code ?'
+    code: |-
+      int t[3] = {-5, -3, -8};
+      int maxi = 0;
+      for (int i = 0; i < 3; i++)
+      {
+          if (t[i] > maxi) { maxi = t[i]; }
+      }
+      std::cout << maxi;
+    choix: ['−3', '0', '−8', '−5']
+    reponse: 1
+    explication: 'Aucune case n’est plus grande que 0 : maxi reste à 0, une valeur absente du tableau. Il faut partir de t[0].'
+  - id: t-boucle-1
+    type: qcm
+    theme: minmax
+    question: 'Dans l’algorithme du minimum, pourquoi la boucle peut-elle commencer à i = 1 ?'
+    choix: ['Parce que les indices commencent à 1', 'Pour éviter de sortir du tableau', 'C’est obligatoire', 'Parce que la case 0 a déjà servi de point de départ : mini = t[0]']
+    reponse: 3
+    explication: 'Comparer t[0] à lui-même ne changerait rien. Commencer à 0 n’est pas faux, juste un tour inutile.'
+  - id: t-moyenne-entiers
+    type: qcm
+    theme: moyenne
+    question: 'Qu’affiche ce code ?'
+    code: |-
+      int t[3] = {5, 6, 8};
+      int somme = 0;
+      for (int i = 0; i < 3; i++) { somme += t[i]; }
+      float moyenne = somme / 3;
+      std::cout << moyenne;
+    choix: ['6.33333', '6', '19', '7']
+    reponse: 1
+    explication: '19 / 3 est une division entière (6), faite avant le rangement dans le float. Il faut (float)somme / 3.'
+  - id: t-au-dessus
+    type: qcm
+    theme: moyenne
+    question: 'Pour compter les valeurs au-dessus de la moyenne, de combien de parcours a-t-on besoin ?'
+    choix: ['Deux : un pour la moyenne, un pour compter', 'Un seul suffit toujours', 'Autant que de cases', 'Aucun : sizeof suffit']
+    reponse: 0
+    explication: 'Pendant le premier parcours, on ne connaît pas encore la moyenne. On compte dans un second parcours.'
+  - id: t-fonction-nom
+    type: qcm
+    theme: fonctions
+    question: 'La fonction float calculerMoyenne(float t[], int taille) doit traiter le tableau notes de 5 cases. Quel appel ?'
+    choix: ['calculerMoyenne(notes[5], 5)', 'calculerMoyenne(notes[], 5)', 'calculerMoyenne(notes, 5)', 'calculerMoyenne(5, notes)']
+    reponse: 2
+    explication: 'On passe le nom seul, sans crochets, puis la taille, dans l’ordre des paramètres. notes[5] serait une case, qui n’existe même pas.'
+  - id: t-par-adresse
+    type: qcm
+    theme: fonctions
+    question: 'Une fonction void doubler(int t[], int n) multiplie chaque case par 2. Après doubler(scores, 4);, que contient scores dans main ?'
+    choix: ['Les valeurs de départ : la fonction a travaillé sur une copie', 'Des zéros', 'Une erreur de compilation', 'Les valeurs doublées : le tableau est passé par adresse']
+    reponse: 3
+    explication: 'Un tableau n’est pas copié : la fonction reçoit son adresse et modifie les cases de l’appelant.'
+  - id: t-ecrire-decl
+    type: saisie
+    theme: declarer
+    question: 'Écris la déclaration d’un tableau mesures de NB_MESURES float, avec toutes les cases à 0.'
+    placeholder: 'float …'
+    casse: true
+    reponses: ['float mesures[NB_MESURES] = {0};']
+    motifs: ['^float\s+mesures\s*\[\s*NB_MESURES\s*\]\s*(=\s*)?\{\s*(0(\.0*)?f?)?\s*\}\s*;$']
+    solution: 'float mesures[NB_MESURES] = {0};'
+    explication: 'Le type des cases, le nom, la taille constante entre crochets, puis la liste {0} qui met toutes les cases à 0.'
+  - id: t-octets
+    type: saisie
+    theme: declarer
+    question: 'Combien d’octets occupe le tableau float releves[12] ?'
+    placeholder: 'nombre'
+    reponses: ['48']
+    motifs: ['^48(\s*octets?)?$']
+    solution: '48'
+    explication: '12 cases de float à 4 octets : 12 × 4 = 48 octets.'
+  - id: t-dernier-indice
+    type: saisie
+    theme: indices
+    question: 'Quel est l’indice de la dernière case de int codes[20] ?'
+    placeholder: 'nombre'
+    reponses: ['19']
+    solution: '19'
+    explication: 'Les indices vont de 0 à TAILLE − 1, donc de 0 à 19.'
+  - id: t-aff-liste
+    type: saisie
+    theme: init
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int t[5] = {3, 1};
+      t[4] = t[0] + t[1];
+      for (int i = 0; i < 5; i++)
+      {
+          std::cout << t[i];
+      }
+    placeholder: 'chiffres'
+    reponses: ['31004']
+    solution: '31004'
+    explication: 'La liste remplit t[0] et t[1] ; les autres cases valent 0. Puis t[4] reçoit 3 + 1 = 4.'
+  - id: t-aff-moyenne
+    type: saisie
+    theme: moyenne
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      float t[4] = {4, 6, 8, 10};
+      float s = 0;
+      for (int i = 0; i < 4; i++)
+      {
+          s += t[i];
+      }
+      std::cout << s / 4;
+    placeholder: 'nombre'
+    reponses: ['7']
+    solution: '7'
+    explication: '4 + 6 + 8 + 10 = 28, et 28 / 4 = 7. cout n’affiche pas de zéros inutiles.'
+  - id: t-aff-max
+    type: saisie
+    theme: minmax
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int t[6] = {4, 9, 2, 9, 7, 1};
+      int maxi = t[0];
+      int pos = 0;
+      for (int i = 1; i < 6; i++)
+      {
+          if (t[i] > maxi)
+          {
+              maxi = t[i];
+              pos = i;
+          }
+      }
+      std::cout << maxi << " " << pos;
+    placeholder: '… …'
+    reponses: ['9 1']
+    solution: '9 1'
+    explication: 'Le premier 9 est à l’indice 1. Le second 9 n’est pas strictement plus grand : pos ne change plus.'
+  - id: t-ecrire-remplir
+    type: saisie
+    theme: second
+    question: 'Écris l’instruction (placée dans la boucle) qui range dans miles[i] la distance km[i] divisée par 1.609.'
+    placeholder: 'miles[i] = …'
+    casse: true
+    reponses: ['miles[i] = km[i] / 1.609;']
+    motifs: ['^miles\s*\[\s*i\s*\]\s*=\s*\(?\s*km\s*\[\s*i\s*\]\s*\)?\s*/\s*1\.609\s*;?$']
+    solution: 'miles[i] = km[i] / 1.609;'
+    explication: 'La case de même indice dans les deux tableaux. Le point-virgule termine l’instruction.'

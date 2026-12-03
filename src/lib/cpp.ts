@@ -4,13 +4,16 @@
  * `executer(source, clavier, { trace: true })` renvoie aussi chaque pas (ligne, variables, sortie).
  *
  * Géré : int short float double char bool string const, #include #define, using namespace std,
- * cout cin endl getline getchar, if switch while do for break continue, fonctions (valeur et &), transtypages.
- * Non géré (message clair) : tableaux, pointeurs, struct, class, fichiers.
+ * cout cin endl getline getchar, if switch while do for break continue, fonctions (valeur et &), transtypages,
+ * tableaux à une dimension (taille constante, liste { }, t[i], cin >> t[i], sizeof, paramètre float t[] par adresse,
+ * indice hors du tableau = arrêt avec explication).
+ * Non géré (message clair) : tableaux à deux dimensions, pointeurs, struct, class, fichiers.
  */
-export type Type = 'int' | 'short' | 'char' | 'bool' | 'float' | 'double' | 'string' | 'void' | 'cstr' | 'ostream' | 'istream' | 'manip';
+export type Type = 'int' | 'short' | 'char' | 'bool' | 'float' | 'double' | 'string' | 'void' | 'cstr' | 'ostream' | 'istream' | 'manip' | 'tab';
 export type Msg = { g: 'erreur' | 'avertissement' | 'liens' | 'execution'; ligne: number; texte: string; gpp?: string };
 export type Seg = { t: string; c: 'out' | 'in' };
-export type Case = { n: string; t: string; v: string; init: boolean };
+/** Une boîte de la mémoire ; pour un tableau, `cases` donne chaque case (et `v` un résumé « {1, 2, 3} »). */
+export type Case = { n: string; t: string; v: string; init: boolean; cases?: { v: string; init: boolean }[] };
 export type Pas = { ligne: number; sortie: number; cadres: { fn: string; vars: Case[] }[]; note?: string };
 export type Resultat = { messages: Msg[]; sortie: Seg[]; texte: string; code: number | null; attente: boolean; pas: Pas[] };
 
@@ -208,8 +211,16 @@ class Analyse {
           const ty = this.type();
           const ref = this.mange('&');
           const np = this.j.k === 'id' ? this.nom() : '';
-          if (this.est('[')) this.tableau();
-          params.push({ t: ty.t, c: ty.c, ref, nom: np });
+          let tab = false;
+          if (this.mange('[')) {
+            // float t[] ou float t[12] : la taille est ignorée, le tableau est passé par adresse
+            if (!this.est(']')) this.expr();
+            this.attend(']', 'pour fermer les crochets du paramètre');
+            if (this.est('[')) this.tableau2D();
+            if (ref) throw new Erreur(jp.l, 'un paramètre tableau s’écrit sans & : float t[] (il est déjà passé par adresse)');
+            tab = true;
+          }
+          params.push({ t: ty.t, c: ty.c, ref, nom: np, tab });
         } while (this.mange(','));
         this.attend(')', 'pour fermer la liste des paramètres');
         if (this.est('{')) items.push(this.n('fn', jn, { t, nom, params, corps: this.bloc() }));
@@ -225,7 +236,19 @@ class Analyse {
     } else { this.mange('std'); this.attend('::'); this.importes.add(this.j.v); this.i++; }
     this.attend(';');
   }
-  tableau(): never { throw new Erreur(this.j.l, 'les tableaux ne sont pas gérés par ce simulateur (compile-le avec g++)'); }
+  tableau2D(): never { throw new Erreur(this.j.l, 'les tableaux à deux dimensions ne sont pas gérés par ce simulateur (compile-le avec g++)'); }
+  /** Liste entre accolades : {1.5, 2.5} (la « { » est le jeton courant). */
+  liste(): N {
+    const j = this.j; this.attend('{');
+    const elems: N[] = [];
+    while (!this.est('}')) {
+      if (this.est('{')) throw new Erreur(this.j.l, 'les tableaux à deux dimensions ne sont pas gérés par ce simulateur (compile-le avec g++)');
+      elems.push(this.affect());
+      if (!this.mange(',')) break;
+    }
+    this.attend('}', 'pour fermer la liste de valeurs');
+    return this.n('liste', j, { elems });
+  }
   declarations(t: Type, c: boolean, j: Jeton): N {
     const vars: N[] = [];
     do {
@@ -233,7 +256,20 @@ class Analyse {
       if (this.est('&')) throw new Erreur(jn.l, 'les références ne sont gérées que pour les paramètres de fonction');
       const nom = this.nom('le nom de la variable');
       let init: N = null;
-      if (this.est('[')) this.tableau();
+      if (this.mange('[')) {
+        // tableau : nom[taille], la taille peut manquer si une liste { } suit
+        const taille = this.est(']') ? null : this.expr();
+        this.attend(']', 'pour fermer la taille du tableau');
+        if (this.est('[')) this.tableau2D();
+        if (this.mange('=')) {
+          if (this.est('{')) init = this.liste();
+          else if (this.j.k === 'str' && t === 'char') throw new Erreur(this.j.l, 'un texte dans un tableau de char (chaîne à la C) n’est pas géré par ce simulateur : utilise std::string');
+          else init = this.affect();
+        } else if (this.est('{')) init = this.liste();
+        else if (this.est('(')) throw new Erreur(this.j.l, 'un tableau s’initialise avec une liste entre accolades : = {1, 2, 3}', 'array must be initialized with a brace-enclosed initializer');
+        vars.push(this.n('v', jn, { nom, init, tab: true, taille }));
+        continue;
+      }
       if (this.mange('=')) {
         if (this.est('{')) { this.i++; init = this.affect(); this.attend('}'); } else init = this.affect();
       } else if (this.est('(')) {
@@ -364,6 +400,7 @@ class Analyse {
       const jo = this.j;
       this.i++;
       if (op === '=' && (this.est('>') || this.est('<')) && this.j.p === jo.f) throw new Erreur(jo.l, `« =${this.j.v} » n’existe pas : écris ${this.j.v}=`, `expected primary-expression before '${this.j.v}' token`);
+      if (op === '=' && this.est('{')) throw new Erreur(jo.l, 'une liste entre accolades { } ne s’écrit qu’à la création du tableau : ensuite, on remplit case par case, t[i] = …', 'array type is not assignable');
       const b = this.affect();
       return this.n('aff', j, { op, a, b });
     }
@@ -461,7 +498,8 @@ class Analyse {
 }
 
 // ------------------------------------------------------------------ Vérification
-type Sym = { t: Type; c: boolean; cst?: number };
+/** tab : nombre de cases d'un tableau (0 si c'est un paramètre float t[], dont la taille est inconnue). */
+type Sym = { t: Type; c: boolean; cst?: number; tab?: number };
 class Verif {
   a: Analyse; msgs: Msg[]; portees: Map<string, Sym>[] = [new Map()]; fns = new Map<string, N>(); ret: Type = 'int'; boucle = 0; sw = 0; toutes: N[] = [];
   includes: string[];
@@ -489,7 +527,7 @@ class Verif {
       if (it.nom === 'main' && it.t !== 'int') this.err(it.l, 'main doit renvoyer un int', "'::main' must return 'int'");
       this.ret = it.t;
       this.ouvre(() => {
-        for (const p of it.params) if (p.nom) this.portees[this.portees.length - 1].set(p.nom, { t: p.t, c: p.c });
+        for (const p of it.params) if (p.nom) this.portees[this.portees.length - 1].set(p.nom, { t: p.t, c: p.c, ...(p.tab ? { tab: 0 } : {}) });
         this.boucle = this.sw = 0;
         it.corps.corps.forEach((s: N) => this.instr(s));
       });
@@ -524,6 +562,7 @@ class Verif {
           const p = this.portees[this.portees.length - 1];
           if (p.has(v.nom)) this.err(v.l, `${v.nom} est déjà déclarée dans ce bloc : pour la modifier, écris juste ${v.nom} = …;`, `redeclaration of '${nomG(s.t)} ${v.nom}'`);
           const sym: Sym = { t: s.t, c: s.c };
+          if (v.tab) { this.declTableau(s, v, sym); p.set(v.nom, sym); continue; }
           if (v.init) {
             const t = this.expr(v.init);
             if (t) this.conversion(v.init, t, s.t, true);
@@ -586,6 +625,40 @@ class Verif {
         break;
     }
   }
+  /** Déclaration d'un tableau : taille constante, liste { } de valeurs. Range la taille dans v.n et sym.tab. */
+  declTableau(s: N, v: N, sym: Sym) {
+    let n: number | undefined;
+    const ex = `${v.nom}[10]`;
+    if (v.taille) {
+      const tt = this.expr(v.taille);
+      const k = this.constante(v.taille);
+      if (!tt) n = undefined;
+      else if (!ENTIERS.includes(tt)) this.err(v.l, `la taille d’un tableau est un nombre entier de cases, pas un ${nomG(tt)}`, `size of array '${v.nom}' has non-integral type '${nomG(tt)}'`);
+      else if (k === undefined) this.err(v.l, `la taille du tableau ${v.nom} doit être connue avant l’exécution : un nombre, une constante #define ou const int (« ${this.a.texte(v.taille)} » n’en est pas une)`, `ISO C++ forbids variable length array '${v.nom}'`);
+      else if (k <= 0) this.err(v.l, `un tableau a au moins une case : ${v.nom}[${k}] est impossible`, k < 0 ? `size of array '${v.nom}' is negative` : `zero-size array '${v.nom}'`);
+      else n = k;
+    } else if (v.init?.k === 'liste') {
+      n = v.init.elems.length;
+      if (!n) this.err(v.l, `${v.nom}[] = {} n’a aucune case : donne la taille entre les crochets, ${ex}`, `zero-size array '${v.nom}'`);
+    } else this.err(v.l, `la taille du tableau ${v.nom} manque : écris-la entre les crochets, par exemple ${ex}`, `storage size of '${v.nom}' isn't known`);
+    if (v.init && v.init.k !== 'liste') this.err(v.l, `un tableau s’initialise avec une liste entre accolades, par exemple ${v.nom}[3] = {0} (pour copier un tableau, il faut une boucle)`, 'array must be initialized with a brace-enclosed initializer');
+    else if (v.init) {
+      const elems: N[] = v.init.elems;
+      if (n !== undefined && elems.length > n) this.err(v.l, `trop de valeurs : ${elems.length} valeurs pour les ${n} cases de ${v.nom}`, `too many initializers for '${nomG(s.t)} [${n}]'`);
+      for (const x of elems) {
+        const t = this.expr(x);
+        if (!t || !this.conversion(x, t, s.t, true)) continue;
+        // dans une liste { }, une conversion qui peut perdre de l'information est refusée (C++11)
+        const cst = this.constante(x) !== undefined;
+        if (ENTIERS.includes(s.t) && (t === 'float' || t === 'double')) this.err(x.l, `dans une liste { }, ${this.a.texte(x)} (un nombre à virgule) ne peut pas entrer dans une case ${s.t} : le compilateur refuse de perdre les décimales`, `narrowing conversion of '${this.a.texte(x)}' from '${t}' to '${s.t}'`);
+        else if (!cst && ((s.t === 'float' && (t === 'double' || ENTIERS.includes(t))) || (s.t === 'double' && ENTIERS.includes(t)))) this.err(x.l, `dans une liste { }, seules des valeurs connues d’avance peuvent changer de type (${this.a.texte(x)} est un ${t}, la case un ${s.t}) : écris la valeur, ou remplis la case après la création`, `narrowing conversion of '${this.a.texte(x)}' from '${t}' to '${s.t}'`);
+      }
+    } else if (s.c) this.err(v.l, `un tableau constant doit recevoir ses valeurs tout de suite : const ${s.t} ${v.nom}[…] = {…};`, `uninitialized 'const ${v.nom}'`);
+    v.n = n ?? 1;
+    sym.tab = v.n;
+  }
+  /** Le nœud désigne-t-il un tableau (son nom seul, sans crochets) ? */
+  estTab(e: N): boolean { return e?.k === 'var' && this.cherche(e.nom)?.tab !== undefined; }
   conversion(n: N, de: Type, vers: Type, init: boolean): boolean {
     if (this.convertible(de, vers, init)) return true;
     const aide = de === 'cstr' && vers === 'char' ? ' : un char s’écrit entre apostrophes \'A\'' : de === 'cstr' || de === 'string' ? ' : un texte n’est pas un nombre' : vers === 'string' && de === 'char' ? ' : mets des guillemets "…"' : vers === 'string' ? ' : mets le texte entre guillemets' : '';
@@ -597,9 +670,15 @@ class Verif {
     if (e.k === 'var') return this.cherche(e.nom)?.cst;
     if (e.k === 'un' && e.op === '-') { const v = this.constante(e.e); return v === undefined ? undefined : -v; }
     if (e.k === 'bin' && ['+', '-', '*'].includes(e.op)) { const a = this.constante(e.a), b = this.constante(e.b); return a === undefined || b === undefined ? undefined : e.op === '+' ? a + b : e.op === '-' ? a - b : a * b; }
+    if (e.k === 'bin' && e.op === '/') { const a = this.constante(e.a), b = this.constante(e.b); return a === undefined || b === undefined || b === 0 ? undefined : ENTIERS.includes(e.t) ? Math.trunc(a / b) : a / b; }
   }
   modifiable(e: N, op: string): boolean {
     if (e.k === 'aff' || (e.k === 'inc' && e.pre)) return true;
+    if (e.k === 'idx' && !e.tab && e.o.t !== 'string') return false;   // erreur déjà signalée sur les crochets ou le nom
+    if (e.k === 'idx' && e.tab) {
+      if (e.o.cst) { this.err(e.l, `${e.o.nom} est un tableau constant : ses cases ne peuvent pas changer`, `assignment of read-only location '${this.a.texte(e)}'`); return false; }
+      return true;
+    }
     if (e.k !== 'var') { this.err(e.l, `à gauche de ${op}, il faut une variable (une « left-value »), pas « ${this.a.texte(e)} »`, op.includes('=') ? 'lvalue required as left operand of assignment' : 'lvalue required as increment operand'); return false; }
     if (this.cherche(e.nom)?.c) { this.err(e.l, `${e.nom} est une constante : on ne peut pas la modifier`, `assignment of read-only variable '${e.nom}'`); return false; }
     return true;
@@ -611,12 +690,20 @@ class Verif {
     if (e.k === 'lit' && e.t !== 'bool') this.avert(e.l, `${this.a.texte(e)} tout seul compte toujours comme ${e.v === 0 ? 'faux' : 'vrai'} : répète la comparaison (x == ${this.a.texte(e)})`);
   }
   /** Type de l'expression (undefined si une erreur a déjà été signalée). */
-  expr(e: N): Type | undefined { const t = this.expr0(e); e.t = t; return t; }
+  expr(e: N, tabOk = false): Type | undefined {
+    const t = this.expr0(e); e.t = t;
+    if (t === 'tab' && !tabOk) {
+      this.err(e.l, `${e.nom} est un tableau : on travaille sur une case à la fois, ${e.nom}[0], ${e.nom}[i]…`, `invalid use of array '${e.nom}'`);
+      return undefined;
+    }
+    return t;
+  }
   expr0(e: N): Type | undefined {
     switch (e.k) {
       case 'lit': return e.t;
       case 'var': {
         const s = this.cherche(e.nom);
+        if (s && s.tab !== undefined) { e.te = s.t; e.taille = s.tab; e.cst = s.c; return 'tab'; }
         if (s) return s.t;
         if (this.fns.has(e.nom)) { this.err(e.l, `${e.nom} est une fonction : pour l’appeler, ajoute des parenthèses ${e.nom}()`, `invalid use of function '${e.nom}'`); return; }
         const m = proche(e.nom, [...this.noms(), ...MOTS, 'cout', 'cin', 'endl']);
@@ -647,7 +734,9 @@ class Verif {
         if (!(NUM.includes(t) && NUM.includes(e.t2)) && !(e.t2 === 'string' && (t === 'cstr' || t === 'string'))) this.err(e.l, `impossible de convertir un ${nomG(t)} en ${nomG(e.t2)}`, `invalid cast from type '${nomG(t)}' to type '${nomG(e.t2)}'`);
         return e.t2;
       }
-      case 'sizeof': if (e.e) this.expr(e.e); return 'int';
+      case 'sizeof':
+        if (e.e && this.expr(e.e, true) === 'tab' && e.e.taille === 0) this.avert(e.l, `${e.e.nom} est un paramètre : la fonction n’a reçu que l’adresse du tableau, et sizeof(${e.e.nom}) donne la taille de cette adresse (8 octets), pas celle du tableau. Passe aussi le nombre de cases en paramètre`, `sizeof on array function parameter will return size of '${nomG(e.e.te)} *' instead of '${nomG(e.e.te)} []'`);
+        return 'int';
       case 'virgule': this.expr(e.a); return this.expr(e.b);
       case 'tern': {
         this.bool(e.c, '?');
@@ -660,6 +749,11 @@ class Verif {
         return;
       }
       case 'aff': {
+        if (this.estTab(e.a)) {
+          this.expr(e.b, true);
+          this.err(e.l, e.op === '=' ? `on ne peut pas copier ou remplir un tableau d’un coup avec = : il faut une boucle for, case par case (${e.a.nom}[i] = …)` : `${e.op} ne s’applique pas à un tableau entier : travaille case par case, ${e.a.nom}[i] ${e.op} …`, e.op === '=' ? 'invalid array assignment' : `invalid operands to binary expression ('${nomG(this.cherche(e.a.nom)!.t)} [${this.cherche(e.a.nom)!.tab}]')`);
+          return;
+        }
         const b = this.expr(e.b), a = this.expr(e.a);
         if (!this.modifiable(e.a, e.op)) return;
         if (!a || !b) return a;
@@ -670,8 +764,17 @@ class Verif {
         return a;
       }
       case 'idx': {
+        if (this.estTab(e.o)) {
+          this.expr(e.o, true);
+          const x = this.expr(e.x);
+          if (x && !ENTIERS.includes(x)) this.err(e.l, `l’indice entre crochets est un numéro de case, donc un entier, pas un ${nomG(x)}`, `invalid types '${nomG(e.o.te)} [${e.o.taille}][${nomG(x)}]' for array subscript`);
+          const k = x && ENTIERS.includes(x) ? this.constante(e.x) : undefined;
+          if (k !== undefined && e.o.taille > 0 && (k < 0 || k >= e.o.taille)) this.avert(e.l, `la case ${e.o.nom}[${k}] n’existe pas : ${e.o.nom} a ${e.o.taille} case${e.o.taille > 1 ? 's' : ''}, numérotées de 0 à ${e.o.taille - 1}`, `array index ${k} is past the end of the array (that has type '${nomG(e.o.te)}[${e.o.taille}]')`);
+          e.tab = true;
+          return e.o.te;
+        }
         const o = this.expr(e.o), x = this.expr(e.x);
-        if (o && o !== 'string') this.err(e.l, 'les crochets [ ] ne sont gérés ici que pour un string', `invalid types '${nomG(o)}[int]' for array subscript`);
+        if (o && o !== 'string') this.err(e.l, `les crochets [ ] s’utilisent avec un tableau (ou un string) : ${this.a.texte(e.o)} n’en est pas un`, `invalid types '${nomG(o)}[int]' for array subscript`);
         if (x && !ENTIERS.includes(x)) this.err(e.l, 'l’indice entre crochets est un entier');
         return 'char';
       }
@@ -698,7 +801,10 @@ class Verif {
         if (t[0] !== 'istream' || t[1] !== 'string' || t.length !== 2) this.err(e.l, 'getline s’écrit getline(cin, variable), avec un string', "no matching function for call to 'getline'");
         return 'istream';
       }
-      if (e.nom === 'getchar') return 'int';
+      if (e.nom === 'getchar') {
+        if (!this.includes.some((x) => x === 'cstdio' || x === 'stdio.h')) this.avert(e.l, 'getchar vient de la bibliothèque <cstdio> : ajoute #include <cstdio> en haut du fichier (ça compile souvent sans, mais ce n’est pas garanti)', "'getchar' was not declared in this scope");
+        return 'int';
+      }
       if (MATHS[e.nom]) {
         const t = e.args.map((x: N) => this.expr(x));
         if (t.some((x: any) => x && !NUM.includes(x)) || t.length !== (e.nom === 'pow' ? 2 : 1)) this.err(e.l, `${e.nom} : mauvais paramètres`, `no matching function for call to '${e.nom}'`);
@@ -713,9 +819,21 @@ class Verif {
     f.utile = true;
     if (e.args.length !== f.params.length) this.err(e.l, `${e.nom} attend ${f.params.length} paramètre${f.params.length > 1 ? 's' : ''}, tu en donnes ${e.args.length}`, `too ${e.args.length < f.params.length ? 'few' : 'many'} arguments to function '${e.nom}'`);
     e.args.forEach((x: N, i: number) => {
-      const t = this.expr(x), p = f.params[i];
+      const p = f.params[i];
+      if (p?.tab) {
+        if (!this.estTab(x)) {
+          const t = this.expr(x);
+          if (t) this.err(x.l, x.k === 'idx' ? `${e.nom} attend un tableau entier : donne seulement son nom, sans crochets (${this.a.texte(x)} est une seule case)` : `${e.nom} attend un tableau de ${nomG(p.t)} : donne le nom d’un tableau`, `invalid conversion from '${nomG(t)}' to '${nomG(p.t)}*'`);
+          return;
+        }
+        this.expr(x, true);
+        if (x.te !== p.t) this.err(x.l, `${e.nom} attend un tableau de ${nomG(p.t)}, et ${x.nom} est un tableau de ${nomG(x.te)}`, `cannot convert '${nomG(x.te)}*' to '${nomG(p.t)}*'`);
+        else if (x.cst && !p.c) this.err(x.l, `${x.nom} est un tableau constant : le paramètre doit être déclaré const ${nomG(p.t)} ${p.nom}[]`, `invalid conversion from 'const ${nomG(p.t)}*' to '${nomG(p.t)}*'`);
+        return;
+      }
+      const t = this.expr(x);
       if (!t || !p) return;
-      if (p.ref && !p.c) { if (x.k !== 'var') this.err(x.l, `${e.nom} reçoit ce paramètre par référence (&) : donne une variable`, 'cannot bind non-const lvalue reference'); else if (t !== p.t) this.err(x.l, `${e.nom} attend une variable de type ${nomG(p.t)}`, `cannot bind non-const lvalue reference of type '${nomG(p.t)}&'`); else this.modifiable(x, '='); }
+      if (p.ref && !p.c) { if (x.k !== 'var' && !(x.k === 'idx' && x.tab)) this.err(x.l, `${e.nom} reçoit ce paramètre par référence (&) : donne une variable`, 'cannot bind non-const lvalue reference'); else if (t !== p.t) this.err(x.l, `${e.nom} attend une variable de type ${nomG(p.t)}`, `cannot bind non-const lvalue reference of type '${nomG(p.t)}&'`); else this.modifiable(x, '='); }
       else this.conversion(x, t, p.t, true);
     });
     return f.t;
@@ -723,7 +841,15 @@ class Verif {
   commun(a: Type, b: Type): Type { return a === 'double' || b === 'double' ? 'double' : a === 'float' || b === 'float' ? 'float' : 'int'; }
   bin(e: N): Type | undefined {
     if (e.op === '&&' || e.op === '||') { this.bool(e.a, e.op); this.bool(e.b, e.op); return 'bool'; }
-    const a = this.expr(e.a), b = this.expr(e.b);
+    const tabA = this.estTab(e.a), tabB = this.estTab(e.b);
+    if ((tabA || tabB) && ['==', '!=', '<', '>', '<=', '>='].includes(e.op)) {
+      this.err(e.l, `on ne compare pas des tableaux avec ${e.op} (le C++ comparerait leurs adresses en mémoire) : compare-les case par case dans une boucle`, 'comparison between two arrays compare their addresses');
+      return;
+    }
+    const a = this.expr(e.a);
+    if (tabB && a === 'istream' && e.op === '>>') { this.err(e.b.l, `cin ne remplit pas un tableau d’un coup : lis une case à la fois, cin >> ${e.b.nom}[i], dans une boucle for`, `no match for 'operator>>' (operand types are 'std::istream' and '${nomG(this.cherche(e.b.nom)!.t)} [${this.cherche(e.b.nom)!.tab}]')`); return 'istream'; }
+    if (tabB && a === 'ostream' && e.op === '<<') { this.err(e.b.l, `cout << ${e.b.nom} n’affiche pas les cases du tableau (en vrai, tu verrais une adresse mémoire comme 0x7ffd5e8c) : affiche-les une par une avec une boucle for`); return 'ostream'; }
+    const b = this.expr(e.b);
     if (!a || !b) return a === 'ostream' || a === 'istream' ? a : undefined;
     const non = (aide = '') => { this.err(e.l, `« ${e.op} » est impossible entre ${nomG(a)} et ${nomG(b)}${aide}`, `no match for 'operator${e.op}' (operand types are '${nomG(a)}' and '${nomG(b)}')`); return undefined; };
     if (a === 'ostream') {
@@ -735,7 +861,7 @@ class Verif {
     if (a === 'istream') {
       if (e.op === '>>') {
         if (b === 'manip') non(' : endl ne se lit pas');
-        else if (e.b.k !== 'var') this.err(e.b.l, `cin range ce qui est tapé dans une variable, pas dans « ${this.a.texte(e.b)} »`, `no match for 'operator>>' (operand types are 'std::istream' and '${nomG(b)}')`);
+        else if (e.b.k !== 'var' && !(e.b.k === 'idx' && e.b.tab)) this.err(e.b.l, `cin range ce qui est tapé dans une variable, pas dans « ${this.a.texte(e.b)} »`, `no match for 'operator>>' (operand types are 'std::istream' and '${nomG(b)}')`);
         else this.modifiable(e.b, '>>');
         return 'istream';
       }
@@ -763,7 +889,8 @@ class Verif {
 }
 
 // ------------------------------------------------------------------ Exécution
-type Boite = { n: string; t: Type; v: any; init: boolean };
+/** Pour un tableau : tab = nombre de cases (0 pour un paramètre), v = les valeurs, ok = case initialisée ou non. */
+type Boite = { n: string; t: Type; v: any; init: boolean; tab?: number; ok?: boolean[]; lien?: string };
 const HASARD: Record<string, any> = { int: 21845, short: 4096, char: 64, bool: 1, float: 4.59163e-41, double: 6.95322e-310 };
 const MAX_PAS = 60000, MAX_TRACE = 1500, MAX_SORTIE = 20000, MAX_APPELS = 300;
 
@@ -783,10 +910,17 @@ function afficher(v: any, t: Type): string {
   if (t === 'float' || t === 'double') return reel(v);
   return String(v);
 }
-const montrer = (b: Boite) => (!b.init ? '?' : b.t === 'string' ? `"${b.v}"` : b.t === 'char' ? `'${({ 10: '\\n', 9: '\\t', 0: '\\0' } as any)[b.v] ?? afficher(b.v, 'char')}'` : b.t === 'bool' ? (b.v ? 'true' : 'false') : afficher(b.v, b.t));
+const montrer = (b: Boite): string => (b.ok ? `{${cases(b).map((c) => c.v).join(', ')}}` : !b.init ? '?' : b.t === 'string' ? `"${b.v}"` : b.t === 'char' ? `'${({ 10: '\\n', 9: '\\t', 0: '\\0' } as any)[b.v] ?? afficher(b.v, 'char')}'` : b.t === 'bool' ? (b.v ? 'true' : 'false') : afficher(b.v, b.t));
+/** Les cases d'un tableau, comme montrer() les écrit. */
+const cases = (b: Boite) => (b.v as any[]).map((v, i) => ({ v: montrer({ n: '', t: b.t, v, init: b.ok![i] }), init: b.ok![i] }));
+/** Une case de tableau vue comme une boîte : lire et écrire passent par le tableau. */
+function caseDe(b: Boite, i: number): Boite {
+  return { n: `${b.n}[${i}]`, t: b.t, get v() { return b.v[i]; }, set v(x) { b.v[i] = x; }, get init() { return b.ok![i]; }, set init(x) { b.ok![i] = x; } };
+}
 
 class Machine {
   a: Analyse; msgs: Msg[]; fns: Map<string, N>; entree: string; pos = 0; echo = 0; echec = false;
+  derniere: Boite | null = null;
   sortie: Seg[] = []; lg = 0; glob = new Map<string, Boite>(); cadres: { fn: string; p: Map<string, Boite>[] }[] = []; n = 0; pas: Pas[] = []; trace: boolean; fin: number | null = null; lgVue = 0; etat: Pas['cadres'] = [];
   constructor(a: Analyse, msgs: Msg[], fns: Map<string, N>, clavier: string[], trace: boolean) {
     this.a = a; this.msgs = msgs; this.fns = fns; this.trace = trace;
@@ -809,7 +943,9 @@ class Machine {
     return p;
   }
   photo() {
-    const vars = (m: Map<string, Boite>[]) => m.flatMap((x) => [...x.values()]).map((b) => ({ n: b.n, t: b.t, v: montrer(b), init: b.init }));
+    const vars = (m: Map<string, Boite>[]) => m.flatMap((x) => [...x.values()]).map((b): Case => (b.ok
+      ? { n: b.n, t: `${b.t}[${b.lien ? '' : b.tab}]${b.lien ? ` = ${b.lien}` : ''}`, v: montrer(b), init: true, cases: cases(b) }
+      : { n: b.n, t: b.t, v: montrer(b), init: b.init }));
     const g = vars([this.glob]);
     return [...(g.length ? [{ fn: 'global', vars: g }] : []), ...this.cadres.map((c) => ({ fn: c.fn, vars: vars(c.p) }))];
   }
@@ -826,6 +962,12 @@ class Machine {
     return b.v;
   }
   portee() { const c = this.cadres[this.cadres.length - 1]; return c ? c.p[c.p.length - 1] : this.glob; }
+  /** La case t[i], après vérification de l'indice (en vrai C++, rien n'est vérifié). */
+  caseTab(e: N, ecrire: boolean): Boite {
+    const b = this.boite(e.o.nom), i = this.expr(e.x), n = b.v.length;
+    if (!(i >= 0 && i < n)) throw new Erreur(e.l, `indice ${i} hors du tableau ${b.n} (indices 0 à ${n - 1}) : en vrai C++, le programme ${ecrire ? 'écrirait par-dessus une autre donnée' : 'lirait n’importe quoi'} ou planterait`, undefined, 'execution');
+    return (this.derniere = caseDe(b, i));
+  }
   ouvre<T>(f: () => T): T { const c = this.cadres[this.cadres.length - 1]; c.p.push(new Map()); try { return f(); } finally { c.p.pop(); } }
 
   // ---- clavier
@@ -877,20 +1019,32 @@ class Machine {
       case 'decl': {
         const p = this.etape(s.l);
         for (const v of s.vars) {
+          if (v.tab) {
+            // tableau : cases sans valeur (locales), à zéro (globales ou liste { }), ou remplies par la liste
+            const vide = !v.init && this.cadres.length && s.t !== 'string';
+            const b: Boite = { n: v.nom, t: s.t, tab: v.n, init: true, v: Array(v.n).fill(s.t === 'string' ? '' : vide ? HASARD[s.t] : 0), ok: Array(v.n).fill(!vide) };
+            if (v.init) v.init.elems.forEach((x: N, i: number) => { b.v[i] = convertir(this.expr(x), x.t, s.t); });
+            this.portee().set(v.nom, b);
+            continue;
+          }
           const b: Boite = { n: v.nom, t: s.t, v: s.t === 'string' ? '' : HASARD[s.t], init: s.t === 'string' || !this.cadres.length };
           if (!v.init && !this.cadres.length && s.t !== 'string') b.v = 0;
           if (v.init) { b.v = convertir(this.expr(v.init), v.init.t, s.t); b.init = true; }
           this.portee().set(v.nom, b);
         }
         const d = s.vars.map((v: N) => this.boite(v.nom));
-        p.note = d.map((b: Boite) => `création de ${b.n} (${b.t})${b.init ? ` avec ${montrer(b)}` : ', sans valeur'}`).join(' ; ');
+        p.note = d.map((b: Boite) => b.ok ? `création du tableau ${b.n} : ${b.tab} case${b.tab! > 1 ? 's' : ''} de type ${b.t}, indices 0 à ${b.tab! - 1}${b.ok.every(Boolean) ? ` ; ${montrer(b)}` : ', cases sans valeur'}` : `création de ${b.n} (${b.t})${b.init ? ` avec ${montrer(b)}` : ', sans valeur'}`).join(' ; ');
         return;
       }
       case 'expr': {
         const p = this.etape(s.l), avant = this.lg;
+        this.derniere = null;
         const r = this.expr(s.e);
         if (s.e.k === 'aff' && s.e.a.k === 'var') p.note = `${s.e.a.nom} reçoit ${montrer(this.boite(s.e.a.nom))}`;
+        else if (s.e.k === 'aff' && s.e.a.tab && this.derniere) p.note = `la case ${this.derniere.n} reçoit ${montrer(this.derniere)}`;
         else if (s.e.k === 'inc' && s.e.e.k === 'var') p.note = `${s.e.e.nom} passe à ${montrer(this.boite(s.e.e.nom))}`;
+        else if (s.e.k === 'inc' && s.e.e.tab && this.derniere) p.note = `la case ${this.derniere.n} passe à ${montrer(this.derniere)}`;
+        else if (s.e.t === 'istream' && this.derniere) p.note = `${this.lg > avant ? 'lecture au clavier' : 'lecture de ce qui a déjà été tapé'} : la case ${this.derniere.n} reçoit ${montrer(this.derniere)}`;
         else if (s.e.t === 'ostream') p.note = 'affichage';
         else if (s.e.t === 'istream') p.note = this.lg > avant ? 'lecture au clavier' : 'lecture de ce qui a déjà été tapé';
         void r;
@@ -951,7 +1105,9 @@ class Machine {
     if (this.cadres.length >= MAX_APPELS) throw new Erreur(l, `${f.nom} s’appelle elle-même sans fin : la pile déborde`, 'Segmentation fault', 'execution');
     const p = new Map<string, Boite>();
     f.params.forEach((q: N, i: number) => {
-      if (q.ref && args[i].k === 'var') { const b = this.boite(args[i].nom); p.set(q.nom, new Proxy(b, { get: (o: any, k) => (k === 'n' ? q.nom : o[k]) })); }
+      // tableau : la fonction reçoit l'adresse, donc travaille sur les cases de l'appelant
+      if (q.tab) { const b = this.boite(args[i].nom); p.set(q.nom || ` ${i}`, new Proxy(b, { get: (o: any, k) => (k === 'n' ? q.nom : k === 'lien' ? o.n : o[k]) })); }
+      else if (q.ref && (args[i].k === 'var' || args[i].tab)) { const b = this.cible(args[i]); p.set(q.nom, new Proxy(b, { get: (o: any, k) => (k === 'n' ? q.nom : o[k]) })); }
       else p.set(q.nom || ` ${i}`, { n: q.nom, t: q.t, v: convertir(this.expr(args[i]), args[i].t, q.t), init: true });
     });
     this.cadres.push({ fn: f.nom, p: [p, new Map()] });
@@ -985,7 +1141,7 @@ class Machine {
       case 'cout': return null;
       case 'cin': return !this.echec;
       case 'endl': return '\n';
-      case 'sizeof': return OCTETS[e.t2 ?? e.e.t] ?? (e.e?.t === 'cstr' ? octetsTexte(e.e.v) + 1 : 4);
+      case 'sizeof': return e.e?.t === 'tab' ? (e.e.taille ? e.e.taille * OCTETS[e.e.te] : 8) : OCTETS[e.t2 ?? e.e.t] ?? (e.e?.t === 'cstr' ? octetsTexte(e.e.v) + 1 : 4);
       case 'cast': return convertir(this.expr(e.e), e.e.t, e.t2);
       case 'virgule': this.expr(e.a); return this.expr(e.b);
       case 'tern': { const c = convertir(this.expr(e.c), e.c.t, 'bool'), x = c ? e.a : e.b; return convertir(this.expr(x), x.t, e.t); }
@@ -1009,6 +1165,7 @@ class Machine {
         return this.range(b, this.arith(op, old, v, t, e.l), t);
       }
       case 'idx': {
+        if (e.tab) { const c = this.caseTab(e, false); return this.lire(c, e.l); }
         const s = this.expr(e.o), i = this.expr(e.x);
         if (i < 0 || i >= s.length) throw new Erreur(e.l, `le texte a ${s.length} caractère${s.length > 1 ? 's' : ''} : l’indice ${i} n’existe pas (de 0 à ${s.length - 1})`, undefined, 'execution');
         return s.charCodeAt(i);
@@ -1017,7 +1174,8 @@ class Machine {
       case 'appel': {
         const f = this.fns.get(e.nom);
         if (f && !e.std) return this.appel(f, e.args, e.l);
-        if (e.nom === 'getchar') { if (this.echec) return -1; const c = this.voir(); this.pos++; return c.charCodeAt(0); }
+        // getchar vient du C : il lit le caractère suivant même si un cin a échoué avant
+        if (e.nom === 'getchar') { const c = this.voir(); this.pos++; return c.charCodeAt(0); }
         if (e.nom === 'getline') {
           const b = this.boite(e.args[1].nom);
           if (this.echec) return null;
@@ -1034,6 +1192,7 @@ class Machine {
   }
   cible(e: N): Boite {
     if (e.k === 'var') return this.boite(e.nom);
+    if (e.k === 'idx' && e.tab) return this.caseTab(e, true);
     this.expr(e);
     return this.cible(e.k === 'aff' ? e.a : e.e);
   }
@@ -1057,7 +1216,7 @@ class Machine {
     if (e.op === '&&') return convertir(this.expr(e.a), e.a.t, 'bool') && convertir(this.expr(e.b), e.b.t, 'bool');
     if (e.op === '||') return convertir(this.expr(e.a), e.a.t, 'bool') || convertir(this.expr(e.b), e.b.t, 'bool');
     if (e.t === 'ostream') { this.expr(e.a); const v = this.expr(e.b); this.ecrit(e.b.t === 'manip' ? '\n' : afficher(v, e.b.t)); return null; }
-    if (e.t === 'istream') { this.expr(e.a); this.lireCin(this.boite(e.b.nom), e.b.l); return this.echec ? false : true; }
+    if (e.t === 'istream') { this.expr(e.a); this.lireCin(this.cible(e.b), e.b.l); return this.echec ? false : true; }
     let x = this.expr(e.a), y = this.expr(e.b);
     if (['==', '!=', '<', '>', '<=', '>='].includes(e.op)) {
       // comme g++ : float comparé à double se fait en double (0.1f n'est pas 0.1)

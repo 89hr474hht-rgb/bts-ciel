@@ -1,0 +1,48 @@
+---
+titre: "TP5 — Températures : menu, boucle et fonctions"
+matiere: Informatique
+prof: neou
+date: 2026-12-03
+numero: 5
+version: original
+resume: "Le convertisseur de températures vérifie le choix, tourne dans une boucle jusqu'à q, puis est découpé en fonctions."
+tags: [c++, boucles, do-while, menu, fonctions, temperatures]
+fichiers:
+  - nom: "Sujet du TP5 (PDF)"
+    chemin: tp/neou/TP5/05-temperature-menu.pdf
+    origine: prof
+  - nom: "Sujet refait, sans corrigé (PDF)"
+    chemin: tp/neou/TP5/05-sujet-refait.pdf
+    origine: refait
+  - nom: "Sujet + corrigé (PDF)"
+    chemin: tp/neou/TP5/05-sujet-et-corrige.pdf
+    origine: refait
+  - nom: TP5 (zip)
+    chemin: tp/neou/TP5.zip
+    origine: prof
+---
+
+**But :** améliorer le convertisseur du TP3 en trois étapes : tester le choix avant de demander la température, faire revenir le menu jusqu'à `q`, puis découper le programme en fonctions. Il n'y a pas de TP4 dans cette série.
+
+| Question | Ce qui est demandé, en clair |
+|---|---|
+| **Q1** | créer le dossier `05-InstructionsIteration` |
+| **Q2** | `conversion_if_else.cpp` : un choix hors de 1 à 6 affiche « Choix non valide » et arrête le programme ; sinon température, conversion, résultat avec son unité |
+| **Q3** | `conversion_boucle.cpp` : recommencer tant que l'utilisateur ne tape pas `q` ; choisir la bonne boucle |
+| **Q4** | écrire `void afficherMenu()` et l'appeler dans `main` |
+| **Q5** | écrire les six fonctions de conversion dont le sujet donne les prototypes |
+| **Q6** | le programme final : `main` appelle le menu et les six fonctions |
+
+<Retenir type="attention">
+Le sujet lit le choix avec `std::getchar()` **sans** `#include <cstdio>`, et dans une boucle ce `getchar` récupère la touche Entrée laissée par la saisie de la température : lance `getchar.cpp` au chapitre 3 pour le voir, puis choisis ton remède. Le rappel écrit `K = °C – 273.15` : c'est **plus** 273.15. Le kelvin a bien une unité, le kelvin (K). Le menu écrit « Kelvin - Fahrenheit » sans la flèche.
+</Retenir>
+
+- L'ordre du menu n'est **pas** celui du TP3 : ne recopie pas les numéros.
+- Le menu affiche `Q`, la consigne parle de `q` : accepte les deux.
+- La condition de la boucle dit quand **continuer** : relis le chapitre 3 sur `&&` et `||`.
+- Une fonction de conversion reçoit un `float`, **calcule et renvoie** ; elle ne lit rien et n'affiche rien.
+- Les fonctions doivent être connues avant `main` : définition au-dessus, ou prototype.
+
+Le corrigé complet est en ligne (PDF « Sujet + corrigé », programmes dans le zip) : cherche d'abord seul, question par question, et ne l'ouvre que pour vérifier.
+
+**À relire :** le [chapitre 3](../../cours/neou-03-boucles-fonctions/) en entier. Exercices 5, 9, 12 et 13 du chapitre 3.

@@ -1,0 +1,260 @@
+# Quiz du cours « Premiers programmes : compiler, variables, saisie » (neou-01-premiers-programmes)
+cours: neou-01-premiers-programmes
+
+themes:
+  compilation: { titre: Du code source au programme, ancre: du-code-source-au-programme }
+  erreurs: { titre: Les erreurs et le code de retour, ancre: lire-les-erreurs-et-le-code-de-retour }
+  structure: { titre: La structure d’un programme, ancre: la-structure-dun-programme }
+  diagramme: { titre: Le diagramme d’activité, ancre: le-diagramme-dactivité }
+  types: { titre: Variables et types, ancre: variables-et-types }
+  noms: { titre: Noms et constantes, ancre: nommer-les-variables-et-les-constantes }
+  affectation: { titre: L’affectation, ancre: ranger-une-valeur-avec-le-signe-égal }
+  saisie: { titre: Lire plusieurs valeurs, ancre: lire-plusieurs-valeurs-dun-coup }
+
+quiz:
+  - id: q-objet
+    type: qcm
+    theme: compilation
+    question: 'Que produit l’étape de compilation seule, avant l’édition de liens ?'
+    choix: ['L’exécutable, prêt à lancer', 'Le code objet, un fichier .o', 'Un nouveau fichier .cpp corrigé', 'Un script Bash']
+    reponse: 1
+    explication: 'Le compilateur traduit le .cpp en code objet (.o sous Linux, .obj sous Windows). L’éditeur de liens l’assemble ensuite avec les bibliothèques pour faire l’exécutable.'
+  - id: q-option-c
+    type: qcm
+    theme: compilation
+    question: 'Que fait la commande g++ -c mesure.cpp ?'
+    choix: ['Elle crée l’exécutable mesure', 'Elle lance le programme', 'Elle compile seulement et produit mesure.o', 'Elle vérifie le code sans rien produire']
+    reponse: 2
+    explication: '-c arrête g++ après la compilation : on obtient le code objet mesure.o, sans exécutable.'
+  - id: q-point-slash
+    type: qcm
+    theme: compilation
+    question: 'Pourquoi lance-t-on le programme avec ./mesure et pas mesure ?'
+    choix: ['Le dossier courant n’est pas dans le PATH', 'Pour le lancer en administrateur', 'Pour le recompiler avant de le lancer', 'Parce qu’il n’a pas d’extension']
+    reponse: 0
+    explication: 'Comme en Bash : le shell cherche les commandes dans les dossiers du PATH, et le dossier courant n’en fait pas partie. ./ donne le chemin du fichier.'
+  - id: q-recompiler
+    type: qcm
+    theme: compilation
+    question: 'On corrige mesure.cpp, on sauvegarde, puis on lance ./mesure. Que se passe-t-il ?'
+    choix: ['La correction est prise en compte', 'Le programme est recompilé tout seul', 'Une erreur s’affiche', 'L’ancienne version se lance : il fallait recompiler']
+    reponse: 3
+    explication: 'L’exécutable est une copie traduite du source à un instant donné. Sans nouvelle compilation, il ne change pas.'
+  - id: q-retour
+    type: qcm
+    theme: erreurs
+    question: 'main se termine par return -1;. Qu’affiche echo $? ensuite ?'
+    choix: ['-1', '1', '255', '0']
+    reponse: 2
+    explication: 'Le shell ne garde que les valeurs de 0 à 255 : −1 devient 256 − 1 = 255.'
+  - id: q-main
+    type: qcm
+    theme: structure
+    question: 'Où commence l’exécution d’un programme C++ ?'
+    choix: ['À la ligne #include', 'Dans la fonction main', 'À la première fonction écrite dans le fichier', 'À la première ligne qui contient cout']
+    reponse: 1
+    explication: 'Tout programme possède une fonction main : c’est son point d’entrée, quelle que soit sa place dans le fichier.'
+  - id: q-cin
+    type: qcm
+    theme: structure
+    question: 'Que fait std::cin >> prix; ?'
+    choix: ['Il range dans prix ce que l’utilisateur tape', 'Il affiche prix à l’écran', 'Il compare prix au clavier', 'Il crée la variable prix']
+    reponse: 0
+    explication: 'cin représente le clavier, et la flèche >> va vers la variable : ce qui est tapé est rangé dans prix.'
+  - id: q-losange
+    type: qcm
+    theme: diagramme
+    question: 'Dans un diagramme d’activité, que représente un losange ?'
+    choix: ['Le début du programme', 'Une saisie au clavier', 'Un affichage', 'Une décision, avec deux sorties Oui et Non']
+    reponse: 3
+    explication: 'Le losange porte une condition, et deux flèches en sortent. En C++, il devient un if.'
+  - id: q-init
+    type: qcm
+    theme: types
+    question: 'Pourquoi la règle de codage impose-t-elle une valeur initiale à chaque variable ?'
+    choix: ['Pour que le programme soit plus rapide', 'Sinon elle contient ce qui traînait en mémoire', 'Sinon le compilateur refuse toujours', 'Pour économiser de la mémoire']
+    reponse: 1
+    explication: 'Une variable non initialisée a une valeur imprévisible. Le programme compile, mais le résultat peut être faux.'
+  - id: q-char
+    type: qcm
+    theme: types
+    question: 'Qu’est-ce que ''1'' (entre apostrophes) ?'
+    choix: ['Le nombre entier 1', 'Un texte d’une lettre', 'Le caractère un, stocké avec le code 49', 'Une erreur : il faut des guillemets']
+    reponse: 2
+    explication: 'Entre apostrophes, c’est un char. Il est rangé sous forme de code : 49 pour le caractère 1. "1", entre guillemets, est un texte.'
+  - id: q-define
+    type: qcm
+    theme: noms
+    question: 'Quelle ligne définit correctement la constante NOMBRE_RELEVE ?'
+    choix: ['#define NOMBRE_RELEVE = 12;', '#define nombreReleve 12', '#define NOMBRE_RELEVE 12;', '#define NOMBRE_RELEVE 12']
+    reponse: 3
+    explication: '#define remplace le mot par le texte qui suit, avant la compilation : ni = ni ;. Les constantes s’écrivent en MAJUSCULES.'
+  - id: q-string-cin
+    type: qcm
+    theme: saisie
+    question: 'Avec std::cin, jusqu’où une variable std::string lit-elle ce qui est tapé ?'
+    choix: ['Jusqu’au prochain espace (ou Entrée)', 'Un seul caractère', 'Toute la ligne, espaces compris', 'Jusqu’au prochain chiffre']
+    reponse: 0
+    explication: 'Une std::string lit tout jusqu’au prochain espace. Un char ne lit qu’un caractère.'
+
+test:
+  - id: t-premiere-erreur
+    type: qcm
+    theme: erreurs
+    question: 'g++ affiche plusieurs erreurs, dont la première est mesure.cpp:12:9: error: … Que faire ?'
+    choix: ['Corriger la dernière erreur, la plus récente', 'Supprimer la ligne 9', 'Corriger d’abord l’erreur de la ligne 12, colonne 9, puis recompiler', 'Relancer g++ jusqu’à ce que les erreurs disparaissent']
+    reponse: 2
+    explication: '12 est la ligne, 9 la colonne. Les erreurs suivantes sont souvent la conséquence de la première : on la corrige, puis on recompile.'
+  - id: t-a-out
+    type: qcm
+    theme: compilation
+    question: 'Quel fichier produit g++ capteur.cpp, sans aucune option ?'
+    choix: ['a.out', 'capteur', 'capteur.o', 'capteur.exe']
+    reponse: 0
+    explication: 'Sans -o, l’exécutable s’appelle a.out. Pour le nommer, il faut -o capteur.'
+  - id: t-quatre-parties
+    type: qcm
+    theme: structure
+    question: 'Quelles sont les quatre parties d’une fonction comme main ?'
+    choix: ['include, main, cout, return', 'Type de retour, nom, paramètres, corps', 'Déclaration, saisie, calcul, affichage', 'Entrée, traitement, sortie, fin']
+    reponse: 1
+    explication: 'int (type de retour), main (nom), () (paramètres, vides ici) et le corps entre accolades.'
+  - id: t-std
+    type: qcm
+    theme: structure
+    question: 'Que signifie le préfixe std:: dans std::cout ?'
+    choix: ['Que cout est une variable du programme', 'Que l’affichage est standard, sans couleur', 'Qu’il faut compiler avec -std', 'Que cout vient de la bibliothèque standard du C++']
+    reponse: 3
+    explication: 'std est le « tiroir » de la bibliothèque standard. using namespace std; permet d’écrire cout tout court, mais les sujets écrivent std:: partout.'
+  - id: t-int-decimales
+    type: qcm
+    theme: types
+    question: 'Qu’affiche ce code ?'
+    code: |-
+      int n = 9.99;
+      std::cout << n;
+    choix: ['10', '9.99', '9', 'Rien : erreur de compilation']
+    reponse: 2
+    explication: 'Un int ne garde que la partie entière : les décimales sont coupées, sans arrondi.'
+  - id: t-type-ip
+    type: qcm
+    theme: types
+    question: 'Quel type choisir pour ranger une adresse IP comme 192.168.1.10 ?'
+    choix: ['float', 'double', 'int', 'std::string']
+    reponse: 3
+    explication: 'Avec trois points, ce n’est pas un nombre : c’est un texte.'
+  - id: t-nom-valide
+    type: qcm
+    theme: noms
+    question: 'Lequel de ces noms de variable est correct et respecte la convention ?'
+    choix: ['nombreReleve', '2emeReleve', 'Calculer', '_releve']
+    reponse: 0
+    explication: '2emeReleve commence par un chiffre (refusé). Calculer est un verbe avec une majuscule. Les noms en _ sont réservés au système.'
+  - id: t-define-faux
+    type: qcm
+    theme: noms
+    question: 'On a écrit #define MAXIMUM = 10;. Que devient la ligne int x = MAXIMUM + 1; ?'
+    choix: ['int x = 11;', 'int x = = 10; + 1; : erreur de compilation', 'int x = 10 + 1;', 'int x = MAXIMUM + 1; : rien n’est remplacé']
+    reponse: 1
+    explication: 'Le remplacement est fait mot pour mot, = et ; compris. Il faut #define MAXIMUM 10.'
+  - id: t-lvalue
+    type: qcm
+    theme: affectation
+    question: 'Pourquoi le compilateur refuse-t-il 18.5 = temperature; ?'
+    choix: ['Parce que temperature n’est pas initialisée', 'Parce qu’il faut ==', 'Parce qu’à gauche du =, il faut une case modifiable (une lvalue)', 'Parce que 18.5 doit s’écrire 18,5']
+    reponse: 2
+    explication: 'Le = range la valeur de droite dans la case de gauche. 18.5 n’est pas une case : il faut temperature = 18.5;.'
+  - id: t-colle-char
+    type: qcm
+    theme: saisie
+    question: 'L’utilisateur tape 7*6 (sans espaces). Que contiennent a, op et b ?'
+    code: |-
+      int a = 0;
+      char op = ' ';
+      int b = 0;
+      std::cin >> a >> op >> b;
+    choix: ['a = 7, op = *6, b attend', 'a = 0, op = vide, b = 0', 'a = 7*6, op et b attendent', 'a = 7, op = *, b = 6']
+    reponse: 3
+    explication: 'a lit les chiffres jusqu’à *, le char ne prend qu’un caractère, puis b lit 6. Avec op en std::string, op aurait avalé *6.'
+  - id: t-lettres
+    type: qcm
+    theme: saisie
+    question: 'Le programme fait std::cin >> age; (age est un int) puis std::cin >> taille;. L’utilisateur tape douze. Que se passe-t-il ?'
+    choix: ['La lecture échoue : age vaut 0 et la lecture de taille échoue aussi, sans attendre', 'age vaut 12', 'Le programme redemande l’âge', 'Le compilateur affiche une erreur']
+    reponse: 0
+    explication: 'douze n’est pas un nombre. cin échoue, la variable reçoit 0, et toutes les lectures suivantes échouent sans rien attendre.'
+  - id: t-cmd-compiler
+    type: saisie
+    theme: compilation
+    question: 'Écris la commande qui compile mesure.cpp en un exécutable nommé mesure.'
+    placeholder: 'g++ …'
+    casse: true
+    reponses: ['g++ mesure.cpp -o mesure']
+    motifs:
+      - '^g\+\+\s+(-Wall\s+)?mesure\.cpp\s+(-Wall\s+)?-o\s+mesure(\s+-Wall)?$'
+      - '^g\+\+\s+(-Wall\s+)?-o\s+mesure\s+(-Wall\s+)?mesure\.cpp(\s+-Wall)?$'
+    solution: 'g++ mesure.cpp -o mesure'
+    explication: '-o donne le nom de l’exécutable. -Wall est conseillé en plus, pour voir les avertissements.'
+  - id: t-echo
+    type: saisie
+    theme: erreurs
+    question: 'Un programme se termine par return -2;. Quel nombre affiche echo $? juste après ?'
+    placeholder: 'nombre'
+    reponses: ['254']
+    solution: '254'
+    explication: 'Le shell garde les valeurs de 0 à 255 : −2 devient 256 − 2 = 254.'
+  - id: t-affiche-char
+    type: saisie
+    theme: types
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      char c = 'A' + 2;
+      int n = c;
+      std::cout << c << n;
+    placeholder: 'affichage'
+    casse: true
+    reponses: ['C67']
+    solution: 'C67'
+    explication: '''A'' a le code 65, donc c reçoit 67, le code de C. Un char s’affiche comme un caractère, un int comme un nombre.'
+  - id: t-affiche-affect
+    type: saisie
+    theme: affectation
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int a = 4;
+      int b = a * 2;
+      a = a + b;
+      b = b - a;
+      std::cout << a << " " << b;
+    placeholder: '… …'
+    reponses: ['12 -4']
+    solution: '12 -4'
+    explication: 'b vaut 8, puis a devient 4 + 8 = 12, puis b devient 8 − 12 = −4. À chaque =, on calcule avec les valeurs du moment.'
+  - id: t-define-ecrire
+    type: saisie
+    theme: noms
+    question: 'Écris la ligne qui définit, avec #define, la constante NB_CAPTEURS valant 8.'
+    placeholder: '#define …'
+    casse: true
+    reponses: ['#define NB_CAPTEURS 8']
+    motifs: ['^#\s*define\s+NB_CAPTEURS\s+8\s*$']
+    solution: '#define NB_CAPTEURS 8'
+    explication: 'Ni = ni ; : la ligne n’est pas une instruction, c’est un remplacement fait avant la compilation.'
+  - id: t-saisie-string
+    type: saisie
+    theme: saisie
+    question: 'On tape 12.5km pour std::cin >> distance >> unite; (distance est un float, unite une std::string). Que contient unite ?'
+    placeholder: 'contenu de unite'
+    casse: true
+    reponses: ['km']
+    solution: 'km'
+    explication: 'distance lit les chiffres et le point, 12.5, et s’arrête à la lettre. unite prend la suite jusqu’au prochain espace : km.'
+  - id: t-sizeof
+    type: saisie
+    theme: types
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: 'std::cout << sizeof(int) + sizeof(char) + sizeof(double);'
+    placeholder: 'nombre'
+    reponses: ['13']
+    solution: '13'
+    explication: 'Sur nos PC : 4 octets pour un int, 1 pour un char, 8 pour un double. 4 + 1 + 8 = 13.'

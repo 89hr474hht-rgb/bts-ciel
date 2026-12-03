@@ -1,0 +1,49 @@
+---
+titre: "TP2 — Types, opérateurs et if"
+matiere: Informatique
+prof: neou
+date: 2026-12-03
+numero: 2
+version: original
+resume: "Le vocabulaire (variables, types, noms, expressions), puis ce que change chaque opérateur de comparaison dans un if, avec l'attraction du train fou."
+tags: [c++, types, operateurs, if, valeurs-limites]
+fichiers:
+  - nom: "Sujet du TP2 (PDF)"
+    chemin: tp/neou/TP2/02-types-operateurs-controle.pdf
+    origine: prof
+  - nom: "Sujet refait, sans corrigé (PDF)"
+    chemin: tp/neou/TP2/02-sujet-refait.pdf
+    origine: refait
+  - nom: "Sujet + corrigé (PDF)"
+    chemin: tp/neou/TP2/02-sujet-et-corrige.pdf
+    origine: refait
+  - nom: TP2 (zip)
+    chemin: tp/neou/TP2.zip
+    origine: prof
+---
+
+**But :** voir précisément ce que change chaque opérateur de comparaison, puis écrire deux `if` imbriqués. La première moitié du sujet est un cours (programme, entrées-sorties, variables, types, noms, expressions) : il est repris dans les chapitres 1 et 2.
+
+| Question | Ce qui est demandé, en clair |
+|---|---|
+| **Q-1** | créer le dossier, taper `inferieure.cpp` (donné), tester 8, 10 et 12 ans |
+| **Q-2** | la même chose avec `<=`, dans `inferieure_egal.cpp` |
+| **Q-3** | avec `>` : afficher « Accès autorisé » au-dessus de 10 ans |
+| **Q-4** | ajouter un `else` qui affiche « Accès interdit » (code donné) |
+| **Q-5** | interdit aux moins de 10 ans **et** aux plus de 70 ans : un `if…else` dans un `if` (`test_age.cpp`) |
+
+Pour chaque programme, note dans un tableau ce qui s'affiche pour chaque âge : c'est la comparaison des colonnes qui répond aux questions.
+
+<Retenir type="attention">
+Q-3 et Q-4 utilisent `age > 10` : compare le résultat obtenu pour **10 ans** avec la règle « interdit aux moins de 10 ans », et signale l'incohérence dans le compte rendu. Le sujet ne donne pas de nom de fichier pour Q-3 et Q-4 : `superieure.cpp` et `superieure_else.cpp` conviennent.
+</Retenir>
+
+- Lis les phrases mot par mot : « moins de 10 ans » et « plus de 70 ans » n'incluent pas la limite.
+- Les limites 10 et 70 sont des **constantes** en majuscules (règle de codage du sujet).
+- Teste aussi **70 ans**, la seconde valeur limite, même si le sujet ne la cite pas.
+- `cp inferieure.cpp inferieure_egal.cpp` évite de tout retaper ; recompile chaque fichier.
+- Vérifie que chaque `{` a sa `}`, et qu'aucun `;` ne suit la parenthèse d'un `if`.
+
+Le corrigé complet est en ligne (PDF « Sujet + corrigé », programmes dans le zip) : cherche d'abord seul, question par question, et ne l'ouvre que pour vérifier.
+
+**À relire :** « Tester les valeurs limites » et « Des if imbriqués » au [chapitre 2](../../cours/neou-02-operateurs-decisions/), et « Variables et types » au [chapitre 1](../../cours/neou-01-premiers-programmes/). Exercices 9, 12 et 13 du chapitre 2.

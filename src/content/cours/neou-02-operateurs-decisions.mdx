@@ -1,0 +1,600 @@
+---
+titre: "Opérateurs et décisions : if, else, switch"
+matiere: Informatique
+prof: neou
+chapitre: 2
+date: 2026-12-03
+duree: 50 min
+resume: "Calculer et comparer sans tomber dans les pièges (division entière, = et ==, intervalles), puis choisir avec if, else, les if imbriqués et switch."
+objectifs:
+  - Connaître les familles d'opérateurs et leurs priorités
+  - Prévoir le résultat d'une division entière et d'un reste
+  - Ne plus confondre = et ==, et écrire un intervalle avec &&
+  - Écrire un if, un else, des else if et des if imbriqués
+  - Tester les valeurs limites d'une condition
+  - Écrire un switch avec case, break et default sur un char
+tags: [c++, operateurs, if, else, switch, conditions]
+tp: [2, 3]
+fichiers:
+  - nom: Cours complet (PDF)
+    chemin: cours/neou/02-operateurs-decisions-complet.pdf
+    role: complet
+    origine: refait
+  - nom: Fiche de révision (PDF)
+    chemin: cours/neou/02-operateurs-decisions-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Exercices (PDF)
+    chemin: cours/neou/02-operateurs-decisions-exercices.pdf
+    origine: refait
+  - nom: Exercices corrigés (PDF)
+    chemin: cours/neou/02-operateurs-decisions-corriges.pdf
+    origine: refait
+---
+
+<Complet>
+
+Un programme ne fait pas que lire et afficher : il **calcule**, puis il **choisit** quoi faire selon le résultat. Ce chapitre couvre les opérateurs du TP2, l'instruction `if` du train fou, puis `switch`, utilisé dans le TP3.
+
+La plupart des erreurs de ce chapitre viennent toujours de la même idée : **le type décide**. Deux entiers donnent une division entière, un `char` se compare avec des apostrophes, et `switch` refuse ce qui n'est pas un entier.
+
+## Expressions et opérateurs
+
+Une **expression** est un morceau de code qui a une valeur : `21`, `'A'`, `age`, `1.8 * tc + 32`. Une **instruction d'expression** est une expression suivie d'un point-virgule : `total = prix * 2;`. Un programme mélange plusieurs sortes d'instructions : les **déclarations**, les instructions d'expression, les instructions **conditionnelles** (`if`, `switch`) et les instructions **itératives** (les boucles, chapitre 3).
+
+| Famille | Opérateurs | Résultat |
+|---|---|---|
+| Arithmétiques | `+  -  *  /  %` | un nombre |
+| Comparaison | `<  <=  >  >=  ==  !=` | `true` ou `false` |
+| Booléens | `&&` (ET), `\|\|` (OU), `!` (NON) | `true` ou `false` |
+| Bit à bit | `&`, `\|`, `~`, `^` | un nombre, calculé bit par bit |
+
+Les **priorités** sont celles des maths : `*`, `/` et `%` passent avant `+` et `-`. À priorité égale, on calcule de gauche à droite. Dans le doute, mets des parenthèses : elles ne coûtent rien.
+
+Deux raccourcis reviennent sans cesse : `i++` ajoute 1 à `i`, et `somme += x` est la forme courte de `somme = somme + x` (de même `-=`, `*=`, `/=`).
+
+<Verifie question="Cite les six opérateurs de comparaison et les trois opérateurs booléens.">
+Comparaison : `<`, `<=`, `>`, `>=`, `==` (égal) et `!=` (différent). Booléens : `&&` (ET), `||` (OU) et `!` (NON). Tous donnent `true` ou `false`.
+</Verifie>
+
+<Cpp
+  titre="priorites.cpp"
+  aide="Compare les deux dernières lignes."
+  code={`#include <iostream>
+
+int main()
+{
+    float tf = 212;                         // une température en °F
+    std::cout << 2 + 3 * 4 << std::endl;          // * d'abord
+    std::cout << (2 + 3) * 4 << std::endl;        // parenthèses d'abord
+    std::cout << 20 - 10 - 5 << std::endl;        // de gauche à droite
+    std::cout << tf - 32 / 1.8 << std::endl;      // seulement 32 est divisé
+    std::cout << (tf - 32) / 1.8 << std::endl;    // la bonne formule
+    return 0;
+}`}
+/>
+
+`tf - 32 / 1.8` n'est donc pas `(tf - 32) / 1.8` : la division passe avant la soustraction, et le résultat est faux.
+
+<Verifie question="Que vaut 2 + 3 * 4 - 6 / 2 ? Et (2 + 3) * (4 - 6) / 2 ?">
+Le premier : 3 × 4 = 12 et 6 / 2 = 3, d'où 2 + 12 − 3 = **11**. Le second : 5 × (−2) / 2 = **−5**.
+</Verifie>
+
+## Le piège de la division
+
+C'est le piège numéro un. **Entre deux entiers, `/` donne un résultat entier**, sans arrondi : les décimales sont coupées. `7 / 2` vaut **3**. Il suffit qu'un des deux nombres ait une virgule pour obtenir 3.5 : `7.0 / 2`.
+
+Le `%` donne le **reste** de la division entière : `7 % 2` vaut 1. Il ne marche qu'avec des entiers, et il sert par exemple à savoir si un nombre est pair (`n % 2 == 0`).
+
+Conséquence directe pour les températures : `9 / 5 * tc + 32` calcule d'abord `9 / 5`, qui vaut 1, et donne 132 pour 100 °C au lieu de 212. Écris `1.8 * tc + 32`.
+
+<Cpp
+  titre="division.cpp"
+  aide="Change 9 / 5 en 9.0 / 5 et relance."
+  code={`#include <iostream>
+
+int main()
+{
+    float tc = 100;
+    std::cout << 7 / 2 << " " << 7.0 / 2 << " " << 7 % 2 << std::endl;
+    std::cout << 9 / 5 * tc + 32 << std::endl;     // 9 / 5 vaut 1
+    std::cout << 1.8 * tc + 32 << std::endl;       // la bonne écriture
+    int somme = 15;
+    float moyenne = somme / 2;                     // division faite AVANT le rangement
+    std::cout << moyenne << std::endl;
+    return 0;
+}`}
+/>
+
+Regarde la dernière ligne : `moyenne` est un `float`, mais elle vaut 7. La division `somme / 2` est faite **avant** le rangement, entre deux entiers. Ranger le résultat dans un `float` arrive trop tard : il faut écrire `somme / 2.0`, ou convertir l'une des deux valeurs pour ce calcul seulement : `(float)somme / 2`.
+
+La division entière n'est pas toujours un piège : avec le reste, elle sert à **découper** une quantité. 135 minutes, c'est `135 / 60` = 2 heures et `135 % 60` = 15 minutes. De même, `n % 10` donne le dernier chiffre de `n`, et `n / 10` l'enlève.
+
+<Verifie question="Que valent 15 / 4, 15 % 4 et 15.0 / 4 ?">
+`3` (division entière), `3` (15 = 4 × 3 + 3) et `3.75`.
+</Verifie>
+
+## Comparer sans confondre = et ==
+
+Ne confonds jamais les deux :
+
+- le simple **`=` range** une valeur dans une variable ;
+- le double **`==` compare** deux valeurs et donne `true` ou `false`.
+
+`if (age = 10)` met 10 dans `age`, puis teste la valeur 10. Or, en C++, **tout nombre différent de 0 compte comme vrai** : la condition est toujours vraie, et l'âge saisi est perdu. Le compilateur accepte, mais avec `-Wall` il te prévient. Essaie avec ce digicode :
+
+<Cpp
+  titre="digicode.cpp"
+  aide="Tape n'importe quel code : la porte s'ouvre. Corrige avec ==."
+  clavier={['0000']}
+  code={`#include <iostream>
+
+int main()
+{
+    int code = 0;
+    std::cout << "Code : ";
+    std::cin >> code;
+    if (code = 4826)
+    {
+        std::cout << "Porte ouverte" << std::endl;
+    }
+    std::cout << "Code mémorisé : " << code << std::endl;
+    return 0;
+}`}
+/>
+
+<Verifie question="int etage = 5; if (etage = 0) { … } : que vaut etage ensuite ? Le bloc est-il exécuté ?">
+`etage` vaut 0, car le `=` vient d'y ranger 0. Et le bloc n'est **pas** exécuté, car la valeur testée est 0, qui compte comme faux. Dans les deux cas, la variable est écrasée.
+</Verifie>
+
+### Comparer des caractères et des textes
+
+Les comparaisons marchent aussi avec les autres types, à condition de respecter les guillemets :
+
+- un `char` se compare avec un caractère entre **apostrophes** : `choix == 'q'` ;
+- une `std::string` se compare avec un texte entre **guillemets** : `operateur == "+"`. C'est ainsi que la calculatrice du TP1 reconnaît l'opérateur tapé ;
+- `choix == "q"`, avec un `char` et des guillemets, est refusé par le compilateur.
+
+Comme un `char` est un petit nombre, on peut aussi le comparer avec `<` ou `>`. Les chiffres `'0'` à `'9'` ont des codes qui se suivent, de 48 à 57 : `c >= '0' && c <= '9'` teste si `c` est un chiffre. De même, les lettres `'a'` à `'z'` se suivent (97 à 122).
+
+<Cpp
+  titre="caractere.cpp"
+  aide="Essaie 7, puis x, puis Q."
+  clavier={['7']}
+  code={`#include <iostream>
+
+int main()
+{
+    char touche = ' ';
+    std::cout << "Touche : ";
+    std::cin >> touche;
+    if (touche >= '0' && touche <= '9')
+    {
+        std::cout << "Un chiffre, de code " << (int)touche << std::endl;
+    }
+    else if (touche == 'q' || touche == 'Q')
+    {
+        std::cout << "Quitter" << std::endl;
+    }
+    else
+    {
+        std::cout << "Autre touche" << std::endl;
+    }
+    return 0;
+}`}
+/>
+
+`(int)touche` demande d'afficher le `char` comme un nombre : c'est son code.
+
+## Combiner des conditions
+
+Les opérateurs **booléens** relient des conditions :
+
+| Écriture | Vraie quand… |
+|---|---|
+| `a && b` | `a` **et** `b` sont vraies toutes les deux |
+| `a \|\| b` | au moins une des deux est vraie |
+| `!a` | `a` est fausse |
+
+Pour un **intervalle**, il faut deux comparaisons reliées par `&&` : `note >= 0 && note <= 20`. L'écriture mathématique `0 <= note <= 20` ne fait pas ce que tu crois. C++ calcule d'abord `0 <= note`, qui donne `true` (1) ou `false` (0), puis compare ce 0 ou ce 1 à 20 : c'est **toujours vrai**. `g++` l'accepte (avec `-Wall`, il prévient) ; certains compilateurs récents la refusent carrément.
+
+<Cpp
+  titre="intervalle.cpp"
+  aide="Tape 25 : la note est acceptée. Corrige la condition."
+  clavier={['25']}
+  code={`#include <iostream>
+
+int main()
+{
+    int note = 0;
+    std::cout << "Note sur 20 : ";
+    std::cin >> note;
+    if (0 <= note <= 20)
+    {
+        std::cout << "Note valide" << std::endl;
+    }
+    else
+    {
+        std::cout << "Note impossible" << std::endl;
+    }
+    return 0;
+}`}
+/>
+
+Les opérateurs **bit à bit** `&` et `|` ressemblent à `&&` et `||`, mais ils travaillent sur chaque bit d'un nombre : `6 & 3` vaut 2, car 110 ET 011 donne 010. Pour combiner des conditions, utilise toujours les **doubles**.
+
+### Ranger une condition dans un bool
+
+Une comparaison donne `true` ou `false` : on peut donc ranger son résultat dans une variable `bool`, et lui donner un nom qui se lit comme une phrase. `cout` affiche `1` pour vrai et `0` pour faux.
+
+| `a` | `b` | `a && b` | `a \|\| b` | `!a` |
+|---|---|---|---|---|
+| faux | faux | faux | faux | vrai |
+| faux | vrai | faux | vrai | vrai |
+| vrai | faux | faux | vrai | faux |
+| vrai | vrai | vrai | vrai | faux |
+
+<Cpp
+  titre="booleens.cpp"
+  aide="Change la note et le nombre d'absences."
+  code={`#include <iostream>
+
+int main()
+{
+    float note = 12.5;
+    int absences = 4;
+    bool admis = note >= 10;
+    bool assidu = absences <= 3;
+    std::cout << "admis : " << admis << std::endl;
+    std::cout << "assidu : " << assidu << std::endl;
+    std::cout << "les deux : " << (admis && assidu) << std::endl;
+    std::cout << "l'un ou l'autre : " << (admis || assidu) << std::endl;
+    std::cout << "pas admis : " << !admis << std::endl;
+    return 0;
+}`}
+/>
+
+Dans un `cout`, une condition doit être **entre parenthèses** : sinon, `<<` passe avant. Avec `&&` ou `||`, seul le premier morceau est affiché et le reste est calculé pour rien ; avec une comparaison comme `<`, le compilateur refuse même la ligne.
+
+<Verifie question="Écris la condition « la note est en dehors de 0 à 20 », de deux façons.">
+`note < 0 || note > 20` : trop petite **ou** trop grande. Ou bien `!(note >= 0 && note <= 20)` : le contraire de « dans l'intervalle ».
+</Verifie>
+
+## Choisir avec if et else
+
+`if` exécute un bloc **seulement si** sa condition est vraie. `else` donne le bloc à exécuter **sinon**.
+
+```cpp
+if (batterie >= 20)              // la condition est TOUJOURS entre parenthèses
+{
+    std::cout << "Batterie correcte\n";
+}
+else
+{
+    std::cout << "Batterie faible\n";
+}
+```
+
+- **Mets toujours les accolades**, même pour une seule instruction : sans elles, seule la première ligne dépend du `if`.
+- **Jamais de point-virgule** juste après la parenthèse : `if (stock < 5);` crée un `if` vide, et le bloc suivant s'exécute à chaque fois.
+
+<Cpp
+  titre="if-vide.cpp"
+  aide="Le message s'affiche alors que le stock est grand. Enlève le ; de la ligne 6."
+  code={`#include <iostream>
+
+int main()
+{
+    int stock = 40;
+    if (stock < 5);
+    {
+        std::cout << "Commander du papier" << std::endl;
+    }
+    return 0;
+}`}
+/>
+
+Pour plus de deux possibilités, on enchaîne des **`else if`**, testés **dans l'ordre** : le premier vrai gagne, et les autres sont ignorés.
+
+<Deroule
+  mode="si"
+  variable="note"
+  valeurs={['8', '10', '13', '17']}
+  tests={[{ cond: 'note < 10', alors: 'non admis' }, { cond: 'note < 12', alors: 'admis' }, { cond: 'note < 14', alors: 'assez bien' }, { cond: 'note < 16', alors: 'bien' }]}
+  sinon="très bien"
+  titre="Une chaîne de else if"
+  legende="Pour 13, les deux premiers tests sont faux, le troisième est vrai : les suivants ne sont même pas regardés."
+/>
+
+<Verifie question="Dans la chaîne ci-dessus, pourquoi le deuxième test peut-il s'écrire note < 12 au lieu de note >= 10 && note < 12 ?">
+Parce qu'on n'arrive au deuxième test que si le premier est faux : on sait déjà que `note >= 10`. C'est tout l'intérêt de l'ordre des `else if`.
+</Verifie>
+
+## Tester les valeurs limites
+
+Une erreur de borne se cache **toujours à la frontière**. Prenons un radar réglé sur 50 km/h. Les quatre conditions ci-dessous donnent la même réponse pour 45 et pour 55 ; seule la valeur **limite**, 50, les distingue.
+
+| Condition | 45 km/h | 50 km/h | 55 km/h |
+|---|---|---|---|
+| `vitesse < 50` | vrai | faux | faux |
+| `vitesse <= 50` | vrai | vrai | faux |
+| `vitesse > 50` | faux | faux | vrai |
+| `vitesse >= 50` | faux | vrai | vrai |
+
+C'est pour ça que le TP2 fait toujours tester **8, 10 et 12 ans** autour de la limite de 10 ans : une valeur en dessous, la limite, une valeur au-dessus. Avec deux limites, on teste les deux frontières, plus une valeur au milieu : c'est le **jeu de tests**. Écris-le **avant** de lancer le programme, avec le résultat attendu pour chaque valeur ; ensuite seulement, compare avec ce que le programme affiche. Une différence sur une seule valeur limite suffit à prouver que la condition est fausse.
+
+<Deroule
+  mode="si"
+  variable="vitesse"
+  valeurs={['45', '50', '55']}
+  tests={[{ cond: 'vitesse > 50', alors: 'flashé' }]}
+  sinon="pas flashé"
+  titre="Le radar à la limite"
+  legende="À 50 km/h pile, vitesse > 50 est faux : on n'est pas flashé."
+/>
+
+Pour choisir entre `<` et `<=`, **lis la phrase avec attention** :
+
+- « interdit **aux moins de** 12 ans » : à 12 ans, on peut entrer. L'accès est autorisé si `age >= 12`.
+- « interdit **aux plus de** 65 ans » : à 65 ans, on peut encore entrer. L'accès est autorisé si `age <= 65`.
+- « **à partir de** 18 ans » ou « 18 ans **et plus** » : `age >= 18`.
+
+<Retenir type="attention">
+Dans le TP2, les questions Q-3 et Q-4 utilisent `age > 10`, ce qui **refuse un enfant de 10 ans**, alors que la règle n'interdit que les moins de 10 ans. C'est une incohérence du sujet : fais ce qui est demandé, mais signale-la dans le compte rendu.
+</Retenir>
+
+<Verifie question="Un parking est « réservé aux véhicules de 2 m de haut ou moins ». Quelle condition autorise l'entrée ? Quelles hauteurs tester ?">
+`hauteur <= 2`. On teste une valeur en dessous (1.8), la limite (2) et une valeur au-dessus (2.1).
+</Verifie>
+
+## Des if imbriqués
+
+On peut placer un `if` à l'**intérieur** d'un autre : on parle de `if` **imbriqués**. Ici, une salle serveur doit rester entre 18 et 27 °C. Le premier `if` vérifie le minimum, et celui qui est à l'intérieur vérifie le maximum.
+
+<Cpp
+  titre="salle-serveur.cpp"
+  aide="Essaie 17, 18, 27 et 28 : les valeurs limites."
+  clavier={['31']}
+  code={`#include <iostream>
+
+#define TEMPERATURE_MINI 18
+#define TEMPERATURE_MAXI 27
+
+int main()
+{
+    float temperature = 0.0;
+    std::cout << "Température de la salle : ";
+    std::cin >> temperature;
+    if (temperature >= TEMPERATURE_MINI)          // assez chaud ?
+    {
+        if (temperature <= TEMPERATURE_MAXI)      // pas trop chaud ?
+        {
+            std::cout << "Température normale" << std::endl;
+        }
+        else
+        {
+            std::cout << "Alerte : trop chaud" << std::endl;
+        }
+    }
+    else
+    {
+        std::cout << "Alerte : trop froid" << std::endl;
+    }
+    return 0;
+}`}
+/>
+
+Une seule condition aurait suffi pour dire « normal ou pas » : `temperature >= TEMPERATURE_MINI && temperature <= TEMPERATURE_MAXI`. Les `if` imbriqués ont l'avantage de donner la **raison** de l'alerte. Les limites sont des **constantes** en majuscules : si la règle change, on ne modifie qu'une ligne.
+
+Pour lire des `if` imbriqués, regarde les **accolades** : chaque `else` appartient au `if` dont il ferme le bloc. Une indentation propre (4 espaces par niveau) rend cela visible d'un coup d'œil.
+
+Sans accolades, c'est un piège : un `else` se rattache toujours au **`if` le plus proche**, quelle que soit l'indentation. Dans le code ci-dessous, le `else` appartient au second `if`, et rien ne s'affiche pour une température de 15 °C.
+
+```text
+if (temperature >= 18)
+    if (temperature <= 27)
+        std::cout << "normale";
+else
+    std::cout << "trop froid";      // en réalité : le else du if (temperature <= 27)
+```
+
+C'est une raison de plus pour **toujours** mettre les accolades : elles disent clairement à quel `if` appartient chaque bloc.
+
+<Verifie question="Dans salle-serveur.cpp, qu'affiche le programme pour 17, 18, 27 et 28 ?">
+17 : « trop froid ». 18 : « normale » (`18 >= 18` est vrai). 27 : « normale » (`27 <= 27` est vrai). 28 : « trop chaud ».
+</Verifie>
+
+## Plusieurs cas avec switch
+
+Quand une même variable peut prendre plusieurs valeurs précises, `switch` est plus lisible qu'une longue chaîne de `else if`. Il compare la variable à chaque `case` et **saute directement** au bon.
+
+<Cpp
+  titre="imprimante.cpp"
+  aide="Essaie 1, 2, Q, puis 7."
+  clavier={['2']}
+  code={`#include <iostream>
+
+int main()
+{
+    char choix = ' ';
+    std::cout << "1 - Imprimer" << std::endl;
+    std::cout << "2 - Numériser" << std::endl;
+    std::cout << "Q - Quitter" << std::endl;
+    std::cout << "Votre choix : ";
+    std::cin >> choix;
+    switch (choix)                 // choix est un char
+    {
+        case '1':                  // le CARACTÈRE '1', avec apostrophes
+            std::cout << "Impression lancée" << std::endl;
+            break;                 // on sort du switch
+        case '2':
+            std::cout << "Numérisation lancée" << std::endl;
+            break;
+        case 'q':
+        case 'Q':                  // deux cas collés : même action
+            std::cout << "Au revoir" << std::endl;
+            break;
+        default:                   // aucun case ne correspond
+            std::cout << "Choix non valide" << std::endl;
+            break;
+    }
+    return 0;
+}`}
+/>
+
+Trois règles évitent presque toutes les erreurs.
+
+1. **Le `break` est indispensable.** Sans lui, le programme **continue dans le `case` suivant**, sans tester sa valeur.
+2. **Le type compte.** `choix` est un `char`, donc on écrit `case '1':`. `case 1:` chercherait le caractère de **code 1**, que personne ne peut taper : le caractère `'1'` a le code 49.
+3. **`switch` ne marche qu'avec des entiers**, et un `char` en est un. Il refuse les `float` et les `std::string`. C'est pour ça que la calculatrice du TP1, dont l'opérateur est une `std::string`, doit utiliser des `if`.
+
+<Deroule
+  mode="switch"
+  variable="x"
+  valeurs={['3', '4', '7']}
+  cas={[{ v: '3', fait: 'trois', suite: true }, { v: '4', fait: 'quatre', suite: true }]}
+  defaut="défaut"
+  titre="Un switch sans aucun break"
+  legende="Avec 3, on affiche trois, puis quatre, puis le texte du default : on tombe de case en case."
+/>
+
+**if ou switch ?** Un `switch` est équivalent à une suite de `if … else if` qui testent tous l'**égalité** de la même variable :
+
+```cpp
+if (choix == '1')
+{
+    std::cout << "Impression lancée" << std::endl;
+}
+else if (choix == 'q' || choix == 'Q')
+{
+    std::cout << "Au revoir" << std::endl;
+}
+else
+{
+    std::cout << "Choix non valide" << std::endl;
+}
+```
+
+`switch` convient donc quand on compare **une** variable entière (ou un `char`) à des valeurs **précises** : un menu, un code. Pour un intervalle (`note >= 10`), une `std::string` ou un `float`, il faut des `if`.
+
+Deux détails encore. Le `default` n'est pas obligatoire, mais sans lui une touche inconnue ne provoque aucun message : mets-le toujours. Et si tu crées une variable à l'intérieur d'un `case`, entoure ce `case` d'accolades `{ }`, sinon le compilateur refuse ; le plus simple est de déclarer toutes les variables **avant** le `switch`.
+
+<Retenir>
+`switch (choix) { case '1': … break; default: … break; }`. Des apostrophes pour un `char`, un `break` à la fin de chaque cas, un `default` pour le reste. Entiers et `char` seulement.
+</Retenir>
+
+<Verifie question={'On veut un switch sur la std::string operateur, avec case "+":. Pourquoi est-ce refusé, et que faire ?'}>
+`switch` ne compare que des entiers (et des `char`), et `"+"` est un texte. Deux solutions : des `if (operateur == "+")`, ou un opérateur de type `char` avec `case '+':`.
+</Verifie>
+
+<Verifie question="Dans imprimante.cpp, on efface le break du case '1'. Qu'affiche le programme si on tape 1 ?">
+« Impression lancée » puis « Numérisation lancée » : sans `break`, l'exécution continue dans le `case '2'`, puis s'arrête à son `break`.
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+Fiche de révision : opérateurs, `if`, `switch`, et les pièges qui coûtent des points.
+
+## Opérateurs
+
+| Famille | Opérateurs |
+|---|---|
+| arithmétiques | `+ - * / %` |
+| comparaison | `< <= > >= == !=` (résultat `true` / `false`) |
+| booléens | `&&` (ET), `\|\|` (OU), `!` (NON) |
+| bit à bit | `& \| ~ ^` (bit par bit : ne pas confondre avec `&&` et `\|\|`) |
+
+- Priorités des maths : `*` `/` `%` avant `+` `-`, puis de gauche à droite. Dans le doute, des parenthèses : `(tf - 32) / 1.8`.
+- `i++` ajoute 1 ; `somme += x` veut dire `somme = somme + x`.
+- Expression = a une valeur (`1.8 * tc + 32`). Instruction d'expression = expression + `;`.
+
+## Division
+
+| Écriture | Résultat |
+|---|---|
+| `7 / 2` | **3** : deux entiers, division entière |
+| `7.0 / 2` | 3.5 |
+| `7 % 2` | 1 : reste, entiers seulement |
+| `9 / 5 * tc + 32` | `1 * tc + 32` : faux, écris `1.8 * tc + 32` |
+| `float m = 15 / 2;` | 7 : la division est faite avant le rangement |
+
+## Conditions
+
+- `=` **range**, `==` **compare**. `if (age = 10)` range 10 et teste 10 : toujours vrai.
+- Tout nombre différent de 0 compte comme vrai, 0 compte comme faux.
+- Intervalle : `note >= 0 && note <= 20`, **jamais** `0 <= note <= 20` (toujours vrai).
+- En dehors : `note < 0 || note > 20`.
+
+## if, else, else if
+
+```cpp
+if (batterie >= 20)            // parenthèses, pas de ; après
+{
+    ...
+}
+else if (batterie >= 5)        // testé seulement si le premier est faux
+{
+    ...
+}
+else                           // tous les autres cas
+{
+    ...
+}
+```
+
+- Toujours les **accolades**. `if (x < 5);` : le `;` vide le `if`, le bloc s'exécute toujours.
+- `else if` : testés dans l'ordre, le **premier vrai gagne**.
+- `if` imbriqué : un `if…else` dans le bloc d'un autre `if`. Avantage : on connaît la raison du refus. Les limites en constantes : `#define AGE_MINI 10`.
+
+## Valeurs limites
+
+Teste toujours une valeur en dessous, **la limite**, une valeur au-dessus (8, 10 et 12 ans pour une limite à 10). « Interdit aux moins de 10 ans » : 10 ans est autorisé, donc `age >= 10`. « Interdit aux plus de 70 ans » : 70 ans est autorisé, donc `age <= 70`.
+
+## switch
+
+```cpp
+switch (choix)                 // entiers et char seulement : pas string, pas float
+{
+    case '1':                  // '1' le caractère (code 49), pas 1
+        ...
+        break;                 // sans break, on continue dans le case suivant
+    case 'q':
+    case 'Q':                  // deux cas, une action
+        ...
+        break;
+    default:                   // aucune valeur ne correspond
+        std::cout << "Choix non valide\n";
+        break;
+}
+```
+
+Une `std::string` (l'opérateur de la calculatrice) impose des `if`. Un `switch` équivaut à une suite de `if … else if` qui testent l'égalité de la même variable. Mets toujours un `default`, et déclare les variables **avant** le `switch`.
+
+## Méthode pour une condition
+
+1. Souligne dans la phrase les mots « moins de », « plus de », « au moins », « à partir de ».
+2. Écris la condition, puis teste-la à la main sur trois valeurs : en dessous, **la limite**, au-dessus.
+3. Mets les limites dans des constantes en majuscules.
+4. Choisis la structure : `if` seul, `if…else`, `else if` (plusieurs plages), `if` imbriqués (deux limites et la raison du refus), `switch` (valeurs précises d'un `char` ou d'un `int`).
+
+## Les pièges
+
+1. `7 / 2` vaut 3 : il faut au moins un nombre à virgule.
+2. `if (age = 10)` : affectation, toujours vrai.
+3. `if (age < 10);` : le `;` vide le `if`.
+4. `10 <= age <= 70` : toujours vrai, il faut `&&`.
+5. `case 1:` pour un `char` : il faut `case '1':`.
+6. Oubli du `break` : on tombe dans le `case` suivant.
+7. `switch` sur une `std::string` : refusé.
+8. `&` et `|` au lieu de `&&` et `||`.
+
+## À savoir écrire de tête
+
+- Une condition d'intervalle et son contraire.
+- Une chaîne `if / else if / else` avec les bonnes bornes.
+- Deux `if` imbriqués qui donnent la raison d'un refus.
+- Un `switch` complet sur un `char`, avec `q` et `Q` réunis et un `default`.
+
+</Resume>

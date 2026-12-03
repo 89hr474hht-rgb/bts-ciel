@@ -1,0 +1,569 @@
+---
+titre: "Exercices : compiler, variables, saisie"
+intro: "Cherche d'abord sur papier, puis vérifie en recopiant le code dans un éditeur du cours. Les exercices n'utilisent jamais les programmes des TP : mêmes notions, autres sujets."
+---
+
+<Serie titre="Je me souviens" texte="Le vocabulaire et les commandes, sans calcul." />
+
+<Exo n="1" titre="Du source à l'exécutable" niveau={1} duree="8 min">
+
+On travaille sur le fichier `releve.cpp`.
+
+1. Quelle est la différence entre le code source et l'exécutable ?
+2. Que produit chacune de ces commandes ? `g++ releve.cpp -o releve`, puis `g++ releve.cpp`, puis `g++ -c releve.cpp`.
+3. Le fichier produit par la première commande a-t-il une extension ?
+4. Pourquoi faut-il taper `./releve` et pas `releve` ?
+5. On corrige une faute dans `releve.cpp`, on sauvegarde, puis on lance `./releve` : la faute est toujours là. Pourquoi ?
+
+<Corrige>
+
+1. Le **source** (`.cpp`) est le texte écrit par le programmeur. L'**exécutable** est sa traduction en code machine, fabriquée par le compilateur puis l'éditeur de liens.
+2. `-o releve` produit l'exécutable `releve`. Sans `-o`, l'exécutable s'appelle `a.out`. Avec `-c`, `g++` s'arrête après la compilation : on obtient seulement le code objet `releve.o`, sans exécutable.
+3. Non : sous Linux, un exécutable n'a pas besoin d'extension (sous Windows, ce serait `releve.exe`).
+4. Le dossier courant n'est pas dans le `PATH`. `./` donne le chemin du fichier : « celui qui est ici ».
+5. L'exécutable est une copie traduite de l'**ancien** source. Il faut recompiler avec `g++ releve.cpp -o releve` avant de relancer.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Lire un programme" niveau={1} duree="10 min">
+
+```cpp
+#include <iostream>
+
+/* Calcule la distance parcourue
+   à vitesse constante */
+int main()
+{
+    float vitesse = 0.0;     // en km/h
+    float duree = 0.0;       // en heures
+
+    std::cout << "Vitesse (km/h) : ";
+    std::cin >> vitesse;
+    std::cout << "Durée (h) : ";
+    std::cin >> duree;
+    std::cout << "Distance : " << vitesse * duree << " km" << std::endl;
+    return 0;
+}
+```
+
+1. Où est la zone d'inclusion ? Que fournit-elle ?
+2. Donne les quatre parties de la fonction principale.
+3. Quel est le rôle de `std::cout` ? De `std::cin` ? Dans quel sens vont `<<` et `>>` ?
+4. Que veut dire le préfixe `std::` ?
+5. Repère les deux sortes de commentaires.
+6. Qu'affiche le programme si on tape 90 puis 1.5 ?
+
+<Corrige>
+
+1. La ligne `#include <iostream>`. Elle fournit `std::cin`, `std::cout` et `std::endl`.
+2. Le type de retour `int`, le nom `main`, la liste de paramètres `()` (vide) et le corps entre `{` et `}`.
+3. `std::cout` représente l'écran : `<<` envoie le texte ou la valeur **vers l'écran**. `std::cin` représente le clavier : `>>` range ce qui est tapé **dans la variable**.
+4. Que l'objet vient de la bibliothèque **standard** du C++.
+5. `/* … */` sur deux lignes en haut, et `// …` en fin de ligne.
+6. La console (les saisies sont en fin de ligne) :
+
+{/* clavier: ["90", "1.5"] */}
+
+```text
+Vitesse (km/h) : 90
+Durée (h) : 1.5
+Distance : 135 km
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Les symboles d'un diagramme d'activité" niveau={1} duree="8 min">
+
+Voici, dans le désordre, les actions d'un programme qui calcule la surface d'une pièce rectangulaire :
+
+```text
+[ Saisir largeur ]          [ surface <- longueur * largeur ]
+[ Afficher surface ]        [ longueur, largeur, surface : réel ]
+[ Saisir longueur ]         [ Afficher "Largeur : " ]
+[ Afficher "Longueur : " ]
+```
+
+1. Que représentent le disque noir, le rectangle arrondi, le losange et le disque cerclé ?
+2. Remets les actions dans l'ordre, entre le début et la fin.
+3. Que devient la flèche `<-` en C++ ?
+
+<Corrige>
+
+1. Le disque noir est le **début**, le rectangle arrondi une **action** (une instruction), le losange une **décision** (une condition avec deux sorties, Oui et Non) et le disque cerclé la **fin**.
+2. Déclarer d'abord, puis pour chaque valeur : afficher la question, saisir. Ensuite calculer, enfin afficher.
+
+```txt
+( début )
+[ longueur, largeur, surface : réel ]
+[ Afficher "Longueur : " ]
+[ Saisir longueur ]
+[ Afficher "Largeur : " ]
+[ Saisir largeur ]
+[ surface <- longueur * largeur ]
+[ Afficher surface ]
+( fin )
+```
+
+3. Le signe `=` : `surface = longueur * largeur;` (« surface reçoit… »).
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Choisir le type" niveau={1} duree="10 min">
+
+Pour chaque donnée, écris la définition de la variable : type, nom, valeur initiale.
+
+1. Le nombre de ports d'un switch.
+2. Une tension de 3,3 V.
+3. L'initiale d'un prénom.
+4. Une adresse IP, comme 192.168.1.10.
+5. « Le câble est branché » (oui ou non).
+6. La réponse à « Continuer ? (o/n) ».
+7. Un code postal, comme 01000.
+
+Puis réponds : pourquoi faut-il toujours une valeur initiale ? Et quelle est la différence entre `'1'` et `"1"` ?
+
+<Corrige>
+
+```cpp
+int nbPorts = 0;
+float tension = 0.0;
+char initiale = ' ';
+std::string adresseIp = "";
+bool cableBranche = false;
+char reponse = 'n';
+std::string codePostal = "";
+std::cout << nbPorts << tension << cableBranche << reponse << std::endl;
+```
+
+- L'adresse IP contient trois points : ce n'est pas un nombre, c'est un **texte**.
+- Le code postal aussi est un texte : en `int`, 01000 perdrait son zéro de tête et deviendrait 1000.
+- Sans valeur initiale, la variable contient ce qui traînait en mémoire : le programme utilise une valeur imprévisible.
+- `'1'` est **un caractère** (type `char`, code 49) ; `"1"` est **un texte** (chaîne de caractères).
+
+La dernière ligne sert juste à vérifier que tout compile ; elle affiche :
+
+```text
+000n
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Noms et constantes" niveau={1} duree="8 min">
+
+1. Parmi ces noms de variables, lesquels sont refusés par le compilateur ? Lesquels sont acceptés mais mal choisis ?
+   `nbPorts`, `2emeNote`, `prix_ttc`, `float`, `moyenneGénérale`, `_compteur`, `calculer`, `x`, `nombreEleves`.
+2. Écris la constante « 24 élèves par classe » avec `#define`, puis avec `const`.
+3. Écris la constante « taux de TVA de 20 % ».
+
+<Corrige>
+
+1. Refusés : `2emeNote` (commence par un chiffre), `float` (mot clé), `moyenneGénérale` (accents : à éviter, refusé par beaucoup de compilateurs). Acceptés mais mal choisis : `_compteur` (les noms en `_` sont réservés au système), `calculer` (un verbe : c'est un nom de fonction, pas de variable), `x` (ne dit rien du contenu). Bons : `nbPorts`, `prix_ttc`, `nombreEleves`.
+2. Sans `=` ni `;` pour `#define` :
+
+```cpp
+#define NB_ELEVES 24
+const int NOMBRE_ELEVES = 24;
+const float TAUX_TVA = 0.2;
+std::cout << NB_ELEVES + NOMBRE_ELEVES << " " << TAUX_TVA << std::endl;
+```
+
+```text
+48 0.2
+```
+
+3. Voir la troisième ligne : 20 % s'écrit `0.2`, avec un point.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je prévois ce qu'affiche le programme" texte="Écris l'affichage exact, espaces compris, avant de lancer." />
+
+<Exo n="6" titre="Ce que garde chaque case" niveau={1} duree="6 min">
+
+```cpp
+int a = 7.9;
+char c = 66;
+int d = 'A';
+bool e = 5;
+float f = 3;
+std::cout << a << " " << c << " " << d << " " << e << " " << f << std::endl;
+```
+
+<Corrige>
+
+```text
+7 B 65 1 3
+```
+
+- `a` est un `int` : les décimales de 7.9 sont **coupées**, sans arrondi.
+- `c` reçoit le code 66, et un `char` s'affiche comme le caractère qui a ce code : `B`.
+- `d` reçoit le code de `'A'`, 65, et l'`int` l'affiche comme un nombre.
+- Toute valeur non nulle rangée dans un `bool` devient `true`, affiché `1`.
+- `3` rangé dans un `float` vaut 3.0, mais `cout` n'affiche pas les zéros inutiles.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Affectations successives" niveau={1} duree="8 min">
+
+Fais un tableau avec la valeur de chaque variable après chaque ligne, puis donne l'affichage.
+
+```cpp
+int stock = 20;
+int vendus = 8;
+stock = stock - vendus;
+vendus = vendus + 5;
+stock = stock - vendus;
+std::cout << "stock " << stock << ", vendus " << vendus << std::endl;
+```
+
+<Corrige>
+
+```text
+stock -1, vendus 13
+```
+
+| Ligne | stock | vendus |
+|---|---|---|
+| `int stock = 20;` | 20 | |
+| `int vendus = 8;` | 20 | 8 |
+| `stock = stock - vendus;` | 12 | 8 |
+| `vendus = vendus + 5;` | 12 | 13 |
+| `stock = stock - vendus;` | −1 | 13 |
+
+À chaque `=`, la partie droite est calculée avec les valeurs **du moment**, puis rangée à gauche.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="8" titre="Codes de retour" niveau={2} duree="6 min">
+
+Chaque programme se termine par la ligne indiquée. Qu'affiche `echo $?` juste après ?
+
+1. `return 0;`
+2. `return 4;`
+3. `return -1;`
+4. `return 256;`
+5. `return 300;`
+
+<Corrige>
+
+Le shell ne garde que les valeurs de 0 à 255 : il ajoute ou enlève 256 jusqu'à tomber dans cet intervalle.
+
+1. `0` : tout s'est bien passé.
+2. `4`.
+3. `255` (−1 + 256).
+4. `0` (256 − 256) : attention, on croirait que tout va bien.
+5. `44` (300 − 256), comme le `return 300` du TP5 de Bash.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="9" titre="Plusieurs valeurs sur une ligne" niveau={2} duree="12 min">
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main()
+{
+    int heures = 0;
+    std::string separateur = "";
+    int minutes = 0;
+    std::cout << "Durée : ";
+    std::cin >> heures >> separateur >> minutes;
+    std::cout << heures << " | " << separateur << " | " << minutes << std::endl;
+    return 0;
+}
+```
+
+Que contient chaque variable, et que se passe-t-il, si l'utilisateur tape :
+
+1. `2 h 35`
+2. `2h35`
+3. `2h35`, mais `separateur` est maintenant un `char` ?
+4. `deux h 35`
+
+<Corrige>
+
+1. `heures = 2`, `separateur = "h"`, `minutes = 35`. Affichage : `2 | h | 35`.
+2. `heures` lit les chiffres, `2`, et s'arrête à la lettre. `separateur` est une `std::string` : elle prend **tout jusqu'au prochain espace**, donc `h35`. Il ne reste rien pour `minutes` : le programme **attend** encore une saisie.
+3. Un `char` ne prend qu'**un** caractère, `h`. `minutes` lit ensuite `35`. Affichage : `2 | h | 35`. La saisie collée marche.
+4. `deux` n'est pas un nombre : la lecture de `heures` échoue, `heures` vaut 0, et les lectures suivantes échouent aussi sans attendre. Affichage : `0 |  | 0`.
+
+{/* clavier: ["2 h 35"] */}
+
+```text
+Durée : 2 h 35
+2 | h | 35
+```
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je trouve l'erreur" texte="Erreurs de compilation, puis erreurs qui ne donnent aucun message." />
+
+<Exo n="10" titre="Quatre erreurs de compilation" niveau={2} duree="12 min">
+
+Ce programme ne compile pas. Trouve les quatre erreurs, dans l'ordre où le compilateur les signale, et corrige-les.
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    float distance = 0.0;
+    float duree = 0.0
+    std::cout << "Distance (km) : ";
+    std::cin >> distance;
+    std::cout << "Durée (h) : ";
+    std::cin >> Duree;
+    vitesse = distance / duree;
+    std::cout << "Vitesse : " << vitesse << " km/h" << std:endl;
+    return 0;
+}
+```
+
+<Corrige>
+
+1. Ligne 6 : il manque le `;` après `float duree = 0.0`. `g++` le signale souvent à la ligne 7.
+2. Ligne 10 : `Duree` n'existe pas. Majuscules et minuscules comptent : c'est `duree`.
+3. Ligne 11 : `vitesse` n'a jamais été créée. Il faut la définir, avec une valeur initiale.
+4. Ligne 12 : `std:endl` avec un seul deux-points. C'est `std::endl`.
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    float distance = 0.0;
+    float duree = 0.0;
+    float vitesse = 0.0;
+    std::cout << "Distance (km) : ";
+    std::cin >> distance;
+    std::cout << "Durée (h) : ";
+    std::cin >> duree;
+    vitesse = distance / duree;
+    std::cout << "Vitesse : " << vitesse << " km/h" << std::endl;
+    return 0;
+}
+```
+
+{/* clavier: ["150", "2"] */}
+
+```text
+Distance (km) : 150
+Durée (h) : 2
+Vitesse : 75 km/h
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="11" titre="Constantes et affectations fautives" niveau={2} duree="10 min">
+
+Chaque ligne contient une erreur. Explique-la et corrige-la.
+
+```text
+#define NB_PLACES = 30;
+const float TAUX_TVA = 0.2;      puis plus loin :   TAUX_TVA = 0.055;
+30 = places;
+char reponse = "o";
+std::string ville = Chelles;
+```
+
+<Corrige>
+
+1. `#define` n'est pas une instruction : il remplace le mot par le texte qui suit. `NB_PLACES` deviendrait `= 30;` partout. Il faut `#define NB_PLACES 30`.
+2. Une constante ne peut pas être modifiée : le compilateur refuse la deuxième ligne. Si le taux doit changer pendant le programme, ce n'est pas une constante.
+3. À gauche du `=`, il faut une **lvalue**, une case modifiable. 30 est une valeur. Il faut `places = 30;`.
+4. Un `char` contient **un** caractère entre **apostrophes** : `char reponse = 'o';`.
+5. Un texte se met entre **guillemets** : `std::string ville = "Chelles";`. Sans guillemets, le compilateur cherche une variable nommée `Chelles`.
+
+```cpp
+#define NB_PLACES 30
+const float TAUX_TVA = 0.2;
+int places = 0;
+places = NB_PLACES;
+char reponse = 'o';
+std::string ville = "Chelles";
+std::cout << places << " " << reponse << " " << ville << " " << TAUX_TVA << std::endl;
+```
+
+```text
+30 o Chelles 0.2
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="12" titre="Les bugs sans message" niveau={2} duree="8 min">
+
+Ces trois situations ne donnent aucune erreur de compilation. Explique ce qui se passe.
+
+1. Le programme contient `int total;` puis `total = total + achat;`.
+2. On travaille dans `~/TP_C++/03-Switch`, mais le fichier a été créé dans `~/Tp_C++/03-Switch`. `nano prog.cpp` ouvre un fichier vide.
+3. `cin >> prix;` avec `prix` en `float`, et l'utilisateur tape `12,5`.
+
+<Corrige>
+
+1. `total` n'a pas de valeur initiale : elle contient ce qui traînait en mémoire, et le total est faux, différent d'un lancement à l'autre. Il faut `int total = 0;`. `-Wall` le signale.
+2. Linux distingue majuscules et minuscules : `TP_C++` et `Tp_C++` sont deux dossiers différents. On ouvre un nouveau fichier vide dans le mauvais dossier. Il faut choisir un seul nom et le garder.
+3. Le séparateur décimal est le **point**. `cin` lit `12` et s'arrête à la virgule : `prix` vaut 12, et `,5` reste en attente pour la lecture suivante.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="J'écris du code" texte="Déclarer, demander, lire, calculer, afficher." />
+
+<Exo n="13" titre="Du diagramme au code" niveau={2} duree="12 min">
+
+Traduis ce diagramme en C++, dans `carburant.cpp`.
+
+```text
+( début )
+[ litres, prixLitre, prix : réel ]
+[ Afficher "Nombre de litres : " ]
+[ Saisir litres ]
+[ Afficher "Prix du litre : " ]
+[ Saisir prixLitre ]
+[ prix <- litres * prixLitre ]
+[ Afficher "À payer : ", prix, " euros" ]
+( fin )
+```
+
+<Corrige>
+
+Une instruction par rectangle, dans l'ordre des flèches :
+
+```cpp
+#include <iostream>
+
+// Prix d'un plein de carburant
+int main()
+{
+    float litres = 0.0;       // quantité prise
+    float prixLitre = 0.0;    // prix d'un litre
+    float prix = 0.0;         // somme à payer
+
+    std::cout << "Nombre de litres : ";
+    std::cin >> litres;
+    std::cout << "Prix du litre : ";
+    std::cin >> prixLitre;
+    prix = litres * prixLitre;
+    std::cout << "À payer : " << prix << " euros" << std::endl;
+    return 0;
+}
+```
+
+{/* clavier: ["40", "1.85"] */}
+
+```text
+Nombre de litres : 40
+Prix du litre : 1.85
+À payer : 74 euros
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="14" titre="Moyenne de deux notes" niveau={2} duree="10 min">
+
+Écris un programme qui demande deux notes et affiche leur moyenne. Les notes peuvent avoir des décimales. Respecte la règle de codage : des noms parlants et une valeur initiale pour chaque variable.
+
+<Corrige>
+
+```cpp
+#include <iostream>
+
+// Moyenne de deux notes
+int main()
+{
+    float note1 = 0.0;
+    float note2 = 0.0;
+    float moyenne = 0.0;
+
+    std::cout << "Première note : ";
+    std::cin >> note1;
+    std::cout << "Deuxième note : ";
+    std::cin >> note2;
+    moyenne = (note1 + note2) / 2;
+    std::cout << "Moyenne : " << moyenne << std::endl;
+    return 0;
+}
+```
+
+{/* clavier: ["12.5", "15"] */}
+
+```text
+Première note : 12.5
+Deuxième note : 15
+Moyenne : 13.75
+```
+
+Les **parenthèses** sont indispensables : `note1 + note2 / 2` diviserait seulement `note2`. Les notes sont des `float`, donc la division garde les décimales.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="15" titre="Une durée tapée sur une ligne" niveau={3} duree="15 min">
+
+L'utilisateur tape une durée sur une seule ligne, par exemple `2 h 35` ou `2h35`. Le programme affiche la durée totale en minutes.
+
+1. Choisis les types des trois variables pour que les **deux** écritures marchent.
+2. Utilise une constante `MINUTES_PAR_HEURE` définie avec `#define`.
+3. Écris le programme.
+
+<Corrige>
+
+1. Les heures et les minutes sont des `int`. Le séparateur doit être un `char` : il ne prend qu'un caractère, donc `2h35` marche aussi. Avec une `std::string`, il avalerait `h35`.
+2. `#define MINUTES_PAR_HEURE 60`, sans `=` ni `;`.
+
+```cpp
+#include <iostream>
+
+#define MINUTES_PAR_HEURE 60      // remplacé par 60 avant la compilation
+
+int main()
+{
+    int heures = 0;
+    char separateur = ' ';        // un seul caractère : le h
+    int minutes = 0;
+    int total = 0;
+
+    std::cout << "Durée (ex. 2 h 35) : ";
+    std::cin >> heures >> separateur >> minutes;
+    total = heures * MINUTES_PAR_HEURE + minutes;
+    std::cout << "Soit " << total << " minutes" << std::endl;
+    return 0;
+}
+```
+
+{/* clavier: ["2h35"] */}
+
+```text
+Durée (ex. 2 h 35) : 2h35
+Soit 155 minutes
+```
+
+</Corrige>
+
+</Exo>

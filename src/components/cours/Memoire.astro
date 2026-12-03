@@ -3,10 +3,12 @@
  * Variables vues comme des boîtes (nom au-dessus, valeur dedans, type en dessous).
  *   <Memoire vars={[{ t: 'int', n: 'age', v: '18' }]} legende="…" />          boîtes fixes
  *   <Memoire essai={['65', '3.99', "'A'"]} />   on choisit une valeur : ce que chaque type en garde
+ *   <Memoire vars={[{ t: 'float', n: 'notes', v: ['12.5', '8', '15'] }]} />   un tableau : v = la liste des cases
+ *     (une case à « ? » est dessinée vide ; `octets: true` ajoute « 3 × 4 = 12 octets » sous le type)
  */
 import { Box } from '@lucide/astro';
 import { executer } from '../../lib/cpp';
-interface Props { vars?: { t: string; n: string; v: string; vide?: boolean }[]; essai?: string[]; types?: string[]; titre?: string; legende?: string }
+interface Props { vars?: { t: string; n: string; v: string | string[]; vide?: boolean; octets?: boolean }[]; essai?: string[]; types?: string[]; titre?: string; legende?: string }
 const { vars = [], essai, types = ['int', 'float', 'double', 'char', 'bool', 'string'], titre = 'Que garde chaque boîte ?', legende } = Astro.props;
 // Calculé à la compilation du site, avec le même interpréteur que <Cpp>
 const contenu = (t: string, v: string) => {
@@ -16,6 +18,8 @@ const contenu = (t: string, v: string) => {
 };
 const table = essai?.map((v) => types.map((t) => contenu(t, v)));
 const octets: Record<string, string> = { bool: '1 octet', char: '1 octet', short: '2 octets', int: '4 octets', float: '4 octets', double: '8 octets', string: 'taille variable' };
+const taille: Record<string, number> = { bool: 1, char: 1, short: 2, int: 4, float: 4, double: 8 };
+const typeTab = (v: { t: string; v: string[]; octets?: boolean }) => `${v.t}[${v.v.length}]${v.octets && taille[v.t] ? ` : ${v.v.length} × ${taille[v.t]} = ${v.v.length * taille[v.t]} octets` : ''}`;
 ---
 
 {essai ? (
@@ -32,7 +36,9 @@ const octets: Record<string, string> = { bool: '1 octet', char: '1 octet', short
   </figure>
 ) : (
   <figure class="gr fixe mem">
-    <div class="mem-corps"><div class="mem-liste">{vars.map((v) => <span class:list={['mem-b', { vide: v.vide }]} data-t={v.t}><span class="mem-n">{v.n}</span><span class="mem-v">{v.v}</span><span class="mem-t">{v.t}</span></span>)}</div></div>
+    <div class="mem-corps"><div class="mem-liste">{vars.map((v) => Array.isArray(v.v) ? (
+      <span class="mem-b mem-tab" data-t={v.t}><span class="mem-n">{v.n}</span><span class="mem-cases">{v.v.map((c, i) => <span class:list={['mem-case', { vide: c === '?' }]}><span class="mem-v">{c}</span><span class="mem-i">{i}</span></span>)}</span><span class="mem-t">{typeTab(v as any)}</span></span>
+    ) : <span class:list={['mem-b', { vide: v.vide }]} data-t={v.t}><span class="mem-n">{v.n}</span><span class="mem-v">{v.v}</span><span class="mem-t">{v.t}</span></span>)}</div></div>
     {legende && <p class="gr-cap">{legende}</p>}
   </figure>
 )}

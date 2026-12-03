@@ -1,0 +1,531 @@
+---
+titre: "Les tableaux"
+matiere: Informatique
+prof: neou
+chapitre: 4
+date: 2026-12-03
+duree: 50 min
+resume: "Ranger plusieurs valeurs du même type sous un seul nom : déclarer un tableau, compter ses cases à partir de 0, le parcourir avec for, trouver le minimum, le maximum et la moyenne, remplir un second tableau, le passer à une fonction."
+objectifs:
+  - Déclarer un tableau avec une taille constante et calculer sa place en mémoire
+  - Utiliser les indices de 0 à TAILLE − 1 sans jamais sortir du tableau
+  - Initialiser un tableau avec une liste entre accolades
+  - Saisir et afficher toutes les cases avec une boucle for
+  - Écrire les algorithmes du minimum, du maximum et de la moyenne
+  - Remplir un second tableau case par case, et passer un tableau à une fonction
+tags: [c++, tableaux, for, minimum, maximum, moyenne]
+tp: [6]
+fichiers:
+  - nom: Cours complet (PDF)
+    chemin: cours/neou/04-tableaux-complet.pdf
+    role: complet
+    origine: refait
+  - nom: Fiche de révision (PDF)
+    chemin: cours/neou/04-tableaux-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Exercices (PDF)
+    chemin: cours/neou/04-tableaux-exercices.pdf
+    origine: refait
+  - nom: Exercices corrigés (PDF)
+    chemin: cours/neou/04-tableaux-corriges.pdf
+    origine: refait
+---
+
+<Complet>
+
+Le TP6 relève une température par mois pendant un an : **douze valeurs**. Créer douze variables (`t1`, `t2`… `t12`) serait pénible, et impossible à parcourir avec une boucle. On les range plutôt dans un **tableau**. Ce chapitre utilise d'autres exemples (une semaine de consommation électrique, des notes, des prix, la puissance d'un signal Wi-Fi) : les algorithmes sont exactement les mêmes.
+
+Les programmes de cette page se lancent ici, et le **pas à pas** montre chaque case du tableau, avec son numéro dessous.
+
+## Pourquoi un tableau
+
+Un tableau regroupe plusieurs cases du **même type** sous **un seul nom**. Chaque case est repérée par son **numéro**, l'**indice**, écrit entre crochets : `conso[0]`, `conso[1]`… Voici la consommation électrique d'un foyer, en kWh, pour chaque jour d'une semaine :
+
+<Memoire
+  vars={[{ t: 'float', n: 'conso', v: ['8.2', '7.5', '9.1', '6.8', '7.9', '12.4', '11.6'] }]}
+  legende="Un seul nom, sept cases de type float. Le numéro sous chaque case est l'indice : il commence à 0."
+/>
+
+Un peu de vocabulaire : chaque case est un **élément** du tableau ; son numéro est l'**indice**, toujours un entier ; le nombre de cases est la **taille**. `conso[3]` se lit « conso indice 3 » : c'est la quatrième case, puisqu'on compte à partir de 0. Une case s'utilise exactement comme une variable de son type : on peut l'afficher, la lire au clavier, la ranger dans un calcul, lui appliquer `+=` ou `++`.
+
+L'intérêt, c'est que l'indice peut être une **variable**. `conso[i]` désigne la case numéro `i` : quand `i` change, on passe à la case suivante. Une seule boucle `for` peut donc traiter toutes les cases, qu'il y en ait 7 ou 365.
+
+<Verifie question="Pourquoi ne pas utiliser sept variables lundi, mardi… au lieu d'un tableau ?">
+On ne pourrait pas les parcourir avec une boucle : il faudrait écrire sept fois chaque traitement (saisie, affichage, somme…). Avec un tableau, `conso[i]` dans une boucle `for` traite toutes les cases avec une seule ligne.
+</Verifie>
+
+## Déclarer un tableau
+
+On écrit le **type** des cases, le **nom**, puis le **nombre de cases** entre crochets. Ce nombre est fixé à la déclaration et doit être une **constante** : un nombre, une constante `#define` ou une `const int`.
+
+```cpp
+#define NOMBRE_JOURS 7
+
+float conso[NOMBRE_JOURS] = {0};     // 7 float, tous à 0 : 7 × 4 = 28 octets
+const int NOMBRE_NOTES = 5;
+float notes[NOMBRE_NOTES] = {0};     // 5 float : 20 octets
+```
+
+Les cases sont rangées **côte à côte** en mémoire. La place occupée vaut donc **nombre de cases × taille d'une case** : 7 cases de `float` (4 octets) font 28 octets. L'opérateur `sizeof` le confirme : `sizeof(conso)` vaut 28, et `sizeof(conso) / sizeof(conso[0])` redonne le nombre de cases.
+
+<Memoire
+  vars={[{ t: 'int', n: 'scores', v: ['0', '0', '0', '0'], octets: true }, { t: 'double', n: 'mesures', v: ['0', '0', '0'], octets: true }, { t: 'char', n: 'code', v: ["'A'", "'7'", "'x'"], octets: true }]}
+  legende="La taille d'un tableau : nombre de cases fois la taille du type."
+/>
+
+Un tableau ne mélange pas les types : pour ranger un nom et une note, il faut **deux** tableaux de même taille (un de `std::string`, un de `float`), qui se correspondent case par case.
+
+Le nom de la constante dit à quoi correspond la taille, et le jour où elle change, on ne modifie qu'**une** ligne : toutes les boucles qui utilisent `NOMBRE_JOURS` suivent. Une taille lue au clavier (`int n; std::cin >> n; float t[n];`) n'est pas permise en C++ standard : `g++` l'accepte parfois, mais c'est une mauvaise habitude, et le simulateur la refuse.
+
+<Verifie question="Donne le type, la taille et la place en mémoire du tableau qui range la note de chacun des 24 élèves d'une classe, au demi-point près.">
+Des nombres à virgule : `float`. 24 cases : `float notes[24]`, de préférence avec une constante `#define NOMBRE_ELEVES 24`. Place : 24 × 4 = **96 octets**.
+</Verifie>
+
+## Les indices commencent à zéro
+
+Les cases sont numérotées **à partir de 0**. Un tableau de 7 cases va de `conso[0]` à `conso[6]` : la dernière case a l'indice **TAILLE − 1**.
+
+```cpp
+conso[0] = 8.2;          // première case
+conso[6] = 11.6;         // dernière case : indice 6, pas 7
+```
+
+`conso[7]` **n'existe pas**, et le C++ ne vérifie pas pour toi. Le programme lit ou écrit alors dans une autre zone de la mémoire : il peut afficher n'importe quoi, modifier une autre variable sans prévenir, ou planter. Ici, le simulateur s'arrête et t'explique ; un vrai programme, lui, continue souvent comme si de rien n'était.
+
+L'erreur la plus fréquente est une boucle qui fait **un tour de trop**, avec `<=` au lieu de `<` :
+
+<Cpp
+  titre="hors-tableau.cpp"
+  aide="Le programme s'arrête au 8e tour. Remplace <= par < et relance."
+  code={`#include <iostream>
+
+#define NOMBRE_JOURS 7
+
+int main()
+{
+    float conso[NOMBRE_JOURS] = {0};
+    for (int i = 0; i <= NOMBRE_JOURS; i++)
+    {
+        conso[i] = 8.5;
+        std::cout << "Jour " << i + 1 << " rempli" << std::endl;
+    }
+    return 0;
+}`}
+/>
+
+<Retenir type="attention">
+Un tableau de N cases : indices de **0 à N − 1**. Le parcours s'écrit toujours `for (int i = 0; i < N; i++)`, avec `<` strict. `t[N]` est une case de trop.
+</Retenir>
+
+<Verifie question="Quel est l'indice de la dernière case de float t[12] ? Que vaut t[12] ?">
+L'indice **11**. `t[12]` n'existe pas : c'est une zone de mémoire qui n'appartient pas au tableau. La lire donne une valeur imprévisible ; y écrire peut abîmer une autre variable ou faire planter le programme.
+</Verifie>
+
+## Donner des valeurs aux cases
+
+Comme toute variable, un tableau doit recevoir des **valeurs initiales**. On les donne avec une **liste entre accolades**, au moment de la déclaration :
+
+| Écriture | Contenu |
+|---|---|
+| `float t[5] = {0};` | 5 cases à 0 |
+| `float t[5] = {1.5, 2.5};` | 1.5, 2.5, puis 0, 0, 0 : les cases non précisées sont mises à 0 |
+| `int t[] = {4, 8, 15};` | la taille est déduite de la liste : 3 cases |
+| `float t[5];` | dans une fonction : 5 cases **sans valeur**, au contenu imprévisible |
+
+<Cpp
+  titre="initialiser.cpp"
+  aide="Pas à pas : regarde les cases sans valeur de vide, marquées ?."
+  code={`#include <iostream>
+
+int main()
+{
+    float partielle[5] = {1.5, 2.5};     // le reste à 0
+    int premiers[] = {2, 3, 5, 7};       // 4 cases, taille déduite
+    int vide[3];                         // sans valeur : à éviter
+    vide[0] = 10;
+    std::cout << partielle[1] << " " << partielle[4] << std::endl;
+    std::cout << premiers[3] << " " << sizeof(premiers) / sizeof(premiers[0]) << std::endl;
+    std::cout << vide[0] << std::endl;
+    return 0;
+}`}
+/>
+
+Deux interdits, qui surprennent au début :
+
+- on ne peut **pas copier** un tableau entier avec `=` : `copie = conso;` est refusé. La liste `{…}` ne s'écrit, elle aussi, qu'à la déclaration ;
+- on ne peut **pas lire** un tableau d'un coup avec `cin` : `std::cin >> conso;` est refusé. De même, `std::cout << conso;` n'affiche pas les cases, mais une adresse mémoire.
+
+Dans les trois cas, on passe par une **boucle**, case par case.
+
+<Verifie question="float t[3] = {1.5, 2.5}; Que vaut t[2] ? Et que contiendrait t[2] sans la liste, dans main ?">
+`t[2]` vaut **0** : avec une liste, les cases non précisées sont mises à zéro. Sans liste, la case contiendrait ce qui traînait en mémoire : une valeur imprévisible.
+</Verifie>
+
+## Parcourir avec une boucle for
+
+Le parcours type est une boucle `for` de 0 jusqu'à **strictement moins** que la taille. Pour l'affichage, on écrit `i + 1`, parce qu'un humain compte les jours (ou les mois) à partir de 1. La même boucle sert à **saisir** les cases, puis une autre à les **afficher**.
+
+<Cpp
+  titre="semaine.cpp"
+  aide="Change les valeurs tapées, ou passe en pas à pas pour voir les cases se remplir."
+  clavier={['8.2', '7.5', '9.1', '6.8', '7.9', '12.4', '11.6']}
+  code={`#include <iostream>
+#include <string>
+
+#define NOMBRE_JOURS 7
+
+int main()
+{
+    std::string jours[NOMBRE_JOURS] = {"lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"};
+    float conso[NOMBRE_JOURS] = {0};
+
+    for (int i = 0; i < NOMBRE_JOURS; i++)          // saisie
+    {
+        std::cout << "Consommation du jour " << i + 1 << " (kWh) : ";
+        std::cin >> conso[i];
+    }
+    for (int i = 0; i < NOMBRE_JOURS; i++)          // affichage
+    {
+        std::cout << jours[i] << " : " << conso[i] << " kWh" << std::endl;
+    }
+    return 0;
+}`}
+/>
+
+Pour tester sans retaper toutes les valeurs, on peut les envoyer d'un coup au programme, dans le terminal : `echo 8.2 7.5 9.1 6.8 7.9 12.4 11.6 | ./semaine`. Le TP6 propose la même astuce pour ses douze relevés.
+
+Un tableau de `std::string` fonctionne comme les autres : ici, `jours[i]` donne le nom du jour qui correspond à la case `conso[i]`. Deux tableaux de même taille, parcourus avec le **même indice**, vont ensemble.
+
+D'autres parcours sont possibles, toujours sans sortir des indices 0 à TAILLE − 1 :
+
+- **à l'envers** : `for (int i = NOMBRE_JOURS - 1; i >= 0; i--)` part de la dernière case ;
+- **une case sur deux** : `for (int i = 0; i < NOMBRE_JOURS; i += 2)` ;
+- **une partie seulement** : si seules les `n` premières cases sont remplies, on s'arrête à `i < n`.
+
+<Verifie question="Écris l'algorithme, en français, qui demande les 7 consommations de la semaine.">
+POUR i DE 0 À NOMBRE_JOURS − 1 : AFFICHER « Consommation du jour », i + 1 ; LIRE conso[i] ; FIN POUR. Une action par ligne, puis une instruction C++ par action.
+</Verifie>
+
+## Minimum et maximum
+
+Pour trouver la plus petite et la plus grande valeur, on suppose d'abord que la **première case** est à la fois la plus petite et la plus grande. Puis on compare chaque case suivante, et on remplace si on trouve mieux.
+
+```txt
+mini <- t[0]
+maxi <- t[0]
+POUR i DE 1 À TAILLE - 1
+    SI t[i] < mini ALORS mini <- t[i]
+    SI t[i] > maxi ALORS maxi <- t[i]
+FIN POUR
+```
+
+Plusieurs questions du TP6 demandent de « **proposer un algorithme** » avant de coder. On l'écrit en français, **une action par ligne**, avec quelques mots fixes : `POUR … DE … À … FIN POUR`, `SI … ALORS`, `LIRE`, `AFFICHER`, et la flèche `<-` pour « reçoit ». Ensuite, chaque ligne devient une instruction C++. Avant de coder, déroule l'algorithme à la main sur un petit tableau de trois ou quatre cases, avec une colonne par variable : si le résultat est faux sur papier, il le sera aussi à l'écran.
+
+Ne pars **surtout pas de 0**. Avec des valeurs toutes négatives, un maximum initialisé à 0 resterait à 0, une valeur qui n'est même pas dans le tableau. C'est le cas de la puissance d'un signal Wi-Fi, mesurée en dBm : toujours négative, et d'autant meilleure qu'elle est proche de 0.
+
+<Deroule
+  mode="for"
+  init="int signal[5] = ?; int maxi = signal[0];"
+  variable="signal"
+  boucle="int i = 1; i < 5; i++"
+  corps={['if (signal[i] > maxi) { maxi = signal[i]; }']}
+  valeurs={['{-67, -72, -58, -80, -75}', '{-50, -60, -70, -80, -90}', '{-90, -80, -70, -60, -50}']}
+  titre="Chercher le maximum, case après case"
+  legende="maxi part de la première case. Il ne change que quand une case est plus grande."
+/>
+
+<Cpp
+  titre="wifi.cpp"
+  aide="Remplace maxi = signal[0] par maxi = 0 : le résultat devient faux."
+  code={`#include <iostream>
+
+#define NOMBRE_MESURES 5
+
+int main()
+{
+    int signal[NOMBRE_MESURES] = {-67, -72, -58, -80, -75};   // en dBm
+    int mini = signal[0];                // on part de la première case
+    int maxi = signal[0];
+    int position = 0;                    // indice du meilleur signal
+    for (int i = 1; i < NOMBRE_MESURES; i++)
+    {
+        if (signal[i] < mini)
+        {
+            mini = signal[i];
+        }
+        if (signal[i] > maxi)
+        {
+            maxi = signal[i];
+            position = i;
+        }
+    }
+    std::cout << "Plus faible : " << mini << " dBm" << std::endl;
+    std::cout << "Meilleur : " << maxi << " dBm, mesure " << position + 1 << std::endl;
+    return 0;
+}`}
+/>
+
+La boucle commence à `i = 1` : la case 0 a déjà servi de point de départ. Commencer à 0 ne serait pas faux, juste un tour inutile. Pour savoir **où** se trouve le maximum, on garde aussi son indice (`position`), mis à jour en même temps que `maxi`.
+
+<Verifie question="On cherche le maximum de {−5, −3, −8} en partant de maxi = 0. Quel résultat obtient-on ? Et en partant de la première case ?">
+En partant de 0 : **0**, car aucune case n'est plus grande que 0. C'est faux : 0 n'est pas dans le tableau. En partant de la première case (−5), on trouve **−3**.
+</Verifie>
+
+## Somme et moyenne
+
+Pour la moyenne, on additionne toutes les cases dans une variable `somme` initialisée à **0**, **avant** la boucle, puis on divise par le nombre de cases. Si `somme` est un `float`, la division garde les décimales.
+
+```txt
+somme <- 0
+POUR i DE 0 À TAILLE - 1
+    somme <- somme + t[i]
+FIN POUR
+moyenne <- somme / TAILLE
+```
+
+<Cpp
+  titre="notes.cpp"
+  aide="Change une note ; essaie aussi de déclarer somme en int."
+  code={`#include <iostream>
+
+#define NOMBRE_NOTES 5
+
+int main()
+{
+    float notes[NOMBRE_NOTES] = {12.5, 8, 15, 9.5, 17};
+    float somme = 0.0;                   // AVANT la boucle, à 0
+    float moyenne = 0.0;
+    int auDessus = 0;
+
+    for (int i = 0; i < NOMBRE_NOTES; i++)
+    {
+        somme = somme + notes[i];
+    }
+    moyenne = somme / NOMBRE_NOTES;
+    std::cout << "Moyenne : " << moyenne << std::endl;
+
+    for (int i = 0; i < NOMBRE_NOTES; i++)          // second parcours
+    {
+        if (notes[i] > moyenne)
+        {
+            auDessus++;
+        }
+    }
+    std::cout << auDessus << " notes au-dessus de la moyenne" << std::endl;
+    return 0;
+}`}
+/>
+
+Deux remarques. D'abord, compter les notes au-dessus de la moyenne demande un **second parcours** : pendant le premier, on ne connaît pas encore la moyenne. C'est l'intérêt d'avoir gardé les valeurs dans un tableau. Ensuite, avec des **entiers**, la division serait entière : `int somme` donnerait 12 au lieu de 12.4. Il faut alors `(float)somme / NOMBRE_NOTES`.
+
+### Compter et rechercher
+
+Les mêmes boucles servent à **compter** les cases qui vérifient une condition (un compteur à 0 avant la boucle, `nb++` dans un `if`), ou à **rechercher** une valeur. Pour une recherche, on garde l'indice trouvé dans une variable qui vaut −1 au départ ; si elle vaut encore −1 après la boucle, la valeur n'est pas dans le tableau. Un `break` permet de s'arrêter dès la première case trouvée.
+
+```cpp
+int codes[5] = {3104, 2287, 4826, 1170, 4826};
+int position = -1;                     // -1 : pas encore trouvé
+for (int i = 0; i < 5; i++)
+{
+    if (codes[i] == 4826)
+    {
+        position = i;
+        break;                         // on s'arrête à la première
+    }
+}
+std::cout << "Trouvé à l'indice " << position << std::endl;
+```
+
+<Verifie question="Que vaut la moyenne de {4, 6, 8, 10} ? Où faut-il écrire float somme = 0; ?">
+(4 + 6 + 8 + 10) / 4 = 28 / 4 = **7**. `somme` se déclare **avant** la boucle : dedans, elle repartirait de 0 à chaque tour et n'existerait plus après.
+</Verifie>
+
+## Remplir un second tableau
+
+Pour transformer toutes les valeurs, on parcourt le premier tableau et on range le résultat dans la case **de même indice** d'un second tableau, de même taille. Ici, des prix hors taxes deviennent des prix toutes taxes comprises :
+
+<Cpp
+  titre="prix-ttc.cpp"
+  aide="Pas à pas : la case prixTTC[i] se remplit à partir de prixHT[i]."
+  code={`#include <iostream>
+
+#define NOMBRE_ARTICLES 4
+#define TAUX_TVA 0.2
+
+int main()
+{
+    float prixHT[NOMBRE_ARTICLES] = {10, 24.5, 3.2, 150};
+    float prixTTC[NOMBRE_ARTICLES] = {0};
+
+    for (int i = 0; i < NOMBRE_ARTICLES; i++)       // remplissage
+    {
+        prixTTC[i] = prixHT[i] * (1 + TAUX_TVA);
+    }
+    for (int i = 0; i < NOMBRE_ARTICLES; i++)       // affichage
+    {
+        std::cout << "Article " << i + 1 << " : " << prixHT[i] << " HT, " << prixTTC[i] << " TTC" << std::endl;
+    }
+    return 0;
+}`}
+/>
+
+On sépare le **remplissage** de l'**affichage** : une boucle calcule et range, une autre affiche. Le second tableau garde les résultats pour la suite du programme (un maximum, une moyenne…). Le TP6 fait la même chose avec une formule de conversion de températures, donnée dans le sujet.
+
+La présentation du TP6 annonce aussi un calcul d'**écart-type**, qui mesure à quel point les valeurs s'éloignent de la moyenne, mais aucune question ne le demande : c'est un bonus.
+
+<Verifie question="Pourquoi ne peut-on pas écrire prixTTC = prixHT * 1.2; ?">
+Un tableau ne se calcule pas et ne se copie pas en entier : `prixHT * 1.2` et le `=` entre tableaux sont refusés par le compilateur. On passe par une boucle : `prixTTC[i] = prixHT[i] * 1.2;` pour chaque `i`.
+</Verifie>
+
+## Tableaux et fonctions
+
+On peut passer un tableau à une fonction. Le paramètre s'écrit avec des crochets vides, `float t[]`, et on passe **aussi le nombre de cases** :
+
+<Cpp
+  titre="fonctions-tableau.cpp"
+  aide="Pas à pas : dans appliquerRemise, t désigne les cases de prix (même tableau)."
+  code={`#include <iostream>
+
+#define NOMBRE_PRIX 4
+
+float calculerMoyenne(float t[], int taille)
+{
+    float somme = 0.0;
+    for (int i = 0; i < taille; i++)
+    {
+        somme += t[i];
+    }
+    return somme / taille;
+}
+
+void appliquerRemise(float t[], int taille, float taux)
+{
+    for (int i = 0; i < taille; i++)
+    {
+        t[i] = t[i] * (1 - taux);       // modifie le tableau de main
+    }
+}
+
+int main()
+{
+    float prix[NOMBRE_PRIX] = {20, 50, 10, 40};
+    std::cout << "Moyenne : " << calculerMoyenne(prix, NOMBRE_PRIX) << std::endl;
+    appliquerRemise(prix, NOMBRE_PRIX, 0.1);
+    std::cout << "Après remise : " << prix[0] << " " << prix[1] << std::endl;
+    return 0;
+}`}
+/>
+
+- À l'appel, on donne **le nom seul**, sans crochets : `calculerMoyenne(prix, NOMBRE_PRIX)`. `prix[2]` ne serait qu'une case.
+- Contrairement à une variable simple, le tableau n'est **pas copié** : la fonction reçoit son **adresse** et travaille sur les cases de l'appelant. C'est pour ça que `appliquerRemise` modifie bien `prix`.
+- Dans la fonction, `sizeof(t)` donne la taille d'une adresse (8 octets), pas celle du tableau : d'où le paramètre `taille`.
+
+Le TP6 ne demande pas de fonctions, mais c'est la suite logique du TP5 : une fonction par calcul (minimum, maximum, moyenne), qui reçoit le tableau et sa taille.
+
+<Verifie question="Une fonction void mettreAZero(int t[], int n) met chaque case à 0. Après mettreAZero(scores, 5);, que vaut scores[3] dans main ?">
+**0** : le tableau est passé par adresse, la fonction a modifié les cases de `scores` lui-même. Avec un simple `int`, la fonction n'aurait modifié qu'une copie.
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+Fiche de révision : déclarer, parcourir et calculer avec un tableau.
+
+## Déclarer
+
+```cpp
+#define NOMBRE_RELEVE 12                  // ni = ni ;
+
+float t[NOMBRE_RELEVE] = {0};             // 12 cases à 0 : indices 0 à 11
+float u[5] = {1.5, 2.5};                  // 1.5, 2.5, puis 0, 0, 0
+int v[] = {4, 8, 15};                     // taille déduite : 3 cases
+```
+
+- Toutes les cases ont le **même type**. La taille est une **constante** (`#define` ou `const int`), jamais lue au clavier.
+- Place en mémoire : nombre de cases × taille du type. `float t[12]` : 12 × 4 = **48 octets**. `sizeof(t) / sizeof(t[0])` = nombre de cases.
+- Sans liste, dans une fonction : cases au contenu imprévisible. Mettre `= {0}`.
+
+## Vocabulaire
+
+Élément = une case ; indice = son numéro (entier, à partir de 0) ; taille = nombre de cases. Une case s'utilise comme une variable : `t[i] += 2;`, `std::cin >> t[i];`, `t[i]++`. Un tableau ne mélange pas les types : deux tableaux de même taille vont ensemble avec le même indice (`noms[i]` et `notes[i]`).
+
+## Indices
+
+- De **0 à TAILLE − 1** : `t[0]` est la première case, `t[11]` la dernière d'un tableau de 12.
+- `t[12]` n'existe pas, et le C++ ne vérifie pas : valeur imprévisible, autre variable abîmée ou plantage.
+- `t[i]` : l'indice peut être une variable, c'est ce qui permet la boucle.
+
+## Interdits
+
+- `u = t;` (copier), `t = {…};` après la déclaration, `std::cin >> t;`, `std::cout << t;` (affiche une adresse). Toujours une **boucle**, case par case.
+
+## Parcourir
+
+```cpp
+for (int i = 0; i < NOMBRE_RELEVE; i++)   // < strict : 12 tours, i de 0 à 11
+{
+    std::cout << "Valeur " << i + 1 << " : ";   // i + 1 pour l'humain
+    std::cin >> t[i];
+}
+```
+
+Test rapide sans retaper : `echo 4.2 5.1 8.6 … | ./programme`.
+
+## Les trois algorithmes
+
+```cpp
+float mini = t[0];                        // minimum et maximum : partir de la 1re case
+float maxi = t[0];                        // (JAMAIS de 0 : faux si tout est négatif)
+for (int i = 1; i < NOMBRE_RELEVE; i++)
+{
+    if (t[i] < mini) { mini = t[i]; }
+    if (t[i] > maxi) { maxi = t[i]; }
+}
+
+float somme = 0;                          // moyenne : somme à 0 AVANT la boucle
+for (int i = 0; i < NOMBRE_RELEVE; i++) { somme = somme + t[i]; }
+float moyenne = somme / NOMBRE_RELEVE;    // somme en float : décimales gardées
+
+for (int i = 0; i < NOMBRE_RELEVE; i++)   // second tableau : même indice
+{
+    t2[i] = 1.2 * t[i];
+}
+```
+
+- Pour garder **où** est le maximum : une variable `position = i` mise à jour avec `maxi`.
+- Compter les valeurs au-dessus de la moyenne : un **second parcours**, après le calcul de la moyenne.
+- Rechercher une valeur : `position = -1` avant la boucle, `position = i; break;` quand on la trouve ; −1 après la boucle = absente.
+- « Proposer un algorithme » : en français, une action par ligne (`POUR`, `SI … ALORS`, `LIRE`, `AFFICHER`, `<-`), déroulé à la main sur trois ou quatre cases avant de coder.
+- Avec une somme `int` : `(float)somme / N`, sinon division entière.
+
+## Fonctions
+
+`float calculerMoyenne(float t[], int taille)` ; appel avec le **nom seul** : `calculerMoyenne(t, NOMBRE_RELEVE)`. Le tableau est passé **par adresse** : la fonction peut modifier les cases de l'appelant. `sizeof(t)` dans la fonction = 8 (une adresse) : passer la taille.
+
+## Méthode pour un exercice de tableau
+
+1. Choisis le type des cases et écris la constante de taille.
+2. Déclare le tableau avec `= {0}`, et les variables de calcul avec leur valeur initiale.
+3. Écris l'algorithme en français, puis déroule-le à la main sur quelques cases.
+4. Traduis une boucle à la fois : saisie, affichage, puis chaque calcul. Compile et teste entre chaque étape.
+
+## Les pièges
+
+1. `i <= TAILLE` : un tour de trop, la case `t[TAILLE]` n'existe pas.
+2. Maximum ou minimum initialisé à 0.
+3. `somme` non initialisée, ou créée dans la boucle.
+4. `#define N = 12;` : ni `=` ni `;`.
+5. Taille lue au clavier.
+6. `cin >> t` ou `u = t` : refusés, il faut une boucle.
+7. Passer `t[12]` à une fonction au lieu de `t`.
+
+## À savoir écrire de tête
+
+- La déclaration d'un tableau avec une constante, et sa taille en octets.
+- Les boucles de saisie et d'affichage.
+- Minimum, maximum (et sa position), somme, moyenne.
+- Le remplissage d'un second tableau, case par case.
+
+</Resume>

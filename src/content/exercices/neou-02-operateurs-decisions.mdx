@@ -1,0 +1,665 @@
+---
+titre: "Exercices : opérateurs, if, else, switch"
+intro: "Pour chaque condition, fais un jeu de tests sur papier : une valeur en dessous, la limite, une valeur au-dessus. Les sujets sont différents de ceux des TP, les réflexes sont les mêmes."
+---
+
+<Serie titre="Je prévois ce qu'affiche le programme" texte="Les types d'abord : deux entiers donnent un résultat entier." />
+
+<Exo n="1" titre="Divisions, restes et priorités" niveau={1} duree="8 min">
+
+```cpp
+std::cout << 7 / 2 << " " << 7.0 / 2 << " " << 7 % 2 << std::endl;
+std::cout << 15 / 4 << " " << 15 % 4 << " " << 15.0 / 4 << std::endl;
+std::cout << 2 + 3 * 4 << " " << (2 + 3) * 4 << " " << 10 - 4 - 3 << std::endl;
+std::cout << 17 % 5 * 2 << " " << 20 / 2 * 5 << std::endl;
+```
+
+<Corrige>
+
+```text
+3 3.5 1
+3 3 3.75
+14 20 3
+4 50
+```
+
+- `7 / 2` et `15 / 4` : deux entiers, division **entière**, les décimales sont coupées.
+- `7 % 2` = 1 et `15 % 4` = 3 : ce sont les **restes** (15 = 4 × 3 + 3).
+- Dès qu'un nombre a une virgule (`7.0`, `15.0`), la division est réelle.
+- `*` passe avant `+`. `10 - 4 - 3` se calcule de gauche à droite : 6 − 3 = 3.
+- `%`, `*` et `/` ont la même priorité : de gauche à droite. `17 % 5` = 2, puis × 2 = 4 ; `20 / 2` = 10, puis × 5 = 50.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Pourcentages et formules" niveau={1} duree="10 min">
+
+Un élève a réussi 18 exercices sur 24. On veut le pourcentage de réussite, puis une température convertie.
+
+```cpp
+int reussis = 18;
+int total = 24;
+float tc = 100;
+std::cout << reussis / total * 100 << std::endl;
+std::cout << reussis * 100 / total << std::endl;
+std::cout << 100.0 * reussis / total << std::endl;
+std::cout << 9 / 5 * tc + 32 << std::endl;
+std::cout << 9.0 / 5 * tc + 32 << std::endl;
+```
+
+<Corrige>
+
+```text
+0
+75
+75
+132
+212
+```
+
+1. `18 / 24` est une division entière : 0. Puis 0 × 100 = **0**.
+2. On multiplie d'abord : 1800 / 24 = 75 tout juste. L'ordre des opérations change tout.
+3. `100.0` rend la division réelle : 75 aussi, et ça marcherait avec 17 exercices (70.8333).
+4. `9 / 5` vaut 1 : on calcule 1 × 100 + 32 = **132**, au lieu de 212.
+5. `9.0 / 5` vaut 1.8 : 212. Le plus simple reste d'écrire directement `1.8 * tc + 32`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Ranger trop tard" niveau={1} duree="8 min">
+
+```cpp
+int somme = 47;
+int nb = 4;
+float m1 = somme / nb;
+float m2 = (float)somme / nb;
+float m3 = somme / 4.0;
+int heures = 135 / 60;
+int minutes = 135 % 60;
+std::cout << m1 << " " << m2 << " " << m3 << std::endl;
+std::cout << heures << " h " << minutes << std::endl;
+```
+
+<Corrige>
+
+```text
+11 11.75 11.75
+2 h 15
+```
+
+- `m1` : la division `47 / 4` est faite **entre deux entiers**, avant le rangement : 11. Que `m1` soit un `float` n'y change rien.
+- `m2` : `(float)somme` convertit 47 en réel pour ce calcul : 11.75.
+- `m3` : `4.0` est un réel, la division l'est aussi.
+- 135 minutes = 2 heures (`135 / 60`) et 15 minutes (`135 % 60`).
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Vrai ou faux" niveau={1} duree="8 min">
+
+`cout` affiche `1` pour vrai et `0` pour faux. Donne l'affichage.
+
+```cpp
+int a = 6;
+int b = 10;
+char c = 'o';
+std::cout << (a < b) << (a + 4 == b) << (a % 2 == 1) << (a > 5 && b < 10);
+std::cout << (a > 5 || b < 10) << !(a == b) << (c == 'o') << std::endl;
+```
+
+<Corrige>
+
+```text
+1100111
+```
+
+| Condition | Valeur | Pourquoi |
+|---|---|---|
+| `a < b` | 1 | `6 < 10` |
+| `a + 4 == b` | 1 | 10 == 10 |
+| `a % 2 == 1` | 0 | 6 est pair, le reste vaut 0 |
+| `a > 5 && b < 10` | 0 | `b < 10` est faux, donc le ET est faux |
+| `a > 5 \|\| b < 10` | 1 | `a > 5` est vrai, ça suffit pour le OU |
+| `!(a == b)` | 1 | `a == b` est faux, son contraire est vrai |
+| `c == 'o'` | 1 | même caractère |
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Une chaîne de else if" niveau={2} duree="10 min">
+
+Les frais de port dépendent du poids du colis, en kg.
+
+```cpp
+float poids = 4.9;
+float frais = 0;
+if (poids < 1)
+{
+    frais = 4.5;
+}
+else if (poids < 5)
+{
+    frais = 7.9;
+}
+else if (poids < 20)
+{
+    frais = 12;
+}
+else
+{
+    frais = 25;
+}
+std::cout << frais << std::endl;
+```
+
+1. Qu'affiche ce code ?
+2. Que vaudraient les frais pour 0.5 kg, 1 kg, 5 kg et 30 kg ?
+3. Pourquoi le deuxième test n'a-t-il pas besoin d'écrire `poids >= 1 &&` ?
+
+<Corrige>
+
+```text
+7.9
+```
+
+| Poids | 0.5 | 1 | 4.9 | 5 | 30 |
+|---|---|---|---|---|---|
+| Frais | 4.5 | 7.9 | 7.9 | 12 | 25 |
+
+À 1 kg pile, `poids < 1` est faux : on passe au test suivant, qui est vrai. Même raisonnement à 5 kg.
+
+On n'arrive au deuxième test que si le premier est **faux** : on sait déjà que `poids >= 1`. Les `else if` sont testés dans l'ordre, et le premier vrai gagne.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="6" titre="Un switch qui déborde" niveau={2} duree="10 min">
+
+```cpp
+int code = 3;
+switch (code)
+{
+    case 1:
+        std::cout << "un ";
+    case 2:
+        std::cout << "deux ";
+    case 3:
+        std::cout << "trois ";
+    case 4:
+        std::cout << "quatre ";
+        break;
+    case 5:
+        std::cout << "cinq ";
+    default:
+        std::cout << "autre ";
+}
+std::cout << "fin" << std::endl;
+```
+
+1. Qu'affiche ce code ?
+2. Et si `code` vaut 1 ? 5 ? 9 ?
+
+<Corrige>
+
+```text
+trois quatre fin
+```
+
+`switch` saute directement à `case 3`, puis l'exécution **continue** dans les `case` suivants tant qu'elle ne rencontre pas de `break`. Elle s'arrête au `break` du `case 4`.
+
+- `code` = 1 : `un deux trois quatre fin`.
+- `code` = 5 : `cinq autre fin` (pas de `break` après `cinq`, on tombe dans `default`).
+- `code` = 9 : aucun `case`, on va à `default` : `autre fin`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Un égal de trop, un égal de moins" niveau={2} duree="6 min">
+
+```cpp
+int age = 5;
+int niveau = 3;
+if (age = 10)
+{
+    std::cout << "A";
+}
+if (niveau = 0)
+{
+    std::cout << "B";
+}
+std::cout << age << niveau << std::endl;
+```
+
+<Corrige>
+
+```text
+A100
+```
+
+- `age = 10` **range** 10 dans `age`, puis teste 10 : différent de 0, donc vrai. `A` s'affiche, et `age` vaut maintenant 10.
+- `niveau = 0` range 0, puis teste 0 : faux. `B` ne s'affiche pas, mais `niveau` est écrasé.
+- Pour comparer, il fallait `==`. Avec `-Wall`, le compilateur signale ces deux lignes.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je trouve l'erreur" texte="Ces codes compilent presque tous. C'est ce qui les rend dangereux." />
+
+<Exo n="8" titre="Six conditions malades" niveau={2} duree="12 min">
+
+Pour chaque ligne, dis ce qui ne va pas et corrige-la.
+
+```text
+1)  if (stock < 5); { std::cout << "Commander"; }
+2)  if (0 <= note <= 20) { std::cout << "Note valide"; }
+3)  switch (operateur) { case "+": ... }            // std::string operateur
+4)  switch (choix) { case 1: ... }                   // char choix, lu au clavier
+5)  if (reponse == "o") { ... }                      // char reponse
+6)  if (vitesse > 50 & vitesse < 90) { ... }
+```
+
+<Corrige>
+
+1. Le `;` après la parenthèse termine le `if` : le bloc s'exécute **toujours**. Enlever le `;`.
+2. Ce n'est pas un intervalle : `0 <= note` donne 0 ou 1, toujours `<= 20`. Écrire `note >= 0 && note <= 20`.
+3. `switch` refuse les chaînes. Utiliser des `if (operateur == "+")`, ou un opérateur de type `char` avec `case '+':`.
+4. Le caractère tapé `1` a le code 49, pas 1. Écrire `case '1':`.
+5. Un `char` se compare avec des **apostrophes** : `reponse == 'o'`. Avec des guillemets, le compilateur refuse.
+6. `&` est le ET **bit à bit**. Ici, il donne le bon résultat par chance (deux booléens), mais la bonne écriture est `&&`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="9" titre="Erreurs de borne" niveau={2} duree="10 min">
+
+```text
+// Réduction de 10 % à partir de 100 euros d'achat
+if (montant > 100)
+{
+    montant = montant * 0.9;
+}
+
+// Film interdit aux moins de 16 ans
+if (age > 16)
+{
+    std::cout << "Entrée autorisée";
+}
+```
+
+1. Propose un jeu de tests de trois valeurs pour chaque condition, avec le résultat attendu.
+2. Quelle valeur révèle l'erreur ? Corrige.
+
+<Corrige>
+
+1. Réduction : 99 (pas de réduction), **100** (réduction), 101 (réduction). Film : 15 (refusé), **16** (autorisé), 17 (autorisé).
+2. Les deux erreurs se voient à la **limite**. « À partir de 100 euros » inclut 100 ; « interdit aux moins de 16 ans » laisse entrer à 16 ans. Il faut `>=` :
+
+```cpp
+float montant = 100;
+int age = 16;
+if (montant >= 100)
+{
+    montant = montant * 0.9;
+}
+if (age >= 16)
+{
+    std::cout << "Entrée autorisée, " << montant << " euros" << std::endl;
+}
+```
+
+```text
+Entrée autorisée, 90 euros
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="10" titre="Accolades oubliées" niveau={2} duree="8 min">
+
+Que fait vraiment chaque morceau de code ? Corrige-le.
+
+```text
+1)  if (batterie < 20)
+        std::cout << "Batterie faible" << std::endl;
+        std::cout << "Branchez le chargeur" << std::endl;
+
+2)  if (connecte)
+        if (droits == 'a')
+            std::cout << "Administrateur";
+    else
+        std::cout << "Connectez-vous";
+```
+
+<Corrige>
+
+1. Sans accolades, seule la **première** ligne dépend du `if`. « Branchez le chargeur » s'affiche toujours, même à 90 %.
+2. Le `else` se rattache au `if` **le plus proche**, `if (droits == 'a')`, malgré l'indentation. Un utilisateur connecté mais pas administrateur voit « Connectez-vous », et un utilisateur non connecté ne voit rien.
+
+```cpp
+int batterie = 15;
+bool connecte = true;
+char droits = 'u';
+if (batterie < 20)
+{
+    std::cout << "Batterie faible" << std::endl;
+    std::cout << "Branchez le chargeur" << std::endl;
+}
+if (connecte)
+{
+    if (droits == 'a')
+    {
+        std::cout << "Administrateur" << std::endl;
+    }
+}
+else
+{
+    std::cout << "Connectez-vous" << std::endl;
+}
+```
+
+```text
+Batterie faible
+Branchez le chargeur
+```
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="J'écris du code" texte="Jeu de tests d'abord, programme ensuite." />
+
+<Exo n="11" titre="Pair ou impair" niveau={1} duree="8 min">
+
+Écris un programme qui demande un nombre entier et affiche « pair » ou « impair ».
+
+<Corrige>
+
+Un nombre est pair quand le reste de sa division par 2 vaut 0.
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    int nombre = 0;
+    std::cout << "Nombre entier : ";
+    std::cin >> nombre;
+    if (nombre % 2 == 0)
+    {
+        std::cout << nombre << " est pair" << std::endl;
+    }
+    else
+    {
+        std::cout << nombre << " est impair" << std::endl;
+    }
+    return 0;
+}
+```
+
+{/* clavier: ["17"] */}
+
+```text
+Nombre entier : 17
+17 est impair
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="12" titre="Mention et note impossible" niveau={2} duree="15 min">
+
+Écris un programme qui lit une note sur 20 (avec décimales) et affiche :
+
+- « Note impossible » si elle n'est pas entre 0 et 20 inclus ;
+- sinon « Non admis » sous 10, « Admis » de 10 à moins de 12, « Assez bien » de 12 à moins de 14, « Bien » de 14 à moins de 16, « Très bien » à partir de 16.
+
+Donne d'abord ton jeu de tests.
+
+<Corrige>
+
+Jeu de tests : −1 et 21 (impossibles), 0 et 20 (les bornes), puis chaque limite : 9.5, 10, 12, 14, 16.
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    float note = 0.0;
+    std::cout << "Note sur 20 : ";
+    std::cin >> note;
+    if (note < 0 || note > 20)              // en dehors de l'intervalle
+    {
+        std::cout << "Note impossible" << std::endl;
+    }
+    else if (note < 10)
+    {
+        std::cout << "Non admis" << std::endl;
+    }
+    else if (note < 12)
+    {
+        std::cout << "Admis" << std::endl;
+    }
+    else if (note < 14)
+    {
+        std::cout << "Assez bien" << std::endl;
+    }
+    else if (note < 16)
+    {
+        std::cout << "Bien" << std::endl;
+    }
+    else
+    {
+        std::cout << "Très bien" << std::endl;
+    }
+    return 0;
+}
+```
+
+{/* clavier: ["14"] */}
+
+```text
+Note sur 20 : 14
+Bien
+```
+
+Chaque `else if` ne teste que la limite haute : la limite basse est garantie par les tests précédents, qui ont été faux.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="13" titre="Longueur d'un mot de passe" niveau={2} duree="15 min">
+
+Un mot de passe doit contenir **au moins 8** caractères et **au plus 64**. Écris un programme qui lit un mot de passe (sans espace) et affiche « Trop court », « Trop long » ou « Longueur correcte ». Utilise deux `if` imbriqués et deux constantes. `motDePasse.length()` donne le nombre de caractères d'une `std::string`.
+
+<Corrige>
+
+```cpp
+#include <iostream>
+#include <string>
+
+#define LONGUEUR_MINI 8
+#define LONGUEUR_MAXI 64
+
+int main()
+{
+    std::string motDePasse = "";
+    std::cout << "Mot de passe : ";
+    std::cin >> motDePasse;
+    if (motDePasse.length() >= LONGUEUR_MINI)          // assez long ?
+    {
+        if (motDePasse.length() <= LONGUEUR_MAXI)      // pas trop long ?
+        {
+            std::cout << "Longueur correcte" << std::endl;
+        }
+        else
+        {
+            std::cout << "Trop long" << std::endl;
+        }
+    }
+    else
+    {
+        std::cout << "Trop court" << std::endl;
+    }
+    return 0;
+}
+```
+
+{/* clavier: ["Chelles77"] */}
+
+```text
+Mot de passe : Chelles77
+Longueur correcte
+```
+
+Jeu de tests : 7 caractères (trop court), **8** (correct), 64 (correct), 65 (trop long). « au moins 8 » inclut 8, d'où `>=`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="14" titre="Un menu d'aires avec switch" niveau={2} duree="15 min">
+
+Écris un programme qui affiche ce menu, lit le choix dans un `char`, puis demande les dimensions et affiche l'aire :
+
+```text
+1 : carré
+2 : rectangle
+3 : disque
+Votre choix :
+```
+
+Un choix inconnu affiche « Choix non valide ». Utilise une constante `PI` égale à 3.14159.
+
+<Corrige>
+
+```cpp
+#include <iostream>
+
+const float PI = 3.14159;
+
+int main()
+{
+    char choix = ' ';
+    float cote = 0.0;
+    float longueur = 0.0;
+    float largeur = 0.0;
+    float rayon = 0.0;
+
+    std::cout << "1 : carré" << std::endl;
+    std::cout << "2 : rectangle" << std::endl;
+    std::cout << "3 : disque" << std::endl;
+    std::cout << "Votre choix : ";
+    std::cin >> choix;
+    switch (choix)
+    {
+        case '1':
+            std::cout << "Côté : ";
+            std::cin >> cote;
+            std::cout << "Aire : " << cote * cote << std::endl;
+            break;
+        case '2':
+            std::cout << "Longueur et largeur : ";
+            std::cin >> longueur >> largeur;
+            std::cout << "Aire : " << longueur * largeur << std::endl;
+            break;
+        case '3':
+            std::cout << "Rayon : ";
+            std::cin >> rayon;
+            std::cout << "Aire : " << PI * rayon * rayon << std::endl;
+            break;
+        default:
+            std::cout << "Choix non valide" << std::endl;
+            break;
+    }
+    return 0;
+}
+```
+
+{/* clavier: ["3", "2"] */}
+
+```text
+1 : carré
+2 : rectangle
+3 : disque
+Votre choix : 3
+Rayon : 2
+Aire : 12.5664
+```
+
+Les variables sont toutes déclarées **avant** le `switch`, avec une valeur initiale. Les `case` utilisent des apostrophes, car `choix` est un `char`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="15" titre="Le tarif d'un parking" niveau={3} duree="20 min">
+
+Un parking applique ce tarif :
+
+- les 30 premières minutes sont **gratuites** ;
+- au-delà, chaque **heure entamée** coûte 2 euros (61 minutes = 2 heures entamées) ;
+- le prix ne dépasse jamais 20 euros.
+
+Le programme lit une durée en minutes (entier) et affiche le prix.
+
+1. Donne le prix attendu pour 30, 31, 60, 61 et 720 minutes.
+2. Le nombre d'heures entamées vaut `(duree + 59) / 60`. Vérifie-le pour 60 et 61.
+3. Écris le programme, avec des constantes.
+
+<Corrige>
+
+1. 30 min : 0 € ; 31 min : 2 € ; 60 min : 2 € ; 61 min : 4 € ; 720 min : 24 € dépasse le plafond, donc 20 €.
+2. Division entière : `(60 + 59) / 60` = 119 / 60 = 1 ; `(61 + 59) / 60` = 120 / 60 = 2. Ajouter 59 avant de diviser « arrondit vers le haut ».
+
+```cpp
+#include <iostream>
+
+#define MINUTES_GRATUITES 30
+#define PRIX_HEURE 2
+#define PRIX_MAXI 20
+
+int main()
+{
+    int duree = 0;          // en minutes
+    int heures = 0;         // heures entamées
+    int prix = 0;           // en euros
+
+    std::cout << "Durée en minutes : ";
+    std::cin >> duree;
+    if (duree > MINUTES_GRATUITES)
+    {
+        heures = (duree + 59) / 60;
+        prix = heures * PRIX_HEURE;
+        if (prix > PRIX_MAXI)
+        {
+            prix = PRIX_MAXI;
+        }
+    }
+    std::cout << "Prix : " << prix << " euros" << std::endl;
+    return 0;
+}
+```
+
+{/* clavier: ["61"] */}
+
+```text
+Durée en minutes : 61
+Prix : 4 euros
+```
+
+À 30 minutes pile, `duree > 30` est faux : le stationnement reste gratuit, comme le dit « les 30 premières minutes ».
+
+</Corrige>
+
+</Exo>

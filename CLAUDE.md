@@ -76,7 +76,8 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - Physique : `<Oscillo>`, `<CircuitRC>`, `<Bode>`, `<Dephasage>`, `<Masse>`, `<EchelleLog>`, `<Decibel>`, `<Signal>`, `<Diviseur>`, `<Facade>`, `<Hauteur>`, `<Reservoir>`, `<Balancoires>`
   (cadre `FigPhys`). C++ : `<Cpp>` (éditeur exécutable et pas à pas, interpréteur `src/lib/cpp.ts`), `<Memoire>`, `<Deroule>`, `<Compilation>`.
 - Deux matières pour un même prof = deux clés (`salamat` physique, `salamat-info` C++) : TP et chapitres restent séparés.
-- Ne jamais publier les réponses d'un TP noté ou d'un DM à rendre.
+- Ne jamais publier les réponses d'un TP noté ou d'un DM à rendre **chez le prof qui le note** (ex. TP C++ de Salamat).
+  NEOU (`neou`, C++, mêmes sujets que Salamat + TP6) : rien n'est à rendre, tout est publié (sujets refaits, corrigés, programmes corrigés).
 - Quiz `src/content/quiz/<id-du-cours>.yaml` : `themes` (titre + ancre = slug d'un `##` du complet),
   `quiz` (8–10 QCM rapides, l'essentiel) et `test` (10–15 questions plus dures, dont des `saisie`
   à taper : commandes, balises, adresses…). Questions utiles et ciblées uniquement, chaque question

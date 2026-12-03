@@ -1,0 +1,50 @@
+---
+titre: "TP1 — Programme calculatrice console"
+matiere: Informatique
+prof: neou
+date: 2026-12-03
+numero: 1
+version: original
+resume: "Écrire, compiler et lancer un premier programme C++, puis le transformer en calculatrice qui lit un calcul sur une ligne."
+tags: [c++, compilation, cin, if]
+fichiers:
+  - nom: "Sujet du TP1 (PDF)"
+    chemin: tp/neou/TP1/01-calculatrice-console.pdf
+    origine: prof
+  - nom: "Sujet refait, sans corrigé (PDF)"
+    chemin: tp/neou/TP1/01-sujet-refait.pdf
+    origine: refait
+  - nom: "Sujet + corrigé (PDF)"
+    chemin: tp/neou/TP1/01-sujet-et-corrige.pdf
+    origine: refait
+  - nom: TP1 (zip)
+    chemin: tp/neou/TP1.zip
+    origine: prof
+---
+
+**But :** écrire un premier programme dans `nano`, le compiler avec `g++`, le lancer, puis le faire grandir jusqu'à une calculatrice qui lit `15.6 + 7.3` en une seule saisie.
+
+| Question | Ce qui est demandé, en clair |
+|---|---|
+| **Partie 1** | repérer la zone d'inclusion, `main` et son étendue, le nombre d'instructions, la zone des variables ; associer chaque action du diagramme à une ligne |
+| **Q1** | créer le dossier `01-TpCalculatrice` |
+| **Q2** | taper `calculatrice1.cpp` à la main, sans copier-coller |
+| **Q3** | compiler, puis relever le nom et l'extension du fichier produit |
+| **Q4** | lancer `./calculatrice1` et relever l'affichage |
+| **Q5** | traduire le diagramme : additionner deux valeurs (`calculatrice2.cpp`) |
+| **Q5 bis** | lire `val1`, `operateur` (une `std::string`) et `val2` en une ligne (`calculatrice3.cpp`) |
+| **Q6** | gérer `+`, `-`, `*` et `/` avec des `if…else` ; sinon un message d'erreur et `return -1` |
+
+<Retenir type="attention">
+Le sujet a **deux questions Q5** : la seconde est notée Q5 bis dans le sujet refait. Sa Q3 décrit l'option `-c` sans s'en servir. Il écrit `TP_C++` puis `Tp_C++` : sous Linux, ce sont deux dossiers différents, garde un seul nom. Enfin, le code de départ déclare `float valeur;` sans valeur initiale, ce que la règle de codage du TP2 interdit.
+</Retenir>
+
+- Tape des **espaces** autour de l'opérateur : une `std::string` lit tout jusqu'au prochain espace.
+- Une `std::string` se compare avec un texte entre guillemets, et `switch` ne l'accepte pas : d'où les `if`.
+- Après `return -1`, `echo $?` affiche 255 : c'est normal.
+- Sur le diagramme final, la barre noire veut seulement dire « les chemins se rejoignent ».
+- Recompile après **chaque** modification, et ajoute `#include <string>` si `std::string` n'est pas reconnu.
+
+Le corrigé complet est en ligne (PDF « Sujet + corrigé », programmes dans le zip) : cherche d'abord seul, question par question, et ne l'ouvre que pour vérifier.
+
+**À relire :** le [chapitre 1](../../cours/neou-01-premiers-programmes/) (compilation, structure, saisie de plusieurs valeurs), puis « Choisir avec if et else » au [chapitre 2](../../cours/neou-02-operateurs-decisions/). Les exercices 9, 13 et 15 du chapitre 1 travaillent les mêmes gestes sur d'autres sujets.

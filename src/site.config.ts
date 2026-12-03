@@ -57,6 +57,8 @@ export const PROFS: { cle: string; nom: string; pronote: string; matiere: string
   { cle: 'salamat', nom: 'A. Salamat', pronote: 'SALAMAT A.', matiere: 'Physique-chimie', couleur: 'amber', icone: 'physique' },
   // Même prof, autre matière : clé à part pour que ses TP et chapitres d'info ne se mélangent pas à la physique
   { cle: 'salamat-info', nom: 'A. Salamat', pronote: 'SALAMAT A.', matiere: 'Informatique — C++', couleur: 'orange', icone: 'cpp' },
+  { cle: 'neou', nom: 'B. Neou', pronote: 'NEOU B.', matiere: 'Informatique — C++', couleur: 'indigo', icone: 'accolades',
+    ressources: [{ nom: 'Cours C++ complet, du TP01 au TP06', chemin: 'cours/neou/cours-cpp.pdf' }, { nom: 'Fiche de révision C++', chemin: 'cours/neou/fiche-revision-cpp.pdf' }] },
   { cle: 'kyte', nom: 'R. Kyte', pronote: 'KYTE R.', matiere: 'Anglais', couleur: 'tomato', icone: 'langues' },
   { cle: 'inocencio', nom: 'A. Inocencio', pronote: 'INOCENCIO A.', matiere: 'Culture générale et expression', couleur: 'violet', icone: 'plume' },
 ];

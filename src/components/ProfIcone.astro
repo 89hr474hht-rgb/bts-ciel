@@ -1,12 +1,13 @@
 ---
 // Icône propre à chaque prof (clé `icone` dans PROFS, src/site.config.ts)
-import { CodeXml, SquareTerminal, Network, Sigma, Atom, Languages, Feather, GraduationCap } from '@lucide/astro';
+import { CodeXml, SquareTerminal, Braces, Network, Sigma, Atom, Languages, Feather, GraduationCap } from '@lucide/astro';
 
 interface Props { icone?: string; size?: number }
 const { icone, size = 18 } = Astro.props;
 const icones: Record<string, any> = {
   code: CodeXml,
   cpp: SquareTerminal,
+  accolades: Braces,
   reseau: Network,
   maths: Sigma,
   physique: Atom,

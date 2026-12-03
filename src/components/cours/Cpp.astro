@@ -142,6 +142,7 @@ const lit = Boolean(clavier) || /\bcin\b|getchar|getline/.test(code);
         d.className = 'mem-liste';
         c.vars.forEach((v, m) => {
           const old = avant?.cadres[n]?.fn === c.fn ? avant.cadres[n].vars[m] : undefined;
+          if (v.cases) { d.appendChild(tableau(v, old)); return; }
           const b = document.createElement('span');
           b.className = `mem-b${v.init ? '' : ' vide'}${!old || old.n !== v.n || old.v !== v.v ? ' neuf' : ''}`;
           b.dataset.t = v.t;
@@ -156,6 +157,25 @@ const lit = Boolean(clavier) || /\bcin\b|getchar|getline/.test(code);
       if (!sortie.textContent) ecrire('(rien d’affiché pour l’instant)', 'muted');
       sortie.scrollTop = sortie.scrollHeight;
       if (fin) arreter();
+    }
+    /** Un tableau : une bande de cases, l'indice sous chaque case. */
+    function tableau(v: NonNullable<R['pas'][number]['cadres'][number]['vars'][number]>, old?: typeof v) {
+      const b = document.createElement('span');
+      b.className = 'mem-b mem-tab';
+      b.dataset.t = v.t.replace(/\[.*$/, '');
+      const nom = document.createElement('span'); nom.className = 'mem-n'; nom.textContent = v.n; b.appendChild(nom);
+      const bande = document.createElement('span'); bande.className = 'mem-cases';
+      v.cases!.forEach((c, i) => {
+        const k = document.createElement('span');
+        const o = old?.n === v.n ? old.cases?.[i] : undefined;
+        k.className = `mem-case${c.init ? '' : ' vide'}${!o || o.v !== c.v ? ' neuf' : ''}`;
+        const x = document.createElement('span'); x.className = 'mem-v'; x.textContent = c.v;
+        const j = document.createElement('span'); j.className = 'mem-i'; j.textContent = String(i);
+        k.append(x, j); bande.appendChild(k);
+      });
+      b.appendChild(bande);
+      const t = document.createElement('span'); t.className = 'mem-t'; t.textContent = v.t; b.appendChild(t);
+      return b;
     }
     function arreter() { clearInterval(auto); auto = 0; $('[data-auto]').setAttribute('aria-pressed', 'false'); }
     function quitter() {
@@ -228,9 +248,21 @@ const lit = Boolean(clavier) || /\bcin\b|getchar|getline/.test(code);
   .mem-v { width: 100%; padding: 7px 10px; border-radius: 8px; background: var(--ms); box-shadow: inset 0 0 0 1.5px var(--mc); text-align: center; font: 14px/1.3 var(--mono); overflow-wrap: anywhere; }
   .mem-b.vide .mem-v { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--muted); }
   .mem-t { font: 11px var(--mono); color: var(--muted); margin-top: 3px; }
+  /* Tableaux : une bande de cases numérotées */
+  .mem-tab { justify-items: start; }
+  .mem-cases { display: flex; flex-wrap: wrap; row-gap: 6px; max-width: 100%; }
+  .mem-case { display: grid; justify-items: stretch; min-width: 44px; }
+  .mem-case .mem-v { white-space: nowrap; text-align: center; padding-inline: 8px; }
+  .mem-case .mem-v { border-radius: 0; margin-left: -1.5px; }
+  .mem-case:first-child .mem-v { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .mem-case:last-child .mem-v { border-radius: 0 8px 8px 0; }
+  .mem-case:only-child .mem-v { border-radius: 8px; }
+  .mem-i { font: 11px var(--mono); color: var(--muted); margin-top: 2px; }
+  .mem-case.vide .mem-v { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--muted); }
+  .mem-case.neuf .mem-v { box-shadow: inset 0 0 0 2.5px var(--mc); animation: memNeuf .32s var(--ease); position: relative; z-index: 1; }
   @keyframes memNeuf { from { transform: scale(.86); } 60% { transform: scale(1.06); } }
   .mem-b.neuf .mem-v { box-shadow: inset 0 0 0 2.5px var(--mc); animation: memNeuf .32s var(--ease); }
-  @media (prefers-reduced-motion: reduce) { .mem-b.neuf .mem-v { animation: none; } .cpp-lignes li { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .mem-b.neuf .mem-v, .mem-case.neuf .mem-v { animation: none; } .cpp-lignes li { transition: none; } }
   @media (pointer: coarse) { .cpp { --cpp-fs: 16px; } .cpp-nav .btn { min-width: 44px; height: 44px; } .cpp-btns .btn { height: 44px; } }
   @media (max-width: 480px) { .cpp .script-bar { flex-direction: column; align-items: stretch; } .script.cpp .script-bar label { flex: none; } .cpp-btns { margin-left: 0; } .cpp-btns .btn { flex: 1; } .cpp-nav .btn { padding-inline: 10px; } }
   @media (max-width: 380px) { .cpp-nav .cpp-quit span { display: none; } }

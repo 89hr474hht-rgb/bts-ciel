@@ -1,0 +1,489 @@
+---
+titre: "Premiers programmes : compiler, variables, saisie"
+matiere: Informatique
+prof: neou
+chapitre: 1
+date: 2026-12-03
+duree: 50 min
+resume: "Du fichier .cpp à l'exécutable avec g++, la structure d'un programme, le diagramme d'activité, les variables et leurs types, les constantes, et la lecture de plusieurs valeurs avec cin."
+objectifs:
+  - Compiler et lancer un programme avec g++, et dire ce que fait chaque étape
+  - Lire un message d'erreur du compilateur et le code de retour de main
+  - Reconnaître les quatre parties d'une fonction et le rôle de chaque ligne
+  - Traduire un diagramme d'activité en instructions C++
+  - Choisir le bon type, initialiser une variable, écrire une constante
+  - Prévoir ce que cin range dans chaque variable quand on tape plusieurs valeurs
+tags: [c++, compilation, variables, types, cin, constantes]
+tp: [1, 2]
+fichiers:
+  - nom: Cours complet (PDF)
+    chemin: cours/neou/01-premiers-programmes-complet.pdf
+    role: complet
+    origine: refait
+  - nom: Fiche de révision (PDF)
+    chemin: cours/neou/01-premiers-programmes-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Exercices (PDF)
+    chemin: cours/neou/01-premiers-programmes-exercices.pdf
+    origine: refait
+  - nom: Exercices corrigés (PDF)
+    chemin: cours/neou/01-premiers-programmes-corriges.pdf
+    origine: refait
+---
+
+<Complet>
+
+Les cinq TP de C++ construisent **un seul programme qui grandit**. Le TP1 fait écrire, compiler et lancer une calculatrice. Le TP2 pose le vocabulaire (variables, types, opérateurs) et la première décision avec `if`. Le TP3 ajoute `switch` pour un convertisseur de températures. Le TP5 le fait tourner dans une boucle et le découpe en fonctions. Le TP6 range douze températures dans un tableau. Ce chapitre donne tout ce qu'il faut pour le TP1 et le début du TP2.
+
+Retiens dès maintenant une idée qui explique beaucoup d'erreurs : **le C++ est strict sur les types**. Chaque variable a un type fixé une fois pour toutes, et c'est ce type qui décide de ce que font `cin`, la division ou `switch`.
+
+Chaque programme de cette page se lance ici même : bouton « Lancer », ou « Pas à pas » pour voir la mémoire changer ligne après ligne.
+
+## Du code source au programme
+
+Le C++ est un langage **compilé**. Tu écris un texte lisible par un humain, le **code source**, dans un fichier `.cpp`. Le processeur ne sait pas lire ce texte. Un programme, le **compilateur**, le traduit d'abord en **code objet** : un fichier `.o` sous Linux, `.obj` sous Windows. Puis l'**éditeur de liens** assemble ce code objet avec celui des bibliothèques (le code de `cout`, par exemple) pour fabriquer l'**exécutable**. Sous Linux, l'exécutable n'a **pas d'extension** ; sous Windows, il finit par `.exe`.
+
+| Étape | Entrée | Outil | Sortie |
+|---|---|---|---|
+| Compilation | `calcul.cpp` | `g++` | code objet `calcul.o` |
+| Édition de liens | `.o` + bibliothèques | `ld`, appelé par `g++` | exécutable `calcul` |
+
+<Compilation nom="calcul" />
+
+En pratique, la commande `g++` fait les deux étapes d'un coup :
+
+```bash
+nano calcul.cpp              # écrire le code, puis Ctrl+X, O, Entrée
+g++ calcul.cpp -o calcul     # compiler et lier
+./calcul                     # lancer le programme
+echo $?                      # afficher le code renvoyé par main
+```
+
+- **`-o nom`** donne le nom du fichier produit. Sans `-o`, l'exécutable s'appelle `a.out`.
+- **`-c`** arrête `g++` après la compilation : tu obtiens seulement `calcul.o`, sans exécutable. Le sujet du TP1 cite cette option en Q3, mais sa commande ne l'utilise pas.
+- **`./`** est obligatoire pour la même raison qu'en Bash : le dossier courant n'est pas dans le `PATH`.
+
+L'exécutable est une **copie traduite** du source, à un instant donné. Si tu modifies le `.cpp`, il faut **recompiler** ; sinon tu relances l'ancienne version, et tu cherches une erreur que tu as déjà corrigée.
+
+<Retenir type="attention">
+Les sujets écrivent tantôt `Tp_C++`, tantôt `TP_C++`. Linux distingue les majuscules des minuscules : ce sont **deux dossiers différents**. Choisis un seul nom pour tous les TP et garde-le.
+</Retenir>
+
+<Verifie question="Tu tapes g++ moyenne.cpp sans option. Quel fichier obtiens-tu ? Et avec g++ -c moyenne.cpp ?">
+Sans option : un exécutable nommé `a.out`. Avec `-c` : seulement le code objet `moyenne.o`, et aucun exécutable, car l'édition de liens n'a pas lieu.
+</Verifie>
+
+## Lire les erreurs et le code de retour
+
+Quand le compilateur refuse ton code, il affiche une ligne de la forme `calcul.cpp:7:5: error: …`. Les deux nombres sont la **ligne**, puis la **colonne**. Corrige toujours **la première erreur** d'abord : les suivantes en sont souvent la conséquence. Pour un `;` oublié, `g++` annonce souvent la ligne **suivante**, car c'est là qu'il s'aperçoit qu'il manque quelque chose : regarde aussi la ligne du dessus.
+
+L'option **`-Wall`** demande en plus des **avertissements** : le code compile, mais quelque chose semble louche (une variable lue avant d'avoir reçu une valeur, un `=` à la place de `==`…). Utilise-la : `g++ -Wall calcul.cpp -o calcul`.
+
+Ce programme contient trois erreurs. Lance-le, lis le message, corrige la première, relance.
+
+<Cpp
+  titre="a-corriger.cpp"
+  aide="Trois erreurs à trouver, une par une."
+  clavier={['4']}
+  code={`#include <iostream>
+
+int main()
+{
+    int quantite = 0
+    std::cout << "Quantité : ";
+    std::cin >> quantite;
+    std::cout << "Total : " << quantite * prixUnitaire << std::endl;
+    std::cuot << "Merci" << std::endl;
+    return 0;
+}`}
+/>
+
+<Verifie question="Quelles sont les trois erreurs de a-corriger.cpp ?">
+Le `;` manque après `int quantite = 0` (le message parle de cette ligne). `prixUnitaire` n'a jamais été créée : il faut une ligne comme `float prixUnitaire = 2.5;` avant de s'en servir. Enfin `cuot` est mal écrit : c'est `cout`.
+</Verifie>
+
+### Le code de retour de main
+
+La valeur donnée à `return` à la fin de `main` arrive au shell, qui la range dans `$?`. Par convention, **0 veut dire « tout s'est bien passé »**, et une autre valeur signale une erreur. Le TP1 demande `return -1` en cas d'erreur : le shell affiche alors **255**, car il ne garde que les valeurs de 0 à 255. C'est la même règle que le `return 300` du TP5 de Bash, qui donnait 44.
+
+<Cpp
+  titre="code-retour.cpp"
+  aide="Essaie avec -3, puis avec 5."
+  clavier={['-3']}
+  code={`#include <iostream>
+
+int main()
+{
+    int quantite = 0;
+    std::cout << "Quantité : ";
+    std::cin >> quantite;
+    if (quantite < 0)
+    {
+        std::cout << "Erreur : quantité négative" << std::endl;
+        return -1;              // le shell affichera 255
+    }
+    std::cout << "Commande de " << quantite << " articles" << std::endl;
+    return 0;                   // tout va bien
+}`}
+/>
+
+<Verifie question="Un programme se termine par return 2;. Qu'affiche echo $? juste après ? Et après return -2; ?">
+`2`, puis `254`. Le shell ramène toute valeur entre 0 et 255 : −2 devient 256 − 2 = 254.
+</Verifie>
+
+## La structure d'un programme
+
+Voici le programme de départ du TP1, avec une seule correction : la variable reçoit une valeur initiale, comme l'exige la règle de codage du TP2.
+
+<Cpp
+  titre="valeur.cpp"
+  aide="Change la valeur tapée, puis essaie « Pas à pas »."
+  clavier={['12.5']}
+  code={`#include <iostream>                 // zone d'inclusion
+
+// Fonction principale
+int main()
+{
+    float valeur = 0.0;             // création de la variable
+
+    std::cout << "Saisissez une valeur : ";
+    std::cin >> valeur;
+    std::cout << "La valeur saisie est : " << valeur << std::endl;
+    return 0;
+}`}
+/>
+
+- **`#include <iostream>`** demande d'insérer le fichier `iostream`, qui fournit `std::cin`, `std::cout` et `std::endl`. Il n'y a pas de `;` après une ligne `#`.
+- Tout programme possède une fonction **`main`** : c'est là que l'exécution **commence**.
+- Une fonction a **quatre parties** : le **type de retour** (`int`, un entier), le **nom**, la liste de **paramètres** entre parenthèses (vide ici) et le **corps** entre accolades, qui contient les instructions.
+- Chaque instruction se termine par un **point-virgule**, qui joue le rôle du point dans une phrase.
+- Tout ce qui suit `//` sur une ligne est un **commentaire**, ignoré par le compilateur. Sur plusieurs lignes : `/* … */`.
+
+### Afficher et lire
+
+`std::cout` représente l'**écran**. L'opérateur `<<` y envoie ce qui suit, et on peut enchaîner plusieurs envois : `std::cout << "Total : " << total << std::endl;`. `std::cin` représente le **clavier**. L'opérateur `>>` prend ce que l'utilisateur a tapé et le **range dans la variable**. Les flèches montrent donc le sens de la donnée : vers l'écran pour `cout`, vers la variable pour `cin`.
+
+`std::endl` passe à la ligne, comme `"\n"` placé dans un texte. Le préfixe **`std::`** indique que ces objets viennent de la bibliothèque **standard**. Tu verras parfois `using namespace std;` en haut d'un fichier, qui permet d'écrire `cout` tout court. Les sujets écrivent `std::` partout : fais pareil.
+
+<Retenir>
+Un programme minimal : `#include <iostream>`, puis `int main()`, puis le corps entre `{ }` qui finit par `return 0;`. `cout <<` affiche, `cin >>` range dans une variable, chaque instruction finit par `;`.
+</Retenir>
+
+<Verifie question={'Dans valeur.cpp, que se passe-t-il si on supprime la ligne #include <iostream> ?'}>
+Le compilateur refuse le programme : il ne connaît plus `std::cout`, `std::cin` ni `std::endl`, qui sont déclarés dans `iostream`. Teste-le dans l'éditeur.
+</Verifie>
+
+## Le diagramme d'activité
+
+Les sujets représentent aussi les programmes par un **diagramme d'activité**. On y lit l'ordre des actions avant d'écrire la moindre ligne de code.
+
+| Symbole | Sens | En C++ |
+|---|---|---|
+| disque noir | début | `int main() {` |
+| rectangle arrondi | une action : déclarer, afficher, saisir, calculer | une instruction |
+| losange | une décision : une condition, deux sorties Oui et Non | un `if` |
+| disque cerclé | fin | `return 0; }` |
+
+Pour lire un diagramme, **suis les flèches** et écris une instruction par rectangle. Par exemple, pour un prix TTC :
+
+```text
+ (début)
+    |
+ [ prixHT, prixTTC : réel ]                 ->  float prixHT = 0.0; ...
+    |
+ [ Afficher "Prix HT : " ]                  ->  std::cout << "Prix HT : ";
+    |
+ [ Saisir prixHT ]                          ->  std::cin >> prixHT;
+    |
+ [ prixTTC <- prixHT * 1.2 ]                ->  prixTTC = prixHT * 1.2;
+    |
+ [ Afficher prixTTC ]                       ->  std::cout << prixTTC;
+    |
+ (fin)                                      ->  return 0;
+```
+
+La flèche `<-` d'un diagramme se lit « reçoit » : en C++, c'est le `=`.
+
+Sur le diagramme final du TP1, les branches se rejoignent sur une **barre noire**. En UML, cette barre signifie normalement « en parallèle », et c'est un losange qui réunit des branches qui s'excluent. Ne te laisse pas troubler : ici, la barre veut simplement dire « les chemins se rejoignent ».
+
+<Verifie question={'Un diagramme contient un losange « quantite < 0 ? » avec deux flèches Oui et Non. Quelle instruction C++ lui correspond ?'}>
+Un `if (quantite < 0)`, avec le bloc de la flèche « Oui » entre ses accolades, et celui de la flèche « Non » dans un `else`.
+</Verifie>
+
+## Variables et types
+
+Pour garder une donnée, il faut une place en **mémoire vive** (RAM). Le TP2 appelle cette place un **objet**, et un objet qui porte un nom est une **variable**. Imagine une **case** avec une étiquette (le **nom**), une forme qui n'accepte qu'un genre de contenu (le **type**) et un contenu (la **valeur**).
+
+<Memoire
+  vars={[{ t: 'int', n: 'temperature', v: '0' }, { t: 'float', n: 'val1', v: '0' }, { t: 'char', n: 'choix', v: "' '" }, { t: 'string', n: 'prenom', v: '"Robert"' }, { t: 'bool', n: 'autorise', v: 'false' }]}
+  legende="Le nom est au-dessus, la valeur dedans, le type en dessous."
+/>
+
+L'instruction qui crée la variable est sa **définition**. La règle de codage du TP2 impose de **toujours lui donner une valeur initiale** : une variable non initialisée contient ce qui traînait en mémoire, et beaucoup de bugs viennent de là. Le code de départ du TP1 (`float valeur;`) ne respecte d'ailleurs pas cette règle.
+
+```cpp
+int temperature = 0;              // entier
+float val1 = 0.0;                 // nombre à virgule
+char choix = ' ';                 // UN caractère, entre apostrophes
+std::string prenom = "Robert";    // texte, entre guillemets
+bool autorise = false;            // true ou false
+```
+
+| Type | Contient | Taille sur nos PC |
+|---|---|---|
+| `bool` | `true` ou `false` | 1 octet |
+| `char` | un caractère (`'A'`, `'1'`) ou un petit entier | 1 octet |
+| `short` | un entier | 2 octets |
+| `int` | un entier | 4 octets |
+| `float` | un nombre à virgule, environ 7 chiffres exacts | 4 octets |
+| `double` | un nombre à virgule, environ 15 chiffres exacts | 8 octets |
+| `std::string` | une chaîne de caractères (C++ seulement) | variable |
+
+- Les nombres à virgule s'écrivent avec un **point** : `18.5`.
+- Ils ne sont pas toujours exacts : `0.1` est stocké comme `0.100000001…` en `float`. C'est pour ça qu'un calcul peut afficher `-7.45985e-06` au lieu de 0. Cette écriture veut dire −7,45985 × 10⁻⁶, soit −0,00000746 : presque zéro.
+- Pour `std::string`, ajoute `#include <string>` : ça marche souvent sans, mais ce n'est pas garanti.
+- Attention à `char` : `'1'` est le **caractère** un, stocké avec le code **49**, pas le nombre 1.
+
+Le type décide aussi de **ce que la case garde**. Choisis une valeur et regarde chaque case :
+
+<Memoire essai={['49', "'1'", '65.9', '"49"']} types={['int', 'float', 'char', 'string']} legende="65.9 rangé dans un int devient 65 : les décimales sont coupées. Le nombre 49 rangé dans un char devient le caractère '1', et 65 devient 'A'. Un texte n'entre que dans un string." />
+
+<Cpp
+  titre="types.cpp"
+  aide="sizeof donne la taille d'un type, en octets."
+  code={`#include <iostream>
+
+int main()
+{
+    char choix = '1';
+    int code = choix;          // le code du caractère '1'
+    int arrondi = 18.9;        // les décimales sont coupées
+    std::cout << "char : " << sizeof(char) << " octet" << std::endl;
+    std::cout << "int : " << sizeof(int) << " octets" << std::endl;
+    std::cout << "float : " << sizeof(float) << " octets" << std::endl;
+    std::cout << "double : " << sizeof(double) << " octets" << std::endl;
+    std::cout << "code de '1' : " << code << std::endl;
+    std::cout << "18.9 dans un int : " << arrondi << std::endl;
+    return 0;
+}`}
+/>
+
+<Verifie question="Quel type pour : un âge, une température au dixième de degré, un choix de menu, un prénom, une réponse oui ou non ?">
+`int`, `float`, `char`, `std::string`, `bool`.
+</Verifie>
+
+## Nommer les variables et les constantes
+
+Le nom d'une variable est un **nom commun**, pas un verbe, assez parlant pour qu'on devine son contenu. Il s'écrit en minuscules, avec une majuscule au début de chaque mot suivant : `age`, `prenom`, `nombreReleve`.
+
+- Seulement des **lettres sans accent**, des **chiffres** et le souligné `_`.
+- Pas de chiffre au **début**, et pas de **mot clé** du langage (`int`, `if`, `return`…).
+- Évite de commencer un nom par `_` : ces noms sont réservés au système.
+- Les lettres `i`, `j`, `k` seules sont admises pour les compteurs de boucle.
+- Le sujet du TP2 parle d'une limite de **12 caractères discriminants**. Elle vient de vieux compilateurs : l'idée à garder, c'est que deux noms doivent bien se distinguer, et pas seulement par une majuscule.
+
+### Les constantes
+
+Une valeur qui ne change pas, comme un maximum ou un nombre de relevés, devient une **constante**, écrite en **MAJUSCULES**. Les sujets utilisent `#define` :
+
+```cpp
+#define NOMBRE_RELEVE 12
+```
+
+Ce n'est pas une instruction. **Avant** la compilation, chaque `NOMBRE_RELEVE` du fichier est remplacé par le texte `12`, comme un « rechercher-remplacer ». Il n'y a donc **ni `=` ni `;`**. Le C++ moderne propose aussi `const int NOMBRE_RELEVE = 12;`, qui est une vraie variable typée que personne ne peut modifier.
+
+<Cpp
+  titre="constantes.cpp"
+  aide="Essaie d'écrire NOMBRE_ARTICLES = 4; dans main."
+  code={`#include <iostream>
+
+#define TAUX_TVA 0.2                // remplacé par 0.2 avant la compilation
+const int NOMBRE_ARTICLES = 3;      // constante typée
+
+int main()
+{
+    float prixHT = 25.0;            // prix d'un article
+    float total = prixHT * NOMBRE_ARTICLES * (1 + TAUX_TVA);
+    std::cout << NOMBRE_ARTICLES << " articles : " << total << " euros TTC" << std::endl;
+    return 0;
+}`}
+/>
+
+Si le taux change, on ne corrige qu'**une** ligne, et le nom dit à quoi sert la valeur. C'est pour ça que la règle de codage interdit d'écrire `0.2` ou `12` en plein calcul.
+
+<Verifie question="Quelqu'un écrit #define MAXIMUM = 10; puis int x = MAXIMUM * 2;. Que voit le compilateur ?">
+Le remplacement est fait mot pour mot : la ligne devient `int x = = 10; * 2;`, ce qui ne veut rien dire. Il faut `#define MAXIMUM 10`, sans `=` ni `;`.
+</Verifie>
+
+## Ranger une valeur avec le signe égal
+
+Dans `temperature = 18.5;`, le `=` ne veut pas dire « est égal à ». Il veut dire « **reçoit** » : l'ordinateur calcule d'abord tout ce qui est à droite, puis range le résultat dans la case de gauche, en écrasant l'ancienne valeur.
+
+- Ce qui est **à gauche** du `=` s'appelle la **lvalue** (*left value*). Ce doit être une case modifiable, donc une variable.
+- Ce qui est **à droite**, la **rvalue**, peut être une valeur, une variable ou un calcul.
+
+`18.5 = temperature;` est donc refusé : on ne peut rien ranger dans le nombre 18.5, ce n'est pas une case. Une expression comme `1.8 * tc + 32` calcule une valeur ; suivie d'un `;`, elle devient une instruction.
+
+<Cpp
+  titre="affectation.cpp"
+  aide="Avance pas à pas et regarde la case total."
+  code={`#include <iostream>
+
+int main()
+{
+    int total = 10;
+    int bonus = 3;
+    total = total + bonus;      // à droite 10 + 3, puis rangé dans total
+    total = total * 2;          // l'ancienne valeur 13 est écrasée
+    std::cout << "total = " << total << std::endl;
+    return 0;
+}`}
+/>
+
+<Verifie question="Pourquoi 18.5 = temperature; est-il refusé ? Comment s'appelle ce qui doit se trouver à gauche du = ?">
+À gauche, il faut une **lvalue** : une case modifiable, donc une variable. 18.5 est une valeur, pas une case : on ne peut rien y ranger. Il faut écrire `temperature = 18.5;`.
+</Verifie>
+
+## Lire plusieurs valeurs d'un coup
+
+`std::cin` peut remplir plusieurs variables à la suite : `std::cin >> a >> b >> c;`. Il **saute les espaces et les Entrée** entre les valeurs, puis lit selon le **type** de chaque variable :
+
+| Type de la variable | Ce que `cin` prend |
+|---|---|
+| `int` | les chiffres (et un signe) |
+| `float`, `double` | les chiffres et le point |
+| `char` | **un seul** caractère |
+| `std::string` | tout, **jusqu'au prochain espace** |
+
+Prenons des dimensions tapées en une fois, comme `120 x 80`. Avec des espaces, tout va bien. Tape maintenant `120x80`, collé :
+
+<Cpp
+  titre="dimensions.cpp"
+  aide="Remplace la saisie par 120 x 80, avec les espaces."
+  clavier={['120x80']}
+  code={`#include <iostream>
+#include <string>
+
+int main()
+{
+    int largeur = 0;
+    std::string signe = "";
+    int hauteur = 0;
+    std::cout << "Dimensions (largeur x hauteur) : ";
+    std::cin >> largeur >> signe >> hauteur;
+    std::cout << "largeur = " << largeur << std::endl;
+    std::cout << "signe   = " << signe << std::endl;
+    std::cout << "hauteur = " << hauteur << std::endl;
+    return 0;
+}`}
+/>
+
+`largeur` reçoit bien 120. Mais `signe` est une `std::string` : elle avale **tout le reste**, `x80`, jusqu'au prochain espace. Il ne reste rien pour `hauteur`, et le programme attend encore une valeur. Si `signe` était un `char`, il ne prendrait que le `x`, et la saisie collée marcherait aussi : change le type et relance.
+
+C'est exactement ce qui explique la calculatrice du TP1 : `15.6 + 7.3` fonctionne, mais `15.6+7.3` tapé sans espaces laisse le programme en attente, car l'opérateur est une `std::string`.
+
+<Retenir type="attention">
+Si l'utilisateur tape des lettres là où on attend un nombre, `cin` **échoue** : la variable reçoit 0, et toutes les lectures suivantes échouent aussi, sans rien attendre. Les TP ne demandent pas de gérer ce cas, mais c'est l'explication si ton programme se met soudain à défiler tout seul.
+</Retenir>
+
+<Verifie question={'On tape 2*3 pour std::cin >> a >> op >> b;, avec a et b en int et op en std::string. Que contient op ?'}>
+`*3` : la `std::string` lit tout jusqu'au prochain espace. `b` n'a plus rien à lire, et le programme attend une autre saisie. Avec `op` en `char`, on aurait `a = 2`, `op = '*'` et `b = 3`.
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+Fiche de révision : ce qu'il faut savoir **écrire de tête** et **reconnaître** le jour du contrôle.
+
+## Compiler et lancer
+
+```bash
+nano prog.cpp                # Ctrl+X, O, Entrée pour sauvegarder
+g++ prog.cpp -o prog         # -o : nom de l'exécutable (sinon a.out)
+g++ -c prog.cpp              # -c : seulement le code objet prog.o
+./prog                       # ./ car le dossier courant n'est pas dans le PATH
+echo $?                      # code de return du main
+```
+
+| Étape | Outil | Produit |
+|---|---|---|
+| écrire | `nano` | code source `.cpp` |
+| compiler | compilateur `g++` | code objet `.o` (Windows : `.obj`) |
+| lier | éditeur de liens `ld`, appelé par `g++` | exécutable sans extension (Windows : `.exe`) |
+
+- On **recompile** après chaque modification, sinon on relance l'ancienne version.
+- `prog.cpp:7:5: error` : ligne 7, colonne 5. Corrige la **première** erreur. Pour un `;` oublié, regarde aussi la ligne du dessus.
+- `-Wall` : affiche aussi les avertissements.
+- `return 0;` = tout va bien. `return -1;` : `echo $?` affiche **255** (valeurs de 0 à 255).
+- `Tp_C++` et `TP_C++` sont deux dossiers différents sous Linux.
+
+## Squelette
+
+```cpp
+#include <iostream>              // cin, cout, endl
+#include <string>                // std::string
+
+int main()                       // type de retour, nom, (paramètres), { corps }
+{
+    float val1 = 0.0;            // TOUJOURS une valeur initiale
+    std::cout << "Valeur : ";    // << vers l'écran
+    std::cin >> val1;            // >> du clavier vers la variable
+    std::cout << val1 << std::endl;
+    return 0;
+}
+```
+
+- `main` : là où l'exécution commence. Quatre parties : **type de retour**, **nom**, **paramètres**, **corps**.
+- `;` à la fin de chaque instruction, jamais après `#include` ni après `int main()`.
+- `//` commentaire d'une ligne, `/* … */` sur plusieurs lignes.
+- `std::` = bibliothèque standard ; `using namespace std;` permet d'écrire `cout`.
+
+## Diagramme d'activité
+
+Disque noir = début ; rectangle arrondi = une action (une instruction) ; losange = décision avec deux sorties Oui et Non (un `if`) ; disque cerclé = fin. `<-` se lit « reçoit » et devient `=`.
+
+## Types
+
+| Type | Pour | Exemple | Octets |
+|---|---|---|---|
+| `bool` | vrai / faux | `bool ok = false;` | 1 |
+| `char` | **un** caractère, entre apostrophes | `char choix = '1';` | 1 |
+| `short` / `int` | entiers | `int age = 0;` | 2 / 4 |
+| `float` / `double` | nombre à virgule (7 / 15 chiffres) | `float t = 18.5;` | 4 / 8 |
+| `std::string` | texte, entre guillemets | `std::string nom = "Robert";` | variable |
+
+- Point décimal : `18.5`. `int x = 18.9;` garde **18**.
+- `'1'` est un caractère, de code **49** ; `"1"` est un texte.
+- `-7.45985e-06` = −0,00000746 : la précision limitée du `float`, presque zéro.
+- Objet = zone de mémoire typée ; variable = objet qui a un nom ; définition = l'instruction qui la crée.
+
+## Noms et constantes
+
+- Variable : nom commun, `nombreReleve` (lettres sans accent, chiffres, `_`, pas de chiffre au début, pas de mot clé). `i`, `j`, `k` pour les boucles.
+- Constante en MAJUSCULES : `#define NOMBRE_RELEVE 12` (**ni `=` ni `;`**, remplacé avant la compilation) ou `const int NOMBRE_RELEVE = 12;`.
+- `x = valeur;` : x **reçoit**. À gauche, une **lvalue** (case modifiable) ; à droite, une **rvalue** (valeur, variable, calcul). `18.5 = t;` est refusé.
+
+## Lire plusieurs valeurs
+
+`std::cin >> a >> op >> b;` saute les espaces et les Entrée, puis lit selon le type : `int` les chiffres, `float` les chiffres et le point, `char` **un** caractère, `std::string` **jusqu'au prochain espace**. Avec `op` en `std::string`, `2*3` donne `a = 2`, `op = "*3"`, et le programme attend `b`. Des lettres à la place d'un nombre : la lecture échoue, la variable vaut 0 et les `cin` suivants échouent aussi.
+
+## Les pièges
+
+1. `float valeur;` sans valeur initiale : contenu imprévisible.
+2. Modifier le `.cpp` sans recompiler.
+3. Lancer `calcul` au lieu de `./calcul`.
+4. `#define N = 12;` : ni `=` ni `;`.
+5. `"A"` au lieu de `'A'` pour un `char`.
+6. Virgule au lieu du point : `12,5` est lu 12.
+7. Saisie collée `15.6+7.3` avec un opérateur en `std::string`.
+
+## À savoir écrire de tête
+
+- Le squelette complet d'un programme et les trois commandes `nano`, `g++ … -o …`, `./…`.
+- Une variable de chaque type, initialisée.
+- Une constante avec `#define` et avec `const`.
+- La lecture de trois valeurs sur une ligne.
+
+</Resume>

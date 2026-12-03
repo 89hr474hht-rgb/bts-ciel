@@ -1,0 +1,319 @@
+# Quiz du cours « Opérateurs et décisions : if, else, switch » (neou-02-operateurs-decisions)
+cours: neou-02-operateurs-decisions
+
+themes:
+  expressions: { titre: Expressions et opérateurs, ancre: expressions-et-opérateurs }
+  division: { titre: Le piège de la division, ancre: le-piège-de-la-division }
+  egal: { titre: = et ==, ancre: comparer-sans-confondre--et- }
+  combiner: { titre: Combiner des conditions, ancre: combiner-des-conditions }
+  if: { titre: if et else, ancre: choisir-avec-if-et-else }
+  limites: { titre: Les valeurs limites, ancre: tester-les-valeurs-limites }
+  imbriques: { titre: Les if imbriqués, ancre: des-if-imbriqués }
+  switch: { titre: L’instruction switch, ancre: plusieurs-cas-avec-switch }
+
+quiz:
+  - id: q-priorite
+    type: qcm
+    theme: expressions
+    question: 'Que vaut 2 + 3 * 4 ?'
+    choix: ['20', '14', '24', '9']
+    reponse: 1
+    explication: 'La multiplication passe avant l’addition, comme en maths : 2 + 12 = 14.'
+  - id: q-division
+    type: qcm
+    theme: division
+    question: 'Que vaut 7 / 2 en C++ ?'
+    choix: ['3.5', '4', '3', '1']
+    reponse: 2
+    explication: 'Deux entiers donnent une division entière : les décimales sont coupées, sans arrondi. 7.0 / 2 donnerait 3.5.'
+  - id: q-reste
+    type: qcm
+    theme: division
+    question: 'Quelle condition est vraie quand l’entier n est pair ?'
+    choix: ['n % 2 == 0', 'n / 2 == 0', 'n % 2 == 1', 'n / 2 == 1']
+    reponse: 0
+    explication: '% donne le reste de la division entière. Un nombre pair a un reste nul quand on le divise par 2.'
+  - id: q-egal
+    type: qcm
+    theme: egal
+    question: 'Quelle est la différence entre = et == ?'
+    choix: ['Aucune, les deux comparent', '= compare des nombres, == compare des textes', '== est réservé aux if', '= range une valeur, == compare deux valeurs']
+    reponse: 3
+    explication: 'x = 5 met 5 dans x. x == 5 vaut vrai ou faux. Dans un if, c’est presque toujours == qu’il faut.'
+  - id: q-intervalle
+    type: qcm
+    theme: combiner
+    question: 'Quelle condition est vraie quand la note est entre 0 et 20 inclus ?'
+    choix: ['0 <= note <= 20', 'note >= 0 && note <= 20', 'note >= 0 || note <= 20', 'note > 0 && note < 20']
+    reponse: 1
+    explication: 'Deux comparaisons reliées par ET. 0 <= note <= 20 est toujours vrai, et avec || toute note passe.'
+  - id: q-ou
+    type: qcm
+    theme: combiner
+    question: 'Quelle condition est vraie quand le char choix vaut q ou Q ?'
+    choix: ['choix == "q" || choix == "Q"', 'choix == ''q'' && choix == ''Q''', 'choix == ''q'' || choix == ''Q''', 'choix == ''q'' | ''Q''']
+    reponse: 2
+    explication: 'Un char se compare avec des apostrophes, et il faut répéter la comparaison des deux côtés du ||. Avec &&, la condition serait toujours fausse.'
+  - id: q-pointvirgule
+    type: qcm
+    theme: if
+    question: 'Que fait le code if (stock < 5); { std::cout << "Commander"; } quand stock vaut 40 ?'
+    choix: ['Il affiche Commander', 'Il n’affiche rien', 'Il ne compile pas', 'Il affiche Commander 5 fois']
+    reponse: 0
+    explication: 'Le ; termine le if, qui devient vide. Le bloc suivant n’en dépend plus : il s’exécute à chaque fois.'
+  - id: q-elseif
+    type: qcm
+    theme: if
+    question: 'Dans une chaîne if … else if … else, que se passe-t-il quand plusieurs conditions sont vraies ?'
+    choix: ['Tous les blocs vrais sont exécutés', 'Le dernier bloc vrai est exécuté', 'Le compilateur refuse', 'Seul le premier bloc vrai est exécuté']
+    reponse: 3
+    explication: 'Les tests sont faits dans l’ordre, et le premier vrai gagne : les suivants ne sont même pas regardés.'
+  - id: q-limite
+    type: qcm
+    theme: limites
+    question: 'Une règle porte sur une limite de 10 ans. Quels âges faut-il tester en priorité ?'
+    choix: ['8, 10 et 12', '0 et 100', '5 et 15', '10 seulement']
+    reponse: 0
+    explication: 'Une valeur en dessous, la limite et une valeur au-dessus : c’est à la limite que < et <= donnent des résultats différents.'
+  - id: q-moins-de
+    type: qcm
+    theme: limites
+    question: 'Un film est « interdit aux moins de 12 ans ». Quelle condition autorise l’entrée ?'
+    choix: ['age > 12', 'age < 12', 'age >= 12', 'age <= 12']
+    reponse: 2
+    explication: '« Moins de 12 ans » n’inclut pas 12 : un spectateur de 12 ans peut entrer, d’où >=.'
+  - id: q-break
+    type: qcm
+    theme: switch
+    question: 'Que se passe-t-il si un case de switch n’a pas de break ?'
+    choix: ['Le compilateur refuse', 'L’exécution continue dans le case suivant, sans tester sa valeur', 'Le switch recommence au début', 'Le programme s’arrête']
+    reponse: 1
+    explication: 'Le break fait sortir du switch. Sans lui, on « tombe » dans le case du dessous, puis dans les suivants jusqu’au prochain break.'
+  - id: q-case-char
+    type: qcm
+    theme: switch
+    question: 'choix est un char lu au clavier. Comment s’écrit le cas de la touche 1 ?'
+    choix: ['case 1:', 'case "1":', 'case (1):', 'case ''1'':']
+    reponse: 3
+    explication: 'Le caractère 1 a le code 49. case 1: chercherait le caractère de code 1, que personne ne peut taper, et "1" est un texte, refusé par switch.'
+
+test:
+  - id: t-9-5
+    type: qcm
+    theme: division
+    question: 'Que vaut cette expression pour tc = 100 ?'
+    code: '9 / 5 * tc + 32'
+    choix: ['212', '132', '180', '100']
+    reponse: 1
+    explication: '9 / 5 est une division entière qui vaut 1 : on calcule 1 × 100 + 32 = 132. Il faut écrire 1.8 * tc + 32.'
+  - id: t-trop-tard
+    type: qcm
+    theme: division
+    question: 'Qu’affiche ce code ?'
+    code: |-
+      float m = 7 / 2;
+      std::cout << m;
+    choix: ['3.5', '4', '3', '3.0']
+    reponse: 2
+    explication: 'La division est faite entre deux entiers, avant le rangement dans le float. Il faut 7.0 / 2.'
+  - id: t-age-egal
+    type: qcm
+    theme: egal
+    question: 'Que vaut age après ce code, et le bloc est-il exécuté ?'
+    code: |-
+      int age = 5;
+      if (age = 10)
+      {
+          std::cout << "bloc";
+      }
+    choix: ['age vaut 10 et le bloc est exécuté', 'age vaut 5 et le bloc n’est pas exécuté', 'age vaut 10 et le bloc n’est pas exécuté', 'Le code ne compile pas']
+    reponse: 0
+    explication: '= range 10 dans age, puis la valeur 10 est testée : différente de 0, elle compte comme vrai.'
+  - id: t-chaine
+    type: qcm
+    theme: combiner
+    question: 'age vaut 80. Qu’affiche ce code (compilé avec g++) ?'
+    code: |-
+      if (10 <= age <= 70)
+      {
+          std::cout << "Autorisé";
+      }
+      else
+      {
+          std::cout << "Interdit";
+      }
+    choix: ['Interdit', 'Rien', 'Une erreur à l’exécution', 'Autorisé']
+    reponse: 3
+    explication: '10 <= 80 donne true, soit 1, et 1 <= 70 est vrai. La condition est toujours vraie : il faut age >= 10 && age <= 70.'
+  - id: t-bitabit
+    type: qcm
+    theme: combiner
+    question: 'Quel opérateur faut-il pour relier deux conditions par un ET ?'
+    choix: ['&', '&&', 'and=', '||']
+    reponse: 1
+    explication: '&& est le ET logique. & est le ET bit à bit, qui travaille sur chaque bit d’un nombre.'
+  - id: t-if-accolades
+    type: qcm
+    theme: if
+    question: 'batterie vaut 90. Qu’affiche ce code ?'
+    code: |-
+      if (batterie < 20)
+          std::cout << "Faible ";
+          std::cout << "Rechargez";
+    choix: ['Faible Rechargez', 'Rien', 'Rechargez', 'Faible']
+    reponse: 2
+    explication: 'Sans accolades, seule la première ligne dépend du if. L’indentation ne compte pas pour le compilateur.'
+  - id: t-differe
+    type: qcm
+    theme: limites
+    question: 'Pour quel âge les conditions age < 10 et age <= 10 donnent-elles des résultats différents ?'
+    choix: ['8', '12', '9', '10']
+    reponse: 3
+    explication: 'Elles ne diffèrent qu’à la limite : 10 < 10 est faux, 10 <= 10 est vrai.'
+  - id: t-imbrique
+    type: qcm
+    theme: imbriques
+    question: 'Qu’affiche ce code pour t = 30 ?'
+    code: |-
+      if (t >= 5)
+      {
+          if (t <= 30)
+          {
+              std::cout << "normale";
+          }
+          else
+          {
+              std::cout << "trop chaud";
+          }
+      }
+      else
+      {
+          std::cout << "trop froid";
+      }
+    choix: ['normale', 'trop chaud', 'trop froid', 'Rien']
+    reponse: 0
+    explication: '30 >= 5 est vrai, on entre ; 30 <= 30 est vrai aussi : normale. 30 est la limite, incluse.'
+  - id: t-else-pendant
+    type: qcm
+    theme: imbriques
+    question: 'Sans accolades, à quel if appartient ce else ?'
+    code: |-
+      if (connecte)
+          if (droits == 'a')
+              std::cout << "Admin";
+      else
+          std::cout << "Connectez-vous";
+    choix: ['Au premier if, celui de connecte', 'Au if le plus proche, celui de droits', 'Aux deux', 'À aucun : erreur de compilation']
+    reponse: 1
+    explication: 'Un else se rattache toujours au if le plus proche, quelle que soit l’indentation. Les accolades lèvent le doute.'
+  - id: t-switch-string
+    type: qcm
+    theme: switch
+    question: 'operateur est une std::string. Que se passe-t-il avec switch (operateur) { case "+": … } ?'
+    choix: ['Ça marche comme des if', 'Seul le premier case marche', 'Le compilateur refuse : switch ne prend que des entiers ou des char', 'Ça compile, mais aucun case n’est jamais choisi']
+    reponse: 2
+    explication: 'switch compare des valeurs entières. Pour une chaîne, il faut des if (operateur == "+"), ou un char avec case ''+'':.'
+  - id: t-switch-trois
+    type: qcm
+    theme: switch
+    question: 'Qu’affiche ce code pour x = 3 ?'
+    code: |-
+      switch (x)
+      {
+          case 3: std::cout << "trois ";
+          case 4: std::cout << "quatre ";
+          default: std::cout << "défaut";
+      }
+    choix: ['trois', 'trois quatre', 'défaut', 'trois quatre défaut']
+    reponse: 3
+    explication: 'Aucun break : après case 3, l’exécution continue dans case 4, puis dans default.'
+  - id: t-aff-division
+    type: saisie
+    theme: division
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: 'std::cout << 17 / 5 << " " << 17 % 5 << " " << 17 / 5.0;'
+    placeholder: '… … …'
+    reponses: ['3 2 3.4']
+    solution: '3 2 3.4'
+    explication: '17 / 5 = 3 (division entière), 17 % 5 = 2 (17 = 5 × 3 + 2), et 17 / 5.0 = 3.4 (division réelle).'
+  - id: t-aff-egal
+    type: saisie
+    theme: egal
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int x = 0;
+      if (x = 5)
+      {
+          std::cout << "oui ";
+      }
+      std::cout << x;
+    placeholder: 'affichage'
+    reponses: ['oui 5']
+    solution: 'oui 5'
+    explication: 'x = 5 range 5 dans x, puis teste 5, qui compte comme vrai. Le bloc s’exécute et x vaut 5.'
+  - id: t-aff-elseif
+    type: saisie
+    theme: if
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int n = 15;
+      if (n > 20) { std::cout << "A"; }
+      else if (n > 10) { std::cout << "B"; }
+      else if (n > 5) { std::cout << "C"; }
+      else { std::cout << "D"; }
+      if (n % 5 == 0) { std::cout << "E"; }
+    placeholder: 'lettres'
+    casse: true
+    reponses: ['BE']
+    solution: 'BE'
+    explication: '15 > 20 est faux, 15 > 10 est vrai : B, et la chaîne s’arrête (C n’est pas testé). Le dernier if est séparé : 15 est multiple de 5, donc E.'
+  - id: t-aff-switch
+    type: saisie
+    theme: switch
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      char c = 'b';
+      switch (c)
+      {
+          case 'a': std::cout << 1;
+          case 'b': std::cout << 2;
+          case 'c': std::cout << 3; break;
+          default: std::cout << 4;
+      }
+    placeholder: 'chiffres'
+    reponses: ['23']
+    solution: '23'
+    explication: 'On saute à case ''b'' : 2, puis pas de break, donc case ''c'' : 3, puis break.'
+  - id: t-ecrire-intervalle
+    type: saisie
+    theme: combiner
+    question: 'Écris la condition (sans le if) vraie quand la température t est entre 18 et 27 inclus.'
+    placeholder: 't …'
+    casse: true
+    reponses: ['t >= 18 && t <= 27']
+    motifs:
+      - '^\(?\s*t\s*>=\s*18\s*\)?\s*&&\s*\(?\s*t\s*<=\s*27\s*\)?$'
+      - '^\(?\s*t\s*<=\s*27\s*\)?\s*&&\s*\(?\s*t\s*>=\s*18\s*\)?$'
+      - '^\(?\s*18\s*<=\s*t\s*\)?\s*&&\s*\(?\s*t\s*<=\s*27\s*\)?$'
+    solution: 't >= 18 && t <= 27'
+    explication: 'Deux comparaisons reliées par &&, avec >= et <= pour inclure les deux limites. Jamais 18 <= t <= 27.'
+  - id: t-ecrire-case
+    type: saisie
+    theme: switch
+    question: 'Dans un switch sur un char, écris la ligne du cas qui correspond à la touche 3.'
+    placeholder: 'case …'
+    casse: true
+    reponses: ['case ''3'':']
+    motifs: ['^case\s*''3''\s*:$']
+    solution: 'case ''3'':'
+    explication: 'Des apostrophes, car c’est un caractère (code 51), puis deux-points.'
+  - id: t-ecrire-impair
+    type: saisie
+    theme: division
+    question: 'Écris la condition (sans le if) vraie quand l’entier n est impair.'
+    placeholder: 'n …'
+    casse: true
+    reponses: ['n % 2 == 1']
+    motifs: ['^\(?\s*n\s*%\s*2\s*(==\s*1|!=\s*0)\s*\)?$']
+    solution: 'n % 2 == 1'
+    explication: 'Un nombre impair a un reste de 1 quand on le divise par 2. n % 2 != 0 marche aussi, même pour les négatifs.'

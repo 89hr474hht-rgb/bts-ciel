@@ -1,0 +1,709 @@
+---
+titre: "Exercices : boucles, menus et fonctions"
+intro: "Pour chaque boucle, fais un tableau tour par tour : valeur des variables au début, test, valeur à la fin. Les sujets sont différents de ceux des TP."
+---
+
+<Serie titre="Je prévois ce qu'affiche le programme" texte="Une ligne de tableau par tour de boucle." />
+
+<Exo n="1" titre="Cinq boucles for" niveau={1} duree="10 min">
+
+Donne l'affichage de chaque boucle.
+
+```cpp
+for (int i = 0; i < 5; i++) { std::cout << i << " "; }
+std::cout << std::endl;
+for (int i = 1; i <= 10; i += 3) { std::cout << i << " "; }
+std::cout << std::endl;
+for (int i = 6; i > 0; i -= 2) { std::cout << i; }
+std::cout << std::endl;
+for (int i = 1; i <= 4; i++) { std::cout << i * i << ","; }
+std::cout << std::endl;
+for (int i = 9; i < 5; i++) { std::cout << "X"; }
+std::cout << "fin" << std::endl;
+```
+
+<Corrige>
+
+```text
+0 1 2 3 4
+1 4 7 10
+642
+1,4,9,16,
+fin
+```
+
+- `i < 5` : 5 tours, de 0 à 4. Le 5 n'est pas affiché.
+- 1, 4, 7, 10, puis 13 n'est plus `<= 10`.
+- On descend de 2 en 2 : 6, 4, 2, puis 0 n'est plus `> 0`.
+- Les carrés de 1 à 4.
+- `9 < 5` est faux dès le départ : **zéro** tour, seul `fin` s'affiche.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Suivre un while" niveau={1} duree="8 min">
+
+Fais le tableau tour par tour, puis donne l'affichage.
+
+```cpp
+int n = 1;
+int tours = 0;
+while (n < 100)
+{
+    n = n * 3;
+    tours++;
+}
+std::cout << n << " " << tours << std::endl;
+```
+
+<Corrige>
+
+```text
+243 5
+```
+
+| Tour | n au début | `n < 100` | n à la fin | tours |
+|---|---|---|---|---|
+| 1 | 1 | vrai | 3 | 1 |
+| 2 | 3 | vrai | 9 | 2 |
+| 3 | 9 | vrai | 27 | 3 |
+| 4 | 27 | vrai | 81 | 4 |
+| 5 | 81 | vrai | 243 | 5 |
+
+Puis `243 < 100` est faux : on sort. La valeur finale dépasse 100, car le test n'a lieu qu'**au début** de chaque tour.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="while contre do while" niveau={1} duree="6 min">
+
+```cpp
+int a = 3;
+while (a > 3)
+{
+    std::cout << "W";
+    a--;
+}
+int b = 3;
+do
+{
+    std::cout << "D";
+    b--;
+} while (b > 3);
+std::cout << a << b << std::endl;
+```
+
+<Corrige>
+
+```text
+D32
+```
+
+- `while` teste **avant** : `3 > 3` est faux, aucun tour, `a` reste à 3.
+- `do … while` fait un tour **avant** de tester : `D` s'affiche, `b` passe à 2, puis `2 > 3` est faux.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Une fonction et sa copie" niveau={2} duree="10 min">
+
+```cpp
+#include <iostream>
+
+int ajouterBonus(int points)
+{
+    points = points + 10;
+    return points * 2;
+}
+
+int main()
+{
+    int score = 5;
+    int total = ajouterBonus(score);
+    std::cout << score << " " << total << std::endl;
+    score = ajouterBonus(ajouterBonus(1));
+    std::cout << score << std::endl;
+    return 0;
+}
+```
+
+<Corrige>
+
+```text
+5 30
+64
+```
+
+- `ajouterBonus(score)` reçoit une **copie** de 5 : son `points` passe à 15 et la fonction renvoie 30. Le `score` de `main` vaut toujours 5.
+- `ajouterBonus(1)` renvoie (1 + 10) × 2 = 22. Ce résultat est passé à un second appel : (22 + 10) × 2 = 64, rangé dans `score`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Ce que lit getchar" niveau={2} duree="10 min">
+
+L'utilisateur tape `a` puis Entrée, puis `12` puis Entrée. Que contiennent les variables ? Qu'affiche le programme ?
+
+```cpp
+#include <iostream>
+#include <cstdio>
+
+int main()
+{
+    char c1 = ' ';
+    char c2 = ' ';
+    int quantite = 0;
+    char c3 = ' ';
+    c1 = std::getchar();
+    c2 = std::getchar();
+    std::cin >> quantite;
+    c3 = std::getchar();
+    std::cout << (int)c1 << " " << (int)c2 << " " << quantite << " " << (int)c3 << std::endl;
+    return 0;
+}
+```
+
+<Corrige>
+
+Le clavier a envoyé cinq caractères : `a`, Entrée, `1`, `2`, Entrée.
+
+- `c1` lit `a` (code 97).
+- `c2` lit le caractère **Entrée**, `'\n'` (code 10) : `getchar` prend tout, y compris Entrée.
+- `cin >> quantite` lit `12` et laisse l'Entrée qui suit **en attente**.
+- `c3` lit cette Entrée : code 10.
+
+{/* clavier: ["a", "12"] */}
+
+```text
+a
+12
+97 10 12 10
+```
+
+Dans un menu en boucle, c'est ce `'\n'` qui provoque « Choix non valide ». `std::cin >> c` saute les Entrée, contrairement à `getchar`.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je trouve l'erreur" texte="Boucles infinies, tours en trop, fonctions inconnues, formules fausses." />
+
+<Exo n="6" titre="Cinq boucles malades" niveau={2} duree="12 min">
+
+Que fait vraiment chaque morceau ? Corrige-le.
+
+```text
+1)  do { ... } while (choix != 'q' || choix != 'Q');
+
+2)  for (int i = 0; i < 10; i++); { std::cout << i; }
+
+3)  do { std::cout << "Note : "; std::cin >> note; } while (note < 0 || note > 20)
+
+4)  int compteur = 0;
+    while (compteur < 5)
+    {
+        std::cout << compteur;
+    }
+
+5)  for (int i = 1; i <= 5; i++) { float somme = 0; somme += i; }
+    std::cout << somme;
+```
+
+<Corrige>
+
+1. Une lettre est toujours différente de `q` **ou** de `Q` : la condition est toujours vraie, la boucle ne s'arrête jamais. Il faut `&&`.
+2. Le `;` après la parenthèse vide la boucle : elle fait ses 10 tours à vide. Le bloc qui suit n'est plus dans la boucle, et `i` n'y existe plus : erreur de compilation.
+3. Il manque le `;` final après le `while (…)` d'un `do` : erreur de compilation.
+4. `compteur` ne change jamais dans le bloc : boucle **infinie** qui affiche des 0 (`Ctrl+C` pour l'arrêter). Il manque `compteur++;`.
+5. `somme` est créée **dans** la boucle : elle repart de 0 à chaque tour, et n'existe plus après. Il faut la créer avant.
+
+```cpp
+int compteur = 0;
+while (compteur < 5)
+{
+    std::cout << compteur;
+    compteur++;
+}
+std::cout << std::endl;
+float somme = 0;
+for (int i = 1; i <= 5; i++)
+{
+    somme += i;
+}
+std::cout << somme << std::endl;
+```
+
+```text
+01234
+15
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Cinq fonctions malades" niveau={2} duree="12 min">
+
+Trouve l'erreur de chaque morceau.
+
+```text
+1)  int main() { afficherTitre(); return 0; }
+    void afficherTitre() { std::cout << "Relevés" << std::endl; }
+
+2)  afficherTitre;
+
+3)  void calculerPrix(float ht) { return ht * 1.2; }
+
+4)  float calculerMoyenne(float a, float b) { float m = (a + b) / 2; }
+
+5)  float m = calculerMoyenne(12);
+```
+
+<Corrige>
+
+1. Le compilateur lit de haut en bas : à l'appel, il ne connaît pas encore `afficherTitre` (`was not declared in this scope`). Écrire la fonction avant `main`, ou mettre son prototype `void afficherTitre();` avant `main`.
+2. Sans parenthèses, la fonction n'est **pas appelée**. Il faut `afficherTitre();`.
+3. Une fonction `void` ne renvoie rien : `return ht * 1.2;` est refusé. Le type de retour doit être `float`.
+4. La fonction annonce un `float` mais n'a pas de `return` : elle calcule `m`, puis le jette. Ajouter `return m;`.
+5. La fonction attend **deux** paramètres : il manque le second (`too few arguments`).
+
+```cpp
+#include <iostream>
+
+void afficherTitre();                          // prototype
+
+float calculerMoyenne(float a, float b)
+{
+    float m = (a + b) / 2;
+    return m;
+}
+
+int main()
+{
+    afficherTitre();
+    std::cout << calculerMoyenne(12, 15) << std::endl;
+    return 0;
+}
+
+void afficherTitre()
+{
+    std::cout << "Relevés" << std::endl;
+}
+```
+
+```text
+Relevés
+13.5
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="8" titre="Cinq formules de températures" niveau={2} duree="12 min">
+
+Chacune de ces formules est fausse. Trouve l'erreur grâce à un repère (0 °C = 32 °F = 273.15 K ; 100 °C = 212 °F = 373.15 K), puis corrige-la.
+
+```text
+1)  K = C - 273.15                    (Celsius vers kelvin)
+2)  K = C + 173.15                    (Celsius vers kelvin)
+3)  F = (K - 273.15) / 1.8 + 32       (kelvin vers Fahrenheit)
+4)  C = F - 32 / 1.8                  (Fahrenheit vers Celsius)
+5)  F = 9 / 5 * C + 32                (Celsius vers Fahrenheit, en C++)
+```
+
+<Corrige>
+
+1. 0 °C donnerait −273.15 K, au lieu de 273.15 : c'est **plus**. `K = C + 273.15`.
+2. 0 °C donnerait 173.15 K : le décalage est **273.15**.
+3. 373.15 K donnerait 100 / 1.8 + 32 = 87.6 °F au lieu de 212 : il faut **multiplier**. `F = 1.8 * (K - 273.15) + 32`.
+4. La division passe avant la soustraction : 212 °F donnerait 212 − 17.8 = 194.2. Il faut des parenthèses : `C = (F - 32) / 1.8`.
+5. En C++, `9 / 5` est une division entière qui vaut 1 : 100 °C donnerait 132. Écrire `1.8 * C + 32`.
+
+Vérification des formules justes avec les repères :
+
+```cpp
+float c = 100;
+float f = 212;
+float k = 373.15;
+std::cout << 1.8 * c + 32 << " " << (f - 32) / 1.8 << " " << c + 273.15 << " ";
+std::cout << 1.8 * (k - 273.15) + 32 << " " << (f - 32) / 1.8 + 273.15 << std::endl;
+```
+
+```text
+212 100 373.15 212 373.15
+```
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="J'écris du code" texte="Une boucle, puis un menu, puis des fonctions." />
+
+<Exo n="9" titre="Redemander une note" niveau={1} duree="10 min">
+
+Écris un programme qui demande une note sur 20 et la redemande, avec un message, tant qu'elle n'est pas entre 0 et 20. Il affiche ensuite la note enregistrée. Quelle boucle choisis-tu, et pourquoi ?
+
+<Corrige>
+
+`do … while` : il faut lire **au moins une fois** avant de pouvoir tester. La condition dit quand **recommencer** : trop petite **ou** trop grande.
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    float note = 0.0;
+    do
+    {
+        std::cout << "Note sur 20 : ";
+        std::cin >> note;
+        if (note < 0 || note > 20)
+        {
+            std::cout << "Note impossible, recommence." << std::endl;
+        }
+    } while (note < 0 || note > 20);
+    std::cout << "Note enregistrée : " << note << std::endl;
+    return 0;
+}
+```
+
+{/* clavier: ["25", "-2", "14.5"] */}
+
+```text
+Note sur 20 : 25
+Note impossible, recommence.
+Note sur 20 : -2
+Note impossible, recommence.
+Note sur 20 : 14.5
+Note enregistrée : 14.5
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="10" titre="Moyenne des scores" niveau={2} duree="15 min">
+
+Écris un programme qui demande le nombre de parties jouées, puis le score de chaque partie (des entiers). Il affiche la moyenne (avec décimales) et le nombre de parties à 100 points ou plus.
+
+<Corrige>
+
+Le nombre de tours est connu une fois la première saisie faite : `for`. Les compteurs sont créés **avant** la boucle, à 0.
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    int nombre = 0;
+    int score = 0;
+    int somme = 0;
+    int auDessus = 0;
+    std::cout << "Nombre de parties : ";
+    std::cin >> nombre;
+    for (int i = 0; i < nombre; i++)
+    {
+        std::cout << "Score " << i + 1 << " : ";
+        std::cin >> score;
+        somme += score;
+        if (score >= 100)
+        {
+            auDessus++;
+        }
+    }
+    if (nombre > 0)
+    {
+        std::cout << "Moyenne : " << (float)somme / nombre << std::endl;
+        std::cout << "Parties à 100 ou plus : " << auDessus << std::endl;
+    }
+    return 0;
+}
+```
+
+{/* clavier: ["4", "120", "85", "100", "64"] */}
+
+```text
+Nombre de parties : 4
+Score 1 : 120
+Score 2 : 85
+Score 3 : 100
+Score 4 : 64
+Moyenne : 92.25
+Parties à 100 ou plus : 2
+```
+
+`(float)somme` rend la division réelle : sans lui, 369 / 4 donnerait 92. Le test `nombre > 0` évite une division par zéro.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="11" titre="Deux fonctions de conversion de distances" niveau={2} duree="12 min">
+
+Un mile vaut 1.609 km.
+
+1. Écris la fonction `float convertirKmMiles(float km)` et la fonction `float convertirMilesKm(float miles)`, avec une constante.
+2. Dans `main`, affiche la conversion de 10 km et de 26.2 miles, puis une table de 5 à 20 km, de 5 en 5.
+
+<Corrige>
+
+Chaque fonction **reçoit** sa valeur et **renvoie** le résultat : pas de `cin`, pas de `cout` dedans.
+
+```cpp
+#include <iostream>
+
+const float KM_PAR_MILE = 1.609;
+
+float convertirKmMiles(float km)
+{
+    return km / KM_PAR_MILE;
+}
+
+float convertirMilesKm(float miles)
+{
+    return miles * KM_PAR_MILE;
+}
+
+int main()
+{
+    std::cout << "10 km = " << convertirKmMiles(10) << " miles" << std::endl;
+    std::cout << "26.2 miles = " << convertirMilesKm(26.2) << " km" << std::endl;
+    for (int km = 5; km <= 20; km += 5)
+    {
+        std::cout << km << " km = " << convertirKmMiles(km) << " miles" << std::endl;
+    }
+    return 0;
+}
+```
+
+```text
+10 km = 6.21504 miles
+26.2 miles = 42.1558 km
+5 km = 3.10752 miles
+10 km = 6.21504 miles
+15 km = 9.32256 miles
+20 km = 12.4301 miles
+```
+
+Les fonctions sont écrites **avant** `main`. L'entier `km` de la boucle est converti en `float` en entrant dans la fonction.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="12" titre="Un compteur de points" niveau={2} duree="15 min">
+
+Écris un menu qui revient jusqu'à `q` ou `Q` :
+
+- `+` ajoute un point ;
+- `-` retire un point, sans descendre sous 0 ;
+- `a` affiche les points ;
+- `q` ou `Q` affiche le score final et quitte ;
+- toute autre touche affiche « Choix non valide ».
+
+<Corrige>
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    char choix = ' ';
+    int points = 0;
+    do
+    {
+        std::cout << "+ ajouter, - retirer, a afficher, q quitter : ";
+        std::cin >> choix;
+        switch (choix)
+        {
+            case '+':
+                points++;
+                break;
+            case '-':
+                if (points > 0)
+                {
+                    points--;
+                }
+                break;
+            case 'a':
+                std::cout << "Points : " << points << std::endl;
+                break;
+            case 'q':
+            case 'Q':
+                std::cout << "Score final : " << points << std::endl;
+                break;
+            default:
+                std::cout << "Choix non valide" << std::endl;
+                break;
+        }
+    } while (choix != 'q' && choix != 'Q');
+    return 0;
+}
+```
+
+{/* clavier: ["+", "+", "-", "+", "a", "x", "Q"] */}
+
+```text
++ ajouter, - retirer, a afficher, q quitter : +
++ ajouter, - retirer, a afficher, q quitter : +
++ ajouter, - retirer, a afficher, q quitter : -
++ ajouter, - retirer, a afficher, q quitter : +
++ ajouter, - retirer, a afficher, q quitter : a
+Points : 2
++ ajouter, - retirer, a afficher, q quitter : x
+Choix non valide
++ ajouter, - retirer, a afficher, q quitter : Q
+Score final : 2
+```
+
+`do … while` car le menu s'affiche au moins une fois ; `&&` dans la condition, car on continue tant que ce n'est ni `q` ni `Q`. Les `case 'q'` et `case 'Q'` évitent que le `default` affiche « Choix non valide » au moment de quitter.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="13" titre="Une tirelire découpée en fonctions" niveau={3} duree="25 min">
+
+Écris un programme de tirelire :
+
+- `void afficherMenu()` affiche `d - Déposer   r - Retirer   s - Solde   q - Quitter` puis `Votre choix : ` ;
+- `float deposer(float solde, float montant)` renvoie le nouveau solde ;
+- `bool retraitPossible(float solde, float montant)` renvoie vrai si le solde suffit ;
+- `main` fait tourner le menu jusqu'à `q` ou `Q`. Un retrait trop gros affiche « Solde insuffisant ».
+
+<Corrige>
+
+```cpp
+#include <iostream>
+
+// Affiche le menu de la tirelire
+void afficherMenu()
+{
+    std::cout << "d - Déposer   r - Retirer   s - Solde   q - Quitter" << std::endl;
+    std::cout << "Votre choix : ";
+}
+
+// Renvoie le solde après un dépôt
+float deposer(float solde, float montant)
+{
+    return solde + montant;
+}
+
+// Vrai si le solde permet le retrait
+bool retraitPossible(float solde, float montant)
+{
+    return montant <= solde;
+}
+
+int main()
+{
+    char choix = ' ';
+    float solde = 0.0;
+    float montant = 0.0;
+    do
+    {
+        afficherMenu();
+        std::cin >> choix;
+        switch (choix)
+        {
+            case 'd':
+                std::cout << "Montant : ";
+                std::cin >> montant;
+                solde = deposer(solde, montant);
+                break;
+            case 'r':
+                std::cout << "Montant : ";
+                std::cin >> montant;
+                if (retraitPossible(solde, montant))
+                {
+                    solde = solde - montant;
+                }
+                else
+                {
+                    std::cout << "Solde insuffisant" << std::endl;
+                }
+                break;
+            case 's':
+                std::cout << "Solde : " << solde << " euros" << std::endl;
+                break;
+            case 'q':
+            case 'Q':
+                break;
+            default:
+                std::cout << "Choix non valide" << std::endl;
+                break;
+        }
+    } while (choix != 'q' && choix != 'Q');
+    return 0;
+}
+```
+
+{/* clavier: ["d", "50", "r", "80", "r", "20", "s", "q"] */}
+
+```text
+d - Déposer   r - Retirer   s - Solde   q - Quitter
+Votre choix : d
+Montant : 50
+d - Déposer   r - Retirer   s - Solde   q - Quitter
+Votre choix : r
+Montant : 80
+Solde insuffisant
+d - Déposer   r - Retirer   s - Solde   q - Quitter
+Votre choix : r
+Montant : 20
+d - Déposer   r - Retirer   s - Solde   q - Quitter
+Votre choix : s
+Solde : 30 euros
+d - Déposer   r - Retirer   s - Solde   q - Quitter
+Votre choix : q
+```
+
+- Les fonctions de calcul **reçoivent** leurs données et **renvoient** un résultat ; c'est `main` qui lit et affiche.
+- `deposer` ne peut pas modifier le `solde` de `main` (le paramètre est une copie) : on range sa valeur de retour, `solde = deposer(solde, montant);`.
+- `main` dépasse la quinzaine de lignes : on pourrait encore sortir le `switch` dans une fonction `float traiterChoix(char choix, float solde)` qui renvoie le nouveau solde.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="14" titre="Une table Fahrenheit vers Celsius" niveau={2} duree="10 min">
+
+Écris un programme qui affiche la conversion en °C des températures de −40 °F à 100 °F, de 20 en 20. Quelle ligne te permet de vérifier la formule d'un coup d'œil ?
+
+<Corrige>
+
+```cpp
+#include <iostream>
+
+int main()
+{
+    for (int f = -40; f <= 100; f += 20)
+    {
+        float c = (f - 32) / 1.8;
+        std::cout << f << " °F = " << c << " °C" << std::endl;
+    }
+    return 0;
+}
+```
+
+```text
+-40 °F = -40 °C
+-20 °F = -28.8889 °C
+0 °F = -17.7778 °C
+20 °F = -6.66667 °C
+40 °F = 4.44444 °C
+60 °F = 15.5556 °C
+80 °F = 26.6667 °C
+100 °F = 37.7778 °C
+```
+
+La première ligne : −40 °F = −40 °C, le repère où les deux échelles se croisent. Attention à l'écriture : `5 / 9 * (f - 32)` donnerait 0 partout, car `5 / 9` est une division entière.
+
+</Corrige>
+
+</Exo>

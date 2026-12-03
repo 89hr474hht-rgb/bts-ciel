@@ -1,0 +1,696 @@
+---
+titre: "Exercices : les tableaux"
+intro: "Dessine le tableau sur papier, une case par indice, et mets à jour les cases à chaque tour. Les sujets sont différents de celui du TP6 ; les algorithmes sont les mêmes."
+---
+
+<Serie titre="Je me souviens et je prévois" texte="Indices, tailles, contenu des cases." />
+
+<Exo n="1" titre="Déclarations et tailles" niveau={1} duree="8 min">
+
+Pour chaque tableau, donne le type des cases, le nombre de cases, l'indice de la dernière case et la place en mémoire.
+
+1. `float notes[24] = {0};`
+2. `int scores[10] = {0};`
+3. `double mesures[6] = {0};`
+4. `char code[4] = {'A', 'B', 'C', 'D'};`
+5. `float humidite[NB_CAPTEURS] = {0};` avec `#define NB_CAPTEURS 8`
+
+Puis : après `int tab[5];`, que vaut `tab[5]` ?
+
+<Corrige>
+
+| Tableau | Type | Cases | Dernier indice | Octets |
+|---|---|---|---|---|
+| `notes` | `float` | 24 | 23 | 24 × 4 = 96 |
+| `scores` | `int` | 10 | 9 | 10 × 4 = 40 |
+| `mesures` | `double` | 6 | 5 | 6 × 8 = 48 |
+| `code` | `char` | 4 | 3 | 4 × 1 = 4 |
+| `humidite` | `float` | 8 | 7 | 8 × 4 = 32 |
+
+`tab[5]` **n'existe pas** : les indices vont de 0 à 4. Lire cette case donne une valeur imprévisible.
+
+```cpp
+float notes[24] = {0};
+int scores[10] = {0};
+double mesures[6] = {0};
+char code[4] = {'A', 'B', 'C', 'D'};
+std::cout << sizeof(notes) << " " << sizeof(scores) << " " << sizeof(mesures) << " " << sizeof(code) << std::endl;
+```
+
+```text
+96 40 48 4
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Le contenu des cases" niveau={1} duree="10 min">
+
+Dessine les deux tableaux après chaque ligne, puis donne l'affichage.
+
+```cpp
+int t[6] = {4, 8};
+float u[] = {1.5, 2, 2.5};
+t[2] = t[0] + t[1];
+t[5] = t[2] * 2;
+u[1] += 3;
+for (int i = 0; i < 6; i++)
+{
+    std::cout << t[i] << " ";
+}
+std::cout << "| " << u[0] << " " << u[1] << " " << u[2] << " | " << sizeof(u) << std::endl;
+```
+
+<Corrige>
+
+```text
+4 8 12 0 0 24 | 1.5 5 2.5 | 12
+```
+
+- `t` a 6 cases ; la liste n'en donne que 2, les **4 autres valent 0** : `{4, 8, 0, 0, 0, 0}`.
+- `t[2]` reçoit 4 + 8 = 12, puis `t[5]` reçoit 12 × 2 = 24. Les cases 3 et 4 restent à 0.
+- `u` n'a pas de taille entre crochets : elle est **déduite** de la liste, 3 cases, donc 3 × 4 = 12 octets.
+- `u[1] += 3` : 2 + 3 = 5.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Boucles sur un tableau" niveau={2} duree="10 min">
+
+```cpp
+int t[5] = {3, 7, 2, 9, 4};
+int s = 0;
+for (int i = 0; i < 5; i += 2)
+{
+    s += t[i];
+}
+std::cout << s << " ";
+for (int i = 4; i > 0; i--)
+{
+    t[i] = t[i - 1];
+}
+t[0] = 0;
+for (int i = 0; i < 5; i++)
+{
+    std::cout << t[i];
+}
+std::cout << std::endl;
+```
+
+<Corrige>
+
+```text
+9 03729
+```
+
+- La première boucle prend les indices 0, 2 et 4 : 3 + 2 + 4 = 9.
+- La deuxième part de la **fin** : chaque case reçoit la valeur de sa voisine de gauche. `t[4]` reçoit 9, `t[3]` reçoit 2, `t[2]` reçoit 7, `t[1]` reçoit 3. Tout est **décalé** d'une case vers la droite.
+- En partant du début, on aurait recopié 3 partout : l'ordre du parcours compte.
+- La boucle s'arrête à `i > 0` : avec `i >= 0`, elle lirait `t[-1]`, qui n'existe pas.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Un maximum qui part de zéro" niveau={1} duree="8 min">
+
+```cpp
+int t[3] = {-5, -3, -8};
+int maxi = 0;
+for (int i = 0; i < 3; i++)
+{
+    if (t[i] > maxi)
+    {
+        maxi = t[i];
+    }
+}
+std::cout << maxi << " ";
+maxi = t[0];
+for (int i = 1; i < 3; i++)
+{
+    if (t[i] > maxi)
+    {
+        maxi = t[i];
+    }
+}
+std::cout << maxi << std::endl;
+```
+
+<Corrige>
+
+```text
+0 -3
+```
+
+Avec `maxi = 0`, aucune case n'est plus grande que 0 : le maximum annoncé est **0**, une valeur qui n'est même pas dans le tableau. En partant de la première case (−5), on trouve −3. C'est pour ça qu'on initialise toujours le minimum et le maximum avec `t[0]`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Une moyenne d'entiers" niveau={1} duree="6 min">
+
+```cpp
+int t[4] = {4, 6, 8, 11};
+int somme = 0;
+for (int i = 0; i < 4; i++)
+{
+    somme = somme + t[i];
+}
+float m1 = somme / 4;
+float m2 = (float)somme / 4;
+std::cout << somme << " " << m1 << " " << m2 << std::endl;
+```
+
+Que vaudrait la moyenne de `{4, 6, 8, 10}` ?
+
+<Corrige>
+
+```text
+29 7 7.25
+```
+
+`somme / 4` est une division **entière** (29 / 4 = 7), faite avant le rangement dans le `float`. `(float)somme` la rend réelle : 7.25. Pour `{4, 6, 8, 10}`, la somme vaut 28 et la moyenne **7** tout juste, que la division soit entière ou non.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je trouve l'erreur" texte="Déclarations refusées, tours en trop, algorithmes faux." />
+
+<Exo n="6" titre="Six lignes refusées" niveau={2} duree="12 min">
+
+Chaque ligne est refusée par le compilateur (ou le simulateur). Explique pourquoi et corrige.
+
+```text
+1)  #define NB_MESURES = 10;
+2)  int n = 0;  std::cin >> n;  float t[n];
+3)  float t[3] = {1, 2, 3, 4};
+4)  float copie[3];  copie = t;
+5)  std::cin >> t;
+6)  int u[3] = {1.5, 2, 3};
+```
+
+<Corrige>
+
+1. `#define` remplace le mot par le texte qui suit : ni `=` ni `;`. `#define NB_MESURES 10`.
+2. La taille d'un tableau doit être une **constante** connue à la compilation, pas une valeur lue au clavier. Utiliser une constante assez grande, et ne remplir que les `n` premières cases.
+3. Quatre valeurs pour trois cases : **trop de valeurs**.
+4. On ne copie pas un tableau avec `=` : il faut une boucle, case par case.
+5. `cin` ne remplit pas un tableau d'un coup : il faut lire `t[i]` dans une boucle.
+6. Dans une liste `{ }`, 1.5 ne peut pas entrer dans une case `int` : le compilateur refuse de perdre les décimales. Écrire un entier, ou déclarer un tableau de `float`.
+
+```cpp
+#define NB_MESURES 10
+float t[NB_MESURES] = {0};
+float copie[NB_MESURES] = {0};
+for (int i = 0; i < NB_MESURES; i++)
+{
+    copie[i] = t[i];
+}
+int u[3] = {1, 2, 3};
+std::cout << copie[9] << " " << u[0] << std::endl;
+```
+
+```text
+0 1
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Un tour de trop, un tour de moins" niveau={2} duree="10 min">
+
+Ce programme doit lire 5 notes, puis les afficher. Trouve les deux erreurs de bornes.
+
+```text
+#define NB_NOTES 5
+
+float notes[NB_NOTES] = {0};
+for (int i = 0; i <= NB_NOTES; i++)
+{
+    std::cin >> notes[i];
+}
+for (int i = 1; i <= NB_NOTES; i++)
+{
+    std::cout << notes[i] << " ";
+}
+```
+
+<Corrige>
+
+- Première boucle : `i <= NB_NOTES` fait **6 tours**, et le dernier écrit dans `notes[5]`, qui n'existe pas. Il faut `i < NB_NOTES`.
+- Deuxième boucle : elle part de 1, donc **oublie** la première note `notes[0]`, et lit `notes[5]` au dernier tour. Il faut `i = 0` et `i < NB_NOTES`. Pour numéroter à partir de 1, on affiche `i + 1`, on ne décale pas l'indice.
+
+```cpp
+#include <iostream>
+
+#define NB_NOTES 5
+
+int main()
+{
+    float notes[NB_NOTES] = {0};
+    for (int i = 0; i < NB_NOTES; i++)
+    {
+        std::cout << "Note " << i + 1 << " : ";
+        std::cin >> notes[i];
+    }
+    for (int i = 0; i < NB_NOTES; i++)
+    {
+        std::cout << notes[i] << " ";
+    }
+    std::cout << std::endl;
+    return 0;
+}
+```
+
+{/* clavier: ["12 8.5 15 10 17.5"] */}
+
+```text
+Note 1 : 12 8.5 15 10 17.5
+Note 2 : Note 3 : Note 4 : Note 5 : 12 8.5 15 10 17.5
+```
+
+Ici, les cinq notes ont été tapées **sur une seule ligne** : `cin` les prend une par une, sans attendre, d'où les questions affichées à la suite. C'est ce qui se passe avec `echo 12 8.5 15 10 17.5 | ./notes`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="8" titre="Quatre algorithmes faux" niveau={2} duree="12 min">
+
+Chaque morceau devait calculer quelque chose sur un tableau `t` de `N` cases de `float`. Que se passe-t-il vraiment ?
+
+```text
+1)  Somme :    for (int i = 0; i < N; i++) { float somme = 0; somme = somme + t[i]; }
+
+2)  Moyenne :  int somme = 0;  (somme des cases, toutes entières)  float moyenne = somme / N;
+
+3)  Minimum :  float mini = 0;
+               for (int i = 0; i < N; i++) { if (t[i] < mini) { mini = t[i]; } }
+               (les valeurs sont 12, 8 et 15)
+
+4)  Maximum :  float maxi = t[0];
+               for (int i = 1; i < N; i++) { if (t[i] < maxi) { maxi = t[i]; } }
+```
+
+<Corrige>
+
+1. `somme` est créée **dans** la boucle : elle repart de 0 à chaque tour (elle ne garde que la dernière case) et n'existe plus après. La déclarer avant la boucle.
+2. `somme / N` est une division entière : les décimales sont perdues avant le rangement. Écrire `(float)somme / N`.
+3. Avec des valeurs toutes positives, aucune n'est plus petite que 0 : le minimum annoncé est **0**, absent du tableau. Partir de `t[0]` (on trouve 8).
+4. La comparaison est **inversée** : ce code trouve le minimum. Il faut `t[i] > maxi`.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="J'écris du code" texte="Une boucle par tâche : saisie, affichage, calcul." />
+
+<Exo n="9" titre="Saisir et afficher des notes" niveau={1} duree="10 min">
+
+Écris un programme qui range les notes de 5 élèves dans un tableau, en les demandant une par une (« Note de l'élève 1 : »…), puis les affiche toutes sur une ligne. La taille est une constante.
+
+<Corrige>
+
+```cpp
+#include <iostream>
+
+#define NB_ELEVES 5
+
+int main()
+{
+    float notes[NB_ELEVES] = {0};
+    for (int i = 0; i < NB_ELEVES; i++)
+    {
+        std::cout << "Note de l'élève " << i + 1 << " : ";
+        std::cin >> notes[i];
+    }
+    std::cout << "Notes :";
+    for (int i = 0; i < NB_ELEVES; i++)
+    {
+        std::cout << " " << notes[i];
+    }
+    std::cout << std::endl;
+    return 0;
+}
+```
+
+{/* clavier: ["12", "8.5", "15", "10", "17.5"] */}
+
+```text
+Note de l'élève 1 : 12
+Note de l'élève 2 : 8.5
+Note de l'élève 3 : 15
+Note de l'élève 4 : 10
+Note de l'élève 5 : 17.5
+Notes : 12 8.5 15 10 17.5
+```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="10" titre="Le relevé le plus bas" niveau={2} duree="12 min">
+
+Un sonomètre a relevé six niveaux sonores, en dB : 54.5, 61, 48.2, 70.1, 52 et 48.9.
+
+1. Écris l'algorithme, en français, qui trouve le niveau le plus bas et son numéro de relevé.
+2. Écris le programme, avec les valeurs dans une liste `{ }`.
+
+<Corrige>
+
+```txt
+mini <- niveaux[0]
+position <- 0
+POUR i DE 1 À NB_RELEVES - 1
+    SI niveaux[i] < mini ALORS
+        mini <- niveaux[i]
+        position <- i
+    FIN SI
+FIN POUR
+AFFICHER mini, position + 1
+```
+
+```cpp
+#include <iostream>
+
+#define NB_RELEVES 6
+
+int main()
+{
+    float niveaux[NB_RELEVES] = {54.5, 61, 48.2, 70.1, 52, 48.9};   // en dB
+    float mini = niveaux[0];             // on part de la première case
+    int position = 0;
+    for (int i = 1; i < NB_RELEVES; i++)
+    {
+        if (niveaux[i] < mini)
+        {
+            mini = niveaux[i];
+            position = i;
+        }
+    }
+    std::cout << "Niveau le plus bas : " << mini << " dB (relevé " << position + 1 << ")" << std::endl;
+    return 0;
+}
+```
+
+```text
+Niveau le plus bas : 48.2 dB (relevé 3)
+```
+
+`position` est un indice (2) : on affiche `position + 1` pour un humain.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="11" titre="Convertir tout un tableau" niveau={2} duree="10 min">
+
+Le tableau `kmh` contient cinq vitesses en km/h : 36, 90, 50, 130 et 72. Remplis un second tableau `ms` avec les mêmes vitesses en m/s (on divise par 3.6), puis affiche les deux, ligne par ligne.
+
+<Corrige>
+
+```cpp
+#include <iostream>
+
+#define NB_VITESSES 5
+
+int main()
+{
+    float kmh[NB_VITESSES] = {36, 90, 50, 130, 72};
+    float ms[NB_VITESSES] = {0};
+    for (int i = 0; i < NB_VITESSES; i++)            // remplissage
+    {
+        ms[i] = kmh[i] / 3.6;
+    }
+    for (int i = 0; i < NB_VITESSES; i++)            // affichage
+    {
+        std::cout << kmh[i] << " km/h = " << ms[i] << " m/s" << std::endl;
+    }
+    return 0;
+}
+```
+
+```text
+36 km/h = 10 m/s
+90 km/h = 25 m/s
+50 km/h = 13.8889 m/s
+130 km/h = 36.1111 m/s
+72 km/h = 20 m/s
+```
+
+La case `ms[i]` est calculée à partir de la case **de même indice** `kmh[i]`. `ms = kmh / 3.6;` serait refusé : un tableau se traite case par case.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="12" titre="Chercher un badge" niveau={2} duree="12 min">
+
+Les badges autorisés sont rangés dans un tableau : 3104, 2287, 4826, 1170 et 9035. Le programme lit un numéro de badge, le cherche dans le tableau et affiche « Accès autorisé (badge n°… ) » avec sa position, ou « Accès refusé ». Combien de tours fait la boucle pour un badge absent ?
+
+<Corrige>
+
+```cpp
+#include <iostream>
+
+#define NB_BADGES 5
+
+int main()
+{
+    int autorises[NB_BADGES] = {3104, 2287, 4826, 1170, 9035};
+    int badge = 0;
+    int position = -1;                   // -1 : pas trouvé
+    std::cout << "Numéro du badge : ";
+    std::cin >> badge;
+    for (int i = 0; i < NB_BADGES; i++)
+    {
+        if (autorises[i] == badge)
+        {
+            position = i;
+            break;                       // inutile de chercher plus loin
+        }
+    }
+    if (position == -1)
+    {
+        std::cout << "Accès refusé" << std::endl;
+    }
+    else
+    {
+        std::cout << "Accès autorisé (badge n°" << position + 1 << ")" << std::endl;
+    }
+    return 0;
+}
+```
+
+{/* clavier: ["4826"] */}
+
+```text
+Numéro du badge : 4826
+Accès autorisé (badge n°3)
+```
+
+Pour un badge absent, la boucle fait ses **5 tours** sans rien trouver, et `position` vaut encore −1. Pour 4826, le `break` l'arrête au 3e tour.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="13" titre="Statistiques d'un capteur d'humidité" niveau={3} duree="25 min">
+
+Un capteur mesure l'humidité d'une salle serveur six fois par jour. Écris un programme qui :
+
+1. lit les six mesures (en %) dans un tableau ;
+2. calcule, **en une seule boucle**, le minimum, le maximum et la somme ;
+3. affiche le minimum, le maximum et la moyenne ;
+4. affiche combien de mesures dépassent la moyenne.
+
+<Corrige>
+
+Le minimum, le maximum et la somme peuvent se calculer dans le même parcours. Le comptage, lui, demande un **second** parcours : il faut connaître la moyenne d'abord.
+
+```cpp
+#include <iostream>
+
+#define NB_MESURES 6
+
+int main()
+{
+    float humidite[NB_MESURES] = {0};
+    float mini = 0.0;
+    float maxi = 0.0;
+    float somme = 0.0;
+    float moyenne = 0.0;
+    int auDessus = 0;
+
+    for (int i = 0; i < NB_MESURES; i++)                 // saisie
+    {
+        std::cout << "Mesure " << i + 1 << " (%) : ";
+        std::cin >> humidite[i];
+    }
+    mini = humidite[0];
+    maxi = humidite[0];
+    for (int i = 0; i < NB_MESURES; i++)                 // un seul parcours
+    {
+        if (humidite[i] < mini)
+        {
+            mini = humidite[i];
+        }
+        if (humidite[i] > maxi)
+        {
+            maxi = humidite[i];
+        }
+        somme += humidite[i];
+    }
+    moyenne = somme / NB_MESURES;
+    for (int i = 0; i < NB_MESURES; i++)                 // second parcours
+    {
+        if (humidite[i] > moyenne)
+        {
+            auDessus++;
+        }
+    }
+    std::cout << "Minimum : " << mini << " %, maximum : " << maxi << " %" << std::endl;
+    std::cout << "Moyenne : " << moyenne << " %" << std::endl;
+    std::cout << auDessus << " mesures au-dessus de la moyenne" << std::endl;
+    return 0;
+}
+```
+
+{/* clavier: ["45", "52.5", "61", "38.5", "49", "56"] */}
+
+```text
+Mesure 1 (%) : 45
+Mesure 2 (%) : 52.5
+Mesure 3 (%) : 61
+Mesure 4 (%) : 38.5
+Mesure 5 (%) : 49
+Mesure 6 (%) : 56
+Minimum : 38.5 %, maximum : 61 %
+Moyenne : 50.3333 %
+3 mesures au-dessus de la moyenne
+```
+
+La boucle du minimum part ici de `i = 0` : comparer la première case à elle-même ne change rien, et cela permet d'ajouter **toutes** les cases à la somme dans le même tour.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="14" titre="Des fonctions pour un tableau de scores" niveau={3} duree="20 min">
+
+Écris trois fonctions, puis un `main` qui les utilise sur le tableau `{120, 85, 100, 64, 150, 99}` :
+
+- `void afficherTableau(int t[], int taille)` affiche les cases sur une ligne ;
+- `int compterAuDessus(int t[], int taille, int seuil)` renvoie le nombre de cases supérieures ou égales au seuil ;
+- `void ajouterBonus(int t[], int taille, int bonus)` ajoute le bonus à chaque case.
+
+Affiche le tableau et le nombre de scores à 100 ou plus, avant et après un bonus de 10.
+
+<Corrige>
+
+```cpp
+#include <iostream>
+
+#define NB_SCORES 6
+
+void afficherTableau(int t[], int taille)
+{
+    for (int i = 0; i < taille; i++)
+    {
+        std::cout << t[i] << " ";
+    }
+    std::cout << std::endl;
+}
+
+int compterAuDessus(int t[], int taille, int seuil)
+{
+    int nb = 0;
+    for (int i = 0; i < taille; i++)
+    {
+        if (t[i] >= seuil)
+        {
+            nb++;
+        }
+    }
+    return nb;
+}
+
+void ajouterBonus(int t[], int taille, int bonus)
+{
+    for (int i = 0; i < taille; i++)
+    {
+        t[i] += bonus;                   // modifie le tableau de main
+    }
+}
+
+int main()
+{
+    int scores[NB_SCORES] = {120, 85, 100, 64, 150, 99};
+    afficherTableau(scores, NB_SCORES);
+    std::cout << compterAuDessus(scores, NB_SCORES, 100) << " scores à 100 ou plus" << std::endl;
+    ajouterBonus(scores, NB_SCORES, 10);
+    afficherTableau(scores, NB_SCORES);
+    std::cout << compterAuDessus(scores, NB_SCORES, 100) << " scores à 100 ou plus" << std::endl;
+    return 0;
+}
+```
+
+```text
+120 85 100 64 150 99
+3 scores à 100 ou plus
+130 95 110 74 160 109
+4 scores à 100 ou plus
+```
+
+- À l'appel, on passe le **nom** du tableau, sans crochets, et sa taille.
+- `ajouterBonus` modifie vraiment `scores` : un tableau est passé **par adresse**, la fonction travaille sur les cases de `main`. Un `int` simple, lui, aurait été copié.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="15" titre="Retourner un tableau" niveau={3} duree="15 min">
+
+Écris un programme qui **inverse** l'ordre des cases d'un tableau de 6 entiers `{1, 2, 3, 4, 5, 6}`, sans second tableau, puis l'affiche. Pourquoi la boucle ne doit-elle faire que la moitié des tours ?
+
+<Corrige>
+
+On échange la première case avec la dernière, la deuxième avec l'avant-dernière, et ainsi de suite. Un échange demande une **variable temporaire**, comme pour deux variables simples.
+
+```cpp
+#include <iostream>
+
+#define TAILLE 6
+
+int main()
+{
+    int t[TAILLE] = {1, 2, 3, 4, 5, 6};
+    for (int i = 0; i < TAILLE / 2; i++)
+    {
+        int temp = t[i];                 // on met t[i] de côté
+        t[i] = t[TAILLE - 1 - i];        // la case symétrique
+        t[TAILLE - 1 - i] = temp;
+    }
+    for (int i = 0; i < TAILLE; i++)
+    {
+        std::cout << t[i];
+    }
+    std::cout << std::endl;
+    return 0;
+}
+```
+
+```text
+654321
+```
+
+La case symétrique de `t[i]` est `t[TAILLE - 1 - i]` : `t[0]` avec `t[5]`, `t[1]` avec `t[4]`, `t[2]` avec `t[3]`. Avec `i < TAILLE`, chaque paire serait échangée **deux fois**, et le tableau reviendrait dans l'ordre de départ.
+
+</Corrige>
+
+</Exo>

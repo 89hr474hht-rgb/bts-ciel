@@ -1,0 +1,491 @@
+---
+titre: "Boucles, menus et fonctions"
+matiere: Informatique
+prof: neou
+chapitre: 3
+date: 2026-12-03
+duree: 55 min
+resume: "Répéter avec while, do while et for, faire revenir un menu jusqu'à « q », comprendre le piège de getchar, découper un programme en fonctions, et convertir des températures sans erreur de formule."
+objectifs:
+  - Choisir entre while, do while et for, et compter les tours d'une boucle
+  - Écrire la condition d'un menu qui s'arrête sur q ou Q
+  - Expliquer pourquoi getchar lit la touche Entrée, et l'éviter
+  - Écrire, appeler et placer une fonction (paramètre, return, void, prototype)
+  - Connaître les six formules de conversion de températures et les vérifier
+tags: [c++, boucles, do-while, for, menu, fonctions, getchar, temperatures]
+tp: [3, 5]
+fichiers:
+  - nom: Cours complet (PDF)
+    chemin: cours/neou/03-boucles-fonctions-complet.pdf
+    role: complet
+    origine: refait
+  - nom: Fiche de révision (PDF)
+    chemin: cours/neou/03-boucles-fonctions-resume.pdf
+    role: resume
+    origine: refait
+  - nom: Exercices (PDF)
+    chemin: cours/neou/03-boucles-fonctions-exercices.pdf
+    origine: refait
+  - nom: Exercices corrigés (PDF)
+    chemin: cours/neou/03-boucles-fonctions-corriges.pdf
+    origine: refait
+---
+
+<Complet>
+
+Un programme qui ne tourne qu'une fois oblige à le relancer pour chaque calcul. Ce chapitre apprend à **répéter** (les boucles), à **découper** (les fonctions), et réunit les formules de conversion de températures utilisées dans les TP3, TP5 et TP6. Le TP5 en a besoin en entier : un menu qui revient, des fonctions, des formules justes.
+
+## Répéter avec une boucle
+
+Une boucle répète un bloc **tant qu'une condition reste vraie**. Le C++ en a trois.
+
+```cpp
+while (n > 0) { ... }                      // teste AVANT : peut tourner 0 fois
+do { ... } while (choix != 'q');           // teste APRÈS : tourne au moins 1 fois
+for (int i = 0; i < 12; i++) { ... }       // compteur : départ ; condition ; pas
+```
+
+Toute boucle a trois ingrédients : une **initialisation** (la variable testée a une valeur de départ), une **condition** (tant qu'elle est vraie, on recommence) et une **évolution** (quelque chose, dans le bloc, finit par rendre la condition fausse). S'il manque l'évolution, la boucle tourne **sans fin** : `Ctrl+C` arrête le programme dans le terminal.
+
+<Deroule
+  mode="while"
+  init="int n = ?;"
+  variable="n"
+  cond="n > 0"
+  corps={['cout << n << " ";', 'n = n - 2;']}
+  valeurs={['5', '2', '0']}
+  titre="Un while qui compte à rebours de 2 en 2"
+  legende="Avec 0, la condition est fausse dès le départ : aucun tour."
+/>
+
+`while` teste **avant** chaque tour, y compris le premier. Si la condition est fausse dès le départ, le bloc n'est jamais exécuté. `do … while` fait l'inverse : il exécute le bloc, **puis** teste. Il tourne donc **au moins une fois**.
+
+C'est ce qui le rend idéal pour **redemander une saisie** tant qu'elle n'est pas valable : il faut forcément lire une première fois avant de pouvoir tester. La condition dit quand **recommencer** : ici, quand la note est trop petite **ou** trop grande.
+
+```cpp
+float note = 0.0;
+do
+{
+    std::cout << "Note sur 20 : ";
+    std::cin >> note;
+} while (note < 0 || note > 20);       // recommencer si la note est impossible
+```
+
+<Verifie question="Combien de tours fait do { … } while (false); ? Et while (false) { … } ?">
+Le `do … while` fait **un** tour : le bloc passe avant le test. Le `while` n'en fait **aucun**.
+</Verifie>
+
+## La boucle for
+
+`for` sert quand on **connaît le nombre de tours**. Ses trois parties sont séparées par des points-virgules : le **départ** (exécuté une fois), la **condition** (testée avant chaque tour) et le **pas** (exécuté à la fin de chaque tour).
+
+<Deroule
+  mode="for"
+  boucle="int i = 0; i < ?; i++"
+  variable="tours"
+  corps={['cout << i << " ";']}
+  valeurs={['4', '1', '0']}
+  titre="Suivre un for qui part de 0"
+  legende="Avec i < 4, i prend les valeurs 0, 1, 2, 3 : quatre tours. Après le dernier, i vaut 4 et la condition est fausse."
+/>
+
+La forme `for (int i = 0; i < N; i++)` fait exactement **N tours**, avec `i` de 0 à N − 1. C'est la forme à connaître par cœur, car elle sert à parcourir un tableau (chapitre 4). Pour l'affichage, on écrit `i + 1`, parce qu'un humain compte à partir de 1.
+
+<Cpp
+  titre="mesures.cpp"
+  aide="Change les mesures, ou le nombre de mesures."
+  clavier={['21.5', '22', '23.5', '22.5', '21']}
+  code={`#include <iostream>
+
+#define NOMBRE_MESURES 5
+
+int main()
+{
+    float mesure = 0.0;
+    float somme = 0.0;                     // AVANT la boucle, à 0
+    for (int i = 0; i < NOMBRE_MESURES; i++)
+    {
+        std::cout << "Mesure " << i + 1 << " : ";
+        std::cin >> mesure;
+        somme += mesure;                   // somme = somme + mesure
+    }
+    std::cout << "Moyenne : " << somme / NOMBRE_MESURES << std::endl;
+    return 0;
+}`}
+/>
+
+Le départ, la condition et le pas peuvent changer : `for (int i = 10; i > 0; i--)` compte à rebours de 10 à 1, et `for (int i = 0; i <= 100; i += 25)` donne 0, 25, 50, 75 et 100. Comme pour `if`, **pas de point-virgule** juste après la parenthèse : `for (…);` fait tous ses tours à vide, puis exécute le bloc une seule fois.
+
+La variable `somme` est créée **avant** la boucle et vaut 0 au départ. Créée dans le bloc, elle repartirait de 0 à chaque tour, et n'existerait plus après la boucle. De même, le `i` déclaré dans le `for` n'existe que dans la boucle.
+
+<Verifie question="Combien de tours fait for (int i = 0; i < 12; i++) ? Quelle est la valeur de i au dernier tour ? Et avec i <= 12 ?">
+12 tours, et `i` vaut **11** au dernier. Avec `i <= 12`, il y a un 13e tour avec `i` = 12 : c'est l'erreur classique avec les tableaux.
+</Verifie>
+
+## Un menu qui revient avec do while
+
+Un menu s'affiche **au moins une fois**, puis revient tant que l'utilisateur ne quitte pas : c'est exactement le rôle de `do … while`. Le `switch` du chapitre 2 traite le choix, à l'intérieur de la boucle. Attention au **point-virgule** après le `while` final.
+
+<Cpp
+  titre="caisse.cpp"
+  aide="Ajoute des articles, affiche le total, puis quitte avec q."
+  clavier={['1', '2.5', '1', '4', '2', 'x', 'q']}
+  code={`#include <iostream>
+
+int main()
+{
+    char choix = ' ';
+    float prix = 0.0;
+    float total = 0.0;
+    do
+    {
+        std::cout << "1 - Ajouter un article" << std::endl;
+        std::cout << "2 - Afficher le total" << std::endl;
+        std::cout << "Q - Quitter" << std::endl;
+        std::cout << "Votre choix : ";
+        std::cin >> choix;
+        switch (choix)
+        {
+            case '1':
+                std::cout << "Prix : ";
+                std::cin >> prix;
+                total += prix;
+                break;
+            case '2':
+                std::cout << "Total : " << total << " euros" << std::endl;
+                break;
+            case 'q':
+            case 'Q':
+                std::cout << "Au revoir" << std::endl;
+                break;
+            default:
+                std::cout << "Choix non valide" << std::endl;
+                break;
+        }
+    } while (choix != 'q' && choix != 'Q');
+    return 0;
+}`}
+/>
+
+La condition du menu demande une petite réflexion. On veut continuer tant que le choix n'est **ni** `q` **ni** `Q` : `choix != 'q' && choix != 'Q'`. Avec `||`, la condition serait **toujours vraie**, car une lettre ne peut pas être à la fois `q` et `Q` : si c'est `q`, elle est différente de `Q`, et inversement. On ne sortirait jamais.
+
+Retiens la traduction : « **sortir** si c'est `q` **ou** `Q` » devient « **continuer** tant que ce n'est pas `q` **et** pas `Q` ».
+
+<Verifie question="Un programme demande « Recommencer ? (o/n) » et range la réponse dans le char reponse. Écris la ligne qui termine le do, pour recommencer tant que reponse vaut o ou O.">
+`} while (reponse == 'o' || reponse == 'O');` Cette fois, on **continue** si c'est l'une **ou** l'autre : le `||` est juste. Avec le point-virgule à la fin.
+</Verifie>
+
+## getchar et la touche Entrée
+
+Le sujet du TP5 lit le choix avec `choix = std::getchar();`. Cette fonction lit **exactement un caractère**, quel qu'il soit, y compris la touche Entrée : le caractère `'\n'`, de code **10**.
+
+Or, quand tu tapes un nombre puis Entrée, `std::cin >> montant` prend le nombre et **laisse l'Entrée en attente**. Au tour suivant, `getchar` le lit comme si c'était ton choix. Résultat : « Choix non valide » s'affiche, et le menu apparaît deux fois. Regarde les codes lus :
+
+<Cpp
+  titre="getchar.cpp"
+  aide="Le code 10 est la touche Entrée. Remplace getchar par std::cin >> choix et relance."
+  clavier={['1', '50', 'q']}
+  code={`#include <iostream>
+#include <cstdio>                   // pour getchar
+
+int main()
+{
+    char choix = ' ';
+    float montant = 0.0;
+    do
+    {
+        std::cout << "1 - Saisir un montant, q - Quitter : ";
+        choix = std::getchar();
+        std::cout << "(code lu : " << (int)choix << ")" << std::endl;
+        if (choix == '1')
+        {
+            std::cout << "Montant : ";
+            std::cin >> montant;
+        }
+        else if (choix != 'q')
+        {
+            std::cout << "Choix non valide" << std::endl;
+        }
+    } while (choix != 'q');
+    return 0;
+}`}
+/>
+
+La solution est d'écrire `std::cin >> choix;` : `cin` **saute les espaces et les Entrée** avant de lire un `char`. Si tu gardes `getchar`, ajoute `#include <cstdio>`, qui la déclare.
+
+<Retenir type="attention">
+Le sujet du TP5 utilise `std::getchar()` **sans** `#include <cstdio>`, et cette lecture récupère la touche Entrée dans la boucle. Préfère `std::cin >> choix;`. Le menu de ce sujet écrit aussi « Kelvin - Fahrenheit » sans la flèche : ajoute-la.
+</Retenir>
+
+<Verifie question="Dans une boucle, on choisit 1 avec getchar, puis on tape 37 et Entrée pour une température. Que lit getchar au tour suivant ?">
+Le caractère Entrée, `'\n'` (code 10), resté en attente après la saisie de 37. Le programme affiche « Choix non valide », puis le menu une deuxième fois.
+</Verifie>
+
+## Écrire une fonction
+
+Une fonction est un morceau de programme qui porte un **nom**, et qu'on peut **appeler** autant de fois qu'on veut. Elle évite de recopier du code et rend `main` lisible. La bonne pratique des sujets : une fonction ne dépasse pas **une quinzaine de lignes**.
+
+<Cpp
+  titre="fonctions.cpp"
+  aide="Avance pas à pas : regarde la mémoire de calculerTTC apparaître puis disparaître."
+  code={`#include <iostream>
+
+#define TAUX_TVA 0.2
+
+float calculerTTC(float prixHT)          // type de retour, nom, paramètre
+{
+    return prixHT * (1 + TAUX_TVA);      // renvoie le résultat et quitte la fonction
+}
+
+void afficherLigne()                     // void : ne renvoie rien
+{
+    std::cout << "--------------------" << std::endl;
+}
+
+int main()
+{
+    afficherLigne();                     // appel : les parenthèses sont obligatoires
+    float ttc = calculerTTC(50);         // ttc reçoit 60
+    std::cout << "50 euros HT = " << ttc << " euros TTC" << std::endl;
+    std::cout << "12.5 euros HT = " << calculerTTC(12.5) << " euros TTC" << std::endl;
+    afficherLigne();
+    return 0;
+}`}
+/>
+
+On retrouve les quatre parties de `main` : **type de retour**, **nom**, **paramètres**, **corps**.
+
+- Une fonction fait une **action** : son nom commence par un **verbe** (`calculerTTC`, `afficherLigne`), au contraire d'une variable.
+- **`return`** renvoie une valeur et **quitte** la fonction tout de suite. Son type doit correspondre au type de retour.
+- Le mot **`void`** veut dire que la fonction ne renvoie rien : on l'appelle seule sur sa ligne, sans rien ranger.
+- L'appel demande **toujours des parenthèses**, même vides : `afficherLigne();`. Sans elles, rien n'est exécuté.
+
+### Le paramètre est une copie
+
+Quand on appelle `calculerTTC(prix)`, la **valeur** de `prix` est **copiée** dans le paramètre `prixHT`. Si la fonction modifie son paramètre, la variable de `main` ne change pas. Les variables créées dans une fonction sont **locales** : elles disparaissent à la fin de l'appel.
+
+<Cpp
+  titre="copie.cpp"
+  aide="Pas à pas : la fonction double sa copie, pas la variable de main."
+  code={`#include <iostream>
+
+void doubler(int nombre)
+{
+    nombre = nombre * 2;                 // change la copie seulement
+    std::cout << "dans doubler : " << nombre << std::endl;
+}
+
+int main()
+{
+    int score = 21;
+    doubler(score);
+    std::cout << "dans main : " << score << std::endl;
+    return 0;
+}`}
+/>
+
+Pour qu'une fonction transmette un résultat, elle le **renvoie** avec `return`, et `main` le range : `score = calculerDouble(score);`.
+
+### Plusieurs paramètres
+
+Une fonction peut recevoir plusieurs valeurs, séparées par des virgules, chacune avec son type : `float calculerMoyenne(float note1, float note2)`. À l'appel, les valeurs sont copiées **dans l'ordre** : `calculerMoyenne(12, 15)` met 12 dans `note1` et 15 dans `note2`. Le nombre et l'ordre doivent correspondre, sinon le compilateur refuse (`too few arguments`). Une fonction peut aussi en appeler une autre : `calculerTTC(calculerRemise(80))` calcule d'abord la remise, puis passe le résultat à `calculerTTC`.
+
+<Retenir>
+Une fonction de calcul **reçoit** ses données en paramètres et **renvoie** son résultat : elle ne lit rien au clavier et n'affiche rien. Le TP5 découpe le convertisseur de cette façon : une fonction par conversion, un `float` en paramètre, un `float` renvoyé.
+</Retenir>
+
+<Verifie question="Que veut dire void devant le nom d'une fonction ? Peut-on écrire float x = afficherLigne(); ?">
+`void` signifie que la fonction ne renvoie **aucune** valeur. On ne peut donc rien ranger : `float x = afficherLigne();` est refusé par le compilateur.
+</Verifie>
+
+## Avant main, définition ou prototype
+
+Le compilateur lit le fichier **de haut en bas**. Une fonction doit donc être **connue avant** l'endroit où on l'appelle. Sinon, `g++` répond `'afficherLigne' was not declared in this scope`, et `clang` répond `use of undeclared identifier`.
+
+Deux solutions : écrire la fonction **au-dessus** de `main`, comme dans `fonctions.cpp`, ou l'annoncer avant `main` par son **prototype** : sa première ligne, suivie d'un **point-virgule**.
+
+<Cpp
+  titre="prototype.cpp"
+  aide="Supprime la ligne du prototype et lance : lis l'erreur."
+  code={`#include <iostream>
+
+float calculerRemise(float montant);    // prototype : la fonction est annoncée
+
+int main()
+{
+    std::cout << "Remise sur 80 euros : " << calculerRemise(80) << std::endl;
+    std::cout << "Remise sur 250 euros : " << calculerRemise(250) << std::endl;
+    return 0;
+}
+
+float calculerRemise(float montant)     // définition, plus bas
+{
+    if (montant >= 100)
+    {
+        return montant * 0.1;
+    }
+    return 0;
+}`}
+/>
+
+Une fonction peut contenir plusieurs `return` : le premier atteint termine l'appel. Ici, au-dessus de 100 euros, le second `return` n'est jamais atteint.
+
+<Verifie question="main appelle afficherMenu(), mais la fonction est écrite après main, sans prototype. Que se passe-t-il ?">
+La compilation échoue : à la ligne de l'appel, le compilateur ne connaît pas encore `afficherMenu`. Il faut l'écrire avant `main`, ou mettre `void afficherMenu();` avant `main`.
+</Verifie>
+
+## Les conversions de températures
+
+Les TP3, TP5 et TP6 tournent autour de trois échelles :
+
+- le **degré Celsius** (°C), utilisé en France ;
+- le **degré Fahrenheit** (°F), utilisé aux États-Unis ;
+- le **kelvin** (K), l'unité scientifique. Il s'écrit **sans le signe degré**, et 0 K est la température la plus basse possible. Un kelvin d'écart vaut un degré Celsius d'écart, d'où le simple décalage de 273,15.
+
+| Conversion | Formule | Vérification |
+|---|---|---|
+| °C → °F | `F = 1.8 * C + 32` | 100 °C donne 212 °F |
+| °F → °C | `C = (F - 32) / 1.8` | 212 °F donne 100 °C |
+| °C → K | `K = C + 273.15` | 0 °C donne 273.15 K |
+| K → °C | `C = K - 273.15` | 0 K donne −273.15 °C |
+| K → °F | `F = 1.8 * (K - 273.15) + 32` | 373.15 K donne 212 °F |
+| °F → K | `K = (F - 32) / 1.8 + 273.15` | 32 °F donne 273.15 K |
+
+Pour vérifier une formule sans calculatrice, teste les **repères** :
+
+- l'eau gèle à 0 °C, 32 °F, 273.15 K, et bout à 100 °C, 212 °F, 373.15 K ;
+- le corps humain est à 37 °C, soit 98.6 °F ;
+- −40 °C et −40 °F sont la même température.
+
+Les deux conversions entre Fahrenheit et kelvin **passent par le Celsius** : on enlève 273.15 pour revenir en Celsius, puis on applique la formule du Fahrenheit (et inversement). Les parenthèses de `(F - 32) / 1.8` sont indispensables (chapitre 2) : la division passe avant la soustraction.
+
+<Cpp
+  titre="table-temperatures.cpp"
+  aide="Une boucle for de 20 en 20, et deux formules du tableau."
+  code={`#include <iostream>
+
+int main()
+{
+    std::cout << "Celsius | Fahrenheit | Kelvin" << std::endl;
+    for (int c = -40; c <= 100; c += 20)
+    {
+        float f = 1.8 * c + 32;
+        float k = c + 273.15;
+        std::cout << c << " | " << f << " | " << k << std::endl;
+    }
+    return 0;
+}`}
+/>
+
+Une conversion peut afficher `-7.45985e-06` au lieu de 0 : c'est la **précision limitée** du `float` (environ 7 chiffres), pas une erreur de formule. Par exemple, −459.67 °F converti en kelvins devrait donner exactement 0.
+
+<Retenir type="attention">
+Les formules imprimées dans les sujets contiennent des coquilles. Le tableau du **TP3** écrit `C = K − 173.15` et `K = C + 173.15` au lieu de **273.15**, et `F = (K − 273.15) / 1.8 + 32` alors qu'il faut **multiplier** par 1.8. Le rappel du **TP5** écrit `K = °C – 273.15` : c'est **plus** 273.15. Le même TP dit que la température en kelvins « ne possède pas d'unité » : son unité est le kelvin, noté K, simplement sans le signe degré. Utilise le tableau ci-dessus.
+</Retenir>
+
+<Verifie question="Sans regarder le tableau, écris les six formules de conversion, puis vérifie chacune avec un repère.">
+`F = 1.8 * C + 32` et `C = (F - 32) / 1.8` ; `K = C + 273.15` et `C = K - 273.15` ; `F = 1.8 * (K - 273.15) + 32` et `K = (F - 32) / 1.8 + 273.15`. Repères : 100 °C donne 212 °F et 373.15 K ; 0 °C donne 32 °F et 273.15 K.
+</Verifie>
+
+<Verifie question="Convertis 0 K en °F avec la formule du tableau. Puis vérifie la formule °F → K avec 212 °F.">
+`1.8 * (0 - 273.15) + 32` = −491.67 + 32 = **−459.67 °F**. Et `(212 - 32) / 1.8 + 273.15` = 100 + 273.15 = **373.15 K**, le repère de l'eau qui bout : la formule est juste.
+</Verifie>
+
+## Choisir la bonne boucle
+
+| Situation | Boucle | Pourquoi |
+|---|---|---|
+| un menu, une saisie à redemander | `do … while` | il faut au moins un tour |
+| un nombre de tours connu, un tableau | `for` | départ, condition et pas sur une ligne |
+| on ne sait pas s'il faut tourner une seule fois | `while` | le test passe avant le premier tour |
+
+Les trois boucles peuvent toujours se réécrire l'une avec l'autre, mais la bonne rend le code évident. Un `for` dont on ne connaît pas le nombre de tours, ou un `while` qui recopie la saisie avant la boucle pour pouvoir tester, sont des signes qu'une autre boucle conviendrait mieux.
+
+Pour finir, une méthode qui marche pour tout programme à menu :
+
+1. écris d'abord le menu seul, compile et teste ;
+2. ajoute la lecture du choix et un `switch` qui affiche seulement « choix un », « choix deux »… ;
+3. remplace un seul message par le vrai traitement, compile, teste, et continue ;
+4. entoure le tout d'un `do … while` ;
+5. sors enfin les morceaux dans des fonctions, une par une, en recompilant à chaque fois.
+
+<Verifie question="Quand utilise-t-on do while plutôt que while ? Et for ?">
+`do … while` quand il faut **au moins un tour**, comme un menu. `for` quand on **connaît le nombre de tours**, comme pour parcourir un tableau. `while` quand la boucle peut ne pas tourner du tout.
+</Verifie>
+
+</Complet>
+
+<Resume>
+
+Fiche de révision : boucles, menus, fonctions et formules de températures.
+
+## Les trois boucles
+
+```cpp
+while (n > 0) { ... }                              // teste avant : 0 tour possible
+do { ... } while (choix != 'q' && choix != 'Q');   // teste après : au moins 1 tour (le menu)
+for (int i = 0; i < 12; i++) { ... }               // 12 tours, i de 0 à 11
+```
+
+- Trois ingrédients : initialisation, condition, évolution. Sans évolution : boucle infinie, `Ctrl+C`.
+- `for (int i = 0; i < N; i++)` : **N tours**, `i` de 0 à N − 1. Afficher `i + 1` pour un humain. Avec `i <= N` : un tour de trop.
+- Un total se crée **avant** la boucle, à 0 : `float somme = 0.0;` puis `somme += x;` dans la boucle.
+- `;` obligatoire après le `while` final d'un `do`, interdit juste après `while (…)` ou `for (…)`.
+
+## Le menu
+
+- Continuer tant que ce n'est **ni** `q` **ni** `Q` : `while (choix != 'q' && choix != 'Q');`. Avec `||`, la condition est toujours vraie.
+- Structure : `do { afficher le menu ; lire le choix ; switch } while (…);`. Les variables sont déclarées **avant** le `do`, le `switch` est **dans** la boucle, et `q` / `Q` ont leur `case` (sinon le `default` affiche « Choix non valide » en quittant).
+- `std::getchar()` lit **un** caractère, y compris Entrée (`'\n'`, code 10) laissée par `cin >> nombre` : « Choix non valide » et menu en double. Remède : `std::cin >> choix;` (saute les Entrée). Sinon `#include <cstdio>`.
+
+## Fonctions
+
+```cpp
+float calculerTTC(float prixHT);         // prototype, si la fonction est après main
+
+float calculerTTC(float prixHT)          // type de retour, nom (verbe), paramètres
+{
+    return prixHT * 1.2;                 // renvoie la valeur et quitte
+}
+void afficherLigne() { ... }             // void : ne renvoie rien
+
+float ttc = calculerTTC(50);             // appel : ttc vaut 60
+afficherLigne();                         // parenthèses obligatoires
+```
+
+- Le paramètre reçoit une **copie** : modifier le paramètre ne change pas la variable de l'appelant.
+- Variables d'une fonction = **locales**, détruites à la fin de l'appel.
+- Le compilateur lit de haut en bas : fonction **avant** `main`, ou **prototype** (première ligne + `;`) avant `main`. Sinon : `was not declared in this scope`.
+- Plusieurs paramètres : `float calculerMoyenne(float a, float b)`, copiés **dans l'ordre** de l'appel.
+- Une fonction de calcul ne lit rien et n'affiche rien. Au plus une quinzaine de lignes.
+
+## Températures
+
+| Celsius ↔ Fahrenheit | Celsius ↔ kelvin | kelvin ↔ Fahrenheit |
+|---|---|---|
+| `F = 1.8 * C + 32` | `K = C + 273.15` | `F = 1.8 * (K - 273.15) + 32` |
+| `C = (F - 32) / 1.8` | `C = K - 273.15` | `K = (F - 32) / 1.8 + 273.15` |
+
+- Repères : 0 °C = 32 °F = 273.15 K ; 100 °C = 212 °F = 373.15 K ; 37 °C = 98.6 °F ; −40 °C = −40 °F ; 0 K = −459.67 °F.
+- Le kelvin s'écrit **K**, sans °. Il a bien une unité : le kelvin.
+- Coquilles des sujets : 173.15 au lieu de 273.15 et `/ 1.8` au lieu de `* 1.8` pour K → °F (TP3) ; `K = °C − 273.15` (TP5).
+- `-7.45985e-06` = presque 0 : précision du `float`, pas une erreur.
+
+## Les pièges
+
+1. `while (choix != 'q' || choix != 'Q')` : toujours vrai, boucle infinie.
+2. `do { … } while (…)` sans `;` final.
+3. `getchar()` dans une boucle après un `cin >> nombre`.
+4. Appeler une fonction écrite après `main`, sans prototype.
+5. `afficherMenu;` sans parenthèses : rien n'est appelé.
+6. `9 / 5 * c + 32` (division entière) ou `F - 32 / 1.8` (parenthèses oubliées).
+7. Une somme créée dans la boucle : elle repart de 0 à chaque tour.
+
+## À savoir écrire de tête
+
+- La boucle `do … while` d'un menu qui s'arrête sur `q` ou `Q`.
+- Un `for` de N tours qui lit N valeurs et en fait la somme.
+- Une fonction `float` à un paramètre, son prototype, et son appel.
+- Les six formules, et leur vérification avec un repère.
+
+</Resume>

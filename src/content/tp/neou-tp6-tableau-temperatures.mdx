@@ -1,0 +1,50 @@
+---
+titre: "TP6 — Tableau de températures"
+matiere: Informatique
+prof: neou
+date: 2026-12-03
+numero: 6
+version: original
+resume: "Douze températures mensuelles rangées dans un tableau : saisie, affichage, minimum, maximum, moyenne et conversion en Fahrenheit."
+tags: [c++, tableaux, for, minimum, maximum, moyenne]
+fichiers:
+  - nom: "Sujet du TP6 (PDF)"
+    chemin: tp/neou/TP6/06-tableau-temperatures.pdf
+    origine: prof
+  - nom: "Sujet refait, sans corrigé (PDF)"
+    chemin: tp/neou/TP6/06-sujet-refait.pdf
+    origine: refait
+  - nom: "Sujet + corrigé (PDF)"
+    chemin: tp/neou/TP6/06-sujet-et-corrige.pdf
+    origine: refait
+  - nom: TP6 (zip)
+    chemin: tp/neou/TP6.zip
+    origine: prof
+---
+
+**But :** ranger une température par mois pendant un an dans un tableau, puis en tirer des statistiques. Tout se fait dans un seul fichier, `06-TableauTemperatures.cpp`, complété question par question.
+
+| Question | Ce qui est demandé, en clair |
+|---|---|
+| **Q1** | créer le dossier `06-TableauTemperatures` |
+| **Q2** | l'include, la constante `NOMBRE_RELEVE` avec `#define`, le type et la taille de `tab_tc`, sa déclaration |
+| **Q3** | un algorithme, puis le code qui fait saisir les 12 températures et celui qui les affiche |
+| **Q4** | un algorithme, puis le code du minimum et du maximum |
+| **Q5** | un algorithme, puis le code de la moyenne |
+| **Q6** | un second tableau `tab_tf` rempli avec °F = 1.8 × °C + 32, puis affiché |
+
+« Proposer un algorithme », c'est l'écrire **en français**, une action par ligne (`POUR`, `SI … ALORS`, `LIRE`, `AFFICHER`), avant de coder.
+
+<Retenir type="attention">
+Un tableau de 12 cases va de l'indice **0 à 11** : une boucle avec `<=` écrit une case de trop. Le minimum et le maximum partent de la **première case**, pas de 0. `#define` s'écrit sans `=` ni `;`. La présentation du sujet annonce l'**écart-type**, mais aucune question ne le demande : c'est un bonus.
+</Retenir>
+
+- Les températures sont relevées au dixième de degré : choisis le type en conséquence.
+- Pour ne pas retaper douze valeurs : `echo 4.2 5.1 8.6 11.3 15.0 18.4 20.7 20.3 16.8 12.6 7.9 4.8 | ./06-TableauTemperatures`.
+- Teste aussi avec douze valeurs **négatives** : le maximum doit être une valeur du tableau.
+- Affiche `i + 1` pour numéroter les mois à partir de 1.
+- Une boucle par tâche : saisie, affichage, calculs, conversion.
+
+Le corrigé complet est en ligne (PDF « Sujet + corrigé », programmes dans le zip) : cherche d'abord seul, question par question, et ne l'ouvre que pour vérifier.
+
+**À relire :** le [chapitre 4](../../cours/neou-04-tableaux/) en entier. Exercices 7, 10, 11 et 13 du chapitre 4.

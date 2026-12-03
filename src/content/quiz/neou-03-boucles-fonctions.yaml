@@ -1,0 +1,293 @@
+# Quiz du cours « Boucles, menus et fonctions » (neou-03-boucles-fonctions)
+cours: neou-03-boucles-fonctions
+
+themes:
+  boucle: { titre: Répéter avec une boucle, ancre: répéter-avec-une-boucle }
+  for: { titre: La boucle for, ancre: la-boucle-for }
+  menu: { titre: Le menu do while, ancre: un-menu-qui-revient-avec-do-while }
+  getchar: { titre: getchar et Entrée, ancre: getchar-et-la-touche-entrée }
+  fonctions: { titre: Écrire une fonction, ancre: écrire-une-fonction }
+  prototype: { titre: Définition ou prototype, ancre: avant-main-définition-ou-prototype }
+  temperatures: { titre: Les conversions de températures, ancre: les-conversions-de-températures }
+  choisir: { titre: Choisir la bonne boucle, ancre: choisir-la-bonne-boucle }
+
+quiz:
+  - id: q-dowhile-min
+    type: qcm
+    theme: boucle
+    question: 'Combien de tours fait au minimum une boucle do … while ?'
+    choix: ['0', '1', '2', 'Ça dépend de la condition']
+    reponse: 1
+    explication: 'Le bloc est exécuté avant le premier test : do { } while (false); fait exactement un tour.'
+  - id: q-while-zero
+    type: qcm
+    theme: boucle
+    question: 'n vaut 0. Combien de tours fait while (n > 0) { … } ?'
+    choix: ['1', 'Une infinité', '0', 'Le compilateur refuse']
+    reponse: 2
+    explication: 'while teste avant chaque tour, y compris le premier : 0 > 0 est faux, le bloc n’est jamais exécuté.'
+  - id: q-for-tours
+    type: qcm
+    theme: for
+    question: 'Combien de tours fait for (int i = 0; i < 12; i++), et que vaut i au dernier tour ?'
+    choix: ['12 tours, i vaut 11', '12 tours, i vaut 12', '11 tours, i vaut 11', '13 tours, i vaut 12']
+    reponse: 0
+    explication: 'i prend les valeurs 0, 1, … 11 : 12 tours. Après le dernier, i vaut 12 et la condition devient fausse.'
+  - id: q-for-depasse
+    type: qcm
+    theme: for
+    question: 'Combien de tours fait for (int i = 0; i <= 12; i++) ?'
+    choix: ['11', '12', 'Une infinité', '13']
+    reponse: 3
+    explication: 'De 0 à 12 inclus : 13 tours. Pour parcourir 12 cases, c’est un tour de trop.'
+  - id: q-menu-cond
+    type: qcm
+    theme: menu
+    question: 'Quelle condition termine un menu do … while qui doit s’arrêter sur q ou Q ?'
+    choix: ['while (choix == ''q'' || choix == ''Q'');', 'while (choix != ''q'' && choix != ''Q'');', 'while (choix != ''q'' || choix != ''Q'');', 'while (choix != "q" && choix != "Q");']
+    reponse: 1
+    explication: 'On continue tant que ce n’est ni q ni Q. Avec ||, la condition est toujours vraie. Un char se compare avec des apostrophes.'
+  - id: q-menu-boucle
+    type: qcm
+    theme: menu
+    question: 'Quelle boucle convient le mieux à un menu affiché jusqu’à ce que l’utilisateur quitte ?'
+    choix: ['for', 'while', 'do … while', 'Aucune boucle : un switch suffit']
+    reponse: 2
+    explication: 'Le menu doit s’afficher au moins une fois : do … while, avec le switch du choix à l’intérieur.'
+  - id: q-getchar
+    type: qcm
+    theme: getchar
+    question: 'Après std::cin >> temperature; (on a tapé 37 puis Entrée), que lit l’appel suivant de std::getchar() ?'
+    choix: ['Le caractère Entrée, ''\n'' (code 10)', 'Le 3 de 37', 'Rien : il attend une nouvelle touche', 'La valeur 37']
+    reponse: 0
+    explication: 'cin a pris 37 et laissé l’Entrée en attente. getchar lit exactement un caractère, Entrée comprise.'
+  - id: q-getchar-remede
+    type: qcm
+    theme: getchar
+    question: 'Comment lire le choix d’un menu sans récupérer l’Entrée laissée par la saisie précédente ?'
+    choix: ['choix = std::getchar();', 'std::cin >> choix;', 'choix = std::getchar() - 10;', 'En ajoutant #include <cstdio>']
+    reponse: 1
+    explication: 'std::cin >> choix saute les espaces et les Entrée avant de lire le caractère. #include <cstdio> déclare getchar, mais ne change pas ce qu’il lit.'
+  - id: q-void
+    type: qcm
+    theme: fonctions
+    question: 'Que signifie void devant le nom d’une fonction ?'
+    choix: ['Elle n’a pas de paramètre', 'Elle est vide', 'Elle est appelée en premier', 'Elle ne renvoie aucune valeur']
+    reponse: 3
+    explication: 'void est le type de retour « rien ». Une fonction void peut avoir des paramètres, mais on ne peut pas ranger son résultat.'
+  - id: q-copie
+    type: qcm
+    theme: fonctions
+    question: 'Une fonction modifie son paramètre int nombre. Que devient la variable passée par main ?'
+    choix: ['Elle prend la nouvelle valeur', 'Elle est remise à 0', 'Elle ne change pas : le paramètre est une copie', 'Le compilateur refuse la modification']
+    reponse: 2
+    explication: 'La valeur est copiée dans le paramètre. Pour transmettre un résultat, la fonction le renvoie avec return.'
+  - id: q-prototype
+    type: qcm
+    theme: prototype
+    question: 'Qu’est-ce que le prototype d’une fonction ?'
+    choix: ['Sa première ligne suivie d’un point-virgule, placée avant son appel', 'Une première version à tester', 'Le commentaire au-dessus de la fonction', 'L’appel de la fonction dans main']
+    reponse: 0
+    explication: 'float convertirCF(float tc); annonce la fonction au compilateur, qui lit de haut en bas. La définition peut alors être placée après main.'
+  - id: q-formule-ck
+    type: qcm
+    theme: temperatures
+    question: 'Quelle formule convertit des degrés Celsius en kelvins ?'
+    choix: ['K = C - 273.15', 'K = C + 173.15', 'K = 1.8 * C + 32', 'K = C + 273.15']
+    reponse: 3
+    explication: '0 °C = 273.15 K : on ajoute 273.15. Le rappel du TP5 écrit « – 273.15 » et le TP3 « 173.15 » : deux coquilles.'
+
+test:
+  - id: t-ou-infini
+    type: qcm
+    theme: menu
+    question: 'Que se passe-t-il avec ce menu quand l’utilisateur tape q ?'
+    code: |-
+      do
+      {
+          afficherMenu();
+          std::cin >> choix;
+      } while (choix != 'q' || choix != 'Q');
+    choix: ['Le programme s’arrête', 'Le menu revient : la condition est toujours vraie', 'Le compilateur refuse le ||', 'Le menu revient seulement pour Q']
+    reponse: 1
+    explication: 'q est différent de Q, donc la seconde partie du || est vraie : la boucle continue. Il faut &&.'
+  - id: t-pv-do
+    type: qcm
+    theme: menu
+    question: 'Il manque quelque chose à la fin de ce code. Quoi ?'
+    code: |-
+      do
+      {
+          std::cin >> note;
+      } while (note < 0 || note > 20)
+    choix: ['Une accolade', 'Un break', 'Le point-virgule après la parenthèse', 'Rien']
+    reponse: 2
+    explication: 'Le while qui termine un do se finit par un point-virgule : sans lui, le compilateur refuse.'
+  - id: t-somme-dans
+    type: qcm
+    theme: for
+    question: 'Pourquoi ce code ne compile-t-il pas ?'
+    code: |-
+      for (int i = 1; i <= 5; i++)
+      {
+          int somme = 0;
+          somme += i;
+      }
+      std::cout << somme;
+    choix: ['somme n’existe plus après la boucle : elle a été créée dedans', 'i n’est pas initialisé', 'Il faut i < 5', 'somme += i est interdit']
+    reponse: 0
+    explication: 'Une variable créée dans un bloc n’existe que dans ce bloc. En plus, elle repartirait de 0 à chaque tour : il faut la créer avant la boucle.'
+  - id: t-fonction-apres
+    type: qcm
+    theme: prototype
+    question: 'main appelle afficherMenu(), écrite plus bas dans le fichier, sans prototype. Que se passe-t-il ?'
+    choix: ['Tout marche', 'Le menu s’affiche deux fois', 'Erreur à l’exécution', 'Erreur de compilation : afficherMenu n’est pas encore déclarée']
+    reponse: 3
+    explication: 'Le compilateur lit de haut en bas. Il faut écrire la fonction avant main, ou mettre son prototype avant main.'
+  - id: t-return-quitte
+    type: qcm
+    theme: fonctions
+    question: 'Que renvoie calculerRemise(250) ?'
+    code: |-
+      float calculerRemise(float montant)
+      {
+          if (montant >= 100)
+          {
+              return montant * 0.1;
+          }
+          return 0;
+      }
+    choix: ['0', '25', '250', '25, puis 0']
+    reponse: 1
+    explication: '250 >= 100 : le premier return renvoie 25 et quitte la fonction. Le return 0 n’est pas atteint.'
+  - id: t-sans-parentheses
+    type: qcm
+    theme: fonctions
+    question: 'Que fait la ligne afficherMenu; (sans parenthèses) ?'
+    choix: ['Elle affiche le menu', 'Elle affiche le menu deux fois', 'Elle n’appelle pas la fonction', 'Elle crée une variable afficherMenu']
+    reponse: 2
+    explication: 'Les parenthèses déclenchent l’appel, même quand il n’y a aucun paramètre : afficherMenu();.'
+  - id: t-kf
+    type: qcm
+    theme: temperatures
+    question: 'Combien vaut 0 K en degrés Fahrenheit ?'
+    choix: ['−459.67 °F', '−273.15 °F', '32 °F', '−491.67 °F']
+    reponse: 0
+    explication: 'F = 1.8 × (0 − 273.15) + 32 = −491.67 + 32 = −459.67 °F.'
+  - id: t-erreur-sujet
+    type: qcm
+    theme: temperatures
+    question: 'Laquelle de ces formules, imprimées dans un sujet, est fausse ?'
+    choix: ['C = (F − 32) / 1.8', 'F = 1.8 × C + 32', 'K = (F − 32) / 1.8 + 273.15', 'F = (K − 273.15) / 1.8 + 32']
+    reponse: 3
+    explication: 'Pour passer du kelvin au Fahrenheit, on revient en Celsius puis on multiplie par 1.8 : F = 1.8 × (K − 273.15) + 32. Vérification : 373.15 K doit donner 212 °F.'
+  - id: t-convertir-cf
+    type: qcm
+    theme: temperatures
+    question: 'La fonction convertirCF applique F = 1.8 × C + 32. Que renvoie convertirCF(100) ?'
+    choix: ['132', '180', '212', '373.15']
+    reponse: 2
+    explication: '1.8 × 100 + 32 = 212 : l’eau bout à 212 °F. 132 serait le résultat de 9 / 5 en division entière.'
+  - id: t-moins40
+    type: qcm
+    theme: temperatures
+    question: 'Pour quelle température les degrés Celsius et Fahrenheit ont-ils la même valeur ?'
+    choix: ['0', '−40', '32', '100']
+    reponse: 1
+    explication: '1.8 × (−40) + 32 = −72 + 32 = −40. C’est un repère pratique pour vérifier une formule.'
+  - id: t-choisir-for
+    type: qcm
+    theme: choisir
+    question: 'On veut afficher l’état des 24 ports d’un switch réseau, numérotés de 1 à 24. Quelle boucle ?'
+    choix: ['do … while', 'while', 'for', 'Aucune']
+    reponse: 2
+    explication: 'Le nombre de tours est connu d’avance (24) : for (int i = 0; i < 24; i++), en affichant i + 1.'
+  - id: t-aff-for
+    type: saisie
+    theme: for
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: 'for (int i = 10; i > 0; i -= 3) { std::cout << i << " "; }'
+    placeholder: 'nombres'
+    reponses: ['10 7 4 1']
+    solution: '10 7 4 1'
+    explication: 'On part de 10 et on enlève 3 à chaque tour : 10, 7, 4, 1. Ensuite −2 n’est plus > 0.'
+  - id: t-aff-while
+    type: saisie
+    theme: boucle
+    question: 'Écris exactement ce qu’affiche ce code.'
+    code: |-
+      int n = 50;
+      int c = 0;
+      while (n > 1)
+      {
+          n = n / 2;
+          c++;
+      }
+      std::cout << n << " " << c;
+    placeholder: '… …'
+    reponses: ['1 5']
+    solution: '1 5'
+    explication: 'Divisions entières : 50, 25, 12, 6, 3, 1. Cinq tours, et 1 > 1 est faux.'
+  - id: t-aff-fonction
+    type: saisie
+    theme: fonctions
+    question: 'Écris exactement ce qu’affiche ce programme.'
+    code: |-
+      int tripler(int x)
+      {
+          return 3 * x;
+      }
+      int f(int x)
+      {
+          if (x > 10) { return x - 10; }
+          return tripler(x);
+      }
+      int main()
+      {
+          std::cout << f(4) << " " << f(f(4)) << " " << f(20);
+          return 0;
+      }
+    placeholder: '… … …'
+    reponses: ['12 2 10']
+    solution: '12 2 10'
+    explication: 'f(4) = tripler(4) = 12. f(12) = 12 − 10 = 2. f(20) = 10.'
+  - id: t-ecrire-fin-menu
+    type: saisie
+    theme: menu
+    question: 'Écris la ligne qui termine un do (après l’accolade) pour recommencer tant que le char choix n’est ni q ni Q.'
+    placeholder: '} while …'
+    casse: true
+    reponses: ['} while (choix != ''q'' && choix != ''Q'');']
+    motifs:
+      - '^\}?\s*while\s*\(\s*choix\s*!=\s*''q''\s*&&\s*choix\s*!=\s*''Q''\s*\)\s*;$'
+      - '^\}?\s*while\s*\(\s*choix\s*!=\s*''Q''\s*&&\s*choix\s*!=\s*''q''\s*\)\s*;$'
+    solution: '} while (choix != ''q'' && choix != ''Q'');'
+    explication: 'Continuer tant que ce n’est pas q ET pas Q. Des apostrophes pour un char, et un point-virgule final.'
+  - id: t-ecrire-prototype
+    type: saisie
+    theme: prototype
+    question: 'Écris le prototype de la fonction convertirKF, qui reçoit un float tk et renvoie un float.'
+    placeholder: 'float …'
+    casse: true
+    reponses: ['float convertirKF(float tk);']
+    motifs: ['^float\s+convertirKF\s*\(\s*float(\s+tk)?\s*\)\s*;$']
+    solution: 'float convertirKF(float tk);'
+    explication: 'La première ligne de la fonction, suivie d’un point-virgule. Le nom du paramètre est facultatif dans un prototype.'
+  - id: t-ecrire-for
+    type: saisie
+    theme: for
+    question: 'Écris l’en-tête (sans le bloc) d’un for qui fait NOMBRE_RELEVE tours, avec int i de 0 à NOMBRE_RELEVE − 1.'
+    placeholder: 'for (…)'
+    casse: true
+    reponses: ['for (int i = 0; i < NOMBRE_RELEVE; i++)']
+    motifs: ['^for\s*\(\s*int\s+i\s*=\s*0\s*;\s*i\s*<\s*NOMBRE_RELEVE\s*;\s*(i\s*\+\+|\+\+\s*i|i\s*\+=\s*1)\s*\)$']
+    solution: 'for (int i = 0; i < NOMBRE_RELEVE; i++)'
+    explication: 'Départ à 0, condition « strictement moins que » la taille, pas de 1. Sans point-virgule après la parenthèse.'
+  - id: t-code-entree
+    type: saisie
+    theme: getchar
+    question: 'Quel est le code (un nombre) du caractère que getchar lit quand on appuie sur Entrée ?'
+    placeholder: 'nombre'
+    reponses: ['10']
+    solution: '10'
+    explication: 'La touche Entrée produit le caractère ''\n'', de code 10. C’est lui que getchar récupère après un cin >> nombre.'
