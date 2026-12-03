@@ -10,3 +10,6 @@ public/fichiers/tp/*.zip
 .serena/
 
 public/fichiers/tp/*/*.zip
+
+# Compilation de test locale
+dist-test/
