@@ -1,0 +1,51 @@
+# Historique des versions
+
+Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
+
+## 3 décembre 2026 — Refonte (version 2)
+
+Motif : audit du site et cahier des charges de la refonte. Rien n'a été supprimé sans être conservé ailleurs ; les originaux des profs ne sont jamais modifiés.
+
+### Navigation
+
+- **Menu** : Accueil, Apprendre (par matière), TP, Documents, Vie de classe, Aide. Lien « Aller au contenu » pour le clavier, recherche dans l'en-tête. Vérifié dans le navigateur à 375, 820 et 1280 px.
+- **Apprendre** : une page par matière (Maths, Physique, C++, Linux, Web, Anglais, CGE) avec ses chapitres, ses TP et ses documents originaux. Quand deux profs enseignent la même matière (C++), chacun garde sa série. Les matières sans document l'indiquent au lieu d'afficher une page vide.
+- **Recherche globale** : cours, TP, quiz et documents ; « tp4 » trouve le TP 4, « cpp » les fichiers C++. Chaque résultat dit s'il s'agit d'un cours, d'un TP, d'un quiz, d'un document original, d'un corrigé ou d'un document du site.
+- **Vie de classe** : emploi du temps et « À venir » regroupés avec leur origine (Pronote, ajouts à la main) et la date de la dernière synchro. Ils restent aussi sur l'accueil.
+
+### Documents
+
+- **Bibliothèque « Documents »** : tous les fichiers en un seul endroit, avec filtres (matière, type, statut, prof, format, mot-clé) et un statut visible : *Original du prof*, *Version du site*, *Copie modifiée*, *Lot mixte* (zip d'un TP). Un fichier publié deux fois n'a qu'une fiche.
+- **Pages de TP** : d'abord le sujet original et les fichiers de départ, puis la préparation, l'aide du site, le corrigé proposé (« ce n'est pas un corrigé officiel ») et les compléments. Bloc « Statut » : sources, vérifications faites, points à vérifier.
+- **Écarts avec les originaux** : quand le site corrige ou nuance un document du prof, un encadré « Écart avec le document original » l'explique ; l'original reste intact.
+
+### Quiz et entraînement
+
+- **Nouveau correcteur des réponses tapées**, propre à chaque langage (bash, C++, JavaScript, PHP, CSS, HTML, regex). Il accepte les écritures équivalentes (espaces, guillemets équivalents, ordre des attributs HTML, options d'une commande) et refuse celles qui changent le sens (`echo '$PATH'` n'est pas `echo "$PATH"`, `ls >fichier` n'est pas `ls > fichier 2>&1`). 14 suites de tests automatiques, dont tous les cas cités par l'audit.
+- **Réponses justes refusées** (signalées par l'audit) : en-tête PHP avec `exit`, `cut` avec ses options dans un autre ordre, `textContent`, fonctions fléchées, `umask 77`, `#define` et `constexpr`, options de `g++`.
+- **Question du diaporama** (Web, chapitre 3) : refaite ; plusieurs ordres de lignes donnent un code qui marche, ils sont tous acceptés. Chaque mauvais choix a son explication (testée en exécutant le code).
+- **Indices** sur les questions difficiles, **explication par réponse fausse**, lien « Revoir dans le cours », bouton « Ma réponse est aussi juste » qui prépare un signalement.
+- **Révisions espacées** : les questions ratées reviennent le lendemain, puis à 3, 7, 14 et 30 jours si elles sont réussies. Carte « À revoir aujourd'hui » ; intervalles réglables dans « S'entraîner ». Tout reste sur l'appareil.
+
+### Contenus relus et corrigés
+
+- **Maths — nombres complexes** : résultats des 31 exercices de la fiche du prof, calculés et vérifiés par logiciel (461 contrôles, 0 erreur). Les questions du devoir maison à rendre le 7 décembre ne sont pas corrigées (« résultat non publié »). Erreur d'impression dans la fiche (ex. 14 q. 4, `i` manquant) signalée en encadré.
+- **Maths — fonctions** : deux corrections que le site faisait sans le dire sont maintenant signalées (ex. 3 cas 15 à 17, ex. 10).
+- **Maths** : une égalité d'un exercice du site qui donnait la réponse à une question du devoir maison est retirée jusqu'au 8 décembre.
+- **Physique — TP1 et TP2** : encadrés « Ordres de grandeur attendus » sur le TP1 ; erreurs des sujets signalées en « Écart » (la masse est portée par la tresse, pas par le fil intérieur ; λ employé pour la période…). TP2 : la consigne « tout refaire en échangeant R et C » était fausse (le sujet change aussi les valeurs et le montage), réécrite. Le compte rendu du TP2 étant noté, les fréquences de coupure ne sont plus données sur la page ni dans les exercices (exercice 9 du chapitre 2 refait avec d'autres composants). Vérifié par calcul (Python) et relecture des sujets.
+- **Physique — cours et exercices** : notation ωc partout (le sujet du TP2 écrit ω₀, c'est la même grandeur) ; exemples du chapitre 2 refaits avec le montage du TP1 ; 17 exercices corrigés nouveaux (8 sur l'oscilloscope, 9 sur les filtres RC), 3 guidés par chapitre. Calculs vérifiés en Python ; le classeur `Bode.xls` du TP2 a été recalculé indépendamment (écart maximal 9·10⁻¹⁴), il n'est pas modifié.
+- **Web** : fiche de révision JS et PHP refaite (traces d'une conversation, erreurs de code) ; `require` s'exécute quand la ligne est atteinte (et non « avant l'exécution du PHP ») ; encadré var / let / const et `==` / `===` ; partie sécurité réécrite (« Ce que ce code ne protège pas ») ; écarts avec les sujets signalés (`target="_blank"`, positions CSS) ; couleurs hexadécimales à 3, 4, 6 ou 8 chiffres. Exemples JS exécutés avec Node.
+- **Web — adresse interne** : l'adresse IP du lycée est remplacée par une adresse réservée aux exemples (`192.0.2.10`) dans les fichiers publiés du TP5 ; les originaux sont conservés hors du site, la page dit de mettre l'adresse donnée en classe.
+- **Linux** : `umask` expliqué de la même façon partout (la valeur par défaut dépend de la configuration : tape `umask` sur ta VM) ; trois erreurs du diaporama du chapitre 3 signalées en « Écart » (l'original n'est pas modifié) ; fic5 en `-w-` au TP3 : illisible mais pas protégé ; numéros de ligne du TP5 ; renvoi de chapitre corrigé ; section « Préparer la VM » au TP1. Scripts lancés en root (`tp3_vm.sh`, `setup-lycee.sh`) : vérifications, confirmation et sauvegardes avant toute modification. Documents refaits rangés dans le dossier de leur TP ; nom de compte générique `eleve`. Testé sous macOS (bash), pas sur la VM Debian du lycée.
+- **C++ (deux groupes)** : nouvelle partie « Quand l'utilisateur tape n'importe quoi » au chapitre 3 (`cin` en échec, `clear`, `ignore`), avec quiz ; « impair » s'écrit `n % 2 != 0` (`n % 2 == 1` est faux pour un négatif) ; corrigés du TP5 de B. Neou qui bouclaient sans fin sur une lettre, refaits. Les sujets des TP de A. Salamat indiquent que les TP sont évalués : ses pages ne renvoient vers aucun corrigé. Programmes compilés et testés avec clang++ (macOS), pas avec g++ sous Linux.
+- **PDF « version du site »** : 54 PDF régénérés depuis les pages corrigées (maths, physique, web, Linux, C++).
+- **Liens vers une partie du cours** : un lien interne vers une partie (`#…`) ouvre aussi le cours complet sans recharger la page.
+
+### Aide
+
+- **Signaler une erreur** : formulaire sans compte (page, type de problème, description facultative) ; le message est préparé pour être copié, ou envoyé en ticket GitHub si on le souhaite. Aucune donnée personnelle demandée.
+- **Aide** : statuts des documents, données enregistrées sur l'appareil (avec un bouton pour les effacer), cet historique.
+
+## 2 et 3 décembre 2026 — avant la refonte
+
+- Cours et TP de Linux (LEROY), C++ (NEOU, SALAMAT), maths, physique, web ; accueil avec point du jour et agenda ; sécurité (politique de contenu, droits minimaux des automatisations). Détail dans l'historique Git du dépôt.

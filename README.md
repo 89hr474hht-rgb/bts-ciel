@@ -1,7 +1,12 @@
 # BTS CIEL — site de la classe
 
-Cours, TP (originaux + mises à jour), comptes rendus, notes prises en cours,
-et l'accueil avec **l'emploi du temps et les devoirs Pronote** + les ajouts manuels.
+Cours par matière (Apprendre), TP, bibliothèque de documents (originaux des profs séparés des
+versions du site), quiz avec révisions espacées, et la vie de classe avec **l'emploi du temps et les
+devoirs Pronote** + les ajouts manuels.
+
+- Historique des versions : [CHANGELOG.md](CHANGELOG.md) (aussi affiché dans l'Aide du site).
+- Sécurité, secrets, accès : [docs/SECURITE.md](docs/SECURITE.md).
+- Refonte de décembre 2026 : [docs/refonte/](docs/refonte/) (rapport de tests, décisions à prendre, limites).
 
 - Public mais **non référencé** : `noindex` sur toutes les pages + `robots.txt` qui bloque tout.
 - Aucune donnée perso : voir les règles dans [CLAUDE.md](CLAUDE.md).
@@ -11,13 +16,20 @@ et l'accueil avec **l'emploi du temps et les devoirs Pronote** + les ajouts manu
 ```bash
 npm install
 npm run dev        # http://localhost:4321
+npm test           # correcteur des quiz, réponses attendues, ancres (lancé aussi avant chaque déploiement)
+npm run build      # vérifie que tout compile
 ```
 
 ## Structure
 
 ```
-src/content/cours/            → cours (.md)
-src/content/tp/               → TP (.md) — fichiers dans public/fichiers/tp/
+src/content/cours/            → chapitres (.mdx) : résumé, cours complet, statut
+src/content/exercices/        → exercices corrigés d'un chapitre (même nom que le cours)
+src/content/quiz/             → quiz et tests blancs (YAML, `langage:` pour le correcteur)
+src/content/tp/               → TP (.md/.mdx) — fichiers dans public/fichiers/tp/
+src/lib/correcteur.ts         → correction des réponses tapées selon le langage (tests : tests/)
+src/lib/documents.ts          → inventaire des documents (page Documents, /documents/inventaire.csv)
+src/site.config.ts            → profs (PROFS) et matières (DISCIPLINES)
 src/content/comptes-rendus/   → comptes rendus
 src/content/notes-profs/      → ce que les profs disent hors Pronote
 src/data/manuel.yaml          → ajouts manuels (devoirs, contrôles, infos)

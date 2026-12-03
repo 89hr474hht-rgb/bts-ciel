@@ -31,7 +31,13 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - Les modèles de frontmatter sont dans chaque dossier : `_modele.md` (ignorés par le site).
 - Fichiers : `chemin` est relatif à `public/fichiers/` (ex. `tp/tp4-vlan-original.pdf`).
 - **Toujours mettre les documents originaux du prof** quand ils existent (cours et TP, tous les profs), en plus des
-  versions refaites : `origine: prof` ou `origine: refait` sur chaque fichier (affichés en deux groupes).
+  versions refaites : `origine: prof`, `refait` ou `copie` (copie d'un original modifiée : masquage, fichier complété ;
+  `note:` obligatoire) sur chaque fichier, et `nature:` (sujet, depart, cours, fiche, corrige, complement, script, lot).
+  Ne jamais modifier un original : écart ou erreur → encadré `<Ecart document="…" dit="…">` sur la page ; original retiré →
+  `/Volumes/SSD-H/BTS CIEL - Originaux retirés du site/`. Inventaire calculé : `src/lib/documents.ts` (page `/documents/`,
+  `/documents/inventaire.csv`).
+- Statut d'un cours ou d'un TP (bloc « Statut ») : `sources`, `verification`, `aVerifier`, et `prerequis` (cours),
+  `preparation` / `securite` / `seance` (TP). Ne jamais écrire qu'un contenu est validé par un prof.
   Les PDF refaits viennent de ~/Desktop/<PROF> : les relire avant publication (pas de « ton compte rendu », de prénom
   d'élève, de réglage perso) ; sinon en refaire une version neutre à partir du `.md`.
 - TP mis à jour : garder l'original dans `fichiers:` et ajouter la nouvelle version ;
@@ -43,11 +49,17 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   des pages s'exécutent sur `astro:page-load` (transitions de page activées).
 - Accueil (`src/pages/index.astro`) : `Entete` (date, chiffres, point du jour calculé par `src/lib/briefing.ts`), `AFaire` (agenda
   « À venir » par jour, détail dépliable), `Edt`, puis Réviser, Derniers ajouts et Profs. Peu de cadres : titres de section + tuiles cliquables.
-- Menu : Accueil, Cours, TP, S'entraîner (`/entrainement/`) ; CR et Notes n'apparaissent que s'ils
-  ont du contenu. Aide : `/aide/`. Scores des quiz : `src/lib/scores.ts`. Page 404 : `404.astro`.
+- Menu : Accueil, Apprendre (`/apprendre/` puis `/apprendre/<matière>/`, matières = `DISCIPLINES` de `site.config.ts`), TP,
+  Documents, Vie de classe (`/vie-de-classe/`), Aide (`/aide/`, `/signaler/`) ; CR et Notes seulement s'ils ont du contenu.
+  Recherche globale : `/recherche/`. `/cours/` et `/tp/` sont rangés par matière (ancien lien `#<prof>` accepté).
+  Scores des quiz : `src/lib/scores.ts` ; révisions espacées : `src/lib/revisions.ts`. Page 404 : `404.astro`.
+- Historique : toute modification visible s'ajoute à `CHANGELOG.md` (date, ressource, correction, motif, vérification) ;
+  il est affiché dans l'Aide (`#versions`). Sécurité et accès : `docs/SECURITE.md`.
 - Responsive : tout est regroupé **en fin** de `global.css` (téléphone ≤ 760, tablette ≤ 1020,
   tactile `pointer: coarse`, paysage `max-height: 500px`). Vérifier 320, 375, 820 et 1180 px.
 - Scripts `is:inline` dans une page : ajouter `data-astro-rerun` (sinon pas relancés en navigation).
+- Composants interactifs des cours : se lancer avec `surPage('[data-x]', init)` (`src/lib/widgets.ts`) et non sur
+  `astro:page-load` seul : le cours complet et les exercices sont dans un `<template>` inséré à l'ouverture de l'onglet.
 - `src/data/edt.json` et `src/data/devoirs.json` sont **générés** par la synchro Pronote : ne pas les éditer.
 
 ## Cours (chapitres)
@@ -82,6 +94,9 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   `quiz` (8–10 QCM rapides, l'essentiel) et `test` (10–15 questions plus dures, dont des `saisie`
   à taper : commandes, balises, adresses…). Questions utiles et ciblées uniquement, chaque question
   a une `explication`. Mettre entre guillemets les textes qui contiennent « : ».
+  `langage:` (fichier ou question : bash, cpp, js, php, css, html, regex, sortie, texte) choisit le correcteur des
+  `saisie` (`src/lib/correcteur.ts`) ; `motifs` pour les variantes, `indice`, `explications` (une par choix).
+  Lancer `npm test` après toute modification de quiz (il vérifie que chaque réponse attendue est acceptée).
 
 ## Ajout manuel (manuel.yaml)
 
