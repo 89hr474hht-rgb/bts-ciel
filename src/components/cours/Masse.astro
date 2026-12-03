@@ -71,6 +71,7 @@ const etapes = [
 </style>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { choix } from '../../lib/phys';
   function initMasse(root: HTMLElement) {
     if (root.dataset.pret) return;
@@ -79,5 +80,5 @@ const etapes = [
     choix(root, 'etape', (v) => etapes.forEach((e) => (e.hidden = e.dataset.etape !== v)));
     new IntersectionObserver(([e]) => root.classList.toggle('vu', e.isIntersecting)).observe(root);
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-masse]').forEach(initMasse));
+  surPage('[data-masse]', initMasse);
 </script>

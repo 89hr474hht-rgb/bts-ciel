@@ -49,6 +49,7 @@ const lit = Boolean(clavier) || /\bcin\b|getchar|getline/.test(code);
 </figure>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   type R = import('../../lib/cpp').Resultat;
 
   function initCpp(root: HTMLElement) {
@@ -206,7 +207,7 @@ const lit = Boolean(clavier) || /\bcin\b|getchar|getline/.test(code);
       numeroter();
     });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-cpp]').forEach(initCpp));
+  surPage('[data-cpp]', initCpp);
 </script>
 
 <style is:global>

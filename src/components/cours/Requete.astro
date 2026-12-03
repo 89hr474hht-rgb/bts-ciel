@@ -5,7 +5,7 @@
  * et ce que PHP reçoit ($_GET / $_POST).
  *
  * - `methode` : « GET » ou « POST » ; `choixMethode` : afficher un bouton pour changer
- * - `action` : le fichier qui reçoit (ex. « login.php » ou « http://172.16.12.29/cmd_set.php »)
+ * - `action` : le fichier qui reçoit (ex. « login.php » ou « http://192.0.2.10/cmd_set.php » : adresse de documentation, RFC 5737)
  * - `champs` : [{ nom, label?, valeur?, type? ('text' | 'password'), options?: string[] }]
  * - `logins` : lignes de logins.txt (« Jean 123 ») → simule la vérification de login.php
  * - `ajax` : envoi en AJAX (la page n'est pas rechargée)
@@ -61,12 +61,13 @@ const config = jsonSur({ methode, action, logins, ajax, reponse });
       <button type="submit" class="btn btn-ink btn-sm"><Send size={14} stroke-width={2} />Envoyer</button>
     </form>
     <div class="req-out" data-out>
-      <p class="req-wait">Remplis le formulaire puis clique sur <b>Envoyer</b> : tu verras exactement ce qui part vers le serveur.</p>
+      <p class="req-wait">Remplis le formulaire puis clique sur <b>Envoyer</b> : tu verras ce qui partirait vers le serveur. C'est une <b>simulation</b> : rien n'est envoyé sur le réseau.</p>
     </div>
   </div>
 </figure>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   function esc(s: string) {
     return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
   }
@@ -115,6 +116,7 @@ const config = jsonSur({ methode, action, logins, ajax, reponse });
       }
 
       out.innerHTML = `
+        <p class="req-note">Simulation : aucune requête n'est envoyée, tout est calculé dans cette page.</p>
         ${cfg.ajax ? '<p class="req-note">Requête AJAX : elle part en arrière-plan, <b>la page n\'est pas rechargée</b> et l\'adresse ne change pas.</p>' : `<p class="req-label"><span>Barre d'adresse</span></p><div class="req-url">${esc(adresse)}</div>`}
         <p class="req-label"><span>Requête envoyée</span>${methode === 'GET' ? '<span class="req-warn">données visibles dans l\'adresse</span>' : '<span class="req-info">données dans le corps (non chiffrées sans HTTPS)</span>'}</p>
         <pre>${esc(requete)}</pre>
@@ -126,5 +128,5 @@ const config = jsonSur({ methode, action, logins, ajax, reponse });
       out.classList.add('req-anim');
     });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-requete]').forEach(initRequete));
+  surPage('[data-requete]', initRequete);
 </script>

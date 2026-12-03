@@ -4,42 +4,51 @@ import { getCollection } from 'astro:content';
 import { Zap, Target, BookOpenText } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import ProfIcone from '../components/ProfIcone.astro';
-import { PROFS } from '../site.config';
+import RevisionJour from '../components/RevisionJour.astro';
+import { PROFS, DISCIPLINES } from '../site.config';
 import { styleCouleur, url } from '../lib/utils';
 
 const quiz = await getCollection('quiz');
 const cours = await getCollection('cours', (c: any) => !c.data.brouillon);
-const parProf = PROFS.map((p) => ({
-  p,
-  chapitres: cours
-    .filter((c: any) => c.data.prof === p.cle)
-    .sort((a: any, b: any) => a.data.chapitre - b.data.chapitre)
-    .map((c: any) => ({ c, q: quiz.find((x: any) => x.data.cours === c.id) }))
-    .filter((x: any) => x.q),
-})).filter((g) => g.chapitres.length);
+// Rangé par matière (comme Apprendre) ; le prof est indiqué quand une matière en a plusieurs
+const parProf = DISCIPLINES.map((dsc) => {
+  const profs = PROFS.filter((p) => dsc.profs.includes(p.cle));
+  return {
+    p: { nom: dsc.nom, matiere: profs.map((x) => x.nom).join(', '), couleur: dsc.couleur, icone: dsc.icone },
+    plusieurs: profs.length > 1,
+    chapitres: profs.flatMap((pr) => cours
+      .filter((c: any) => c.data.prof === pr.cle)
+      .sort((a: any, b: any) => a.data.chapitre - b.data.chapitre)
+      .map((c: any) => ({ c, q: quiz.find((x: any) => x.data.cours === c.id), prof: pr.nom }))
+      .filter((x: any) => x.q)),
+  };
+}).filter((g) => g.chapitres.length);
 ---
 
 <Base titre="S'entraîner" description="Tous les quiz et tests blancs, chapitre par chapitre.">
   <header class="page-head reveal">
     <div>
       <h1>S'entraîner</h1>
-      <p>Choisis un chapitre. Commence par le <b>quiz rapide</b> (l'essentiel), puis passe le <b>test blanc</b> (comme un vrai contrôle). Tes scores restent sur cet appareil.</p>
+      <p>Choisis un chapitre. Commence par le <b>quiz rapide</b> (l'essentiel), puis passe le <b>test blanc</b> (comme un vrai contrôle). Tes scores restent sur cet appareil. Les questions ratées reviennent les jours suivants dans « À revoir aujourd'hui ».</p>
     </div>
   </header>
 
+  <RevisionJour reglages style="--i:1" />
+
   {
-    parProf.map(({ p, chapitres }) => (
+    parProf.map(({ p, chapitres, plusieurs }) => (
       <section class="group" style={styleCouleur(p.couleur)}>
         <div class="prof-head">
           <span class="prof-ico"><ProfIcone icone={p.icone} size={20} /></span>
           <div><h2>{p.nom}</h2><p>{p.matiere}</p></div>
         </div>
         <ul class="hub">
-          {chapitres.map(({ c, q }: any, i: number) => (
+          {chapitres.map(({ c, q, prof }: any, i: number) => (
             <li class="tile hub-item reveal" style={`--i:${1 + i}`} data-train={c.id} data-n-quiz={q.data.quiz.length} data-n-test={q.data.test.length}>
               <span class="tp-num sm">{String(c.data.chapitre).padStart(2, '0')}</span>
               <div class="hub-txt">
                 <h3>{c.data.titre}</h3>
+                {plusieurs && <p class="muted" style="font-size:12.5px;margin:0">Cours de {prof}</p>}
                 <a class="tile-more" href={url(`cours/${c.id}/`)}><BookOpenText size={14} stroke-width={2} />Relire le cours</a>
               </div>
               <div class="hub-actions">

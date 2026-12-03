@@ -1,0 +1,139 @@
+---
+// Bibliothèque : tous les documents téléchargeables, indépendamment des cours.
+// Un original du prof n'est jamais présenté comme une version du site, et inversement.
+import { Search, Download, Library, Flag } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import { DISCIPLINES, PROFS } from '../site.config';
+import { documents, NATURES, ORIGINES, type Document } from '../lib/documents';
+import { fichierUrl, styleCouleur, url } from '../lib/utils';
+
+const docs = await documents();
+const ordreNature = Object.keys(NATURES);
+const ordreDisc = DISCIPLINES.map((d) => d.cle);
+docs.sort((a, b) =>
+  ordreDisc.indexOf(a.discipline) - ordreDisc.indexOf(b.discipline)
+  || (a.rattachements[0]?.titre ?? '').localeCompare(b.rattachements[0]?.titre ?? '', 'fr', { numeric: true })
+  || ordreNature.indexOf(a.nature) - ordreNature.indexOf(b.nature)
+  || a.nom.localeCompare(b.nom, 'fr'));
+const disc = (cle: string) => DISCIPLINES.find((d) => d.cle === cle);
+const nomProf = (cle: string) => PROFS.find((p) => p.cle === cle)?.nom ?? cle;
+const presents = <T extends string>(f: (d: Document) => T) => [...new Set(docs.map(f))];
+const formats = presents((d) => d.format).sort();
+const natures = ordreNature.filter((n) => docs.some((d) => d.nature === n));
+const disciplines = DISCIPLINES.filter((x) => docs.some((d) => d.discipline === x.cle));
+const profs = PROFS.filter((p) => docs.some((d) => d.profs.includes(p.cle)));
+const nbOriginaux = docs.filter((d) => d.origine === 'prof').length;
+const tpDe = (d: Document) => d.rattachements.filter((r) => r.type === 'tp').map((r) => (r.titre.match(/^TP\s*(\d+)/)?.[1] ?? '')).filter(Boolean);
+---
+
+<Base titre="Documents" description="Tous les documents de la classe : sujets originaux, fichiers de TP, fiches et corrigés du site.">
+  <header class="page-head reveal">
+    <div>
+      <p class="eyebrow">{docs.length} documents · dont {nbOriginaux} originaux des profs</p>
+      <h1>Documents</h1>
+      <p>Retrouve un sujet ou un fichier sans parcourir les cours. Les originaux des profs sont conservés tels quels et toujours séparés des versions du site.</p>
+    </div>
+  </header>
+
+  <section class="tile doc-legende reveal" style="--i:1" aria-label="Statuts des documents">
+    {(['prof', 'refait', 'copie', 'mixte'] as const).map((o) => (
+      <p><span class:list={['statut-doc', o]}>{ORIGINES[o].court}</span>{ORIGINES[o].long}</p>
+    ))}
+  </section>
+
+  <div class="toolbar biblio-filtres reveal" style="--i:2" data-biblio-filtres>
+    <label class="search">
+      <Search size={16} stroke-width={2} />
+      <input type="search" aria-label="Rechercher un document" placeholder="Nom, TP, chapitre, format…" data-q />
+      <kbd>/</kbd>
+    </label>
+    <div class="selects">
+      <label>Matière
+        <select data-f="discipline"><option value="">Toutes</option>{disciplines.map((d) => <option value={d.cle}>{d.nom}</option>)}</select>
+      </label>
+      <label>Type
+        <select data-f="nature"><option value="">Tous</option>{natures.map((n) => <option value={n}>{NATURES[n as keyof typeof NATURES]}</option>)}</select>
+      </label>
+      <label>Statut
+        <select data-f="origine"><option value="">Tous</option>{(['prof', 'refait', 'copie', 'mixte'] as const).filter((o) => docs.some((d) => d.origine === o)).map((o) => <option value={o}>{ORIGINES[o].court}</option>)}</select>
+      </label>
+      <label>Prof
+        <select data-f="profs"><option value="">Tous</option>{profs.map((p) => <option value={p.cle}>{p.nom} ({p.matiere.replace(/^Informatique — /, '')})</option>)}</select>
+      </label>
+      <label>Format
+        <select data-f="format"><option value="">Tous</option>{formats.map((f) => <option value={f}>{f.toUpperCase()}</option>)}</select>
+      </label>
+    </div>
+  </div>
+  <p class="muted biblio-compte" aria-live="polite" data-compte></p>
+
+  <ul class="biblio" data-biblio>
+    {docs.map((d) => {
+      const di = disc(d.discipline);
+      return (
+        <li class="tile biblio-doc" style={styleCouleur(di?.couleur ?? 'sand')}
+          data-discipline={d.discipline} data-nature={d.nature} data-origine={d.origine} data-format={d.format} data-profs={d.profs.join(' ')}
+          data-texte={[d.nom, d.chemin, d.format, di?.nom, NATURES[d.nature], ORIGINES[d.origine].court, ...d.profs.map(nomProf), ...d.rattachements.map((r) => r.titre), ...tpDe(d).map((n) => `tp${n} tp ${n}`), d.note].filter(Boolean).join(' ').toLowerCase()}>
+          <span class:list={['ft', d.format]}>{d.format.slice(0, 4)}</span>
+          <div class="biblio-corps">
+            <p class="biblio-nom">{d.nom}</p>
+            <p class="biblio-meta">
+              <span class:list={['statut-doc', d.origine]}>{ORIGINES[d.origine].court}</span>
+              <span>{NATURES[d.nature]}</span>
+              {di && <span><span class="dot" />{di.nom}</span>}
+              {d.profs.length > 0 && <span>{d.profs.map(nomProf).filter((x, i, t) => t.indexOf(x) === i).join(', ')}</span>}
+              {d.taille && <span class="mono">{d.taille}</span>}
+            </p>
+            {d.note && <p class="fnote">{d.note}</p>}
+            <p class="biblio-ratt">
+              {d.rattachements.map((r, i) => <>{i > 0 && ' · '}<a class="lien" href={r.lien}>{r.titre}</a></>)}
+            </p>
+            {d.autresChemins.length > 0 && <p class="muted biblio-doublon">Fichier identique publié {d.autresChemins.length === 1 ? 'à un autre endroit' : `à ${d.autresChemins.length} autres endroits`} : une seule fiche.</p>}
+          </div>
+          <a class="btn btn-ghost btn-sm biblio-dl" href={fichierUrl(d.chemin)} download data-astro-reload aria-label={`Télécharger ${d.nom}`}><Download size={15} stroke-width={2} /><span>Télécharger</span></a>
+        </li>
+      );
+    })}
+  </ul>
+  <div class="tile empty" data-aucun hidden><Library size={28} stroke-width={1.4} />Aucun document ne correspond.</div>
+
+  <p class="muted biblio-pied">
+    Un document doit être retiré, ou un fichier manque ? <a class="lien" href={url('signaler/?type=document')}><Flag size={12} stroke-width={2.2} /> Signale-le</a>.
+    Les droits de diffusion des documents des profs restent à confirmer avec eux.
+  </p>
+</Base>
+
+<script>
+  function init() {
+    const zone = document.querySelector<HTMLElement>('[data-biblio-filtres]');
+    if (!zone) return;
+    const q = zone.querySelector<HTMLInputElement>('[data-q]')!;
+    const selects = [...zone.querySelectorAll<HTMLSelectElement>('select[data-f]')];
+    const docs = [...document.querySelectorAll<HTMLElement>('.biblio-doc')];
+    const compte = document.querySelector<HTMLElement>('[data-compte]')!;
+    const params = new URLSearchParams(location.search);
+    // Filtres pré-remplis depuis l'adresse : /documents/?discipline=linux&nature=sujet
+    for (const s of selects) { const v = params.get(s.dataset.f!); if (v && [...s.options].some((o) => o.value === v)) s.value = v; }
+    if (params.get('q')) q.value = params.get('q')!;
+    function filtrer() {
+      const mots = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let n = 0;
+      for (const d of docs) {
+        const ok = selects.every((s) => !s.value || (s.dataset.f === 'profs' ? d.dataset.profs!.split(' ').includes(s.value) : d.dataset[s.dataset.f!] === s.value))
+          && mots.every((m) => d.dataset.texte!.includes(m));
+        d.hidden = !ok;
+        if (ok) n++;
+      }
+      compte.textContent = `${n} document${n > 1 ? 's' : ''}`;
+      document.querySelector<HTMLElement>('[data-aucun]')!.hidden = n > 0;
+      const p = new URLSearchParams();
+      for (const s of selects) if (s.value) p.set(s.dataset.f!, s.value);
+      if (q.value.trim()) p.set('q', q.value.trim());
+      history.replaceState(history.state, '', `${location.pathname}${p.size ? '?' + p : ''}`);
+    }
+    q.addEventListener('input', filtrer);
+    selects.forEach((s) => s.addEventListener('change', filtrer));
+    filtrer();
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

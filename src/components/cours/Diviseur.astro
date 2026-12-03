@@ -17,6 +17,7 @@ const { titre = 'Le partage de la tension', legende, type = 'passe-bas' } = Astr
 <style is:global>.dv-zone { padding: 10px; }</style>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { diviseur } from '../../lib/phys-dessins';
   import { surLargeur, filtre, deg, nombre, type Filtre } from '../../lib/phys';
   function initDiviseur(root: HTMLElement) {
@@ -37,5 +38,5 @@ const { titre = 'Le partage de la tension', legende, type = 'passe-bas' } = Astr
     root.querySelectorAll<HTMLElement>('[data-fixe]').forEach((b) => b.addEventListener('click', () => { s.value = b.dataset.fixe!; rendre(); }));
     root.querySelector('[data-reset]')!.addEventListener('click', () => { s.value = '-0.22'; rendre(); });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-diviseur]').forEach(initDiviseur));
+  surPage('[data-diviseur]', initDiviseur);
 </script>

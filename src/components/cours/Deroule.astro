@@ -110,6 +110,7 @@ const choix = variable !== 'x' || mode === 'si' || mode === 'switch' ? `${variab
 </figure>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   type F = { n: string; note: string; vars?: string; out?: string };
   function initDer(root: HTMLElement) {
     if (root.dataset.pret) return;
@@ -143,7 +144,7 @@ const choix = variable !== 'x' || mode === 'si' || mode === 'switch' ? `${variab
       minuteur = window.setInterval(() => { if (!root.isConnected) return arreter(); if (k < D[c].length - 1) { k++; rendre(); } }, 850);
     });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-der]').forEach(initDer));
+  surPage('[data-der]', initDer);
 </script>
 
 <style is:global>

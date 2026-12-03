@@ -1,0 +1,61 @@
+---
+// Apprendre : les matières, puis les chapitres. Le prof est une information, pas l'entrée principale.
+import { ArrowUpRight, Route } from '@lucide/astro';
+import Base from '../../layouts/Base.astro';
+import ProfIcone from '../../components/ProfIcone.astro';
+import RevisionJour from '../../components/RevisionJour.astro';
+import { parDiscipline } from '../../lib/apprendre';
+import { styleCouleur, url } from '../../lib/utils';
+
+const matieres = await parDiscipline();
+const pleines = matieres.filter((m) => !m.vide);
+const vides = matieres.filter((m) => m.vide);
+---
+
+<Base titre="Apprendre" description="Les matières de la classe : chapitres, exercices, quiz et TP.">
+  <header class="page-head reveal">
+    <div>
+      <p class="eyebrow">{pleines.length} matières · {pleines.reduce((n, m) => n + m.nbChapitres, 0)} chapitres · {pleines.reduce((n, m) => n + m.nbTp, 0)} TP</p>
+      <h1>Apprendre</h1>
+      <p>Choisis une matière. Chaque chapitre suit le même parcours : objectifs, cours avec exemples, exercices, quiz, puis révision quelques jours plus tard.</p>
+    </div>
+  </header>
+
+  <RevisionJour style="--i:1" />
+
+  <div class="matieres">
+    {pleines.map((m, i) => (
+      <a class="tile tile-link matiere-carte reveal" href={url(`apprendre/${m.cle}/`)} style={`${styleCouleur(m.couleur)};--i:${2 + i}`}>
+        <span class="prof-ico"><ProfIcone icone={m.icone} size={20} /></span>
+        <div>
+          <h2>{m.nom}</h2>
+          <p class="desc">{m.description}</p>
+          <p class="matiere-chiffres mono">
+            {m.nbChapitres} chapitre{m.nbChapitres > 1 ? 's' : ''} · {m.nbTp} TP{m.nbExercices ? ` · exercices corrigés` : ''}
+          </p>
+          <p class="matiere-profs">{m.profsInfos.length > 1 ? 'Profs' : 'Prof'} : {m.profsInfos.map((p) => p.nom).join(', ')}</p>
+        </div>
+        <ArrowUpRight class="prof-go" size={18} stroke-width={2} />
+      </a>
+    ))}
+  </div>
+
+  {vides.length > 0 && (
+    <section class="matieres-vides reveal" style="--i:9">
+      <h2 class="h-section">Pas encore de contenu</h2>
+      <ul>{vides.map((m) => <li><b>{m.nom}</b> · contenu non disponible pour le moment.</li>)}</ul>
+    </section>
+  )}
+
+  <section class="tile parcours-methode reveal" style="--i:10">
+    <div class="tile-head"><h2 class="tile-title"><Route size={17} stroke-width={1.9} />Comment travailler un chapitre</h2></div>
+    <ol class="goals">
+      <li><b>Lis les objectifs</b> et vérifie les prérequis : tu sais ce que tu dois savoir faire à la fin.</li>
+      <li><b>Lis le cours</b> et réponds à chaque « Vérifie-toi » avant d'ouvrir la réponse. Refais les exemples résolus sans regarder.</li>
+      <li><b>Fais les exercices</b> : d'abord les guidés (avec indices), puis les autres, sans ouvrir le corrigé trop tôt.</li>
+      <li><b>Fais le quiz</b> sans le cours. Chaque erreur renvoie vers la partie à relire.</li>
+      <li><b>Reviens les jours suivants</b> : la « révision du jour » te repose les questions au bon moment.</li>
+      <li><b>Avant un contrôle</b> : le test blanc, puis la fiche résumé.</li>
+    </ol>
+  </section>
+</Base>

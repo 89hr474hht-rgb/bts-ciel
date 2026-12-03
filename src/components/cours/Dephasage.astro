@@ -21,6 +21,7 @@ const { titre = 'Avance ou retard ?', legende, phi = -60, T = 0.004, cache = fal
 <style is:global>.dp-zone { padding: 6px 10px 0; } .dp-lu { margin-top: 10px; }</style>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { dephasage } from '../../lib/phys-dessins';
   import { surLargeur, si, nombre } from '../../lib/phys';
   function initDephasage(root: HTMLElement) {
@@ -53,5 +54,5 @@ const { titre = 'Avance ou retard ?', legende, phi = -60, T = 0.004, cache = fal
     });
     root.querySelector('[data-reset]')!.addEventListener('click', () => { phi = D.phi; montre = !D.cache; rendre(); });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-dephasage]').forEach(initDephasage));
+  surPage('[data-dephasage]', initDephasage);
 </script>

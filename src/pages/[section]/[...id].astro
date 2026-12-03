@@ -1,6 +1,7 @@
 ---
 import { render, getCollection } from 'astro:content';
-import { ChevronRight, ChevronLeft, Info, BookOpenText, Target, ArrowUpRight } from '@lucide/astro';
+import { ChevronRight, ChevronLeft, Info, BookOpenText, Target, ArrowUpRight, Wrench, ShieldAlert, Lightbulb } from '@lucide/astro';
+import Statut from '../../components/Statut.astro';
 import Base from '../../layouts/Base.astro';
 import ProfIcone from '../../components/ProfIcone.astro';
 import PageCours from '../../components/PageCours.astro';
@@ -16,7 +17,7 @@ import Indice from '../../components/cours/Indice.astro';
 import Corrige from '../../components/cours/Corrige.astro';
 import { SECTIONS, SECTION_KEYS, type SectionKey } from '../../site.config';
 import {
-  entrees, lienEntree, matiere, styleMatiere, styleCouleur, prof, fmt, url,
+  entrees, lienEntree, matiere, styleMatiere, styleCouleur, prof, fmt, url, discipline,
 } from '../../lib/utils';
 
 export async function getStaticPaths() {
@@ -53,6 +54,8 @@ const titreCourt = (e: any) => e.data.titre;
 const coursLies = section === 'tp' && d.numero != null
   ? (await getCollection('cours', (c: any) => !c.data.brouillon && c.data.prof === d.prof && c.data.tp.includes(d.numero)))
   : [];
+const disc = discipline(d.prof);
+const estTp = section === 'tp';
 const dossierTp = section === 'tp'
   ? d.fichiers.map((f: any) => f.chemin.match(/^(tp\/(?:[\w-]+\/)?TP\d+)\//)?.[1]).find(Boolean)
   : undefined;
@@ -65,6 +68,7 @@ const dossierTp = section === 'tp'
     <ChevronRight size={14} />
     <a href={url(section + '/')}>{SECTIONS[section].titre}</a>
     <ChevronRight size={14} />
+    {disc && <><a href={url(`apprendre/${disc.cle}/`)}>{disc.nom}</a><ChevronRight size={14} /></>}
     <span>{d.numero != null ? `TP ${d.numero}` : d.titre}</span>
   </nav>
 
@@ -83,7 +87,7 @@ const dossierTp = section === 'tp'
     <h1>{d.titre}</h1>
     {d.resume && <p class="lead">{d.resume}</p>}
     <div class="doc-meta">
-      <span class="tag mono">{fmt(d.date, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+      {d.seance && <span class="tag mono">Séance du {fmt(d.seance, { day: 'numeric', month: 'long', year: 'numeric' })}</span>}
       {d.version && <span class="tag">{d.version === 'original' ? 'Sujet original' : d.version}</span>}
     </div>
   </header>
@@ -91,14 +95,32 @@ const dossierTp = section === 'tp'
   </div>
 
   <div class="doc-grid doc-grid-fichiers">
-    <div>
+    <div class="stack-14">
+      {estTp && <Fichiers fichiers={d.fichiers} tp titre="Sujet et fichiers de départ" seulement={['sujet', 'depart', 'lot']} style="--i:1" />}
+      {estTp && (d.preparation.length > 0 || d.securite.length > 0) && (
+        <section class="tile prep reveal" style="--i:2">
+          {d.preparation.length > 0 && (
+            <>
+              <div class="tile-head"><h2 class="tile-title"><Wrench size={16} stroke-width={1.9} />Préparation</h2></div>
+              <ul class="prep-liste">{d.preparation.map((x: string) => <li set:html={x.replace(/`([^`]+)`/g, '<code>$1</code>')} />)}</ul>
+            </>
+          )}
+          {d.securite.length > 0 && (
+            <div class="prep-secu">
+              <h3><ShieldAlert size={15} stroke-width={2} />Sécurité</h3>
+              <ul class="prep-liste">{d.securite.map((x: string) => <li set:html={x.replace(/`([^`]+)`/g, '<code>$1</code>')} />)}</ul>
+            </div>
+          )}
+        </section>
+      )}
       {
         aDuTexte ? (
-          <article class="tile prose reveal" style="--i:1">
+          <article class="tile prose reveal" style="--i:3">
+            {estTp && <p class="eyebrow prose-lib"><Lightbulb size={13} stroke-width={2} /> Aide pédagogique du site</p>}
             {Content && <Content components={{ Terminal, Script, Retenir, Verifie, Ecart, Exemple, Indice, Corrige }} />}
           </article>
         ) : (
-          <div class="tile empty reveal" style="--i:1">Tout est dans les fichiers joints.</div>
+          <div class="tile empty reveal" style="--i:3">Tout est dans les fichiers joints.</div>
         )
       }
       {dossierTp && <Explorateur dossier={dossierTp} titre={`TP${d.numero}`} />}
@@ -129,7 +151,7 @@ const dossierTp = section === 'tp'
             <p class="eyebrow">Le cours qui va avec</p>
             <a class="cours-lien-main" href={url(`cours/${c.id}/`)}>
               <span class="tp-num sm">{String(c.data.chapitre).padStart(2, '0')}</span>
-              <span><b>{c.data.titre}</b><span>Chapitre {c.data.chapitre} · résumé, cours complet, exemples</span></span>
+              <span><b>{c.data.titre}</b><span>Chapitre {c.data.chapitre} · {(c.body ?? '').includes('<Complet>') ? 'résumé, cours complet' : 'résumé'}</span></span>
               <ArrowUpRight class="prof-go" size={16} stroke-width={2} />
             </a>
             <div class="cours-lien-actions">
@@ -139,17 +161,20 @@ const dossierTp = section === 'tp'
           </section>
         ))
       }
-      <Fichiers fichiers={d.fichiers} style="--i:2" />
-      <section class="tile reveal aside-infos" style="--i:3">
+      {estTp
+        ? <Fichiers fichiers={d.fichiers} tp titre="Corrigé et compléments" seulement={['corrige', 'complement']} style="--i:2" />
+        : <Fichiers fichiers={d.fichiers} style="--i:2" />}
+      {estTp && <Statut sources={d.sources} verification={d.verification} aVerifier={d.aVerifier} page={Astro.url.pathname} style="--i:3" />}
+      <section class="tile reveal aside-infos" style="--i:4">
         <div class="tile-head" style="margin-bottom:12px">
           <h2 class="tile-title"><Info size={16} stroke-width={1.9} />Infos</h2>
         </div>
         <dl class="facts">
+          {disc && (<><dt>Matière</dt><dd>{disc.nom}</dd></>)}
           {p && (<><dt>Prof</dt><dd>{p.nom}</dd></>)}
-          <dt>Matière</dt><dd>{m.nom}</dd>
-          <dt>Rubrique</dt><dd>{SECTIONS[section].titre}</dd>
           {d.numero != null && (<><dt>Numéro</dt><dd>TP {d.numero}</dd></>)}
-          <dt>Date</dt><dd>{fmt(d.date, { day: 'numeric', month: 'short', year: 'numeric' })}</dd>
+          <dt>Séance</dt><dd>{d.seance ? fmt(d.seance, { day: 'numeric', month: 'short', year: 'numeric' }) : 'date non indiquée'}</dd>
+          <dt>Mis en ligne</dt><dd>{fmt(d.date, { day: 'numeric', month: 'short', year: 'numeric' })}</dd>
         </dl>
       </section>
     </aside>

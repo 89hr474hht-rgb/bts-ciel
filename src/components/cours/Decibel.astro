@@ -18,6 +18,7 @@ const vals = [['1', '1'], ['0.70711', '0,707'], ['0.5', '0,5'], ['0.1', '0,1'], 
 <style is:global>.db-zone { padding: 10px; }</style>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { decibel } from '../../lib/phys-dessins';
   import { surLargeur, dB, nombre } from '../../lib/phys';
   function initDecibel(root: HTMLElement) {
@@ -38,5 +39,5 @@ const vals = [['1', '1'], ['0.70711', '0,707'], ['0.5', '0,5'], ['0.1', '0,1'], 
     root.querySelectorAll<HTMLElement>('[data-fixe]').forEach((b) => b.addEventListener('click', () => poser(Number(b.dataset.fixe))));
     root.querySelector('[data-reset]')!.addEventListener('click', () => poser(0.5));
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-decibel]').forEach(initDecibel));
+  surPage('[data-decibel]', initDecibel);
 </script>

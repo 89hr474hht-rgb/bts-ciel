@@ -1,0 +1,32 @@
+---
+// Vie de classe : emploi du temps et « À venir » (synchro Pronote + ajouts à la main).
+// Les mêmes blocs restent sur l'accueil ; cette page les regroupe avec leur origine.
+import { RefreshCw, Eye } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import Edt from '../components/Edt.astro';
+import AFaire from '../components/AFaire.astro';
+import edt from '../data/edt.json';
+import { fmt } from '../lib/utils';
+
+const majLe = edt.majLe ? fmt(new Date(edt.majLe), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : null;
+---
+
+<Base titre="Vie de classe" description="Emploi du temps, devoirs et contrôles de la classe.">
+  <header class="page-head reveal">
+    <div>
+      <p class="eyebrow">Classe</p>
+      <h1>Vie de classe</h1>
+      <p>Emploi du temps, devoirs et contrôles annoncés. En cas de doute, Pronote fait foi.</p>
+    </div>
+  </header>
+
+  <section class="tile vdc-note reveal" style="--i:1" aria-label="Origine des informations">
+    <p><RefreshCw size={13} stroke-width={2} /> <b>Source :</b> Pronote, récupéré automatiquement plusieurs fois par jour{majLe && <> (dernière mise à jour : {majLe})</>}. Les contrôles, oraux et rappels annoncés en classe sont ajoutés à la main.</p>
+    <p><Eye size={13} stroke-width={2} /> <b>Accès :</b> comme tout le site, cette page est visible par toute personne qui a l'adresse. Elle ne contient ni note, ni absence d'élève, ni donnée personnelle.</p>
+  </section>
+
+  <div class="acc">
+    <AFaire />
+    <Edt />
+  </div>
+</Base>

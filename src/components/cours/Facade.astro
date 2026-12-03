@@ -13,7 +13,7 @@ const blocs = [
 ];
 const molette = (n: string) => ['POSITION', 'VOLTS/DIV', 'SEC/DIV', 'LEVEL'].includes(n);
 ---
-<FigPhys titre={titre} legende={legende} aide="Touche un bloc." reset={false} class="fa" data-facade>
+<FigPhys titre={titre} legende={legende} aide="Choisis un bloc." reset={false} class="fa" data-facade>
   <div class="fa-app">
     {blocs.map((b, i) => (
       <button type="button" class={`fa-bloc ${b.k}`} data-choix="bloc" data-val={b.k} aria-pressed={String(i === 0)}>
@@ -46,6 +46,7 @@ const molette = (n: string) => ['POSITION', 'VOLTS/DIV', 'SEC/DIV', 'LEVEL'].inc
 </style>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { choix } from '../../lib/phys';
   function initFacade(root: HTMLElement) {
     if (root.dataset.pret) return;
@@ -53,5 +54,5 @@ const molette = (n: string) => ['POSITION', 'VOLTS/DIV', 'SEC/DIV', 'LEVEL'].inc
     const t = [...root.querySelectorAll<HTMLElement>('[data-bloc]')];
     choix(root, 'bloc', (v) => t.forEach((e) => (e.hidden = e.dataset.bloc !== v)));
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-facade]').forEach(initFacade));
+  surPage('[data-facade]', initFacade);
 </script>

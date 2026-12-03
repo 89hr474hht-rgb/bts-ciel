@@ -35,6 +35,7 @@ const { motif, drapeaux = '', exemples = [], titre = 'Teste la regex' } = Astro.
 </figure>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   function esc(s: string) {
     return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
   }
@@ -99,5 +100,5 @@ const { motif, drapeaux = '', exemples = [], titre = 'Teste la regex' } = Astro.
     root.querySelector('[data-reset]')!.addEventListener('click', reset);
     reset();
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-regex]').forEach(initRegex));
+  surPage('[data-regex]', initRegex);
 </script>

@@ -44,6 +44,7 @@ const typeTab = (v: { t: string; v: string[]; octets?: boolean }) => `${v.t}[${v
 )}
 
 <script>
+  import { surPage } from '../../lib/widgets';
   function initMem(root: HTMLElement) {
     if (root.dataset.pret) return;
     root.dataset.pret = '1';
@@ -60,7 +61,7 @@ const typeTab = (v: { t: string; v: string[]; octets?: boolean }) => `${v.t}[${v
       });
     }));
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-mem-essai]').forEach(initMem));
+  surPage('[data-mem-essai]', initMem);
 </script>
 
 <style is:global>

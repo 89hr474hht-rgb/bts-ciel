@@ -36,6 +36,7 @@ const n = code.replace(/\n$/, '').split('\n').length;
 </figure>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   function initScript(root: HTMLElement) {
     if (root.dataset.pret) return;
     root.dataset.pret = '1';
@@ -75,7 +76,5 @@ const n = code.replace(/\n$/, '').split('\n').length;
       sortie.hidden = true;
     });
   }
-  document.addEventListener('astro:page-load', () => {
-    document.querySelectorAll<HTMLElement>('[data-script]').forEach(initScript);
-  });
+  surPage('[data-script]', initScript);
 </script>

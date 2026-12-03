@@ -22,6 +22,7 @@ const { mode = 'remplir', titre = mode === 'remplir' ? 'Le réservoir et le tuya
 </FigPhys>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { reservoir } from '../../lib/analogies';
   import { animer, boutonPause, choix, mouvementReduit, nombre, DEUXPI } from '../../lib/phys';
   function initReservoir(root: HTMLElement) {
@@ -65,5 +66,5 @@ const { mode = 'remplir', titre = mode === 'remplir' ? 'Le réservoir et le tuya
     st.addEventListener('input', () => { if (vague) th = (Number(st.value) / 5) * DEUXPI; else t = Number(st.value) * tau(); rendre(); });
     $('[data-reset]').addEventListener('click', () => { sd.value = sc.value = '2'; if (sw) sw.value = '-0.3'; t = 0; h0 = 1 - cible; rendre(); });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-reservoir]').forEach(initReservoir));
+  surPage('[data-reservoir]', initReservoir);
 </script>

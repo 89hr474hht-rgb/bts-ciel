@@ -16,6 +16,7 @@ const { titre = 'Deux balançoires, un décalage', legende, phi = -60 } = Astro.
 </FigPhys>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { balancoires } from '../../lib/analogies';
   import { animer, boutonPause, nombre, DEUXPI } from '../../lib/phys';
   function initBalancoires(root: HTMLElement) {
@@ -40,5 +41,5 @@ const { titre = 'Deux balançoires, un décalage', legende, phi = -60 } = Astro.
     st.addEventListener('input', () => { th = Number(st.value) * DEUXPI; rendre(); });
     $('[data-reset]').addEventListener('click', () => { s.value = depart; rendre(); });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-balancoires]').forEach(initBalancoires));
+  surPage('[data-balancoires]', initBalancoires);
 </script>

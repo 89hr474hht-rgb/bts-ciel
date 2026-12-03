@@ -1,0 +1,84 @@
+---
+/**
+ * « À revoir aujourd'hui » : questions déjà vues dont l'échéance est passée (révisions espacées,
+ * calculées dans le navigateur à partir de localStorage). Option `reglages` : régler les intervalles.
+ */
+import { Repeat, SlidersHorizontal } from '@lucide/astro';
+import { parDiscipline } from '../lib/apprendre';
+import { jsonSur } from '../lib/utils';
+
+interface Props { reglages?: boolean; style?: string }
+const { reglages = false, style } = Astro.props;
+const matieres = (await parDiscipline()).filter((m) => !m.vide);
+// id du cours → titre et présence d'un quiz
+const titres = Object.fromEntries(matieres.flatMap((m) => m.series.flatMap((s) => s.chapitres.map((c: any) => [c.id, { t: `${m.court} · ch. ${c.data.chapitre} — ${c.data.titre}`, q: m.quiz.has(c.id) }]))));
+---
+<section class="tile revision-jour reveal" style={style} data-revision-jour hidden>
+  <div class="tile-head">
+    <h2 class="tile-title"><Repeat size={17} stroke-width={1.9} />À revoir aujourd'hui</h2>
+    <span class="tag mono" data-revision-total></span>
+  </div>
+  <p class="muted" style="font-size:13.5px">Questions déjà vues, que tu avais ratées ou réussies il y a quelques jours. Enregistré sur cet appareil seulement.</p>
+  <ul class="rows" data-revision-liste></ul>
+</section>
+{reglages && (
+  <details class="tile revision-reglages reveal" style={style} data-revision-reglages>
+    <summary><SlidersHorizontal size={16} stroke-width={1.9} />Régler les révisions</summary>
+    <p class="muted">Après une bonne réponse, une question revient de plus en plus tard ; après une erreur, elle revient le lendemain. Par défaut : 1, 3, 7, 14 puis 30 jours. C'est un point de départ pratique, pas une règle universelle : adapte-le à ton rythme.</p>
+    <label class="revision-champ">Intervalles en jours, séparés par des virgules
+      <input type="text" inputmode="numeric" data-intervalles placeholder="1, 3, 7, 14, 30" />
+    </label>
+    <div class="actions">
+      <button type="button" class="btn btn-ink btn-sm" data-enregistrer>Enregistrer</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-defaut>Valeurs par défaut</button>
+      <span class="muted" data-message aria-live="polite"></span>
+    </div>
+  </details>
+)}
+<script type="application/json" data-titres set:html={jsonSur(titres)} />
+
+<script>
+  import { parCours, intervalles, reglerIntervalles, INTERVALLES_DEFAUT } from '../lib/revisions';
+  import { url } from '../lib/utils-client';
+  function init() {
+    const bloc = document.querySelector<HTMLElement>('[data-revision-jour]');
+    if (!bloc) return;
+    const titres = JSON.parse(document.querySelector('[data-titres]')!.textContent || '{}');
+    const r = Object.entries(parCours()).filter(([id, v]) => v.dues > 0 && titres[id]?.q);
+    bloc.hidden = r.length === 0;
+    const total = r.reduce((n, [, v]) => n + v.dues, 0);
+    bloc.querySelector('[data-revision-total]')!.textContent = `${total} question${total > 1 ? 's' : ''}`;
+    const ul = bloc.querySelector('[data-revision-liste]')!;
+    ul.replaceChildren();
+    for (const [id, v] of r) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.className = 'row';
+      a.href = url(`cours/${id}/entrainement/?mode=revision`);
+      a.innerHTML = '<div><div class="row-title"></div></div><span class="row-side"><b class="niv moyen"></b></span>';
+      a.querySelector('.row-title')!.textContent = titres[id].t;
+      a.querySelector('b')!.textContent = `${Math.min(v.dues, 15)} à revoir`;
+      li.appendChild(a);
+      ul.appendChild(li);
+    }
+
+    const reg = document.querySelector<HTMLElement>('[data-revision-reglages]');
+    if (!reg) return;
+    const champ = reg.querySelector<HTMLInputElement>('[data-intervalles]')!;
+    const msg = reg.querySelector<HTMLElement>('[data-message]')!;
+    champ.value = intervalles().join(', ');
+    reg.querySelector('[data-enregistrer]')!.addEventListener('click', () => {
+      const j = champ.value.split(/[,;\s]+/).filter(Boolean).map(Number);
+      if (!j.length || j.some((x) => !Number.isInteger(x) || x < 1 || x > 365)) { msg.textContent = 'Écris des nombres entiers de jours (1 à 365), séparés par des virgules.'; return; }
+      reglerIntervalles(j);
+      champ.value = j.join(', ');
+      msg.textContent = 'Enregistré sur cet appareil.';
+    });
+    reg.querySelector('[data-defaut]')!.addEventListener('click', () => {
+      reglerIntervalles(null);
+      champ.value = INTERVALLES_DEFAUT.join(', ');
+      msg.textContent = 'Valeurs par défaut rétablies.';
+    });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

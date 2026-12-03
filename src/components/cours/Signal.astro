@@ -19,6 +19,7 @@ const bs = [['tout', 'Tout'], ['amplitude', 'Amplitude'], ['crete', 'Crête à c
 <style is:global>.sg-zone { padding: 8px 10px 0; }</style>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { signal, type Grandeur } from '../../lib/phys-dessins';
   import { surLargeur, choix, si, nombre } from '../../lib/phys';
   function initSignal(root: HTMLElement) {
@@ -49,5 +50,5 @@ const bs = [['tout', 'Tout'], ['amplitude', 'Amplitude'], ['crete', 'Crête à c
     for (const i of [ia, io]) i.addEventListener('input', rendre);
     root.querySelector('[data-reset]')!.addEventListener('click', () => { ia.value = String(D.a); io.value = String(D.off); g = 'tout'; poser('tout'); rendre(); });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-signal]').forEach(initSignal));
+  surPage('[data-signal]', initSignal);
 </script>

@@ -41,6 +41,7 @@ const cas = [
 </figure>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   function initCmp(root: HTMLElement) {
     if (root.dataset.pret) return;
     root.dataset.pret = '1';
@@ -70,7 +71,7 @@ const cas = [
     root.classList.add('actif');
     rendre();
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-cmp]').forEach(initCmp));
+  surPage('[data-cmp]', initCmp);
 </script>
 
 <style is:global>

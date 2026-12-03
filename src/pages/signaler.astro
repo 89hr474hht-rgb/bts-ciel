@@ -1,0 +1,114 @@
+---
+// Signaler une erreur : prépare un message (rien n'est envoyé par le site, aucun compte demandé).
+// Deux façons de le transmettre : le copier pour le donner à la personne qui tient le site,
+// ou ouvrir un ticket GitHub pré-rempli (compte GitHub nécessaire, facultatif).
+import { Flag, Copy, ExternalLink, ShieldCheck } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/utils';
+
+const TYPES = [
+  ['contenu', 'Erreur de contenu (définition, explication)'],
+  ['calcul', 'Erreur de calcul ou d\'unité'],
+  ['code', 'Code faux ou qui ne marche pas'],
+  ['quiz', 'Réponse de quiz refusée ou fausse'],
+  ['lien', 'Lien cassé'],
+  ['document', 'Document manquant, faux ou à retirer'],
+  ['affichage', 'Problème d\'affichage (téléphone, ordinateur)'],
+  ['autre', 'Autre'],
+];
+const DEPOT = 'https://github.com/89hr474hht-rgb/bts-ciel/issues/new';
+---
+
+<Base titre="Signaler une erreur" description="Signaler une erreur dans un cours, un quiz, un TP ou un document.">
+  <header class="page-head reveal">
+    <div>
+      <p class="eyebrow">Aide</p>
+      <h1>Signaler une erreur</h1>
+      <p>Une réponse juste refusée, une formule fausse, un lien cassé ? Décris-le ici : le site prépare un message, tu choisis comment l'envoyer.</p>
+    </div>
+  </header>
+
+  <form class="tile signal reveal" style="--i:1" data-signalement data-depot={DEPOT} onsubmit="return false">
+    <label class="signal-champ">
+      <span>Page ou document concerné</span>
+      <input type="text" name="page" required placeholder="Ex. /cours/leroy-03-droits/ ou TP4 — sujet.pdf" data-champ="page" />
+    </label>
+    <label class="signal-champ">
+      <span>Question (si c'est un quiz)</span>
+      <input type="text" name="question" placeholder="Identifiant ou début de la question" data-champ="question" />
+    </label>
+    <fieldset class="signal-champ">
+      <legend>Type de problème</legend>
+      <div class="signal-types">
+        {TYPES.map(([v, t], i) => (
+          <label class="signal-type"><input type="radio" name="type" value={v} checked={i === 0} />{t}</label>
+        ))}
+      </div>
+    </fieldset>
+    <label class="signal-champ">
+      <span>Description <small class="muted">(facultatif)</small></span>
+      <textarea name="description" rows="5" placeholder="Ce qui est faux, ce que tu attendais, ta réponse si c'est un quiz…" data-champ="description"></textarea>
+    </label>
+    <p class="fnote"><ShieldCheck size={13} stroke-width={2} /> N'écris ni ton nom, ni tes notes, ni aucune information personnelle : ce n'est pas nécessaire.</p>
+
+    <div class="signal-apercu">
+      <p class="eyebrow">Message préparé</p>
+      <pre class="mono" data-message></pre>
+    </div>
+
+    <div class="actions signal-actions">
+      <button type="button" class="btn btn-ink" data-copier><Copy size={15} stroke-width={2} /><span>Copier le message</span></button>
+      <a class="btn btn-ghost" href={DEPOT} target="_blank" rel="noopener" data-github><ExternalLink size={15} stroke-width={2} />Ouvrir un ticket GitHub</a>
+    </div>
+    <p class="muted signal-aide">
+      <b>Copier</b> : colle le message à la personne qui tient le site (en classe ou sur le groupe de la classe).
+      <b>Ticket GitHub</b> : facultatif, demande un compte GitHub ; le ticket est public, comme le site.
+    </p>
+  </form>
+
+  <p class="muted signal-aide" style="margin-top:14px"><Flag size={12} stroke-width={2.2} /> Les corrections faites sont listées dans <a class="lien" href={url('aide/#versions')}>l'historique des versions</a>. En cas de doute sur un document, le document du prof et Pronote font foi.</p>
+</Base>
+
+<script>
+  function init() {
+    const f = document.querySelector<HTMLFormElement>('[data-signalement]');
+    if (!f) return;
+    const p = new URLSearchParams(location.search);
+    const champ = (n: string) => f.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-champ="${n}"]`)!;
+    if (p.get('page')) champ('page').value = p.get('page')!;
+    if (p.get('question')) champ('question').value = p.get('question')!;
+    if (p.get('type')) { const r = f.querySelector<HTMLInputElement>(`input[name="type"][value="${CSS.escape(p.get('type')!)}"]`); if (r) r.checked = true; }
+    if (p.get('reponse')) champ('description').value = `Ma réponse : ${p.get('reponse')}\nPourquoi elle me semble juste : `;
+    const apercu = f.querySelector<HTMLElement>('[data-message]')!;
+    const gh = f.querySelector<HTMLAnchorElement>('[data-github]')!;
+    const texte = () => {
+      const type = f.querySelector<HTMLInputElement>('input[name="type"]:checked');
+      const lib = type?.parentElement?.textContent?.trim() ?? '';
+      const q = champ('question').value.trim();
+      const l = [
+        `Page : ${champ('page').value.trim() || '(à préciser)'}`,
+        ...(q ? [`Question : ${q}`] : []),
+        `Type : ${lib}`,
+        '',
+        champ('description').value.trim() || '(pas de description)',
+      ];
+      return { titre: `[${type?.value ?? 'autre'}] ${champ('page').value.trim().slice(0, 80)}`, corps: l.join('\n') };
+    };
+    const maj = () => {
+      const t = texte();
+      apercu.textContent = t.corps;
+      gh.href = `${f.dataset.depot}?${new URLSearchParams({ title: t.titre, body: t.corps + '\n\n(Envoyé depuis la page « Signaler une erreur » du site.)' })}`;
+    };
+    f.addEventListener('input', maj);
+    f.addEventListener('change', maj);
+    maj();
+    const btn = f.querySelector<HTMLButtonElement>('[data-copier]')!;
+    btn.addEventListener('click', async () => {
+      const lbl = btn.querySelector('span')!;
+      try { await navigator.clipboard.writeText(texte().corps); lbl.textContent = 'Message copié'; }
+      catch { const r = document.createRange(); r.selectNodeContents(apercu); getSelection()?.removeAllRanges(); getSelection()?.addRange(r); lbl.textContent = 'Sélectionné : copie-le'; }
+      setTimeout(() => (lbl.textContent = 'Copier le message'), 2500);
+    });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

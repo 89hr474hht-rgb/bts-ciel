@@ -4,7 +4,7 @@
  * `executer(source, clavier, { trace: true })` renvoie aussi chaque pas (ligne, variables, sortie).
  *
  * Géré : int short float double char bool string const, #include #define, using namespace std,
- * cout cin endl getline getchar, if switch while do for break continue, fonctions (valeur et &), transtypages,
+ * cout cin endl getline getchar, échec de lecture de cin (fail, good, eof, clear, ignore), if switch while do for break continue, fonctions (valeur et &), transtypages,
  * tableaux à une dimension (taille constante, liste { }, t[i], cin >> t[i], sizeof, paramètre float t[] par adresse,
  * indice hors du tableau = arrêt avec explication).
  * Non géré (message clair) : tableaux à deux dimensions, pointeurs, struct, class, fichiers.
@@ -783,7 +783,7 @@ class Verif {
         e.args.forEach((x: N) => this.expr(x));
         if (o === 'string' && ['length', 'size'].includes(e.nom)) return 'int';
         if (o === 'string' && e.nom === 'empty') return 'bool';
-        if (o === 'istream' && e.nom === 'fail') return 'bool';
+        if (o === 'istream' && ['fail', 'good', 'eof'].includes(e.nom)) return 'bool';
         if (o === 'istream' && ['ignore', 'clear'].includes(e.nom)) return 'void';
         if (o === 'istream' && e.nom === 'get') return 'int';
         if (o) this.err(e.l, `.${e.nom}() n’existe pas (ou n’est pas géré) pour un ${nomG(o)}`, `'class ${nomG(o)}' has no member named '${e.nom}'`);
@@ -989,7 +989,7 @@ class Machine {
     b.init = true;
     if (!m) {
       this.echec = true; b.v = 0;
-      this.msgs.push({ g: 'avertissement', ligne: l, texte: `cin attendait un ${b.t} pour ${b.n} et a trouvé « ${ligne.trim()} » : la lecture échoue, ${b.n} vaut 0 et tous les cin suivants échouent aussi` });
+      this.msgs.push({ g: 'avertissement', ligne: l, texte: `cin attendait un ${b.t} pour ${b.n} et a trouvé « ${ligne.trim()} » : la lecture échoue, ${b.n} vaut 0, le texte reste en attente et les cin suivants ne lisent plus rien tant que std::cin.clear() n’est pas appelé` });
       return;
     }
     this.pos += m[0].length;
@@ -1000,7 +1000,11 @@ class Machine {
       const x = Number(m[0]), M = b.t === 'int' ? 2147483647 : 32767;
       b.v = Math.max(-M - 1, Math.min(M, x));
       if (x !== b.v) { this.echec = true; this.msgs.push({ g: 'avertissement', ligne: l, texte: `${m[0]} est trop grand pour un ${b.t} : la lecture échoue` }); }
-    } else b.v = convertir(Number(m[0]), 'double', b.t);
+    } else {
+      b.v = convertir(Number(m[0]), 'double', b.t);
+      // trop grand pour le type : la lecture échoue (comme clang++ / libc++, la valeur affichée est inf)
+      if (!Number.isFinite(b.v)) { this.echec = true; this.msgs.push({ g: 'avertissement', ligne: l, texte: `${m[0]} est trop grand pour un ${b.t} : la lecture échoue` }); }
+    }
   }
 
   // ---- instructions : renvoie undefined, 'break', 'continue' ou { r }
@@ -1203,6 +1207,9 @@ class Machine {
     }
     switch (e.nom) {
       case 'fail': return this.echec ? 1 : 0;
+      case 'good': return this.echec ? 0 : 1;
+      // le clavier du site ne se ferme jamais (pas de Ctrl+D) : la fin de l'entrée n'est jamais atteinte
+      case 'eof': return 0;
       case 'clear': this.echec = false; return;
       case 'get': { const c = this.voir(); this.pos++; return c.charCodeAt(0); }
       case 'ignore': {

@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
 import { statSync } from 'node:fs';
-import { SITE, SECTIONS, MATIERES, PROFS, type SectionKey } from '../site.config';
+import { SITE, SECTIONS, MATIERES, PROFS, DISCIPLINES, type SectionKey, type Discipline } from '../site.config';
 import edtDonnees from '../data/edt.json';
 
 const TZ = SITE.fuseau;
@@ -175,6 +175,14 @@ export function lienEntree(section: SectionKey, id: string) {
  */
 export function jsonSur(valeur: unknown): string {
   return JSON.stringify(valeur).replace(/</g, '\\u003c');
+}
+
+/** Matière d'apprentissage d'un contenu, d'après la clé de son prof */
+export function discipline(cleProf = ''): Discipline | undefined {
+  return DISCIPLINES.find((d) => d.profs.includes(cleProf));
+}
+export function disciplineParCle(cle: string): Discipline | undefined {
+  return DISCIPLINES.find((d) => d.cle === cle);
 }
 
 export { SECTIONS };

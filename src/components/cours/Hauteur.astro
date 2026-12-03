@@ -20,6 +20,7 @@ const { titre = 'La tension, c\'est une différence de hauteur', legende, a = 8,
 </style>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { hauteur } from '../../lib/analogies';
   import { nombre } from '../../lib/phys';
   function initHauteur(root: HTMLElement) {
@@ -37,5 +38,5 @@ const { titre = 'La tension, c\'est une différence de hauteur', legende, a = 8,
     root.querySelector('[data-reset]')!.addEventListener('click', () => { I.forEach((i) => (i.value = String(D[i.dataset.k!]))); rendre(); });
     rendre();
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-hauteur]').forEach(initHauteur));
+  surPage('[data-hauteur]', initHauteur);
 </script>

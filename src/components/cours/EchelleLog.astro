@@ -34,6 +34,7 @@ const { mode = 'axe', titre = mode === 'axe' ? 'Même axe, deux graduations' : '
 <style is:global>.el-zone > .gr-zone { padding: 10px 10px 4px; }</style>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { echelle, papier } from '../../lib/phys-dessins';
   import { surLargeur, choix, si, nombre, mouvementReduit } from '../../lib/phys';
   function initEchelle(root: HTMLElement) {
@@ -85,5 +86,5 @@ const { mode = 'axe', titre = mode === 'axe' ? 'Même axe, deux graduations' : '
     voir.addEventListener('click', () => { cache = false; rendre(); });
     $('[data-reset]').addEventListener('click', () => { k = rang(D.f); g = D.g; cache = false; rendre(); });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-echelle]').forEach(initEchelle));
+  surPage('[data-echelle]', initEchelle);
 </script>

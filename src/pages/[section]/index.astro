@@ -3,8 +3,8 @@ import { Search, FileText, FileX, Archive, Inbox, Download, Lightbulb, ChevronDo
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProfIcone from '../../components/ProfIcone.astro';
-import { SECTIONS, SECTION_KEYS, PROFS, type SectionKey } from '../../site.config';
-import { entrees, lienEntree, matiere, prof, styleCouleur, fmt, fichierUrl, extension } from '../../lib/utils';
+import { SECTIONS, SECTION_KEYS, PROFS, DISCIPLINES, type SectionKey } from '../../site.config';
+import { entrees, lienEntree, matiere, prof, discipline, styleCouleur, fmt, fichierUrl, extension } from '../../lib/utils';
 
 export function getStaticPaths() {
   return SECTION_KEYS.map((section) => ({ params: { section } }));
@@ -20,24 +20,39 @@ if (estCours) liste.sort((a, b) => a.data.chapitre - b.data.chapitre);
 /** Grand numéro de la carte : n° de TP ou n° de chapitre */
 const numero = (e: any): number | null => (estTp ? e.data.numero ?? null : estCours ? e.data.chapitre : null);
 
-// Une section par prof (ordre de PROFS) ; sans prof → rangé par matière à la fin
-type Groupe = { cle: string; titre: string; sous: string; couleur: string; icone?: string; ressources?: { nom: string; chemin: string }[]; items: any[] };
+// Une section par matière (ordre de DISCIPLINES), puis une sous-partie par prof quand il y en a plusieurs.
+// Sans prof → rangé par matière Pronote à la fin.
+type SousGroupe = { cle: string; titre: string; sous: string; couleur: string; icone?: string; ressources?: { nom: string; chemin: string }[]; items: any[] };
+type Groupe = { cle: string; titre: string; sous: string; couleur: string; icone?: string; profs: SousGroupe[]; items: any[] };
 const groupes = new Map<string, Groupe>();
 for (const e of liste) {
   const p = prof(e.data.prof);
+  const d = discipline(e.data.prof);
   const m = matiere(e.data.matiere);
-  const cle = p ? p.cle : `matiere-${m.cle}`;
+  const cle = d ? d.cle : `matiere-${m.cle}`;
   if (!groupes.has(cle)) {
-    groupes.set(cle, p
-      ? { cle, titre: p.nom, sous: p.matiere, couleur: p.couleur, icone: p.icone, ressources: estCours ? p.ressources : undefined, items: [] }
-      : { cle, titre: m.nom, sous: 'Prof non renseigné', couleur: m.couleur, items: [] });
+    groupes.set(cle, d
+      ? { cle, titre: d.nom, sous: '', couleur: d.couleur, icone: d.icone, profs: [], items: [] }
+      : { cle, titre: m.nom, sous: 'Prof non renseigné', couleur: m.couleur, profs: [], items: [] });
   }
-  groupes.get(cle)!.items.push(e);
+  const g = groupes.get(cle)!;
+  g.items.push(e);
+  const pc = p?.cle ?? cle;
+  let sg = g.profs.find((x) => x.cle === pc);
+  if (!sg) {
+    sg = p
+      ? { cle: p.cle, titre: p.nom, sous: p.matiere, couleur: p.couleur, icone: p.icone, ressources: estCours ? p.ressources : undefined, items: [] }
+      : { cle: pc, titre: m.nom, sous: '', couleur: m.couleur, items: [] };
+    g.profs.push(sg);
+  }
+  sg.items.push(e);
 }
-const rang = (cle: string) => {
-  const i = PROFS.findIndex((p) => p.cle === cle);
-  return i === -1 ? 99 : i;
-};
+const rangProf = (cle: string) => { const i = PROFS.findIndex((p) => p.cle === cle); return i === -1 ? 99 : i; };
+const rang = (cle: string) => { const i = DISCIPLINES.findIndex((d) => d.cle === cle); return i === -1 ? 99 : i; };
+for (const g of groupes.values()) {
+  g.profs.sort((a, b) => rangProf(a.cle) - rangProf(b.cle));
+  if (!g.sous) g.sous = g.profs.length > 1 ? `Cours de ${g.profs.map((x) => x.titre).join(' et de ')}` : g.profs[0]?.titre ?? '';
+}
 const sections = [...groupes.values()].sort((a, b) => rang(a.cle) - rang(b.cle));
 
 const sujets = (e: any) => e.data.fichiers.filter((f: any) => f.origine !== 'refait' && extension(f.chemin) === 'pdf');
@@ -84,7 +99,7 @@ const avecQuiz = new Set((await getCollection('quiz')).map((q: any) => q.data.co
             <kbd>/</kbd>
           </label>
           {sections.length > 1 && (
-            <div class="chips" role="group" aria-label="Prof">
+            <div class="chips" role="group" aria-label="Matière">
               <button type="button" aria-pressed="true" data-g="">Tous</button>
               {sections.map((g) => (
                 <button type="button" aria-pressed="false" data-g={g.cle} style={styleCouleur(g.couleur)}>
@@ -97,7 +112,7 @@ const avecQuiz = new Set((await getCollection('quiz')).map((q: any) => q.data.co
         </div>
 
         {sections.map((g, gi) => (
-          <section class="group" id={g.cle} data-groupe={g.cle} style={styleCouleur(g.couleur)}>
+          <section class="group" id={g.cle} data-groupe={g.cle} data-profs={g.profs.map((x) => x.cle).join(' ')} style={styleCouleur(g.couleur)}>
             <div class="prof-head reveal" style={`--i:${2 + gi}`}>
               <span class="prof-ico"><ProfIcone icone={g.icone} size={20} /></span>
               <div>
@@ -106,66 +121,71 @@ const avecQuiz = new Set((await getCollection('quiz')).map((q: any) => q.data.co
               </div>
               <span class="mono prof-count">{String(g.items.filter((e) => !e.data.absent).length).padStart(2, '0')}</span>
             </div>
-            {g.ressources && g.ressources.length > 0 && (
-              <div class="prof-ress">
-                {g.ressources.map((r) => (
-                  <a class="btn btn-ghost btn-sm" href={fichierUrl(r.chemin)} download data-astro-reload><Download size={14} stroke-width={2} />{r.nom}</a>
-                ))}
-              </div>
-            )}
-            <div class="cards">
-              {g.items.map((e, i) => (
-                <article
-                  class:list={['tile card reveal', e.data.absent ? 'absent' : 'tile-link']}
-                  style={`--i:${3 + gi * 2 + i}`}
-                  data-g={g.cle}
-                  data-texte={[e.data.titre, g.titre, g.sous, matiere(e.data.matiere).nom, e.data.resume, ...e.data.tags, e.data.numero && `tp${e.data.numero}`, estCours && `chapitre ${e.data.chapitre}`].filter(Boolean).join(' ').toLowerCase()}
-                >
-                  {numero(e) != null ? (
-                    <div class="tp-top">
-                      <span class="tp-num">{String(numero(e)).padStart(2, '0')}</span>
-                      {e.data.absent && <FileX size={20} stroke-width={1.7} />}
-                      {estTp && e.data.version && e.data.version !== 'original' && <span class="tag">{e.data.version}</span>}
-                      {estCours && <span class="tags">{e.data.tp.map((n: number) => <span class="tag mono">TP{n}</span>)}{e.data.duree && <span class="tag mono">{e.data.duree}</span>}</span>}
-                    </div>
-                  ) : (
-                    <span class="subj">{matiere(e.data.matiere).nom}</span>
-                  )}
-                  <h3>
-                    {e.data.absent ? e.data.titre.replace(/^TP\s*\d+\s*[—–-]\s*/, '') : (
-                      <a class="stretch" href={lienEntree(section, e.id)}>
-                        {estTp ? e.data.titre.replace(/^TP\s*\d+\s*[—–-]\s*/, '') : e.data.titre}
-                      </a>
-                    )}
-                  </h3>
-                  {e.data.resume && <p class="desc">{e.data.resume}</p>}
-                  <div class="card-foot">
-                    {!estCours && !e.data.absent && <span>{fmt(e.data.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
-                    {estTp ? (
-                      <div class="actions">
-                        {sujets(e).length === 1 && (
-                          <a class="btn btn-ghost btn-sm" href={fichierUrl(sujets(e)[0].chemin)} download data-astro-reload title={sujets(e)[0].nom}>
-                            <FileText size={14} stroke-width={2} />Sujet
-                          </a>
-                        )}
-                        {archive(e) && (
-                          <a class="btn btn-ghost btn-sm" href={fichierUrl(archive(e).chemin)} download data-astro-reload title={archive(e).nom}>
-                            <Archive size={14} stroke-width={2} />{sujets(e).length > 1 ? `${sujets(e).length} PDF + fichiers` : 'Fichiers'}
-                          </a>
-                        )}
-                      </div>
-                    ) : estCours ? (
-                      <div class="actions" data-train={e.id}>
-                        <a class="btn btn-ghost btn-sm" href={lienEntree(section, e.id)}><BookOpenText size={14} stroke-width={2} />Lire</a>
-                        {avecQuiz.has(e.id) && <a class="btn btn-ink btn-sm" href={`${lienEntree(section, e.id)}entrainement/`}><Target size={14} stroke-width={2} />S'entraîner<span class="hub-info mono" data-score="test"></span></a>}
-                      </div>
-                    ) : (
-                      e.data.fichiers.length > 0 && <span>{e.data.fichiers.length} fichier{e.data.fichiers.length > 1 ? 's' : ''}</span>
-                    )}
+            {g.profs.map((sg) => (
+              <div class="sous-groupe" id={g.profs.length > 1 ? sg.cle : undefined} data-sous={sg.cle} style={styleCouleur(sg.couleur)}>
+                {g.profs.length > 1 && <h3 class="h-section">Cours de {sg.titre}<span class="muted"> · {sg.items.filter((e) => !e.data.absent).length}</span></h3>}
+                {sg.ressources && sg.ressources.length > 0 && (
+                  <div class="prof-ress">
+                    {sg.ressources.map((r) => (
+                      <a class="btn btn-ghost btn-sm" href={fichierUrl(r.chemin)} download data-astro-reload><Download size={14} stroke-width={2} />{r.nom}</a>
+                    ))}
                   </div>
-                </article>
-              ))}
-            </div>
+                )}
+                <div class="cards">
+                  {sg.items.map((e, i) => (
+                    <article
+                      class:list={['tile card reveal', e.data.absent ? 'absent' : 'tile-link']}
+                      style={`--i:${3 + gi * 2 + i}`}
+                      data-g={g.cle} data-p={sg.cle}
+                      data-texte={[e.data.titre, g.titre, sg.titre, sg.sous, matiere(e.data.matiere).nom, e.data.resume, ...e.data.tags, e.data.numero && `tp${e.data.numero}`, estCours && `chapitre ${e.data.chapitre}`].filter(Boolean).join(' ').toLowerCase()}
+                    >
+                      {numero(e) != null ? (
+                        <div class="tp-top">
+                          <span class="tp-num">{String(numero(e)).padStart(2, '0')}</span>
+                          {e.data.absent && <FileX size={20} stroke-width={1.7} />}
+                          {estTp && e.data.version && e.data.version !== 'original' && <span class="tag">{e.data.version}</span>}
+                          {estCours && <span class="tags">{e.data.tp.map((n: number) => <span class="tag mono">TP{n}</span>)}{e.data.duree && <span class="tag mono">{e.data.duree}</span>}</span>}
+                        </div>
+                      ) : (
+                        <span class="subj">{matiere(e.data.matiere).nom}</span>
+                      )}
+                      <h3>
+                        {e.data.absent ? e.data.titre.replace(/^TP\s*\d+\s*[—–-]\s*/, '') : (
+                          <a class="stretch" href={lienEntree(section, e.id)}>
+                            {estTp ? e.data.titre.replace(/^TP\s*\d+\s*[—–-]\s*/, '') : e.data.titre}
+                          </a>
+                        )}
+                      </h3>
+                      {e.data.resume && <p class="desc">{e.data.resume}</p>}
+                      <div class="card-foot">
+                        {!estCours && !e.data.absent && <span>{fmt(e.data.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
+                        {estTp ? (
+                          <div class="actions">
+                            {sujets(e).length === 1 && (
+                              <a class="btn btn-ghost btn-sm" href={fichierUrl(sujets(e)[0].chemin)} download data-astro-reload title={sujets(e)[0].nom}>
+                                <FileText size={14} stroke-width={2} />Sujet
+                              </a>
+                            )}
+                            {archive(e) && (
+                              <a class="btn btn-ghost btn-sm" href={fichierUrl(archive(e).chemin)} download data-astro-reload title={archive(e).nom}>
+                                <Archive size={14} stroke-width={2} />{sujets(e).length > 1 ? `${sujets(e).length} PDF + fichiers` : 'Fichiers'}
+                              </a>
+                            )}
+                          </div>
+                        ) : estCours ? (
+                          <div class="actions" data-train={e.id}>
+                            <a class="btn btn-ghost btn-sm" href={lienEntree(section, e.id)}><BookOpenText size={14} stroke-width={2} />Lire</a>
+                            {avecQuiz.has(e.id) && <a class="btn btn-ink btn-sm" href={`${lienEntree(section, e.id)}entrainement/`}><Target size={14} stroke-width={2} />S'entraîner<span class="hub-info mono" data-score="test"></span></a>}
+                          </div>
+                        ) : (
+                          e.data.fichiers.length > 0 && <span>{e.data.fichiers.length} fichier{e.data.fichiers.length > 1 ? 's' : ''}</span>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ))}
           </section>
         ))}
         <div class="tile empty" data-aucun hidden>Aucun résultat.</div>
@@ -198,6 +218,7 @@ const avecQuiz = new Set((await getCollection('quiz')).map((q: any) => q.data.co
         if (ok) n++;
       });
       groupes.forEach((x) => (x.hidden = !x.querySelector('.card:not([hidden])')));
+      document.querySelectorAll<HTMLElement>('[data-sous]').forEach((x) => (x.hidden = !x.querySelector('.card:not([hidden])')));
       document.querySelector<HTMLElement>('[data-aucun]')!.hidden = n > 0;
     }
     function choisir(cle: string, anime = true) {
@@ -211,8 +232,13 @@ const avecQuiz = new Set((await getCollection('quiz')).map((q: any) => q.data.co
     input.addEventListener('input', filtrer);
     chips.forEach((b) => b.addEventListener('click', () => choisir(b.dataset.g!)));
     // Lien direct vers un prof : /cours/#leroy
+    // Anciens liens par prof (/cours/#leroy) : on choisit la matière du prof
     const ancre = decodeURIComponent(location.hash.slice(1));
-    if (ancre && chips.some((c) => c.dataset.g === ancre)) choisir(ancre, false);
+    const disc = ancre && (chips.some((c) => c.dataset.g === ancre) ? ancre : groupes.find((x) => x.dataset.profs!.split(' ').includes(ancre))?.dataset.groupe);
+    if (disc) {
+      choisir(disc, false);
+      if (disc !== ancre) document.getElementById(ancre)?.scrollIntoView() ?? document.getElementById(disc)?.scrollIntoView();
+    }
   }
   document.addEventListener('astro:page-load', () => { init(); afficherScores(); });
 

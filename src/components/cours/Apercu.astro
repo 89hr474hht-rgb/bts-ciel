@@ -35,6 +35,7 @@ const base = dossier ? fichierUrl(dossier.replace(/\/?$/, '/')) : '';
 </figure>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   function initApercu(root: HTMLElement) {
     if (root.dataset.pret) return;
     root.dataset.pret = '1';
@@ -61,7 +62,5 @@ const base = dossier ? fichierUrl(dossier.replace(/\/?$/, '/')) : '';
     });
     rendre();
   }
-  document.addEventListener('astro:page-load', () => {
-    document.querySelectorAll<HTMLElement>('[data-apercu]').forEach(initApercu);
-  });
+  surPage('[data-apercu]', initApercu);
 </script>

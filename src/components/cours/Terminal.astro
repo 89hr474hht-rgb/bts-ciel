@@ -73,6 +73,7 @@ const config = jsonSur({ fs, cwd, user, host, sorties, intro, bash, droits, comp
 </figure>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   type Noeud = string | { [nom: string]: Noeud };
 
   function initTerminal(root: HTMLElement) {
@@ -276,7 +277,5 @@ const config = jsonSur({ fs, cwd, user, host, sorties, intro, bash, droits, comp
     reset();
   }
 
-  document.addEventListener('astro:page-load', () => {
-    document.querySelectorAll<HTMLElement>('[data-terminal]').forEach(initTerminal);
-  });
+  surPage('[data-terminal]', initTerminal);
 </script>

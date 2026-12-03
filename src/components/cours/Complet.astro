@@ -1,4 +1,5 @@
 ---
-// Partie « Cours complet » d'un cours
+// Partie « Cours complet » d'un cours. Le contenu est dans un <template> : il n'est inséré dans la page
+// qu'à l'ouverture de l'onglet (ou d'un lien vers une de ses parties), pour garder la page légère.
 ---
-<div class="vue" data-vue="complet" hidden><slot /></div>
+<div class="vue" data-vue="complet" hidden><template data-tpl><slot /></template></div>

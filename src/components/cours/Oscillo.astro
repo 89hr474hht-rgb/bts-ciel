@@ -71,6 +71,7 @@ const curs = [
 </style>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { ecran, bandeau, mesures, lireCurseurs, synchro, VDIV, SDIV, type Ecran } from '../../lib/oscillo';
   import { si, nombre, surLargeur, animer, mouvementReduit, choix } from '../../lib/phys';
 
@@ -177,5 +178,5 @@ const curs = [
       if (D.lent) lancerLent();
     });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-oscillo]').forEach(initOscillo));
+  surPage('[data-oscillo]', initOscillo);
 </script>

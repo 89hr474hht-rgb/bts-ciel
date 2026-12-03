@@ -1,22 +1,26 @@
 ---
-import { CalendarDays, ListTodo, BookOpenText, FlaskConical, Target, RefreshCw, ShieldCheck } from '@lucide/astro';
+import { CalendarDays, BookOpen, FlaskConical, Target, Library, RefreshCw, ShieldCheck, Flag, History, Search, Trash2 } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import ProfIcone from '../components/ProfIcone.astro';
 import { PROFS } from '../site.config';
+import { ORIGINES } from '../lib/documents';
 import { styleCouleur, url } from '../lib/utils';
+import { Content as Historique } from '../../CHANGELOG.md';
+
 const rubriques = [
-  { I: CalendarDays, t: 'Emploi du temps', d: "Il vient de Pronote. Chaque prof a sa couleur ; un cours rayé est annulé. Les flèches ‹ › changent de semaine.", l: '#edt', b: "Voir l'emploi du temps" },
-  { I: ListTodo, t: 'À faire', d: "Les devoirs de Pronote, reformulés pour être plus clairs, et les contrôles et oraux annoncés en classe. « À préciser » veut dire qu'il manque encore des informations.", l: '#a-faire', b: 'Voir la liste' },
-  { I: BookOpenText, t: 'Cours', d: "Un chapitre = un résumé, un cours complet avec des exemples à modifier, et les PDF d'origine.", l: 'cours/', b: 'Ouvrir les cours' },
-  { I: FlaskConical, t: 'TP', d: "Le sujet de chaque TP, ses fichiers, et le lien vers le cours qui va avec.", l: 'tp/', b: 'Ouvrir les TP' },
-  { I: Target, t: "S'entraîner", d: "Un quiz rapide et un test blanc par chapitre. À la fin : ce que tu maîtrises et ce qu'il faut revoir.", l: 'entrainement/', b: "S'entraîner" },
+  { I: BookOpen, t: 'Apprendre', d: "Les matières, puis leurs chapitres. Un chapitre : un résumé, le cours complet avec des exemples à modifier, des exercices corrigés et les documents du prof.", l: 'apprendre/', b: 'Ouvrir Apprendre' },
+  { I: Target, t: "S'entraîner", d: "Un quiz rapide et un test blanc par chapitre, avec un indice et une explication par réponse. Les questions ratées reviennent les jours suivants (« À revoir aujourd'hui »).", l: 'entrainement/', b: "S'entraîner" },
+  { I: FlaskConical, t: 'TP', d: "Le sujet original et les fichiers de départ d'abord, puis l'aide du site, le corrigé proposé et le cours lié.", l: 'tp/', b: 'Ouvrir les TP' },
+  { I: Library, t: 'Documents', d: "Tous les fichiers en un seul endroit, filtrables par matière, type, statut, prof et format.", l: 'documents/', b: 'Ouvrir les documents' },
+  { I: CalendarDays, t: 'Vie de classe', d: "Emploi du temps et devoirs venus de Pronote, contrôles annoncés en classe. « À préciser » : il manque encore des informations.", l: 'vie-de-classe/', b: 'Ouvrir' },
+  { I: Search, t: 'Recherche', d: "Un chapitre, « tp4 », un nom de fichier ou un format (pdf, cpp, sh) : les résultats disent s'il s'agit d'un cours, d'un TP, d'un original ou d'un corrigé.", l: 'recherche/', b: 'Chercher' },
 ];
 ---
 
-<Base titre="Comment ça marche" description="Comprendre le site en une minute.">
+<Base titre="Comment ça marche" description="Comprendre le site, les statuts des documents, les données enregistrées et l'historique des versions.">
   <header class="page-head reveal"><div>
     <h1>Comment ça marche</h1>
-    <p>Le site de la classe de BTS CIEL, en une minute.</p>
+    <p>Le site de la classe de BTS CIEL : à quoi sert chaque partie, comment lire les statuts, ce qui est enregistré.</p>
   </div></header>
   <div class="cards">
     {rubriques.map((r, i) => (
@@ -28,7 +32,18 @@ const rubriques = [
       </article>
     ))}
   </div>
-  <section class="tile reveal" style="--i:6;margin-top:14px">
+
+  <section class="tile reveal" style="--i:7;margin-top:14px" id="statuts">
+    <h2 class="tile-title" style="margin-bottom:12px">Le statut des documents</h2>
+    <div class="doc-legende aide-legende">
+      {(['prof', 'refait', 'copie', 'mixte'] as const).map((o) => (
+        <p><span class:list={['statut-doc', o]}>{ORIGINES[o].court}</span>{ORIGINES[o].long}</p>
+      ))}
+    </div>
+    <p class="desc aide-p">Un original du prof n'est jamais modifié. Quand le site corrige ou nuance un document, la page l'indique dans un encadré « Écart avec le document original ». Les corrigés du site sont <b>proposés</b> : ce ne sont pas des corrigés officiels. Le bloc « Statut » d'une page dit d'où vient le contenu et ce qui reste à vérifier ; il n'affirme jamais qu'un prof l'a validé.</p>
+  </section>
+
+  <section class="tile reveal" style="--i:8;margin-top:14px">
     <h2 class="tile-title" style="margin-bottom:12px">Les couleurs des profs</h2>
     <ul class="aide-profs">
       {PROFS.map((p) => (
@@ -36,8 +51,37 @@ const rubriques = [
       ))}
     </ul>
   </section>
+
   <div class="cards" style="margin-top:14px">
-    <section class="tile"><h2 class="tile-title"><RefreshCw size={16} stroke-width={1.9} />D'où viennent les informations ?</h2><p class="desc aide-p">Emploi du temps et devoirs sont récupérés sur Pronote plusieurs fois par jour. Le reste est ajouté à la main. En cas de doute, Pronote fait foi.</p></section>
-    <section class="tile"><h2 class="tile-title"><ShieldCheck size={16} stroke-width={1.9} />Et mes données ?</h2><p class="desc aide-p">Pas de compte. Tes scores et tes quiz en cours restent uniquement sur ton appareil.</p></section>
+    <section class="tile"><h2 class="tile-title"><RefreshCw size={16} stroke-width={1.9} />D'où viennent les informations ?</h2><p class="desc aide-p">Emploi du temps et devoirs sont récupérés sur Pronote plusieurs fois par jour. Les cours, TP et quiz sont rédigés à partir des documents des profs. En cas de doute, le document du prof et Pronote font foi.</p></section>
+    <section class="tile" id="donnees">
+      <h2 class="tile-title"><ShieldCheck size={16} stroke-width={1.9} />Et mes données ?</h2>
+      <p class="desc aide-p">Pas de compte, rien n'est envoyé. Sur ton appareil seulement : tes scores, les quiz en cours, les questions à revoir et le thème clair ou sombre. Changer d'appareil ou de navigateur repart de zéro.</p>
+      <div class="card-foot"><button type="button" class="btn btn-ghost btn-sm" data-effacer><Trash2 size={14} stroke-width={2} /><span>Effacer mes données de ce site</span></button></div>
+    </section>
+    <section class="tile">
+      <h2 class="tile-title"><Flag size={16} stroke-width={1.9} />Une erreur ?</h2>
+      <p class="desc aide-p">Une réponse juste refusée par un quiz, un calcul faux, un lien cassé : signale-le, le site prépare le message.</p>
+      <div class="card-foot"><a class="btn btn-ghost btn-sm" href={url('signaler/')}>Signaler une erreur</a></div>
+    </section>
   </div>
+
+  <section class="tile reveal prose aide-versions" style="--i:9;margin-top:14px" id="versions">
+    <h2 class="tile-title"><History size={16} stroke-width={1.9} />Historique des versions</h2>
+    <Historique />
+  </section>
 </Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const b = document.querySelector<HTMLButtonElement>('[data-effacer]');
+    if (!b) return;
+    b.addEventListener('click', () => {
+      if (!confirm('Effacer tes scores, quiz en cours et révisions enregistrés sur cet appareil ? Ce n\'est pas réversible.')) return;
+      // Seulement les clés du site (l'adresse github.io peut être partagée avec d'autres sites)
+      Object.keys(localStorage).filter((k) => k.startsWith('bts-ciel:')).forEach((k) => localStorage.removeItem(k));
+      b.querySelector('span')!.textContent = 'Données effacées';
+      b.disabled = true;
+    });
+  });
+</script>

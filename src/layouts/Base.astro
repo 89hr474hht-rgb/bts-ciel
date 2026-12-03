@@ -11,7 +11,7 @@ import '../styles/colors.css';
 import '../styles/global.css';
 
 import { ClientRouter } from 'astro:transitions';
-import { House, BookOpen, FlaskConical, FileText, NotebookPen, Target, Sun, Moon } from '@lucide/astro';
+import { House, BookOpen, FlaskConical, FileText, NotebookPen, Sun, Moon, Library, CalendarDays, CircleHelp, Search } from '@lucide/astro';
 import { SITE, SECTIONS, SECTION_KEYS } from '../site.config';
 import { url, fmt, entrees } from '../lib/utils';
 import edt from '../data/edt.json';
@@ -23,18 +23,20 @@ interface Props {
 const { titre, description = SITE.sousTitre } = Astro.props;
 const titreComplet = titre ? `${titre} · ${SITE.nom}` : SITE.nom;
 const chemin = Astro.url.pathname;
-const surQuiz = chemin.includes('/entrainement/');
-const actif = (cle?: string) =>
-  !cle ? chemin === url() : cle === 'entrainement' ? surQuiz : chemin.startsWith(url(cle + '/')) && !surQuiz;
-// Menu : les rubriques vides n'apparaissent pas (elles reviennent dès qu'il y a un document)
+const dans = (...prefixes: string[]) => prefixes.some((x) => chemin.startsWith(url(x)));
+// Menu : Accueil · Apprendre · TP · Documents · Vie de classe · Aide (CR et Notes seulement s'ils ont du contenu)
 const pleines = (await Promise.all(SECTION_KEYS.map(async (c) => ((await entrees(c)).length ? c : null)))).filter(Boolean) as (keyof typeof SECTIONS)[];
 const icones = { cours: BookOpen, tp: FlaskConical, cr: FileText, notes: NotebookPen };
 const menu = [
-  { href: url(), court: 'Accueil', long: 'Accueil', I: House, on: actif() },
-  ...pleines.filter((c) => c === 'cours' || c === 'tp').map((c) => ({ href: url(c + '/'), court: SECTIONS[c].court, long: SECTIONS[c].court, I: icones[c], on: actif(c) })),
-  { href: url('entrainement/'), court: "S'entraîner", long: "S'entraîner", I: Target, on: actif('entrainement') },
-  ...pleines.filter((c) => c !== 'cours' && c !== 'tp').map((c) => ({ href: url(c + '/'), court: SECTIONS[c].court, long: SECTIONS[c].titre, I: icones[c], on: actif(c) })),
+  { href: url(), court: 'Accueil', long: 'Accueil', I: House, on: chemin === url(), mobile: true },
+  { href: url('apprendre/'), court: 'Apprendre', long: 'Apprendre', I: BookOpen, on: dans('apprendre/', 'cours/', 'entrainement/'), mobile: true },
+  { href: url('tp/'), court: 'TP', long: 'TP', I: FlaskConical, on: dans('tp/'), mobile: true },
+  { href: url('documents/'), court: 'Documents', long: 'Documents', I: Library, on: dans('documents/'), mobile: true },
+  { href: url('vie-de-classe/'), court: 'Classe', long: 'Vie de classe', I: CalendarDays, on: dans('vie-de-classe/'), mobile: true },
+  ...pleines.filter((c) => c !== 'cours' && c !== 'tp').map((c) => ({ href: url(c + '/'), court: SECTIONS[c].court, long: SECTIONS[c].titre, I: icones[c], on: dans(c + '/'), mobile: false })),
+  { href: url('aide/'), court: 'Aide', long: 'Aide', I: CircleHelp, on: dans('aide/', 'signaler/'), mobile: false },
 ];
+const menuMobile = menu.filter((m) => m.mobile);
 // Navigation entre pages : l'ancienne page s'efface vite, la nouvelle monte doucement
 const sortie = { name: 'vtSortie', duration: '140ms', easing: 'cubic-bezier(.4,0,1,1)', fillMode: 'both' };
 const entree = { name: 'vtEntree', duration: '320ms', easing: 'cubic-bezier(.2,.7,.2,1)', fillMode: 'both' };
@@ -78,6 +80,7 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'sho
     <ClientRouter fallback="swap" />
   </head>
   <body>
+    <a class="aller-contenu" href="#contenu">Aller au contenu</a>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <a class="brand" href={url()} title="Accueil">
@@ -88,6 +91,8 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'sho
           {menu.map((m) => <a href={m.href} aria-current={m.on ? 'page' : undefined}>{m.long}</a>)}
         </nav>
         <div class="top-actions">
+          <a class="icon-btn" href={url('recherche/')} aria-label="Rechercher dans le site" title="Rechercher (cours, TP, documents)" data-lien-recherche><Search size={18} stroke-width={1.8} /></a>
+          <a class="icon-btn aide-mobile" href={url('aide/')} aria-label="Aide et signalement d'erreur" title="Aide"><CircleHelp size={18} stroke-width={1.8} /></a>
           <button class="icon-btn theme-toggle" type="button" aria-label="Changer de thème" title="Thème clair / sombre">
             <Sun class="sun" size={18} stroke-width={1.8} />
             <Moon class="moon" size={18} stroke-width={1.8} />
@@ -96,19 +101,19 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'sho
       </div>
     </header>
 
-    <main class="wrap" transition:animate={animPage}>
+    <main class="wrap" id="contenu" tabindex="-1" transition:animate={animPage}>
       <slot />
     </main>
 
     <footer class="footer">
       <div class="wrap">
-        <span>{SITE.nom} · site de la classe · <a class="lien" href={url('aide/')}>Comment ça marche</a></span>
+        <span>{SITE.nom} · site de la classe · <a class="lien" href={url('aide/')}>Comment ça marche</a> · <a class="lien" href={url('signaler/')}>Signaler une erreur</a> · <a class="lien" href={url('aide/#versions')}>Versions</a></span>
         <span>{majLe ? `Dernier changement d'emploi du temps : ${majLe}` : 'Pronote pas encore synchronisé'}</span>
       </div>
     </footer>
 
-    <nav class="tabbar" aria-label="Navigation" style={`--n:${menu.length}`}>
-      {menu.map((m) => <a href={m.href} aria-current={m.on ? 'page' : undefined}><m.I size={21} stroke-width={1.8} />{m.court}</a>)}
+    <nav class="tabbar" aria-label="Navigation" style={`--n:${menuMobile.length}`}>
+      {menuMobile.map((m) => <a href={m.href} aria-current={m.on ? 'page' : undefined}><m.I size={21} stroke-width={1.8} />{m.court}</a>)}
     </nav>
   </body>
 </html>

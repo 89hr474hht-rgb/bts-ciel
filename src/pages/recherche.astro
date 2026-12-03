@@ -1,0 +1,147 @@
+---
+// Recherche globale : cours, TP, documents, quiz. L'index est calculé à la compilation
+// et embarqué dans la page (pas de service externe, rien n'est envoyé).
+import { Search, BookOpenText, FlaskConical, FileText, Target, FileCheck2, Library } from '@lucide/astro';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { PROFS } from '../site.config';
+import { documents, NATURES, ORIGINES } from '../lib/documents';
+import { discipline, jsonSur, url, fichierUrl } from '../lib/utils';
+
+const nomProf = (cle?: string) => PROFS.find((p) => p.cle === cle)?.nom ?? '';
+type Resultat = { t: string; titre: string; sous: string; lien: string; mots: string; dl?: boolean };
+const index: Resultat[] = [];
+
+const cours = (await getCollection('cours', (e: any) => !e.data.brouillon)).sort((a: any, b: any) => a.data.chapitre - b.data.chapitre);
+const quiz = new Set((await getCollection('quiz')).map((q: any) => q.id));
+for (const c of cours) {
+  const d = discipline(c.data.prof);
+  const base = [d?.nom, nomProf(c.data.prof), c.data.matiere, ...(c.data.tags ?? [])].filter(Boolean).join(' ');
+  index.push({ t: 'cours', titre: `Chapitre ${c.data.chapitre} — ${c.data.titre}`, sous: [d?.nom, nomProf(c.data.prof)].filter(Boolean).join(' · '), lien: url(`cours/${c.id}/`),
+    mots: [c.data.titre, c.data.resume, `chapitre ${c.data.chapitre} chap${c.data.chapitre}`, base, ...(c.data.objectifs ?? [])].join(' ') });
+  if (quiz.has(c.id)) index.push({ t: 'quiz', titre: `Quiz et test blanc — ${c.data.titre}`, sous: [d?.nom, nomProf(c.data.prof)].filter(Boolean).join(' · '), lien: url(`cours/${c.id}/entrainement/`),
+    mots: [c.data.titre, 'quiz test blanc entrainement réviser', base].join(' ') });
+}
+const tps = (await getCollection('tp', (e: any) => !e.data.brouillon && !e.data.absent)).sort((a: any, b: any) => (a.data.numero ?? 0) - (b.data.numero ?? 0));
+for (const t of tps) {
+  const d = discipline(t.data.prof);
+  index.push({ t: 'tp', titre: t.data.titre, sous: [d?.nom, nomProf(t.data.prof)].filter(Boolean).join(' · '), lien: url(`tp/${t.id}/`),
+    mots: [t.data.titre, t.data.resume, t.data.numero != null ? `tp${t.data.numero} tp ${t.data.numero}` : '', d?.nom, nomProf(t.data.prof), t.data.matiere, ...(t.data.tags ?? [])].filter(Boolean).join(' ') });
+}
+for (const doc of await documents()) {
+  const d = discipline(doc.profs[0]);
+  const t = doc.nature === 'corrige' ? 'corrige' : doc.origine === 'prof' ? 'original' : 'document';
+  const tpN = doc.rattachements.map((r) => r.titre.match(/^TP\s*(\d+)/)?.[1]).filter(Boolean).map((n) => `tp${n} tp ${n}`);
+  index.push({ t, titre: doc.nom, sous: [ORIGINES[doc.origine].court, NATURES[doc.nature], doc.format.toUpperCase(), d?.nom, doc.rattachements[0]?.titre].filter(Boolean).join(' · '),
+    lien: fichierUrl(doc.chemin), dl: true,
+    mots: [doc.nom, doc.chemin, doc.format, NATURES[doc.nature], ORIGINES[doc.origine].court, d?.nom, ...doc.profs.map(nomProf), ...doc.rattachements.map((r) => r.titre), ...tpN].filter(Boolean).join(' ') });
+}
+
+const TYPES = [
+  ['cours', 'Cours'], ['tp', 'TP'], ['quiz', 'Quiz'], ['original', 'Document original'], ['corrige', 'Corrigé'], ['document', 'Document du site'],
+] as const;
+const nb = Object.fromEntries(TYPES.map(([k]) => [k, index.filter((r) => r.t === k).length]));
+---
+
+<Base titre="Recherche" description="Chercher un cours, un TP, un document ou un quiz.">
+  <header class="page-head reveal">
+    <div>
+      <h1>Recherche</h1>
+      <p>Un titre de chapitre, un numéro de TP (« tp4 »), un nom de fichier ou un format (« pdf », « cpp », « sh »), une matière.</p>
+    </div>
+  </header>
+
+  <div class="toolbar recherche-barre reveal" style="--i:1">
+    <label class="search">
+      <Search size={16} stroke-width={2} />
+      <input type="search" aria-label="Rechercher dans le site" placeholder="Ex. vlan, tp4, droits, pdf, filtre RC…" autocomplete="off" data-r-q />
+    </label>
+    <div class="chips" role="group" aria-label="Type de résultat" data-r-types>
+      <button type="button" class="chip on" data-t="" aria-pressed="true">Tout</button>
+      {TYPES.filter(([k]) => nb[k]).map(([k, l]) => <button type="button" class="chip" data-t={k} aria-pressed="false">{l}</button>)}
+    </div>
+  </div>
+  <p class="muted biblio-compte" aria-live="polite" data-r-compte></p>
+  <ul class="recherche-res" data-r-res></ul>
+  <div class="tile empty" data-r-vide hidden><Library size={28} stroke-width={1.4} />Rien trouvé. Essaie un autre mot, ou parcours <a class="lien" href={url('documents/')}>les documents</a>.</div>
+
+  <script type="application/json" id="index-recherche" set:html={jsonSur(index)} />
+  <template data-r-icones>
+    <span data-i="cours"><BookOpenText size={16} stroke-width={1.9} /></span>
+    <span data-i="tp"><FlaskConical size={16} stroke-width={1.9} /></span>
+    <span data-i="quiz"><Target size={16} stroke-width={1.9} /></span>
+    <span data-i="original"><FileText size={16} stroke-width={1.9} /></span>
+    <span data-i="corrige"><FileCheck2 size={16} stroke-width={1.9} /></span>
+    <span data-i="document"><FileText size={16} stroke-width={1.9} /></span>
+  </template>
+</Base>
+
+<script>
+  const LIBELLES: Record<string, string> = { cours: 'Cours', tp: 'TP', quiz: 'Quiz', original: 'Document original', corrige: 'Corrigé', document: 'Document du site' };
+  const ORDRE = ['cours', 'tp', 'quiz', 'original', 'corrige', 'document'];
+  // Sans accents ni majuscules ; « tp 4 » et « tp4 » se valent
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\btp\s+(\d)/g, 'tp$1');
+
+  function init() {
+    const el = document.getElementById('index-recherche');
+    if (!el) return;
+    type R = { t: string; titre: string; sous: string; lien: string; mots: string; dl?: boolean; _m?: string; _ti?: string };
+    const index: R[] = JSON.parse(el.textContent || '[]');
+    for (const r of index) { r._m = norm(`${r.titre} ${r.mots}`); r._ti = norm(r.titre); }
+    const q = document.querySelector<HTMLInputElement>('[data-r-q]')!;
+    const res = document.querySelector<HTMLUListElement>('[data-r-res]')!;
+    const compte = document.querySelector<HTMLElement>('[data-r-compte]')!;
+    const vide = document.querySelector<HTMLElement>('[data-r-vide]')!;
+    const icones = document.querySelector<HTMLTemplateElement>('[data-r-icones]')!.content;
+    const puces = [...document.querySelectorAll<HTMLButtonElement>('[data-r-types] .chip')];
+    const p = new URLSearchParams(location.search);
+    let type = p.get('type') ?? '';
+    q.value = p.get('q') ?? '';
+    const marquer = () => puces.forEach((b) => { const on = b.dataset.t === type; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+
+    function chercher() {
+      const mots = norm(q.value).split(/\s+/).filter(Boolean);
+      res.replaceChildren();
+      if (!mots.length) { compte.textContent = `${index.length} éléments indexés. Tape un mot pour chercher.`; vide.hidden = true; return enregistrer(); }
+      const trouves = index
+        .filter((r) => (!type || r.t === type) && mots.every((m) => r._m!.includes(m)))
+        .map((r) => ({ r, s: mots.reduce((s, m) => s + (r._ti!.includes(m) ? 3 : 0) + (new RegExp(`\\b${m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(r._ti!) ? 2 : 0), 0) }))
+        .sort((a, b) => b.s - a.s || ORDRE.indexOf(a.r.t) - ORDRE.indexOf(b.r.t));
+      const montres = trouves.slice(0, 60);
+      for (const { r } of montres) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.className = 'tile recherche-item';
+        a.href = r.lien;
+        if (r.dl) { a.setAttribute('download', ''); a.setAttribute('data-astro-reload', ''); }
+        const ico = icones.querySelector(`[data-i="${r.t}"]`)?.cloneNode(true) as HTMLElement | undefined;
+        if (ico) { ico.className = 'recherche-ico'; a.append(ico); }
+        const txt = document.createElement('span');
+        txt.className = 'recherche-txt';
+        const b = document.createElement('b'); b.textContent = r.titre;
+        const s = document.createElement('span'); s.textContent = r.sous;
+        txt.append(b, s);
+        const tag = document.createElement('span');
+        tag.className = `tag recherche-type t-${r.t}`; tag.textContent = LIBELLES[r.t];
+        a.append(txt, tag);
+        li.append(a);
+        res.append(li);
+      }
+      compte.textContent = trouves.length > montres.length ? `${trouves.length} résultats (60 premiers affichés)` : `${trouves.length} résultat${trouves.length > 1 ? 's' : ''}`;
+      vide.hidden = trouves.length > 0;
+      enregistrer();
+    }
+    function enregistrer() {
+      const u = new URLSearchParams();
+      if (q.value.trim()) u.set('q', q.value.trim());
+      if (type) u.set('type', type);
+      history.replaceState(history.state, '', `${location.pathname}${u.size ? '?' + u : ''}`);
+    }
+    q.addEventListener('input', chercher);
+    puces.forEach((b) => b.addEventListener('click', () => { type = b.dataset.t ?? ''; marquer(); chercher(); }));
+    marquer();
+    chercher();
+    q.focus();
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

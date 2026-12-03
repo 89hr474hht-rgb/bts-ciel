@@ -11,7 +11,7 @@ const LR = [1500, 2200, 3300, 4700], LC = [10e-9, 15e-9, 22e-9, 47e-9, 68e-9];
 const fc = 1 / (2 * Math.PI * R * C);
 const e = { type, fc, f: f ?? fc, asy: true };
 ---
-<FigPhys titre={titre} legende={legende} aide="Touche la courbe ou bouge f." data-bode={JSON.stringify({ type, R, C, f: e.f, LR, LC })}>
+<FigPhys titre={titre} legende={legende} aide="Pointe la courbe ou bouge f." data-bode={JSON.stringify({ type, R, C, f: e.f, LR, LC })}>
   <div class="gr-zone bd-zone" data-zone set:html={bode(640, e)} />
   <ul class="gr-leg"><li class="c0"><i />courbe réelle</li><li class="asy"><i />asymptote</li><li class="c1"><i />point lu</li></ul>
   <dl class="ph-lu bd-lu" data-lu set:html={lireBode(e).map(([a, b], i) => `<div class="${i && i < 4 ? 'b' : ''}"><dt>${a}</dt><dd>${b}</dd></div>`).join('')} />
@@ -27,6 +27,7 @@ const e = { type, fc, f: f ?? fc, asy: true };
 <style is:global>.bd-zone { padding: 6px 8px 0; } .bd-lu { margin-top: 10px; }</style>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { bode, lireBode, type EtatBode } from '../../lib/phys-dessins';
   import { surLargeur, choix, si, borne } from '../../lib/phys';
   function initBode(root: HTMLElement) {
@@ -69,5 +70,5 @@ const e = { type, fc, f: f ?? fc, asy: true };
       rendre();
     });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-bode]').forEach(initBode));
+  surPage('[data-bode]', initBode);
 </script>

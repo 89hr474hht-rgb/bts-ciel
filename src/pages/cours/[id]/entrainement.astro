@@ -7,7 +7,7 @@ import {
 } from '@lucide/astro';
 import Base from '../../../layouts/Base.astro';
 import ProfIcone from '../../../components/ProfIcone.astro';
-import { prof, matiere, styleCouleur, url, jsonSur } from '../../../lib/utils';
+import { prof, matiere, styleCouleur, url, jsonSur, discipline } from '../../../lib/utils';
 import { riche, echapper } from '../../../lib/maths';
 import { dessiner } from '../../../lib/graphe';
 import { tableau } from '../../../lib/variations';
@@ -62,14 +62,14 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
   <div style={styleCouleur(couleur)} data-entrainement>
     <script is:inline data-astro-rerun>
       // Lancement direct d'un quiz : on masque le menu avant le premier affichage
-      if (/[?&]mode=(quiz|test)\b/.test(location.search)) document.currentScript.parentElement.classList.add('demarrage');
+      if (/[?&]mode=(quiz|test|revision)\b/.test(location.search)) document.currentScript.parentElement.classList.add('demarrage');
     </script>
     <script type="application/json" data-quiz set:html={donnees} />
 
     <nav class="crumbs" aria-label="Fil d'Ariane">
-      <a href={url('cours/')}>Cours</a>
+      <a href={url('apprendre/')}>Apprendre</a>
       <ChevronRight size={14} />
-      {p && <><a href={url(`cours/#${p.cle}`)}>{p.nom}</a><ChevronRight size={14} /></>}
+      {discipline(d.prof) ? <><a href={url(`apprendre/${discipline(d.prof)!.cle}/`)}>{discipline(d.prof)!.nom}</a><ChevronRight size={14} /></> : p && <><a href={url(`cours/#${p.cle}`)}>{p.nom}</a><ChevronRight size={14} /></>}
       <a href={lienCours}>Chapitre {d.chapitre}</a>
       <ChevronRight size={14} />
       <span>S'entraîner</span>
@@ -527,7 +527,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
           sauver();
           const note = document.createElement('p');
           note.className = 'fb-note';
-          note.innerHTML = `Comptée juste, validée par toi. Si le correcteur aurait dû l'accepter, <a href="${D.lienSignaler}?page=${encodeURIComponent(location.pathname)}&amp;question=${encodeURIComponent(q.id)}&amp;type=quiz">signale-le</a> pour que cette écriture soit ajoutée.`;
+          note.innerHTML = `Comptée juste, validée par toi. Si le correcteur aurait dû l'accepter, <a href="${D.lienSignaler}?page=${encodeURIComponent(location.pathname)}&amp;question=${encodeURIComponent(q.id)}&amp;type=quiz${typeof r.valeur === 'string' ? `&amp;reponse=${encodeURIComponent(r.valeur.slice(0, 300))}` : ''}">signale-le</a> pour que cette écriture soit ajoutée.`;
           auto.replaceWith(note);
         });
         fb.appendChild(auto);
@@ -738,6 +738,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
     const m = new URLSearchParams(location.search).get('mode');
     remplirMenu();
     if (m === 'quiz' || m === 'test') demarrer(m, false);
+    else if (m === 'revision' && dues().length) demarrer('revision', true);
     else ecran('menu');
     anime = true;
     // Les tuiles n'ont l'effet d'apparition qu'à l'ouverture (les écrans suivants ont leur propre transition)

@@ -60,6 +60,7 @@ const e0 = mode === 'charge' ? { mode, u: u1 / E, ur: 1 - u1 / E, charge: true, 
 </style>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { schema, courbeCharge, courbeSinus, etatSinus, phraseFreq } from '../../lib/circuit';
   import { surLargeur, animer, boutonPause, choix, filtre, deg, nombre, si, mouvementReduit, DEUXPI } from '../../lib/phys';
   function initRC(root: HTMLElement) {
@@ -121,5 +122,5 @@ const e0 = mode === 'charge' ? { mode, u: u1 / E, ur: 1 - u1 / E, charge: true, 
     st.addEventListener('input', () => { th = Math.floor(th / DEUXPI) * DEUXPI + Number(st.value) * DEUXPI; rendre(); });
     $('[data-reset]').addEventListener('click', () => { x = D.x; th = D.th; rendre(); });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-rc]').forEach(initRC));
+  surPage('[data-rc]', initRC);
 </script>

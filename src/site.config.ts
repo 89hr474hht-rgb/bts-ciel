@@ -84,3 +84,27 @@ export const MATIERES = [
   { cle: 'ap', nom: 'Accompagnement perso.', court: 'AP', couleur: 'jade',
     alias: ['ACCOMPAGNEMT. PERSO.', 'Accompagnement personnalisé'] },
 ] as const;
+
+/**
+ * Matières d'apprentissage : l'axe principal du site (Apprendre, Cours, TP, Documents).
+ * Le prof reste affiché comme information. `profs` = clés de PROFS ; plusieurs profs = plusieurs
+ * séries de chapitres/TP (ex. C++ : deux profs, mêmes sujets de TP, chacun ses chapitres).
+ * `description` : seulement ce que le contenu réel du site couvre.
+ */
+export type Discipline = { cle: string; nom: string; court: string; couleur: string; icone: string; profs: string[]; description: string };
+export const DISCIPLINES: Discipline[] = [
+  { cle: 'maths', nom: 'Mathématiques', court: 'Maths', couleur: 'blue', icone: 'maths', profs: ['el-handouz'],
+    description: 'Études de fonctions et nombres complexes : cours, fiches, exercices corrigés et figures interactives.' },
+  { cle: 'physique', nom: 'Physique', court: 'Physique', couleur: 'amber', icone: 'physique', profs: ['salamat'],
+    description: "Mesures à l'oscilloscope, dipôles et filtres RC, diagramme de Bode : à partir des TP." },
+  { cle: 'cpp', nom: 'C++', court: 'C++', couleur: 'orange', icone: 'cpp', profs: ['salamat-info', 'neou'],
+    description: 'Premiers programmes, conditions, boucles, fonctions et tableaux en C++, avec un éditeur exécutable.' },
+  { cle: 'linux', nom: 'Linux / Bash', court: 'Linux', couleur: 'cyan', icone: 'reseau', profs: ['leroy'],
+    description: 'Système de fichiers, droits, commandes, utilisateurs, redirections et scripts Bash sur Debian.' },
+  { cle: 'web', nom: 'Développement web', court: 'Web', couleur: 'grass', icone: 'code', profs: ['de-cecco'],
+    description: 'HTML, CSS, JavaScript, expressions régulières, AJAX et PHP, autour du fil rouge du site météo.' },
+  { cle: 'anglais', nom: 'Anglais', court: 'Anglais', couleur: 'tomato', icone: 'langues', profs: ['kyte'],
+    description: 'Contenu non disponible pour le moment.' },
+  { cle: 'cge', nom: 'Culture générale', court: 'Culture G.', couleur: 'violet', icone: 'plume', profs: ['inocencio'],
+    description: 'Contenu non disponible pour le moment.' },
+];

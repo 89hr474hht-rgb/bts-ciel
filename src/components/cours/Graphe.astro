@@ -47,6 +47,7 @@ const pas = (spec.x[1] - spec.x[0]) / 400;
 </figure>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { dessiner, echelle, evaluer, pente, nombre } from '../../lib/graphe';
 
   function initGraphe(root: HTMLElement) {
@@ -110,5 +111,5 @@ const pas = (spec.x[1] - spec.x[0]) / 400;
       rendre();
     });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-graphe]').forEach(initGraphe));
+  surPage('[data-graphe]', initGraphe);
 </script>

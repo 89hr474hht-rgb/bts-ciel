@@ -45,8 +45,10 @@ import Hauteur from './cours/Hauteur.astro';
 import Reservoir from './cours/Reservoir.astro';
 import Balancoires from './cours/Balancoires.astro';
 import Fichiers from './Fichiers.astro';
+import Statut from './Statut.astro';
+import { riche } from '../lib/maths';
 import { SECTIONS } from '../site.config';
-import { lienEntree, matiere, styleCouleur, prof, fichierUrl, url } from '../lib/utils';
+import { lienEntree, matiere, styleCouleur, prof, fichierUrl, url, discipline } from '../lib/utils';
 
 interface Props { entree: any; prec: any; suiv: any }
 const { entree, prec, suiv } = Astro.props;
@@ -63,6 +65,12 @@ if (['maths', 'physique'].includes(m.cle)) composants.code = Maths;
 const exercices = await getEntry('exercices', entree.id);
 const Exercices = exercices ? (await render(exercices)).Content : null;
 const nbExos = exercices ? (exercices.body?.match(/<Exo\b/g) ?? []).length : 0;
+// Liste des exercices (séries et numéros) pour s'y retrouver dans un long corrigé
+type LigneExo = { serie?: string; n?: string; titre?: string };
+const listeExos: LigneExo[] = exercices
+  ? [...(exercices.body ?? '').matchAll(/<Serie\s+titre="([^"]+)"|<Exo\s+n="([^"]+)"\s+titre="([^"]+)"/g)].map((x) => (x[1] ? { serie: x[1] } : { n: x[2], titre: x[3] }))
+  : [];
+const disc = discipline(d.prof);
 const nbQuiz = quiz?.data.quiz.length ?? 0;
 const nbTest = quiz?.data.test.length ?? 0;
 const num = String(d.chapitre).padStart(2, '0');
@@ -91,9 +99,9 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
     <nav class="crumbs" aria-label="Fil d'Ariane">
       <a href={url()}>Accueil</a>
       <ChevronRight size={14} />
-      <a href={url('cours/')}>Cours</a>
+      <a href={url('apprendre/')}>Apprendre</a>
       <ChevronRight size={14} />
-      {p ? <a href={url(`cours/#${p.cle}`)}>{p.nom}</a> : <span>{m.nom}</span>}
+      {disc ? <a href={url(`apprendre/${disc.cle}/${p && disc.profs.length > 1 ? '#' + p.cle : ''}`)}>{disc.nom}</a> : <span>{m.nom}</span>}
       <ChevronRight size={14} />
       <span>Chapitre {d.chapitre}</span>
     </nav>
@@ -102,7 +110,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
       <div class="cours-head-txt">
         {
           p && (
-            <a class="doc-prof" href={url(`cours/#${p.cle}`)}>
+            <a class="doc-prof" href={url(disc ? `apprendre/${disc.cle}/` : `cours/#${p.cle}`)}>
               <span class="prof-ico sm"><ProfIcone icone={p.icone} size={15} /></span>
               <span><b>{p.nom}</b><span>{p.matiere}</span></span>
             </a>
@@ -155,6 +163,12 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
               <ol class="goals">
                 {d.objectifs.map((o: string) => <li>{o}</li>)}
               </ol>
+              {d.prerequis.length > 0 && (
+                <div class="prerequis">
+                  <p class="eyebrow">Avant de commencer</p>
+                  <ul>{d.prerequis.map((x: string) => <li>{x}</li>)}</ul>
+                </div>
+              )}
             </section>
           )
         }
@@ -193,7 +207,16 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
           {Exercices && (
             <div class="vue" data-vue="exercices" hidden>
               {exercices!.data.intro && <p class="exo-intro">{exercices!.data.intro}</p>}
-              <Exercices components={composants} />
+              {nbExos > 6 && (
+                <details class="exo-liste">
+                  <summary><ListChecks size={15} stroke-width={2} />Liste des {nbExos} exercices</summary>
+                  <ul>
+                    {listeExos.map((l) => l.serie ? <li class="exo-liste-serie">{l.serie}</li> : <li><a href={`#exo-${l.n}`} data-toc><span class="mono">{l.n}</span><span set:html={riche(l.titre!)} /></a></li>)}
+                  </ul>
+                </details>
+              )}
+              {/* Chargés seulement à l'ouverture de l'onglet : la page reste légère (des milliers de formules) */}
+              <template data-tpl><Exercices components={composants} /></template>
             </div>
           )}
         </article>
@@ -233,6 +256,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
 
       <aside class="doc-aside">
         <Fichiers fichiers={fichiers} style="--i:2" />
+        <Statut sources={d.sources} verification={d.verification} aVerifier={d.aVerifier} page={Astro.url.pathname} style="--i:5" />
 
         {
           quiz && (
@@ -277,16 +301,29 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
   import { transition } from '../lib/anim';
   import { afficherScores } from '../lib/scores';
   const CLE = 'bts-ciel:vue-cours';
+  // Lien interne vers une partie (#ancre) sans rechargement de la page
+  let surAncre: (() => void) | null = null;
+  window.addEventListener('hashchange', () => surAncre?.());
 
   function init() {
+    surAncre = null;
     const zone = document.querySelector<HTMLElement>('[data-switch]');
     const cours = document.querySelector<HTMLElement>('[data-cours]');
     if (!zone || !cours) return;
     const boutons = [...zone.querySelectorAll<HTMLButtonElement>('[data-mode]')];
     const vues = [...cours.querySelectorAll<HTMLElement>('[data-vue]')];
 
+    // Contenu différé (<template>) : inséré à la première ouverture, puis les composants interactifs sont lancés
+    function charger(vue: HTMLElement | undefined) {
+      const tpl = vue?.querySelector<HTMLTemplateElement>(':scope > template[data-tpl]');
+      if (!vue || !tpl) return;
+      tpl.replaceWith(tpl.content);
+      // Après les autres scripts de la page : chaque composant interactif se lance sur le nouveau contenu
+      setTimeout(() => document.dispatchEvent(new Event('bts:contenu')));
+    }
     function choisir(mode: string, memoriser = true) {
       if (!vues.some((v) => v.dataset.vue === mode)) mode = vues[0]?.dataset.vue ?? 'resume';
+      charger(vues.find((v) => v.dataset.vue === mode));
       vues.forEach((v) => (v.hidden = v.dataset.vue !== mode));
       boutons.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === mode)));
       if (memoriser) localStorage.setItem(CLE, mode);
@@ -307,10 +344,16 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
     // Lien vers une partie du cours (sommaire, conseils du quiz) → afficher le cours complet
     function suivreAncre(anime = true) {
       const id = decodeURIComponent(location.hash.slice(1));
+      if (id && !document.getElementById(id)) {
+        // Ancre dans un contenu pas encore chargé (ex. #exo-F14)
+        const tpl = [...cours.querySelectorAll<HTMLTemplateElement>('template[data-tpl]')].find((t) => t.content.getElementById(id));
+        if (tpl) charger(tpl.parentElement!);
+      }
       const cible = id && document.getElementById(id);
-      if (!cible || !cible.closest('[data-vue="complet"]')) return;
+      const vue = cible && cible.closest<HTMLElement>('[data-vue]')?.dataset.vue;
+      if (!cible || !vue || vue === 'resume') return;
       // Saut direct pendant le fondu : un long défilement animé est lent et peut s'interrompre
-      const aller = () => { choisir('complet', false); cible.scrollIntoView({ block: 'start' }); };
+      const aller = () => { choisir(vue, false); cible.scrollIntoView({ block: 'start' }); };
       if (anime) transition(aller, 'ecran', cours);
       else aller();
     }
@@ -334,11 +377,12 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
     if (pdf) document.documentElement.dataset.pdf = pdf;
     const nomPdf = ({ enonces: "Fiche d'exercices", corriges: 'Corrigé détaillé' } as Record<string, string>)[pdf ?? ''];
     if (nomPdf) { const h1 = document.querySelector('.cours-head h1')!; h1.textContent = `${h1.textContent} : ${nomPdf.toLowerCase()}`; document.querySelector('.cours-head .lead')?.remove(); }
-    if (pdf === 'corriges' || pdf === 'complet') cours.querySelectorAll('details').forEach((x) => (x.open = true));
     if (pdf) document.documentElement.classList.remove('dark'); // PDF toujours en clair
     choisir((fiche ? 'exercices' : pdf) ?? localStorage.getItem(CLE) ?? 'resume', false);
+    if (pdf === 'corriges' || pdf === 'complet') cours.querySelectorAll('details').forEach((x) => (x.open = true));
     if (pdf === 'resume') document.querySelector<HTMLElement>('.overview')?.removeAttribute('hidden');
     suivreAncre(false);
+    surAncre = () => suivreAncre();
 
     afficherScores();
   }

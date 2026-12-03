@@ -42,6 +42,7 @@ const svg = plan({ max, pts: mode === 'fixe' ? pts : [{ re: z[0], im: z[1], nom:
 </figure>
 
 <script>
+  import { surPage } from '../../lib/widgets';
   import { plan } from '../../lib/plan';
   import { nombre } from '../../lib/graphe';
   const alg = (a: number, b: number) => {
@@ -152,5 +153,5 @@ const svg = plan({ max, pts: mode === 'fixe' ? pts : [{ re: z[0], im: z[1], nom:
       rendre();
     });
   }
-  document.addEventListener('astro:page-load', () => document.querySelectorAll<HTMLElement>('[data-plan]').forEach(initPlan));
+  surPage('[data-plan]', initPlan);
 </script>
