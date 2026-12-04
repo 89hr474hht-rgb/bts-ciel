@@ -2,6 +2,16 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 4 décembre 2026 — TP8 de programmation web (PHP et MySQL)
+
+Motif : sujet du TP8 distribué par E. De Cecco.
+
+- **Nouveau TP8 « PHP et MySQL : initiation SQL »** : sujet original (PDF, 5 p.), dossier `www` de départ (avec les pointillés à compléter, scripts SQL compris) et zip complet, copiés à l'identique depuis le dossier distribué. Page de résumé : ce qu'il faut faire, les deux tables de la base, PDO et `try` / `catch`.
+- **Écarts du sujet signalés** (l'original n'est pas modifié) : `SELEC` pour `SELECT`, option `-U` au lieu de `-u` pour `mysql`, commande `sudo -i -u root -p` qui ne marche pas telle quelle, « serveur PG » et « nom_table » pour une base MySQL, ligne 27 au lieu de 7 dans l'explication du `try` / `catch`.
+- **Pièges des fichiers de départ et sécurité** : parenthèse en trop dans `login.php`, virgules manquantes dans `insertion_users.sql`, `valider()` qui ne vérifie rien ; injection SQL et requêtes préparées, mots de passe en clair, `exit` manquant après la redirection, scripts SQL téléchargeables dans `www`. Pas de corrigé publié.
+- Vérification : `load_db.py` relancé avec Python redonne exactement `releves.sql`. PHP et MySQL non exécutés (les remarques sur le code sont déduites du code et de la documentation).
+- **Bibliothèque** : faute corrigée dans le résumé des fiches (« originalaux » → « originaux »).
+
 ## 4 décembre 2026 — Bibliothèque refaite, rangée par prof
 
 Motif : demande de la classe (une bibliothèque plus simple : par prof, avec les cours et les TP entiers, une recherche et peu de filtres).

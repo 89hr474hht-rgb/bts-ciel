@@ -1,0 +1,163 @@
+
+body {
+    font-size:1vmax;
+    position: absolute;
+    text-align: left;
+}
+
+
+h1 {
+    background-color: #4682B4;
+    position: absolute;
+    text-align: center;
+    color: white;
+    top: 0vh;
+    left: 30vw;
+    width: 70vh;
+}
+
+h1:hover {
+    background-color: #ff00ff;
+    text-align: center;
+    color: #4682B4;
+    background-color: white;
+}
+
+
+.logo {
+    position: absolute;
+    top: 10vh;
+    left: 80vw;
+    width: 10vmax;
+    height: auto;
+}
+.compte {
+    position: absolute;
+    top: 65vh;
+    left: 50vw;
+    width: 25vw;
+}
+#login {
+    position: absolute;
+    top: 50vh;
+    left: 50vw;
+}
+
+#pwd {
+    position: absolute;
+    top: 55vh;
+    left: 50vw;
+}
+
+#BtnSub {
+    position: absolute;
+    top: 60vh;
+    left: 50vw;
+}
+.lab {
+    position: absolute;
+    top: 40vh;
+    left: 30vw;
+    color: white;
+    font-size: 3vmax;
+    width: 70vw;
+}
+.lab2 {
+    position: absolute;
+    top: 35vh;
+    left: 40vw;
+    color: red;
+    font-size: 3vmax;
+}
+
+.lab3 {
+    position: absolute;
+    top: 65vh;
+    left: 50vw;
+}
+.lab4 {
+    background-color: white;
+    position: absolute;
+    top: 50vh;
+    left: 40vw;
+    width: 20vw;
+}
+.lab5 {
+    background-color: white;
+    position: absolute;
+    top: 53vh;
+    left: 40vw;
+    width: 20vw;
+}
+.lab6 {
+    background-color: white;
+    position: absolute;
+    top: 60vh;
+    left: 40vw;
+    width: 20vw;
+}
+.lab7 {
+    background-color: white;
+    position: absolute;
+    top: 63vh;
+    left: 40vw;
+    width: 20vw;
+}
+.deconn {
+    position: absolute;
+    top: 80vh;
+    left: 50vw;
+}
+.ok_file {
+    position: absolute;
+    top: 70vh;
+    left: 50vw;
+}
+
+input[type="text"] {
+    height: 3.2vh;
+    width: 10vw;
+}
+
+.advert {
+	font-size: 2vmax;
+	background-color: red;
+	color: white;
+	position: absolute;
+	top: 50vh;
+	left: 40vw;
+	width: 30vw;
+}
+
+.advert2 {
+	font-size: 2vmax;
+	position: absolute;
+	top: 60vh;
+	left: 40vw;
+	width: 30vw;
+}
+
+.advert3 {
+	font-size: 2vmax;
+	background-color: blue;
+	color: white;
+	position: absolute;
+	top: 50vh;
+	left: 40vw;
+	width: 30vw;
+}
+.time {
+    position: absolute;
+    top: 85vh;
+    left: 40vw;
+    color: white;
+    width: 20vw;
+}
+
+.commentaire {
+    position: absolute;
+    top: 90vh;
+    left: 5vw;
+    width: 30vw;
+    color: white;
+}

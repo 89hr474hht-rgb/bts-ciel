@@ -24,7 +24,7 @@ const original = (o: string) => o === 'prof' || o === 'copie';
 const resume = (u: Unite) => {
   const n = u.fichiers.length;
   const o = u.fichiers.filter((d) => original(d.origine)).length;
-  return `${n} fichier${n > 1 ? 's' : ''}${o ? ` · ${o} original${o > 1 ? 'aux' : ''} du prof` : ''}`;
+  return `${n} fichier${n > 1 ? 's' : ''}${o ? ` · ${o} ${o > 1 ? 'originaux' : 'original'} du prof` : ''}`;
 };
 ---
 

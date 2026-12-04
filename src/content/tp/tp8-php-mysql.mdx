@@ -1,0 +1,90 @@
+---
+titre: "TP8 — PHP et MySQL : initiation SQL"
+matiere: Informatique
+prof: de-cecco
+date: 2026-12-04
+numero: 8
+version: original
+resume: "Le site météo du TP6 passe sur une base MySQL : scripts SQL de création, puis connexion et création de compte en PHP avec PDO."
+tags: [php, mysql, sql, pdo, côté serveur, sécurité]
+preparation:
+  - "Un serveur MySQL (ou MariaDB) et PHP avec l'extension PDO MySQL sur le poste du TP."
+  - "Le site se lance comme au TP6 : dans le dossier www, php -S localhost:8888, puis ouvrir localhost:8888."
+  - "Fichiers fournis : le dossier www (le site du TP6, prêt à être modifié), acces_base.php (paramètres de connexion), et dans www/SQL les scripts à compléter creation_db.sql et insertion_users.sql, avec releves.sql, meteo.txt et load_db.py."
+securite:
+  - "Le compte MySQL eleve / eleve a tous les droits sur la base meteo et un mot de passe connu de tous : crée-le seulement sur ta machine de TP."
+  - "En root dans MySQL, DROP DATABASE efface tout sans demander : relis la commande avant de valider."
+  - "N'écris jamais le login tapé dans le formulaire directement dans le texte de la requête SQL : utilise les ? de la requête préparée, comme l'INSERT de creation_compte.php (voir « Ce que ce code ne protège pas »)."
+sources: "Résumé rédigé par le site à partir du sujet du prof « Côté serveur : initiation SQL » (PDF, 5 p.) et des fichiers fournis. Non relu par le prof. Pas de corrigé publié."
+verification: "Fichiers copiés à l'identique depuis le dossier distribué (comparaison fichier par fichier) : ce sont les fichiers de départ, avec les pointillés à compléter. load_db.py exécuté avec Python sur meteo.txt : il redonne exactement releves.sql. PHP et MySQL non exécutés (absents de la machine de rédaction) : les remarques sur le code sont déduites du code et de la documentation."
+aVerifier:
+  - "Numéro du TP : 8 d'après le nom du dossier distribué (le sujet porte « T1 »). Le site n'a pas de TP7 de ce prof."
+  - "Date de la séance à préciser (le site a reçu le TP le 4 décembre)."
+  - "Aucun script fourni ne crée la table releves : releves.sql échoue tant qu'elle n'existe pas. Suite prévue dans un prochain TP ?"
+fichiers:
+  - nom: "Sujet : côté serveur, initiation SQL (PDF)"
+    chemin: tp/TP8/TP8-sujet-initiation-SQL.pdf
+    origine: prof
+    nature: sujet
+  - nom: TP8 complet — sujet + fichiers de départ (zip)
+    chemin: tp/TP8.zip
+    origine: prof
+---
+
+**Programmation web — côté serveur, suite du TP6.** Les comptes ne sont plus dans un fichier texte mais dans une base de données MySQL nommée `meteo`.
+
+- **Base de données** : compléter `creation_db.sql` (base `meteo`, utilisateur `eleve`, droits, table `logs`) et `insertion_users.sql` (Jean, Jacques et Paul).
+- **Connexion** : commenter `login.php`, puis écrire la requête et la condition qui vérifient le login et le mot de passe. Si tout est bon, `meteo.php` s'affiche.
+- **Création de compte** : commenter `creation_compte.php`, puis compléter les deux requêtes (le login existe-t-il déjà ? sinon on l'ajoute). Le nouveau compte doit permettre de se connecter.
+
+**Fichiers de départ :** le dossier `www/` publié ici est celui distribué, avec les pointillés à compléter (`login.php`, `creation_compte.php`, `SQL/creation_db.sql`, `SQL/insertion_users.sql`). Le sujet le dit : ne reprends pas ton code du TP6, tout est fourni.
+
+## La base du TP
+
+| Table | Colonnes |
+|---|---|
+| `logs` (pour se connecter) | `id` (identifiant unique, auto-incrémenté), `login`, `mot_passe` |
+| `releves` (relevés météo) | `id`, `temp`, `hygro`, `pression`, `qual_air` (0 à 100) |
+
+Côté PHP, la connexion passe par l'objet **PDO**. Ses paramètres (hôte, port 3306, base, utilisateur, mot de passe) sont dans `acces_base.php`, chargé avec `require`. Les erreurs (serveur éteint, mauvais mot de passe…) arrivent sous forme d'**exception** `PDOException`, interceptée par le bloc `try` / `catch`.
+
+Mots-clés à revoir pour compléter les fichiers : `SELECT … FROM … WHERE`, `INSERT INTO … VALUES`, `CREATE TABLE`, `GRANT`, et côté PHP `prepare`, `execute(array(…))`, `fetchAll`, `empty`.
+
+## Écarts dans le sujet
+
+<Ecart document="Sujet, V.3 « Accès en lecture »" dit="SELEC * FROM nom_table WHERE login=...">
+Le mot-clé est **`SELECT`**, avec un T. `SELEC` provoque une erreur de syntaxe.
+</Ecart>
+
+<Ecart document="Sujet, III, tableau des commandes" dit="mysql -U votre_login -p">
+L'option du login est **`-u` minuscule** : `mysql -u votre_login -p`. Pour le client `mysql`, `-U` est une autre option (`--safe-updates`). Sur la ligne au-dessus, `sudo -i -u root -p` ne marche pas telle quelle : chez `sudo`, `-p` attend un texte (l'invite du mot de passe). Pour se connecter en root à MySQL sur Debian : `sudo mysql`.
+</Ecart>
+
+<Ecart document="Sujet, III, tableau des requêtes" dit="CREATE DATABASE nom_table; — Créer, dans le serveur PG, une base de donnée ayant le nom nom_table">
+`CREATE DATABASE` crée une **base** (pas une table), et le serveur du TP est **MySQL** (PG désigne PostgreSQL, un autre serveur). Les majuscules des mots-clés sont une **convention** : MySQL accepte `select`. Le point-virgule, lui, est bien indispensable dans le client `mysql` : c'est lui qui envoie la requête.
+</Ecart>
+
+<Ecart document="Sujet, V.2, explication de l'image" dit="L3 : le bloc try […] le code exécuté sera celui de la ligne 27">
+Sur l'image du sujet, le `try` est en ligne 3 et la gestion de l'erreur (`catch`) en **ligne 7**, pas 27.
+</Ecart>
+
+## Pièges dans les fichiers de départ
+
+- **`login.php`** : la ligne `if(........))` a **une parenthèse fermante en trop**. Compte-les quand tu remplis la condition.
+- **`insertion_users.sql`** : en SQL, plusieurs lignes de `VALUES` sont séparées par des **virgules**, et la requête se termine par un **point-virgule**. Le modèle fourni n'a ni l'un ni l'autre.
+- **`creation_db.sql`** commence par `DROP DATABASE` : au tout premier lancement, la base n'existe pas encore : MySQL signale une erreur et, lancé avec `mysql < creation_db.sql`, s'arrête là. La ligne suivante montre la parade (`IF EXISTS`).
+- **`index.js`** : `valider()` commence par `return true;`, donc la vérification JavaScript du login n'est jamais faite. Seul le contrôle PHP compte.
+- **`load_db.py`** fabrique `releves.sql` à partir de `meteo.txt` (une requête `INSERT` par ligne). Le `releves.sql` fourni est déjà à jour : vérifié en relançant le script.
+
+## Ce que ce code ne protège pas
+
+Comportements déduits du code et de la documentation de PHP et MySQL, non exécutés :
+
+- **Injection SQL.** Si le login tapé est collé dans le texte de la requête (`"... WHERE login='$login'"`), quelqu'un peut taper un morceau de SQL à la place d'un login, par exemple pour passer la vérification. La parade est déjà dans `creation_compte.php` : des `?` dans la requête, et les valeurs passées à `execute(array(...))`. PDO les envoie séparément, le serveur ne les lit jamais comme du SQL.
+- **Mots de passe en clair** dans la table `logs` : quiconque lit la base les voit tous. En vrai, on stocke `password_hash($pwd, PASSWORD_DEFAULT)` et on vérifie avec `password_verify` (voir le chapitre 06).
+- **`redir.php` n'arrête pas la page.** Après `header('location: index.php')`, PHP continue d'exécuter `meteo.php` : la page est envoyée quand même. Un outil comme `curl`, qui ne suit pas la redirection, la reçoit en entier. Il faut `exit;` juste après le `header(...)`.
+- **Le dossier `SQL` est dans `www`**, le dossier servi par `php -S` : `localhost:8888/SQL/creation_db.sql` se télécharge, avec le mot de passe de la base une fois le script complété. Les scripts SQL se rangent hors du site.
+
+<Retenir titre="L'essentiel du TP">
+On ne touche jamais directement aux données : on envoie des **requêtes** au serveur MySQL (`CREATE`, `INSERT`, `SELECT`…). En PHP, **PDO** ouvre la connexion dans un `try` / `catch`, et une **requête préparée avec des `?`** reçoit les valeurs tapées par l'utilisateur sans risque d'injection.
+</Retenir>

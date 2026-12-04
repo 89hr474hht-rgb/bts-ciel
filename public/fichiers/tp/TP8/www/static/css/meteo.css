@@ -1,0 +1,110 @@
+
+body {
+	font-size:40px
+	color: #ff0000;
+	position: relative;
+	text-align: left;
+}
+
+
+h1 {
+	background-color: #4682B4;
+	color: white;
+	position: relative;
+	text-align:center;
+	top: 0vh;
+	left: 0vw;
+}
+
+h1:hover {
+	background-color: white;
+	color: #4682B4;
+	text-align:center
+}
+
+
+.grandeurs-mesurees {
+	position: relative;
+	top: 10vh;
+	left: 20vw;
+	width: 30vW;
+	height: auto;
+	font-size:20px
+}
+
+.grandeurs-mesurees:hover {
+	background-color: #4682B4;
+}4682B4
+
+img {
+	transition-duration: 0.3s;
+}
+.image1 {
+	position: absolute;
+	top: 10vh;
+	left: 70vw;
+	width: 400;
+	height: 200;
+}
+
+img:hover {
+	transform: scale(130%);
+}
+
+.image2 {
+	position: absolute;
+	top:60vh;
+	left: 10vw;
+	width: auto;
+	height: auto;	
+}
+
+
+.image3 {
+	position: absolute;
+	top: 60vh;
+	left: 70vw;
+	width: auto;
+	height: auto;	
+}
+
+.button_logo {
+	position: absolute;
+	top: 35vh;
+	left: 75vw;
+	width: 10vw;
+}
+
+.btn_meteo {
+	position: absolute;
+	top: 65vh;
+	left: 45vw;
+	width: 12vmin;
+}
+
+.logout {
+	position: absolute;
+	top: 90vh;
+	left: 85vw;
+	color: white;
+	font-size: 1.5rem;;
+}
+.logout:hover {
+	color: #4682B4;
+	background-color: white;
+}
+
+.time {
+	position: absolute;
+	top: 80vh;
+	left: 40vw;
+	width: auto;
+	height: auto;
+	text-align: center;
+	font-size:20px
+}
+.commentaire {
+	position: absolute;
+	top: 90vh;
+	left: 5vw;
+}
