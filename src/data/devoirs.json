@@ -1,8 +1,8 @@
 {
-  "majLe": "2026-12-04T19:13:52.315Z",
+  "majLe": "2026-12-04T19:54:17.186Z",
   "devoirs": [
     {
-      "id": "147#wSFGCS3IPbPuA06Ey1zY-H7OGIgZOGCDGzTsmh813wQ",
+      "id": "147#FOyfKieh3NHlWADvumVS5R9ct3hniLYnFlZGYjHaFLU",
       "matiere": "MATHEMATIQUES",
       "profs": "M. EL HANDOUZ M.",
       "pour": "2026-12-06T23:00:00.000Z",
@@ -17,7 +17,7 @@
       "couleur": "#F2ED82"
     },
     {
-      "id": "147#U0n6mkFcN4vpFx-OgFDZ9JOWtwm0JvEGx8FRl8A6jaw",
+      "id": "147#KACtvsSlmN0wOZGCJFHH9etD345M2PGdRcRi77NRM2U",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-07T23:00:00.000Z",
@@ -26,7 +26,7 @@
       "couleur": "#7CB927"
     },
     {
-      "id": "147#w4rFlDI04BpmkIgxGjpc31UQz0BhPzL6GrIq7A4JHYc",
+      "id": "147#BVY0dZa-yOrjFCq_5zCpVulbKlvZf2rw466Bl5jtMgk",
       "matiere": "ENS.SPEC. EN ANGLAIS",
       "profs": "LEROY J., KYTE R.",
       "pour": "2026-12-14T23:00:00.000Z",
@@ -35,7 +35,7 @@
       "couleur": "#FFED00"
     },
     {
-      "id": "147#z9HIeIjo2ZWEqdWqMQw-PmCXnAI50WEVfwx3rTmE6CM",
+      "id": "147#2IkIVxcEn70v6pwQm2Y30qW0mKkqh7jLMR2SWSjtbLQ",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-14T23:00:00.000Z",
