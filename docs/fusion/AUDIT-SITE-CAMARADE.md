@@ -78,7 +78,7 @@ Contrôles
 ## 5. Points à régler chez nous (trouvés pendant l'audit)
 
 - **TP6 De Cecco** : `www/creation_compte.php` et le terminal du chapitre 06 publient le fichier déjà commenté, alors que le sujet
-  le demande « à rendre ». À retirer si tout le monde ne l'a pas encore rendu.
+  le demande « à rendre ». Décision du 4 décembre 2026 : tout le monde l'a rendu, la correction reste publiée.
 - **Numérotation De Cecco** : « TP5 » = mini-projet barrière ; TP5 (initiation PHP) et TP7 (sessions) manquent.
 - **manuel.yaml** : le contrôle du 7 décembre « Le début du chapitre 3 » est en Physique-chimie avec `prof: de-cecco`.
 - Son site n'a ni `noindex` ni robots.txt (le nôtre n'est pas référencé), charge Google Fonts, et a un mode d'édition par jeton
