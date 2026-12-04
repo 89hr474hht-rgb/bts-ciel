@@ -86,7 +86,7 @@ export const MATIERES = [
 ] as const;
 
 /**
- * Matières d'apprentissage : l'axe principal du site (Apprendre, Cours, TP, Documents).
+ * Matières d'apprentissage : l'axe principal du site (Apprendre, Cours, TP, Contrôles, Bibliothèque).
  * Le prof reste affiché comme information. `profs` = clés de PROFS ; plusieurs profs = plusieurs
  * séries de chapitres/TP (ex. C++ : deux profs, mêmes sujets de TP, chacun ses chapitres).
  * `description` : seulement ce que le contenu réel du site couvre.

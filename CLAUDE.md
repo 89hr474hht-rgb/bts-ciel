@@ -21,6 +21,7 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 | Devoir Pronote à réécrire au propre | `src/data/devoirs-reecrits.yaml` |
 | Cours (chapitre) | `src/content/cours/<prof>-<NN>-<sujet>.mdx` + quiz `src/content/quiz/<même nom>.yaml` |
 | TP (original ou mis à jour) | `src/content/tp/tpN-<sujet>.md` (De Cecco) ou `<prof>-tpN-<sujet>.mdx` |
+| Contrôle rendu, à corriger | `src/content/controles/<prof>-<NN>-<sujet>.mdx` + PDF `public/fichiers/controles/<prof>/` |
 | Compte rendu | `src/content/comptes-rendus/<...>.md` |
 | Ce qu'un prof a dit (hors Pronote) | `src/content/notes-profs/<date>-<sujet>.md` |
 | Fichiers joints (PDF, docx, pkt, zip…) | `public/fichiers/<section>/` puis référencés dans `fichiers:` |
@@ -28,14 +29,19 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - TP : un dossier par TP `public/fichiers/tp/TPn/` (De Cecco) ou `public/fichiers/tp/<prof>/TPn/` (autres profs).
   Les numéros sont propres à chaque prof. Sujet manquant : `absent: true` (carte « Document absent », sans page).
   Les `TPn.zip` sont générés par `scripts/zip-tp.mjs` à chaque build : ne pas les committer. Toujours retirer le nom de l'élève des fichiers (ex. `pied.php`).
+- Contrôles (`/controles/`) : **retranscrire les questions seules**, jamais la copie d'un élève (photo, nom, réponses, note,
+  remarques du prof sur la copie) ; ne pas publier la photo. Composants : `<Question n="Q1 A" points={1}>` avec `<Correction>`
+  dedans, `<Encadre>` pour les données encadrées, `<Terminal bash>` dans `<details class="ctrl-essai">` pour vérifier ; bilan dans
+  `<div class="ctrl-bilan">` (absent du PDF du sujet). PDF : `?pdf=sujet` et `?pdf=corrige`. Vérifier chaque réponse en l'exécutant.
+  Un contrôle pas encore passé par tout le monde (autre groupe) ne se publie pas. Modèle : `src/content/controles/_modele.mdx`.
 - Les modèles de frontmatter sont dans chaque dossier : `_modele.md` (ignorés par le site).
 - Fichiers : `chemin` est relatif à `public/fichiers/` (ex. `tp/tp4-vlan-original.pdf`).
 - **Toujours mettre les documents originaux du prof** quand ils existent (cours et TP, tous les profs), en plus des
   versions refaites : `origine: prof`, `refait` ou `copie` (copie d'un original modifiée : masquage, fichier complété ;
   `note:` obligatoire) sur chaque fichier, et `nature:` (sujet, depart, cours, fiche, corrige, complement, script, lot).
   Ne jamais modifier un original : écart ou erreur → encadré `<Ecart document="…" dit="…">` sur la page ; original retiré →
-  `/Volumes/SSD-H/BTS CIEL - Originaux retirés du site/`. Inventaire calculé : `src/lib/documents.ts` (page `/documents/`,
-  `/documents/inventaire.csv`).
+  `/Volumes/SSD-H/BTS CIEL - Originaux retirés du site/`. Inventaire calculé : `src/lib/documents.ts` (page `/bibliotheque/`,
+  `/bibliotheque/inventaire.csv` ; `/documents/` redirige).
 - Statut d'un cours ou d'un TP (bloc « Statut ») : `sources`, `verification`, `aVerifier`, et `prerequis` (cours),
   `preparation` / `securite` / `seance` (TP). Ne jamais écrire qu'un contenu est validé par un prof.
   Les PDF refaits viennent de ~/Desktop/<PROF> : les relire avant publication (pas de « ton compte rendu », de prénom
@@ -50,7 +56,7 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - Accueil (`src/pages/index.astro`) : `Entete` (date, chiffres, point du jour calculé par `src/lib/briefing.ts`), `AFaire` (agenda
   « À venir » par jour, détail dépliable), `Edt`, puis Réviser, Derniers ajouts et Profs. Peu de cadres : titres de section + tuiles cliquables.
 - Menu : Accueil, Apprendre (`/apprendre/` puis `/apprendre/<matière>/`, matières = `DISCIPLINES` de `site.config.ts`), TP,
-  Documents, Vie de classe (`/vie-de-classe/`), Aide (`/aide/`, `/signaler/`) ; CR et Notes seulement s'ils ont du contenu.
+  Contrôles (`/controles/`), Bibliothèque (`/bibliotheque/`), Vie de classe (`/vie-de-classe/`), Aide (`/aide/`, `/signaler/`) ; CR et Notes seulement s'ils ont du contenu.
   Recherche globale : `/recherche/`. `/cours/` et `/tp/` sont rangés par matière (ancien lien `#<prof>` accepté).
   Scores des quiz : `src/lib/scores.ts` ; révisions espacées : `src/lib/revisions.ts`. Page 404 : `404.astro`.
 - Historique : toute modification visible s'ajoute à `CHANGELOG.md` (date, ressource, correction, motif, vérification) ;

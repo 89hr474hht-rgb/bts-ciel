@@ -1,0 +1,27 @@
+---
+/**
+ * Correction d'une question de contrôle (à placer dans <Question>, après l'énoncé).
+ * Avant : un brouillon « Ta réponse » (gardé sur l'appareil) et le bouton « Voir la correction ».
+ * Après : la correction, puis l'auto-évaluation (juste, en partie, fausse) qui calcule le score.
+ */
+import { Eye, EyeOff } from '@lucide/astro';
+---
+<div class="ctrl-zone" data-zone>
+  <label class="ctrl-brouillon">
+    <span>Ta réponse</span>
+    <textarea rows="2" data-brouillon placeholder="Réponds avant de regarder la correction"></textarea>
+  </label>
+  <button type="button" class="btn btn-ghost btn-sm ctrl-voir" data-voir aria-expanded="false">
+    <Eye size={15} stroke-width={2} class="si-ferme" /><EyeOff size={15} stroke-width={2} class="si-ouvert" /><span>Voir la correction</span>
+  </button>
+</div>
+<div class="ctrl-corr" data-correction hidden>
+  <p class="ctrl-corr-titre">Correction</p>
+  <div class="ctrl-corr-corps"><slot /></div>
+  <div class="ctrl-auto" role="group" aria-label="Évalue ta réponse">
+    <span>Ta réponse était</span>
+    <button type="button" class="chip" data-note="juste" aria-pressed="false">Juste</button>
+    <button type="button" class="chip" data-note="partiel" aria-pressed="false">En partie</button>
+    <button type="button" class="chip" data-note="faux" aria-pressed="false">Fausse</button>
+  </div>
+</div>

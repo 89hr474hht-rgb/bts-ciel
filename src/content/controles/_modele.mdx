@@ -1,0 +1,52 @@
+---
+# Modèle de contrôle corrigé (ignoré par le site : le nom commence par « _ »).
+# Fichier : src/content/controles/<prof>-<NN>-<sujet>.mdx ; PDF : public/fichiers/controles/<prof>/
+# Ne jamais publier la copie d'un élève (photo, nom, réponses, note) : retranscrire les questions seules.
+titre: "Contrôle N — Sujet"
+matiere: Informatique
+prof: leroy
+numero: 1
+date: 2026-12-04            # mise en ligne
+# passe: 2026-11-20         # date du contrôle, si connue
+duree: "15 minutes"
+conditions: "Cours et calculatrice non autorisés"
+bareme: 20
+resume: "Une phrase : ce que couvre le contrôle."
+cours: [leroy-07-entrees-sorties]   # chapitres à revoir (id des cours)
+tp: [4]                             # TP liés (numéros chez le même prof)
+sources: "Questions retranscrites à partir du sujet du prof (…). Correction rédigée par le site, pas par le prof."
+verification: "Ce qui a été exécuté ou calculé pour vérifier chaque réponse."
+aVerifier:
+  - "Ce qui reste incertain."
+fichiers:
+  - nom: "Sujet retranscrit, questions seules (PDF)"
+    chemin: controles/leroy/NN-sujet-sujet.pdf      # généré avec ?pdf=sujet
+    origine: refait
+    nature: sujet
+  - nom: "Corrigé détaillé (PDF)"
+    chemin: controles/leroy/NN-sujet-corrige.pdf    # généré avec ?pdf=corrige
+    origine: refait
+    nature: corrige
+---
+
+## I. Titre de la partie du sujet
+
+<Encadre>
+Données imprimées dans un cadre sur le sujet.
+</Encadre>
+
+<Question n="Q1" points={1}>
+Énoncé, tel qu'il est sur le sujet.
+
+<Correction>
+**Le résultat exact**, puis le pourquoi. Pièges dans un `<Retenir type="attention" titre="Piège">`.
+</Correction>
+</Question>
+
+<div class="ctrl-bilan">
+
+## Ce qu'il faut retenir
+
+(absent du PDF du sujet)
+
+</div>

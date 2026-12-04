@@ -1,0 +1,340 @@
+---
+titre: "Contrôle 4 — Redirections, tubes et filtres"
+matiere: Informatique
+prof: leroy
+numero: 4
+date: 2026-12-04
+duree: "15 minutes"
+conditions: "Cours et calculatrice non autorisés"
+bareme: 20
+resume: "Redirections (>, >>, <), tubes, wc, cut, head et tail : le sujet retranscrit, puis une correction question par question pour te corriger toi-même."
+tags: [linux, bash, redirections, tubes, wc, cut, head, tail]
+cours: [leroy-07-entrees-sorties]
+tp: [4]
+sources: "Questions retranscrites à partir du sujet du prof (« Linux – Évaluation », 2 pages, fichier Linux.eva4a). Le document original n'est pas publié : le site n'en a qu'une photo de copie, qui contient les réponses et la note d'un élève. Seules deux fautes de frappe sont corrigées (« a créé », point d’interrogation final de Q2 E). Correction rédigée par le site, pas par le prof."
+verification: "Chaque réponse a été exécutée avec bash (macOS) sur des fichiers f1, f2, f3 contenant aa, bb et cc sans retour à la ligne, et avec le mini-bash du site (terminaux de la page) : mêmes résultats. Le fichier tall des terminaux est construit pour redonner exactement 26 57 528."
+aVerifier:
+  - "Date du contrôle non indiquée sur le sujet."
+  - "Le barème est celui imprimé sur le sujet ; la répartition des points à l'intérieur d'une question (résultat, justification) est une proposition du site."
+  - "Q4 : le sujet parle de caractères ; -c compte les octets, -m les caractères. Ils sont égaux pour un fichier sans accents."
+  - "Q2 D suppose que la commande de Q2 C a été lancée juste avant (c'est ce que suggère Q2 E)."
+fichiers:
+  - nom: "Sujet retranscrit, questions seules (PDF)"
+    chemin: controles/leroy/04-redirections-tubes-sujet.pdf
+    origine: refait
+    nature: sujet
+    note: "Retranscrit par le site à partir du sujet du prof : aucune réponse d'élève"
+  - nom: "Corrigé détaillé (PDF)"
+    chemin: controles/leroy/04-redirections-tubes-corrige.pdf
+    origine: refait
+    nature: corrige
+    note: "Correction du site, pas celle du prof"
+---
+
+## I. Questions sur les redirections
+
+**Q1.** Supposons que le répertoire de travail contienne les fichiers **f1**, **f2** et **f3** sur lesquels l'utilisateur a tous les droits. Le contenu de ces fichiers est <u>respectivement</u> "aa", "bb" et "cc" (sans retour à la ligne).
+
+<Question n="Q1 A" points={1}>
+Qu'obtiendrez-vous à l'écran si vous tapez la commande `cat f1` ?
+
+<Correction>
+**`aa`**. `cat` affiche le contenu du fichier.
+
+Comme `f1` ne se termine pas par un retour à la ligne, l'invite du shell se colle juste derrière : `aaeleve@debian:~$`.
+</Correction>
+</Question>
+
+<Question n="Q1 B" points={1}>
+Quel sera le contenu du fichier **f2** après la commande `cat > f2` ?
+
+<Correction>
+**Ce que l'utilisateur tape au clavier, jusqu'à Ctrl+D.** S'il tape Ctrl+D tout de suite, `f2` est **vide** (0 octet). Dans tous les cas, « bb » est perdu.
+
+- `cat` n'a **aucun fichier en argument** : il lit son entrée standard, le clavier.
+- `> f2` : bash **vide** `f2` avant même de lancer `cat`, puis tout ce que `cat` écrit va dans `f2`.
+
+<Retenir type="attention" titre="Piège">
+Répondre « bb » ou « aa » : `cat` ne lit ni `f1` ni `f2` ici. Le seul nom de la commande est celui de la **destination**.
+</Retenir>
+</Correction>
+</Question>
+
+<Question n="Q1 C" points={1}>
+Quel sera le contenu du fichier **f1** et du fichier **f2** après la commande `cat f1 > f2` ?
+
+<Correction>
+**f1 = `aa`** (seulement lu, il ne change pas) et **f2 = `aa`**.
+
+`>` **écrase** : l'ancien contenu de `f2` disparaît et est remplacé par l'affichage de `cat f1`.
+
+La question demande **les deux fichiers** : donne les deux contenus, pas seulement une phrase sur ce que fait la commande.
+</Correction>
+</Question>
+
+<Question n="Q1 D" points={1}>
+Quel sera le contenu du fichier **f1** et du fichier **f3** après la commande `cat < f3 >> f1` ?
+
+<Correction>
+**f3 = `cc`** (seulement lu) et **f1 = `aacc`**.
+
+- `< f3` : `cat` lit `f3` par son entrée standard.
+- `>> f1` : la sortie est **ajoutée à la fin** de `f1` (sans effacer).
+- « aa » n'a pas de retour à la ligne : « cc » se colle derrière, sur la même ligne.
+
+Si tu enchaînes après la question C, `f1` vaut toujours `aa` à ce moment : le résultat est le même.
+</Correction>
+</Question>
+
+<details class="ctrl-essai">
+<summary>Vérifier la partie I dans un terminal (après avoir répondu)</summary>
+
+<Terminal
+  bash
+  titre="Partie I : redirections"
+  intro="f1, f2 et f3 contiennent aa, bb et cc, sans retour à la ligne. Pour cat > f2 : tape une ligne, puis Ctrl+D (ou le bouton)."
+  cwd="/home/eleve/eva"
+  fs={{ home: { eleve: { eva: { f1: 'aa', f2: 'bb', f3: 'cc' } } } }}
+  suggestions={['cat f1', 'cat > f2', 'cat f2', 'cat f1 > f2', 'cat f1 ; echo ; cat f2', 'cat < f3 >> f1', 'cat f1 ; echo ; cat f3']}
+/>
+</details>
+
+## II. Questions sur les tubes
+
+**Q2.** Supposons que le répertoire de travail contienne les fichiers **f1**, **f2** et **f3** sur lesquels l'utilisateur a tous les droits. Le contenu de ces fichiers est respectivement "aa", "bb" et "cc" (sans retour à la ligne).
+
+<Question n="Q2 A" points={1}>
+Qu'obtiendrez-vous à l'écran si vous tapez la commande `cat f1 | cat` ?
+
+<Correction>
+**`aa`**. Le premier `cat` écrit « aa » dans le tube. Le second, **sans fichier**, lit son entrée standard, c'est-à-dire le tube, et l'affiche.
+
+Même affichage que `cat f1` tout seul.
+</Correction>
+</Question>
+
+<Question n="Q2 B" points={1}>
+Qu'obtiendrez-vous à l'écran si vous tapez la commande `cat f1 | cat f2 f3` ?
+
+<Correction>
+**`bbcc`**. Le second `cat` a des **fichiers en arguments** : il lit `f2` puis `f3` et **ignore** son entrée standard. Ce que le premier `cat` envoie dans le tube (« aa ») est perdu.
+
+« bb » et « cc » se collent car ils n'ont pas de retour à la ligne.
+
+<Retenir titre="La règle à retenir">
+Une commande comme `cat`, `wc`, `head` ou `cut` lit **ses fichiers en arguments** s'il y en a ; **sinon seulement** son entrée standard (clavier, tube ou `<`). Voir [Arguments ou entrée standard ?](../../cours/leroy-07-entrees-sorties/#arguments-ou-entrée-standard-).
+</Retenir>
+</Correction>
+</Question>
+
+<Question n="Q2 C" points={1}>
+Qu'obtiendrez-vous à l'écran si vous tapez la commande `cat f1 | cat f2 f3 | cat > rm` ?
+
+<Correction>
+**Rien.** Le dernier `cat` lit le tube (« bbcc ») et sa sortie part dans un **fichier nommé `rm`**.
+
+Après `>`, `rm` n'est pas la commande de suppression : c'est un **nom de fichier**, comme `f2` dans `cat > f2`.
+</Correction>
+</Question>
+
+<Question n="Q2 D" points={1}>
+Qu'obtiendrez-vous à l'écran si vous tapez la commande `cat f1 | cat f2 f3 | cat rm` ?
+
+<Correction>
+**`bbcc`**. Le dernier `cat` a un argument, le fichier `rm` créé à la question C : il l'affiche et ignore le tube.
+
+Si la commande C n'a pas été lancée avant, le fichier n'existe pas : `cat: rm: Aucun fichier ou dossier de ce type`.
+</Correction>
+</Question>
+
+<Question n="Q2 E" points={2}>
+Dans ce qui précède (Q2a à d), quelle commande a créé un nouveau fichier ? Quel est son nom et son contenu alors ?
+
+<Correction>
+- **La commande** : celle de la question C, `cat f1 | cat f2 f3 | cat > rm`.
+- **Son nom** : `rm`.
+- **Son contenu** : `bbcc`.
+
+Trois informations demandées, trois réponses courtes.
+</Correction>
+</Question>
+
+<details class="ctrl-essai">
+<summary>Vérifier la partie II dans un terminal (après avoir répondu)</summary>
+
+<Terminal
+  bash
+  titre="Partie II : tubes"
+  intro="Mêmes fichiers f1, f2, f3 (aa, bb, cc)."
+  cwd="/home/eleve/eva"
+  fs={{ home: { eleve: { eva: { f1: 'aa', f2: 'bb', f3: 'cc' } } } }}
+  suggestions={['cat f1 | cat', 'cat f1 | cat f2 f3', 'cat f1 | cat f2 f3 | cat > rm', 'ls', 'cat f1 | cat f2 f3 | cat rm']}
+/>
+</details>
+
+<Encadre>
+La commande `wc tall`, où **tall** est un fichier placé dans le répertoire courant, donne pour résultat :
+
+```text
+26  57 528 tall
+```
+
+- **wc** est une commande qui effectue des statistiques sur le contenu d'un ou de plusieurs fichiers. Par défaut, elle donne le nombre de lignes, de mots et de caractères ainsi que le fichier concerné.
+- Si elle est utilisée seule (sans fichier), elle a le même comportement avec les entrées du clavier jusqu'à ce que l'utilisateur tape **^D**. Le nom du fichier n'est alors pas affiché puisqu'il n'existe pas !
+</Encadre>
+
+<Question n="Q3" points={1}>
+Que donnera la commande `wc -l tall` ? Justifiez.
+
+<Correction>
+**`26 tall`**. `-l` ne garde que le nombre de **lignes**, le premier nombre de `wc tall`. Le nom s'affiche car `wc` a ouvert le fichier lui-même (il est en argument).
+</Correction>
+</Question>
+
+<Question n="Q4" points={1}>
+Quelle option de `wc` permet de récupérer le résultat "528 tall" ?
+
+<Correction>
+**`-c`** : `wc -c tall` affiche `528 tall`.
+
+`-c` compte les octets et `-m` les caractères. Ici, c'est pareil (fichier sans accents) ; avec des accents, ils diffèrent (« é » fait 2 octets en UTF-8).
+</Correction>
+</Question>
+
+<Question n="Q5" points={2}>
+Que donnera la commande `cat tall | wc -l` ? Justifiez.
+
+<Correction>
+**`26`**, sans nom de fichier.
+
+- **Même nombre** qu'à la Q3 : `cat` envoie le fichier tel quel dans le tube.
+- **Pas de nom** : `wc` n'a pas de fichier en argument. Il lit son entrée standard (le tube) et ne connaît pas le nom du fichier, comme dans l'encadré avec le clavier et ^D.
+
+Les 2 points demandent **le résultat et la justification** (pourquoi le nom disparaît).
+</Correction>
+</Question>
+
+<Encadre>
+Les enregistrements du fichier **/etc/passwd** comportent sept champs séparés par un ":" (deux-points) et suivent le format suivant :
+
+```text
+nom:mot de passe:uid:gid:infos:répertoire:shell
+```
+
+où chaque champ comporte un nombre indéterminé de caractères (différents de :).
+</Encadre>
+
+<Question n="Q6" points={2}>
+Utilisez les commandes **cat** et **cut** dans un tube pour ne récupérer que les uid de chaque ligne du fichier /etc/passwd.
+
+<Correction>
+```bash
+cat /etc/passwd | cut -d: -f3
+```
+
+Aussi juste : `cut -d ':' -f 3`.
+
+- `-d:` : le séparateur est le deux-points.
+- `-f3` : le **3e champ**. Les champs se comptent à partir de 1 : nom (1), mot de passe (2), uid (3).
+
+<Retenir type="attention" titre="Pièges">
+- **Sans `-d`**, `cut` coupe sur les tabulations : il n'y en a pas, chaque ligne sort entière.
+- **`-f2`** donne le mot de passe (un `x`), pas l'uid.
+- Le sujet impose `cat` **et** un tube : `cut -d: -f3 /etc/passwd` marche aussi, mais ne répond pas à la consigne.
+</Retenir>
+</Correction>
+</Question>
+
+<details class="ctrl-essai">
+<summary>Vérifier wc et cut dans un terminal (après avoir répondu)</summary>
+
+<Terminal
+  bash
+  titre="wc et cut"
+  intro="tall est construit pour redonner les chiffres du sujet. /etc/passwd est celui d'une petite Debian."
+  cwd="/home/eleve/eva"
+  fs={{ home: { eleve: { eva: { tall: Array.from({ length: 25 }, (_, i) => 'ligne' + String(i + 1).padStart(2, '0') + ' ' + '-'.repeat(i < 8 ? 11 : 10)).join('\n') + '\ncette derniere ligne termine le fichier tall\n' } } } }}
+  suggestions={['wc tall', 'wc -l tall', 'wc -c tall', 'cat tall | wc -l', 'wc -l < tall', 'cat /etc/passwd | cut -d: -f3', 'cat /etc/passwd | cut -f3']}
+/>
+</details>
+
+<Encadre>
+Le fichier **f1** situé dans le répertoire courant possède **10** lignes qui ne contiennent chacune que leur numéro (**1** à **10**).
+</Encadre>
+
+<Question n="Q7" points={1}>
+Qu'affichera la commande `cat f1 | head -n 3` ?
+
+<Correction>
+Les **3 premières lignes** :
+
+```text
+1
+2
+3
+```
+</Correction>
+</Question>
+
+<Question n="Q8" points={1}>
+Qu'affichera la commande `cat f1 | tail -n 3` ?
+
+<Correction>
+Les **3 dernières lignes** :
+
+```text
+8
+9
+10
+```
+</Correction>
+</Question>
+
+<Question n="Q9" points={2}>
+Donnez une commande (il y a deux possibilités) qui couple ces exemples (à adapter au niveau des nombres) dans des tubes pour n'afficher que les lignes **5** et **6** de f1 incluses.
+
+<Correction>
+Deux façons, qui affichent `5` puis `6` :
+
+| Commande | Étape 1 | Étape 2 |
+|---|---|---|
+| `cat f1 \| head -n 6 \| tail -n 2` | `head` garde les lignes 1 à 6 | `tail` garde les 2 dernières : 5 et 6 |
+| `cat f1 \| tail -n 6 \| head -n 2` | `tail` garde les lignes 5 à 10 | `head` garde les 2 premières : 5 et 6 |
+
+Le calcul pour `tail` : de la ligne 5 à la ligne 10, il y a 10 − 5 + 1 = **6** lignes. Une seule des deux commandes suffit pour les 2 points.
+</Correction>
+</Question>
+
+<details class="ctrl-essai">
+<summary>Vérifier head et tail dans un terminal (après avoir répondu)</summary>
+
+<Terminal
+  bash
+  titre="head et tail"
+  intro="f1 contient les nombres 1 à 10, un par ligne."
+  cwd="/home/eleve/eva"
+  fs={{ home: { eleve: { eva: { f1: '1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n' } } } }}
+  suggestions={['cat f1 | head -n 3', 'cat f1 | tail -n 3', 'cat f1 | head -n 6 | tail -n 2', 'cat f1 | tail -n 6 | head -n 2']}
+/>
+</details>
+
+<div class="ctrl-bilan">
+
+## Ce qu'il faut retenir
+
+| Écriture | Ce qui se passe |
+|---|---|
+| `cmd > f` | `f` est **vidé** avant le lancement, puis reçoit la sortie de `cmd` |
+| `cmd >> f` | la sortie est **ajoutée** à la fin de `f` |
+| `cmd < f` | `cmd` lit `f` par son entrée standard |
+| `cmd1 \| cmd2` | la sortie de `cmd1` devient l'entrée standard de `cmd2` |
+| `cat f2 f3` dans un tube | une commande qui a des fichiers en arguments **ignore** le tube |
+| `wc -l f` / `cat f \| wc -l` | avec le nom / sans le nom (`wc` ne le connaît pas) |
+| `cut -d: -f3` | 3e champ, séparateur deux-points |
+| `head -n N` / `tail -n N` | les N premières / dernières lignes |
+
+**Méthode pour ce type de contrôle :** donne le **résultat exact** (contenu de chaque fichier demandé, affichage exact à l'écran), puis **une phrase** de justification quand elle est demandée. Une explication longue ne remplace pas le résultat.
+
+À revoir : [Rediriger l'entrée et la sortie](../../cours/leroy-07-entrees-sorties/#rediriger-lentrée-et-la-sortie), [Les tubes](../../cours/leroy-07-entrees-sorties/#les-tubes), [Les filtres du TP4](../../cours/leroy-07-entrees-sorties/#les-filtres-du-tp4).
+
+</div>

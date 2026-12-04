@@ -1,5 +1,5 @@
 ---
-import { CalendarDays, BookOpen, FlaskConical, Target, Library, RefreshCw, ShieldCheck, Flag, History, Search, Trash2 } from '@lucide/astro';
+import { ClipboardCheck, CalendarDays, BookOpen, FlaskConical, Target, Library, RefreshCw, ShieldCheck, Flag, History, Search, Trash2 } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import ProfIcone from '../components/ProfIcone.astro';
 import { PROFS } from '../site.config';
@@ -11,7 +11,8 @@ const rubriques = [
   { I: BookOpen, t: 'Apprendre', d: "Les matières, puis leurs chapitres. Un chapitre : un résumé, le cours complet avec des exemples à modifier, des exercices corrigés et les documents du prof.", l: 'apprendre/', b: 'Ouvrir Apprendre' },
   { I: Target, t: "S'entraîner", d: "Un quiz rapide et un test blanc par chapitre, avec un indice et une explication par réponse. Les questions ratées reviennent les jours suivants (« À revoir aujourd'hui »).", l: 'entrainement/', b: "S'entraîner" },
   { I: FlaskConical, t: 'TP', d: "Le sujet original et les fichiers de départ d'abord, puis l'aide du site, le corrigé proposé et le cours lié.", l: 'tp/', b: 'Ouvrir les TP' },
-  { I: Library, t: 'Documents', d: "Tous les fichiers en un seul endroit, filtrables par matière, type, statut, prof et format.", l: 'documents/', b: 'Ouvrir les documents' },
+  { I: ClipboardCheck, t: 'Contrôles', d: "Les contrôles déjà rendus : le sujet retranscrit (jamais la copie d'un élève), puis la correction question par question. Tu écris ta réponse, tu ouvres la correction, tu te notes : le score suit le barème du sujet.", l: 'controles/', b: 'Ouvrir les contrôles' },
+  { I: Library, t: 'Bibliothèque', d: "Tous les fichiers en un seul endroit, téléchargeables : cours, TP, contrôles, originaux des profs et versions du site. Filtres par rubrique, matière, type, statut, prof et format.", l: 'bibliotheque/', b: 'Ouvrir la bibliothèque' },
   { I: CalendarDays, t: 'Vie de classe', d: "Emploi du temps et devoirs venus de Pronote, contrôles annoncés en classe. « À préciser » : il manque encore des informations.", l: 'vie-de-classe/', b: 'Ouvrir' },
   { I: Search, t: 'Recherche', d: "Un chapitre, « tp4 », un nom de fichier ou un format (pdf, cpp, sh) : les résultats disent s'il s'agit d'un cours, d'un TP, d'un original ou d'un corrigé.", l: 'recherche/', b: 'Chercher' },
 ];

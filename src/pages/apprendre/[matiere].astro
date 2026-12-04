@@ -1,6 +1,7 @@
 ---
 // Page d'une matière : chapitres (par prof quand il y en a plusieurs), TP, documents originaux, progression.
-import { ChevronRight, BookOpenText, Target, FileText, Archive, Library, Users, Info } from '@lucide/astro';
+import { ChevronRight, BookOpenText, Target, FileText, Archive, Library, Users, Info, ClipboardCheck } from '@lucide/astro';
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ProfIcone from '../../components/ProfIcone.astro';
 import { DISCIPLINES } from '../../site.config';
@@ -16,6 +17,8 @@ const plusieurs = m.series.filter((s) => s.chapitres.length || s.tps.length).len
 const sujet = (t: any) => t.data.fichiers.filter((f: any) => f.origine !== 'refait' && f.origine !== 'copie' && extension(f.chemin) === 'pdf');
 const zip = (t: any) => t.data.fichiers.find((f: any) => extension(f.chemin) === 'zip');
 const titreTp = (t: any) => t.data.titre.replace(/^TP\s*\d+\s*[—–-]\s*/, '');
+const controles = (await getCollection('controles', (e: any) => !e.data.brouillon)).sort((a: any, b: any) => a.data.numero - b.data.numero);
+const controlesDe = (cleProf: string) => controles.filter((e: any) => e.data.prof === cleProf);
 ---
 
 <Base titre={m.nom} description={m.description}>
@@ -43,8 +46,8 @@ const titreTp = (t: any) => t.data.titre.replace(/^TP\s*\d+\s*[—–-]\s*/, '')
     ) : (
       <>
         <div class="matiere-raccourcis reveal" style="--i:1">
-          <a class="btn btn-ghost" href={url(`documents/?discipline=${m.cle}&origine=prof`)}><Library size={15} stroke-width={2} />Documents originaux</a>
-          <a class="btn btn-ghost" href={url(`documents/?discipline=${m.cle}`)}><FileText size={15} stroke-width={2} />Tous les documents</a>
+          <a class="btn btn-ghost" href={url(`bibliotheque/?discipline=${m.cle}&origine=prof`)}><Library size={15} stroke-width={2} />Documents originaux</a>
+          <a class="btn btn-ghost" href={url(`bibliotheque/?discipline=${m.cle}`)}><FileText size={15} stroke-width={2} />Tous les documents</a>
         </div>
 
         {plusieurs && (
@@ -108,6 +111,25 @@ const titreTp = (t: any) => t.data.titre.replace(/^TP\s*\d+\s*[—–-]\s*/, '')
                           {zip(t) && <a class="btn btn-ghost btn-sm" href={fichierUrl(zip(t).chemin)} download data-astro-reload><Archive size={14} stroke-width={2} />Tout</a>}
                         </div>
                       )}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {controlesDe(s.prof.cle).length > 0 && (
+              <>
+                <h2 class="h-section">Contrôles corrigés</h2>
+                <ul class="tp-liste">
+                  {controlesDe(s.prof.cle).map((c: any) => (
+                    <li class="tile tp-ligne">
+                      <span class="tp-num sm">{String(c.data.numero).padStart(2, '0')}</span>
+                      <div>
+                        <a class="tp-ligne-titre" href={url(`controles/${c.id}/`)}>{c.data.titre.replace(/^Contrôle\s*\d+\s*[—–-]\s*/, '')}</a>
+                        <p class="muted">Sujet retranscrit et correction détaillée{c.data.duree ? ` · ${c.data.duree}` : ''}</p>
+                      </div>
+                      <div class="actions">
+                        <a class="btn btn-ink btn-sm" href={url(`controles/${c.id}/`)}><ClipboardCheck size={14} stroke-width={2} />Se corriger</a>
+                      </div>
                     </li>
                   ))}
                 </ul>

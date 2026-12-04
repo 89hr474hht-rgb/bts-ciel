@@ -11,7 +11,7 @@ import '../styles/colors.css';
 import '../styles/global.css';
 
 import { ClientRouter } from 'astro:transitions';
-import { House, BookOpen, FlaskConical, FileText, NotebookPen, Sun, Moon, Library, CalendarDays, CircleHelp, Search } from '@lucide/astro';
+import { House, BookOpen, FlaskConical, FileText, NotebookPen, Sun, Moon, Library, CalendarDays, CircleHelp, Search, ClipboardCheck } from '@lucide/astro';
 import { SITE, SECTIONS, SECTION_KEYS } from '../site.config';
 import { url, fmt, entrees } from '../lib/utils';
 import edt from '../data/edt.json';
@@ -24,14 +24,15 @@ const { titre, description = SITE.sousTitre } = Astro.props;
 const titreComplet = titre ? `${titre} · ${SITE.nom}` : SITE.nom;
 const chemin = Astro.url.pathname;
 const dans = (...prefixes: string[]) => prefixes.some((x) => chemin.startsWith(url(x)));
-// Menu : Accueil · Apprendre · TP · Documents · Vie de classe · Aide (CR et Notes seulement s'ils ont du contenu)
+// Menu : Accueil · Apprendre · TP · Contrôles · Bibliothèque · Vie de classe · Aide (CR et Notes seulement s'ils ont du contenu)
 const pleines = (await Promise.all(SECTION_KEYS.map(async (c) => ((await entrees(c)).length ? c : null)))).filter(Boolean) as (keyof typeof SECTIONS)[];
 const icones = { cours: BookOpen, tp: FlaskConical, cr: FileText, notes: NotebookPen };
 const menu = [
   { href: url(), court: 'Accueil', long: 'Accueil', I: House, on: chemin === url(), mobile: true },
   { href: url('apprendre/'), court: 'Apprendre', long: 'Apprendre', I: BookOpen, on: dans('apprendre/', 'cours/', 'entrainement/'), mobile: true },
   { href: url('tp/'), court: 'TP', long: 'TP', I: FlaskConical, on: dans('tp/'), mobile: true },
-  { href: url('documents/'), court: 'Documents', long: 'Documents', I: Library, on: dans('documents/'), mobile: true },
+  { href: url('controles/'), court: 'Contrôles', long: 'Contrôles', I: ClipboardCheck, on: dans('controles/'), mobile: true },
+  { href: url('bibliotheque/'), court: 'Biblio', long: 'Bibliothèque', I: Library, on: dans('bibliotheque/', 'documents/'), mobile: true },
   { href: url('vie-de-classe/'), court: 'Classe', long: 'Vie de classe', I: CalendarDays, on: dans('vie-de-classe/'), mobile: true },
   ...pleines.filter((c) => c !== 'cours' && c !== 'tp').map((c) => ({ href: url(c + '/'), court: SECTIONS[c].court, long: SECTIONS[c].titre, I: icones[c], on: dans(c + '/'), mobile: false })),
   { href: url('aide/'), court: 'Aide', long: 'Aide', I: CircleHelp, on: dans('aide/', 'signaler/'), mobile: false },

@@ -125,6 +125,31 @@ export const collections = {
       aVerifier: z.array(z.string()).default([]),
     }),
   ),
+  /**
+   * Contrôles des profs, rendus et corrigés : sujet retranscrit (questions seules, jamais la copie d'un élève)
+   * et correction question par question avec auto-correction. Composants : <Question>, <Correction>, <Encadre>.
+   */
+  controles: dossier(
+    'controles',
+    commun.extend({
+      /** Numéro du contrôle chez ce prof */
+      numero: z.number(),
+      /** Date du contrôle, si elle est connue (sinon rien n'est affiché : `date` = mise en ligne) */
+      passe: z.coerce.date().optional(),
+      /** ex. « 15 minutes » */
+      duree: z.string().optional(),
+      /** ex. « Cours et calculatrice non autorisés » */
+      conditions: z.string().optional(),
+      /** Total des points (le barème de chaque question est dans le texte) */
+      bareme: z.number().default(20),
+      /** Chapitres à revoir (id des cours) et TP liés (numéros chez le même prof) */
+      cours: z.array(z.string()).default([]),
+      tp: z.array(z.number()).default([]),
+      sources: z.string().optional(),
+      verification: z.string().optional(),
+      aVerifier: z.array(z.string()).default([]),
+    }),
+  ),
   cr: dossier('comptes-rendus'),
   notes: dossier('notes-profs'),
   quiz: defineCollection({

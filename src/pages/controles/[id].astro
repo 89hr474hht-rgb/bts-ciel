@@ -1,0 +1,283 @@
+---
+// Un contrôle rendu : sujet retranscrit (jamais la copie d'un élève) + correction question par question.
+// Auto-correction : brouillon, correction à la demande, « juste / en partie / fausse » → score estimé.
+// Tout reste sur l'appareil (clé bts-ciel:controle:<id>). PDF : ?pdf=sujet (questions seules) ou ?pdf=corrige.
+import { getCollection, render } from 'astro:content';
+import { ChevronRight, ClipboardCheck, Timer, RotateCcw, Eye, Download, BookOpenText, Target, ArrowUpRight, Info, FlaskConical, ListChecks } from '@lucide/astro';
+import Base from '../../layouts/Base.astro';
+import ProfIcone from '../../components/ProfIcone.astro';
+import Statut from '../../components/Statut.astro';
+import Question from '../../components/controle/Question.astro';
+import Correction from '../../components/controle/Correction.astro';
+import Encadre from '../../components/controle/Encadre.astro';
+import Terminal from '../../components/cours/Terminal.astro';
+import Retenir from '../../components/cours/Retenir.astro';
+import Verifie from '../../components/cours/Verifie.astro';
+import { NATURES } from '../../lib/documents';
+import { discipline, fichierUrl, fmt, matiere, prof, styleCouleur, tailleFichier, extension, url } from '../../lib/utils';
+
+export async function getStaticPaths() {
+  const liste = await getCollection('controles', (e: any) => !e.data.brouillon);
+  return liste.map((entree: any) => ({ params: { id: entree.id }, props: { entree } }));
+}
+
+const { entree } = Astro.props as { entree: any };
+const d = entree.data;
+const p = prof(d.prof);
+const m = matiere(d.matiere);
+const disc = discipline(d.prof);
+const { Content } = await render(entree);
+const cours = (await getCollection('cours', (c: any) => !c.data.brouillon && d.cours.includes(c.id))).sort((a: any, b: any) => a.data.chapitre - b.data.chapitre);
+const tps = d.tp.length ? (await getCollection('tp', (t: any) => !t.data.brouillon && !t.data.absent && t.data.prof === d.prof && d.tp.includes(t.data.numero))) : [];
+const minutes = parseInt(d.duree ?? '', 10) || 0;
+const num = String(d.numero).padStart(2, '0');
+---
+
+<Base titre={d.titre} description={d.resume}>
+  <nav class="crumbs" aria-label="Fil d'Ariane">
+    <a href={url()}>Accueil</a>
+    <ChevronRight size={14} />
+    <a href={url('controles/')}>Contrôles</a>
+    <ChevronRight size={14} />
+    {disc && <><a href={url(`controles/#${disc.cle}`)}>{disc.nom}</a><ChevronRight size={14} /></>}
+    <span>Contrôle {d.numero}</span>
+  </nav>
+
+  <div class="cours-head" style={styleCouleur(p?.couleur ?? m.couleur)}>
+    <header class="doc-head reveal">
+      {p && (
+        <a class="doc-prof" href={url(`apprendre/${disc?.cle ?? ''}/`)} style={styleCouleur(p.couleur)}>
+          <span class="prof-ico sm"><ProfIcone icone={p.icone} size={15} /></span>
+          <span><b>{p.nom}</b><span>{disc?.nom ?? m.nom}</span></span>
+        </a>
+      )}
+      <h1 data-titre>{d.titre}</h1>
+      {d.resume && <p class="lead">{d.resume}</p>}
+      <div class="doc-meta">
+        {d.duree && <span class="tag mono">{d.duree}</span>}
+        <span class="tag mono">sur {d.bareme} points</span>
+        {d.conditions && <span class="tag">{d.conditions}</span>}
+        {d.passe && <span class="tag mono">Contrôle du {fmt(d.passe, { day: 'numeric', month: 'long', year: 'numeric' })}</span>}
+      </div>
+    </header>
+    <span class="chap-num" aria-label={`Contrôle ${d.numero}`}><small>Contrôle</small>{num}</span>
+  </div>
+
+  <div class="doc-grid doc-grid-fichiers" data-controle={entree.id} data-bareme={d.bareme}>
+    <div class="stack-14">
+      <details class="tile methode ctrl-mode reveal" style="--i:1" open>
+        <summary>
+          <span class="sect-ico"><ListChecks size={18} stroke-width={1.8} /></span>
+          <h2>Se corriger en 4 étapes</h2>
+        </summary>
+        <ol>
+          <li><b>Fais le sujet comme en classe</b>{minutes ? `, en ${minutes} minutes,` : ''} sans le cours : écris tes réponses dans les cases « Ta réponse » (ou sur une feuille, avec le <a class="lien" href="?pdf=sujet" data-astro-reload>sujet seul</a>).</li>
+          <li><b>Ouvre la correction</b> d'une question à la fois, et compare avec ce que tu as écrit.</li>
+          <li><b>Note-toi honnêtement</b> : juste, en partie ou fausse. Le score se calcule avec le barème du sujet.</li>
+          <li><b>Revois</b> les parties du cours liées aux questions ratées, puis vérifie dans les terminaux de la page.</li>
+        </ol>
+        {minutes > 0 && (
+          <div class="ctrl-chrono">
+            <button type="button" class="btn btn-ghost btn-sm" data-chrono={minutes}><Timer size={15} stroke-width={2} /><span>Lancer le chrono ({minutes} min)</span></button>
+            <span class="muted mono" data-chrono-reste aria-live="polite"></span>
+          </div>
+        )}
+      </details>
+
+      <section class="tile ctrl-score reveal" style="--i:2" aria-label="Ton score" data-score>
+        <div class="ctrl-score-chiffres">
+          <span class="ctrl-score-lib">Score estimé</span>
+          <b class="mono" data-score-valeur>–</b><span class="muted mono">/ {d.bareme}</span>
+        </div>
+        <div class="ctrl-score-barre" aria-hidden="true"><span data-score-barre></span></div>
+        <p class="muted ctrl-score-info" data-score-info>Réponds, ouvre la correction, puis note ta réponse.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-tout-voir><Eye size={15} stroke-width={2} />Afficher toutes les corrections</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-recommencer><RotateCcw size={15} stroke-width={2} />Recommencer</button>
+        </div>
+      </section>
+
+      <article class="tile prose ctrl reveal" style="--i:3">
+        <Content components={{ Question, Correction, Encadre, Terminal, Retenir, Verifie }} />
+      </article>
+      <p class="muted ctrl-pied">Tes réponses et ta note restent sur cet appareil : rien n'est envoyé.</p>
+    </div>
+
+    <aside class="doc-aside">
+      {d.fichiers.length > 0 && (
+        <section class="tile reveal aside-files" style="--i:1">
+          <div class="tile-head" style="margin-bottom:12px">
+            <h2 class="tile-title"><ClipboardCheck size={16} stroke-width={1.9} />Documents du contrôle</h2>
+          </div>
+          <ul class="files">
+            {d.fichiers.map((f: any) => (
+              <li>
+                <a class="file" href={fichierUrl(f.chemin)} download data-astro-reload>
+                  <span class:list={['ft', extension(f.chemin)]}>{extension(f.chemin).slice(0, 4)}</span>
+                  <span>
+                    <span class="fn">{f.nom}</span>
+                    <span class="fs" style="display:block">{NATURES[(f.nature ?? 'sujet') as keyof typeof NATURES]}{tailleFichier(f.chemin) ? ` · ${tailleFichier(f.chemin)}` : ''}</span>
+                    {f.note && <span class="fnote">{f.note}</span>}
+                  </span>
+                  <Download class="go" size={17} stroke-width={2} />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="muted ctrl-original">Le sujet original du prof n'est pas publié : le site n'en a qu'une photo de copie corrigée, qui contient les réponses et la note d'un élève.</p>
+        </section>
+      )}
+      {(cours.length > 0 || tps.length > 0) && (
+        <section class="tile cours-lien reveal" style="--i:2">
+          <p class="eyebrow">À revoir</p>
+          {cours.map((c: any) => (
+            <a class="cours-lien-main" href={url(`cours/${c.id}/`)}>
+              <span class="tp-num sm">{String(c.data.chapitre).padStart(2, '0')}</span>
+              <span><b>{c.data.titre}</b><span>Chapitre {c.data.chapitre}</span></span>
+              <ArrowUpRight class="prof-go" size={16} stroke-width={2} />
+            </a>
+          ))}
+          {tps.map((t: any) => (
+            <a class="cours-lien-main" href={url(`tp/${t.id}/`)}>
+              <span class="tp-num sm"><FlaskConical size={14} stroke-width={2} /></span>
+              <span><b>{t.data.titre}</b><span>TP lié</span></span>
+              <ArrowUpRight class="prof-go" size={16} stroke-width={2} />
+            </a>
+          ))}
+          {cours[0] && (
+            <div class="cours-lien-actions">
+              <a class="btn btn-ghost btn-sm" href={url(`cours/${cours[0].id}/`)}><BookOpenText size={14} stroke-width={2} />Le cours</a>
+              <a class="btn btn-ink btn-sm" href={url(`cours/${cours[0].id}/entrainement/`)}><Target size={14} stroke-width={2} />S'entraîner</a>
+            </div>
+          )}
+        </section>
+      )}
+      <Statut sources={d.sources} verification={d.verification} aVerifier={d.aVerifier} page={Astro.url.pathname} style="--i:3" />
+      <section class="tile reveal aside-infos" style="--i:4">
+        <div class="tile-head" style="margin-bottom:12px">
+          <h2 class="tile-title"><Info size={16} stroke-width={1.9} />Infos</h2>
+        </div>
+        <dl class="facts">
+          {disc && (<><dt>Matière</dt><dd>{disc.nom}</dd></>)}
+          {p && (<><dt>Prof</dt><dd>{p.nom}</dd></>)}
+          <dt>Contrôle</dt><dd>{d.passe ? fmt(d.passe, { day: 'numeric', month: 'short', year: 'numeric' }) : 'date non indiquée'}</dd>
+          <dt>Mis en ligne</dt><dd>{fmt(d.date, { day: 'numeric', month: 'short', year: 'numeric' })}</dd>
+        </dl>
+      </section>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  type Note = 'juste' | 'partiel' | 'faux';
+  type Etat = { b: Record<string, string>; n: Record<string, Note> };
+  const LIB: Record<Note, string> = { juste: 'Juste', partiel: 'En partie', faux: 'Fausse' };
+  const nombre = (x: number) => String(Math.round(x * 100) / 100).replace('.', ',');
+  let chrono: number | undefined;
+
+  function init() {
+    const zone = document.querySelector<HTMLElement>('[data-controle]');
+    if (!zone) return;
+    const CLE = `bts-ciel:controle:${zone.dataset.controle}`;
+    const bareme = Number(zone.dataset.bareme);
+    const questions = [...zone.querySelectorAll<HTMLElement>('[data-question]')];
+    const lire = (): Etat => { try { return { b: {}, n: {}, ...JSON.parse(localStorage.getItem(CLE) ?? '{}') }; } catch { return { b: {}, n: {} }; } };
+    let etat = lire();
+    const ecrire = () => localStorage.setItem(CLE, JSON.stringify(etat));
+
+    // Version imprimable : ?pdf=sujet (questions seules) ou ?pdf=corrige (tout ouvert)
+    const pdf = new URLSearchParams(location.search).get('pdf');
+    if (pdf === 'sujet' || pdf === 'corrige') {
+      document.documentElement.dataset.pdf = pdf;
+      document.documentElement.classList.remove('dark');
+      const h1 = zone.ownerDocument.querySelector<HTMLElement>('[data-titre]');
+      if (h1) h1.textContent = `${h1.textContent} : ${pdf === 'sujet' ? 'sujet' : 'corrigé'}`;
+      document.querySelector('.cours-head .lead')?.remove();
+      if (pdf === 'corrige') zone.querySelectorAll<HTMLElement>('[data-correction]').forEach((c) => (c.hidden = false));
+      return;
+    }
+
+    function ouvrir(q: HTMLElement, ouvert: boolean) {
+      const c = q.querySelector<HTMLElement>('[data-correction]');
+      const b = q.querySelector<HTMLButtonElement>('[data-voir]');
+      if (!c || !b) return;
+      c.hidden = !ouvert;
+      b.setAttribute('aria-expanded', String(ouvert));
+      b.querySelector('span')!.textContent = ouvert ? 'Masquer la correction' : 'Voir la correction';
+    }
+    function afficherNote(q: HTMLElement) {
+      const n = etat.n[q.dataset.question!];
+      q.querySelectorAll<HTMLButtonElement>('[data-note]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.note === n)));
+      const badge = q.querySelector<HTMLElement>('[data-etat]')!;
+      badge.hidden = !n;
+      badge.dataset.note = n ?? '';
+      badge.textContent = n ? LIB[n] : '';
+    }
+    function score() {
+      const notees = questions.filter((q) => etat.n[q.dataset.question!]);
+      const pts = notees.reduce((s, q) => {
+        const n = etat.n[q.dataset.question!]; const p = Number(q.dataset.points);
+        return s + (n === 'juste' ? p : n === 'partiel' ? p / 2 : 0);
+      }, 0);
+      const vus = notees.reduce((s, q) => s + Number(q.dataset.points), 0);
+      zone.querySelector('[data-score-valeur]')!.textContent = notees.length ? nombre(pts) : '–';
+      zone.querySelector<HTMLElement>('[data-score-barre]')!.style.width = `${(pts / bareme) * 100}%`;
+      const info = zone.querySelector<HTMLElement>('[data-score-info]')!;
+      if (!notees.length) info.textContent = 'Réponds, ouvre la correction, puis note ta réponse.';
+      else if (notees.length < questions.length) info.textContent = `${notees.length} question${notees.length > 1 ? 's' : ''} notée${notees.length > 1 ? 's' : ''} sur ${questions.length} (${nombre(vus)} points sur ${bareme}).`;
+      else {
+        const ratees = questions.filter((q) => etat.n[q.dataset.question!] !== 'juste').map((q) => q.dataset.question);
+        info.textContent = ratees.length ? `Contrôle corrigé. À revoir : ${ratees.join(', ')}.` : 'Contrôle corrigé : tout est juste.';
+      }
+    }
+
+    for (const q of questions) {
+      const n = q.dataset.question!;
+      const t = q.querySelector<HTMLTextAreaElement>('[data-brouillon]');
+      if (t) {
+        t.value = etat.b[n] ?? '';
+        t.addEventListener('input', () => { if (t.value) etat.b[n] = t.value; else delete etat.b[n]; ecrire(); });
+      }
+      q.querySelector('[data-voir]')?.addEventListener('click', () => ouvrir(q, q.querySelector<HTMLElement>('[data-correction]')!.hidden));
+      q.querySelectorAll<HTMLButtonElement>('[data-note]').forEach((b) => b.addEventListener('click', () => {
+        const v = b.dataset.note as Note;
+        if (etat.n[n] === v) delete etat.n[n]; else etat.n[n] = v;
+        ecrire(); afficherNote(q); score();
+      }));
+      if (etat.n[n]) ouvrir(q, true);
+      afficherNote(q);
+    }
+    score();
+
+    zone.querySelector('[data-tout-voir]')?.addEventListener('click', () => questions.forEach((q) => ouvrir(q, true)));
+    zone.querySelector('[data-recommencer]')?.addEventListener('click', () => {
+      if (!confirm('Effacer tes réponses et ta note pour ce contrôle ?')) return;
+      localStorage.removeItem(CLE);
+      etat = { b: {}, n: {} };
+      questions.forEach((q) => { const t = q.querySelector<HTMLTextAreaElement>('[data-brouillon]'); if (t) t.value = ''; ouvrir(q, false); afficherNote(q); });
+      score();
+      zone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Chrono : compte à rebours de la durée du contrôle (rien n'est enregistré)
+    const bc = zone.querySelector<HTMLButtonElement>('[data-chrono]');
+    const reste = zone.querySelector<HTMLElement>('[data-chrono-reste]');
+    if (bc && reste) {
+      window.clearInterval(chrono);
+      bc.addEventListener('click', () => {
+        window.clearInterval(chrono);
+        const fin = Date.now() + Number(bc.dataset.chrono) * 60000;
+        bc.querySelector('span')!.textContent = 'Relancer le chrono';
+        const tic = () => {
+          const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
+          reste.textContent = s ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : 'Temps écoulé : pose le stylo.';
+          if (!s) window.clearInterval(chrono);
+        };
+        tic();
+        chrono = window.setInterval(tic, 1000);
+      });
+    }
+  }
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', () => window.clearInterval(chrono));
+</script>

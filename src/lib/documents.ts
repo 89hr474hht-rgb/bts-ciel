@@ -1,7 +1,7 @@
 /**
- * Inventaire des documents du site (bibliothèque « Documents ») : calculé à la compilation.
+ * Inventaire des documents du site (page « Bibliothèque ») : calculé à la compilation.
  *
- * Sources : les `fichiers:` des cours et des TP, les ressources des profs (PROFS), et les fichiers
+ * Sources : les `fichiers:` des cours, des TP et des contrôles, les ressources des profs (PROFS), et les fichiers
  * présents dans les dossiers de TP sans être listés (fichiers de départ, corrigés .cpp…).
  * Deux fichiers identiques (même empreinte SHA-256) forment une seule fiche rattachée à plusieurs pages.
  */
@@ -33,7 +33,9 @@ export const ORIGINES: Record<Origine, { court: string; long: string }> = {
   mixte: { court: 'Lot mixte', long: 'Archive qui regroupe les originaux du prof et les documents du site.' },
 };
 
-export type Rattachement = { titre: string; lien: string; type: 'cours' | 'tp' | 'ressource' };
+export type Rattachement = { titre: string; lien: string; type: 'cours' | 'tp' | 'controle' | 'ressource' };
+/** Rubrique d'où vient un document (filtre « Rubrique » de la Bibliothèque) */
+export const RUBRIQUES: Record<Rattachement['type'], string> = { cours: 'Cours', tp: 'TP', controle: 'Contrôle', ressource: 'Ressource du prof' };
 export type Document = {
   cle: string; // empreinte courte
   chemin: string; // relatif à public/fichiers/
@@ -142,6 +144,11 @@ export async function documents(): Promise<Document[]> {
       }
     };
     parcourir(dossier);
+  }
+  const controles = (await getCollection('controles', (e: any) => !e.data.brouillon)).sort((a: any, b: any) => a.data.numero - b.data.numero);
+  for (const e of controles) {
+    const r: Rattachement = { titre: e.data.titre, lien: url(`controles/${e.id}/`), type: 'controle' };
+    for (const f of e.data.fichiers) ajouter(f, r, e.data.prof, false);
   }
   for (const p of PROFS) for (const res of p.ressources ?? []) {
     ajouter({ nom: res.nom, chemin: res.chemin, origine: 'refait' }, { titre: `Ressource : ${p.nom}`, lien: url(`cours/`), type: 'ressource' }, p.cle, false);

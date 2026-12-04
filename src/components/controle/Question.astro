@@ -1,0 +1,24 @@
+---
+/**
+ * Une question d'un contrôle : numéro (tel qu'imprimé sur le sujet), barème, énoncé.
+ * Placer la <Correction> à l'intérieur, après l'énoncé : elle reste cachée jusqu'au clic
+ * (et n'apparaît pas dans le PDF du sujet, `?pdf=sujet`).
+ *
+ * <Question n="Q1 A" points={1}>
+ * Qu'obtiendrez-vous à l'écran… ?
+ * <Correction>…</Correction>
+ * </Question>
+ */
+interface Props { n: string; points: number }
+const { n, points } = Astro.props;
+const id = 'q-' + n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const pts = `${String(points).replace('.', ',')} pt${points > 1 ? 's' : ''}`;
+---
+<section class="ctrl-q" id={id} data-question={n} data-points={points}>
+  <header class="ctrl-q-tete">
+    <span class="ctrl-q-n">{n}</span>
+    <span class="ctrl-q-pts mono">{pts}</span>
+    <span class="ctrl-q-etat" data-etat hidden></span>
+  </header>
+  <div class="ctrl-q-corps"><slot /></div>
+</section>

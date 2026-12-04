@@ -5,6 +5,7 @@ import { render, getEntry, getCollection } from 'astro:content';
 import {
   ChevronRight, ChevronLeft, Download, ListChecks, Zap, Target, BookOpenText, AlignLeft, Clock,
   FlaskConical, FileText, Archive, ArrowUpRight, PencilRuler,
+  ClipboardCheck,
 } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import ProfIcone from './ProfIcone.astro';
@@ -91,6 +92,8 @@ const lienEntrainement = url(`cours/${entree.id}/entrainement/`);
 // TP liés à ce chapitre (champ `tp:` du cours)
 const tpsLies = (await getCollection('tp', (t: any) => !t.data.brouillon && !t.data.absent && t.data.prof === d.prof && d.tp.includes(t.data.numero)))
   .sort((a: any, b: any) => a.data.numero - b.data.numero);
+// Contrôles corrigés qui portent sur ce chapitre (champ `cours:` du contrôle)
+const controlesLies = (await getCollection('controles', (c: any) => !c.data.brouillon && c.data.cours.includes(entree.id))).sort((x: any, y: any) => x.data.numero - y.data.numero);
 const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.origine !== 'refait' && f.chemin.toLowerCase().endsWith('.' + ext));
 ---
 
@@ -144,6 +147,30 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
                   {fichierTp(t, 'pdf').length === 1 && <a class="btn btn-ghost btn-sm" href={fichierUrl(fichierTp(t, 'pdf')[0].chemin)} download data-astro-reload><FileText size={14} stroke-width={2} />Sujet</a>}
                   {fichierTp(t, 'zip').slice(0, 1).map((f: any) => <a class="btn btn-ghost btn-sm" href={fichierUrl(f.chemin)} download data-astro-reload><Archive size={14} stroke-width={2} />{fichierTp(t, 'pdf').length > 1 ? 'Sujets + fichiers' : 'Fichiers'}</a>)}
                 </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+    {
+      controlesLies.length > 0 && (
+        <section class="tile tp-lien reveal" style="--i:1" aria-label="Contrôles sur ce chapitre">
+          <div class="tp-lien-head">
+            <span class="sect-ico"><ClipboardCheck size={18} stroke-width={1.8} /></span>
+            <div>
+              <p class="eyebrow">{controlesLies.length > 1 ? 'Contrôles corrigés sur ce chapitre' : 'Contrôle corrigé sur ce chapitre'}</p>
+              <p class="tp-lien-txt">Refais-le après avoir révisé, puis corrige-toi question par question.</p>
+            </div>
+          </div>
+          <div class="tp-lien-liste">
+            {controlesLies.map((c: any) => (
+              <div class="tp-lien-item">
+                <a class="tp-lien-main" href={url(`controles/${c.id}/`)}>
+                  <span class="tp-num sm">{String(c.data.numero).padStart(2, '0')}</span>
+                  <span><b>{c.data.titre.replace(/^Contrôle\s*\d+\s*[—–-]\s*/, '')}</b><span>Contrôle {c.data.numero}{c.data.duree ? ` · ${c.data.duree}` : ''}</span></span>
+                  <ArrowUpRight class="prof-go" size={16} stroke-width={2} />
+                </a>
               </div>
             ))}
           </div>

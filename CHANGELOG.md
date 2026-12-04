@@ -2,6 +2,16 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 4 décembre 2026 — Contrôles corrigés et Bibliothèque
+
+Motif : demande de la classe (une rubrique pour se corriger sur les contrôles, une bibliothèque de tous les documents).
+
+- **Nouvelle rubrique « Contrôles »** : les contrôles déjà rendus, avec le sujet retranscrit (questions seules : jamais la copie, les réponses ou la note d'un élève) et une correction question par question. On écrit sa réponse, on ouvre la correction, on se note (juste, en partie, fausse) : le score suit le barème du sujet. Chrono à la durée du contrôle, terminaux pour vérifier, PDF du sujet (avec la place pour répondre) et du corrigé. Tout reste sur l'appareil.
+- **Contrôle 4 de Linux (J. Leroy)** : redirections, tubes, `wc`, `cut`, `head` et `tail`, sur 20 points. Chaque réponse a été exécutée avec bash et avec le terminal du site (mêmes résultats). Le contrôle est relié au chapitre 7 et au TP4, et le chapitre 7 renvoie vers lui.
+- **« Documents » devient « Bibliothèque »** : tous les fichiers téléchargeables, avec un filtre par rubrique (cours, TP, contrôle, ressource du prof) en plus des filtres existants. L'ancienne adresse `/documents/` redirige.
+- **Menu** : Contrôles et Bibliothèque ajoutés (6 onglets en bas de l'écran sur téléphone, vérifiés à 320 px). Contrôles aussi dans la recherche, sur les pages des matières et dans l'Aide.
+- **Correction** : le lien « Aller au contenu » apparaissait en bouton noir dans les PDF générés par le site depuis la refonte ; il est masqué à l'impression et les 56 PDF concernés ont été régénérés.
+
 ## 3 décembre 2026 — Refonte (version 2)
 
 Motif : audit du site et cahier des charges de la refonte. Rien n'a été supprimé sans être conservé ailleurs ; les originaux des profs ne sont jamais modifiés.

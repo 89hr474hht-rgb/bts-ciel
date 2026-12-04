@@ -1,10 +1,10 @@
 ---
-// Bibliothèque : tous les documents téléchargeables, indépendamment des cours.
+// Bibliothèque : tous les documents téléchargeables (cours, TP, contrôles, ressources), indépendamment des pages.
 // Un original du prof n'est jamais présenté comme une version du site, et inversement.
 import { Search, Download, Library, Flag } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import { DISCIPLINES, PROFS } from '../site.config';
-import { documents, NATURES, ORIGINES, type Document } from '../lib/documents';
+import { documents, NATURES, ORIGINES, RUBRIQUES, type Document } from '../lib/documents';
 import { fichierUrl, styleCouleur, url } from '../lib/utils';
 
 const docs = await documents();
@@ -23,15 +23,18 @@ const natures = ordreNature.filter((n) => docs.some((d) => d.nature === n));
 const disciplines = DISCIPLINES.filter((x) => docs.some((d) => d.discipline === x.cle));
 const profs = PROFS.filter((p) => docs.some((d) => d.profs.includes(p.cle)));
 const nbOriginaux = docs.filter((d) => d.origine === 'prof').length;
+const rubriquesDe = (d: Document) => [...new Set(d.rattachements.map((r) => r.type))];
+const rubriques = (Object.keys(RUBRIQUES) as (keyof typeof RUBRIQUES)[]).filter((r) => docs.some((d) => rubriquesDe(d).includes(r)));
+const nbRub = (r: string) => docs.filter((d) => rubriquesDe(d).includes(r as any)).length;
 const tpDe = (d: Document) => d.rattachements.filter((r) => r.type === 'tp').map((r) => (r.titre.match(/^TP\s*(\d+)/)?.[1] ?? '')).filter(Boolean);
 ---
 
-<Base titre="Documents" description="Tous les documents de la classe : sujets originaux, fichiers de TP, fiches et corrigés du site.">
+<Base titre="Bibliothèque" description="Tous les documents de la classe, téléchargeables : cours, TP, contrôles corrigés, originaux des profs et versions du site.">
   <header class="page-head reveal">
     <div>
       <p class="eyebrow">{docs.length} documents · dont {nbOriginaux} originaux des profs</p>
-      <h1>Documents</h1>
-      <p>Retrouve un sujet ou un fichier sans parcourir les cours. Les originaux des profs sont conservés tels quels et toujours séparés des versions du site.</p>
+      <h1>Bibliothèque</h1>
+      <p>Tous les documents, téléchargeables : cours, sujets et fichiers de TP, contrôles corrigés, fiches. Les originaux des profs sont conservés tels quels et toujours séparés des versions du site.</p>
     </div>
   </header>
 
@@ -47,6 +50,10 @@ const tpDe = (d: Document) => d.rattachements.filter((r) => r.type === 'tp').map
       <input type="search" aria-label="Rechercher un document" placeholder="Nom, TP, chapitre, format…" data-q />
       <kbd>/</kbd>
     </label>
+    <div class="chips" role="group" aria-label="Rubrique" data-rubriques>
+      <button type="button" aria-pressed="true" data-r="">Tout</button>
+      {rubriques.map((r) => <button type="button" aria-pressed="false" data-r={r}>{RUBRIQUES[r]}<span class="muted mono">{nbRub(r)}</span></button>)}
+    </div>
     <div class="selects">
       <label>Matière
         <select data-f="discipline"><option value="">Toutes</option>{disciplines.map((d) => <option value={d.cle}>{d.nom}</option>)}</select>
@@ -72,8 +79,8 @@ const tpDe = (d: Document) => d.rattachements.filter((r) => r.type === 'tp').map
       const di = disc(d.discipline);
       return (
         <li class="tile biblio-doc" style={styleCouleur(di?.couleur ?? 'sand')}
-          data-discipline={d.discipline} data-nature={d.nature} data-origine={d.origine} data-format={d.format} data-profs={d.profs.join(' ')}
-          data-texte={[d.nom, d.chemin, d.format, di?.nom, NATURES[d.nature], ORIGINES[d.origine].court, ...d.profs.map(nomProf), ...d.rattachements.map((r) => r.titre), ...tpDe(d).map((n) => `tp${n} tp ${n}`), d.note].filter(Boolean).join(' ').toLowerCase()}>
+          data-discipline={d.discipline} data-nature={d.nature} data-origine={d.origine} data-format={d.format} data-profs={d.profs.join(' ')} data-rubriques={rubriquesDe(d).join(' ')}
+          data-texte={[d.nom, d.chemin, d.format, di?.nom, NATURES[d.nature], ORIGINES[d.origine].court, ...d.profs.map(nomProf), ...d.rattachements.map((r) => r.titre), ...rubriquesDe(d).map((r) => RUBRIQUES[r]), ...tpDe(d).map((n) => `tp${n} tp ${n}`), d.note].filter(Boolean).join(' ').toLowerCase()}>
           <span class:list={['ft', d.format]}>{d.format.slice(0, 4)}</span>
           <div class="biblio-corps">
             <p class="biblio-nom">{d.nom}</p>
@@ -112,14 +119,20 @@ const tpDe = (d: Document) => d.rattachements.filter((r) => r.type === 'tp').map
     const docs = [...document.querySelectorAll<HTMLElement>('.biblio-doc')];
     const compte = document.querySelector<HTMLElement>('[data-compte]')!;
     const params = new URLSearchParams(location.search);
-    // Filtres pré-remplis depuis l'adresse : /documents/?discipline=linux&nature=sujet
+    // Filtres pré-remplis depuis l'adresse : /bibliotheque/?rubrique=controle&discipline=linux&nature=sujet
+    const puces = [...zone.querySelectorAll<HTMLButtonElement>('[data-rubriques] [data-r]')];
+    let rubrique = params.get('rubrique') ?? '';
+    if (!puces.some((b) => b.dataset.r === rubrique)) rubrique = '';
+    const marquer = () => puces.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === rubrique)));
+    marquer();
+    puces.forEach((b) => b.addEventListener('click', () => { rubrique = b.dataset.r!; marquer(); filtrer(); }));
     for (const s of selects) { const v = params.get(s.dataset.f!); if (v && [...s.options].some((o) => o.value === v)) s.value = v; }
     if (params.get('q')) q.value = params.get('q')!;
     function filtrer() {
       const mots = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       let n = 0;
       for (const d of docs) {
-        const ok = selects.every((s) => !s.value || (s.dataset.f === 'profs' ? d.dataset.profs!.split(' ').includes(s.value) : d.dataset[s.dataset.f!] === s.value))
+        const ok = (!rubrique || d.dataset.rubriques!.split(' ').includes(rubrique)) && selects.every((s) => !s.value || (s.dataset.f === 'profs' ? d.dataset.profs!.split(' ').includes(s.value) : d.dataset[s.dataset.f!] === s.value))
           && mots.every((m) => d.dataset.texte!.includes(m));
         d.hidden = !ok;
         if (ok) n++;
@@ -127,6 +140,7 @@ const tpDe = (d: Document) => d.rattachements.filter((r) => r.type === 'tp').map
       compte.textContent = `${n} document${n > 1 ? 's' : ''}`;
       document.querySelector<HTMLElement>('[data-aucun]')!.hidden = n > 0;
       const p = new URLSearchParams();
+      if (rubrique) p.set('rubrique', rubrique);
       for (const s of selects) if (s.value) p.set(s.dataset.f!, s.value);
       if (q.value.trim()) p.set('q', q.value.trim());
       history.replaceState(history.state, '', `${location.pathname}${p.size ? '?' + p : ''}`);

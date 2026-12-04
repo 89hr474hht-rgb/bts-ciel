@@ -14,6 +14,8 @@ export default defineConfig({
   integrations: [mdx()],
   // Chapitres LEROY renumérotés dans l'ordre du prof (déc. 2026) : les anciens liens restent valables
   redirects: {
+    // « Documents » devient « Bibliothèque » (déc. 2026)
+    '/documents/': vers('/bibliotheque/'),
     '/cours/leroy-01-droits/': vers('/cours/leroy-03-droits/'),
     '/cours/leroy-01-droits/entrainement/': vers('/cours/leroy-03-droits/entrainement/'),
     '/cours/leroy-02-commandes/': vers('/cours/leroy-04-commandes/'),

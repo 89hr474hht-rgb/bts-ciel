@@ -17,7 +17,7 @@
 
 | # | Prof / matière | Point |
 |---|---|---|
-| P1 | Tous | **Droits de diffusion** des documents originaux publiés (cours, sujets, fichiers). La page Documents l'indique : « à confirmer avec eux ». |
+| P1 | Tous | **Droits de diffusion** des documents originaux publiés (cours, sujets, fichiers). La page Bibliothèque l'indique : « à confirmer avec eux ». |
 | P2 | Physique | Droits du classeur `Bode.xls` (outil d'un tiers, licence non indiquée). |
 | P2b | Physique | Erreurs relevées dans les sujets (fil intérieur au lieu de la tresse, λ pour la période, −65° calculé alors que la figure donne −72°, « 360°C »), numérotation « TP 24 » dans le PDF du TP2, notation ω₀ (sujet) ou ωc (site, maths). |
 | P2c | Physique | Le TP1 est-il noté ? Si oui, les ordres de grandeur de déphasage donnés sur sa page et l'exercice 8 du chapitre 1 sont peut-être à retirer. Pour le TP2 (compte rendu noté), les fréquences de coupure ont été retirées de la page et des exercices. |

@@ -1,7 +1,7 @@
 ---
-// Recherche globale : cours, TP, documents, quiz. L'index est calculé à la compilation
+// Recherche globale : cours, TP, contrôles, documents, quiz. L'index est calculé à la compilation
 // et embarqué dans la page (pas de service externe, rien n'est envoyé).
-import { Search, BookOpenText, FlaskConical, FileText, Target, FileCheck2, Library } from '@lucide/astro';
+import { Search, BookOpenText, FlaskConical, FileText, Target, FileCheck2, Library, ClipboardCheck } from '@lucide/astro';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { PROFS } from '../site.config';
@@ -28,6 +28,12 @@ for (const t of tps) {
   index.push({ t: 'tp', titre: t.data.titre, sous: [d?.nom, nomProf(t.data.prof)].filter(Boolean).join(' · '), lien: url(`tp/${t.id}/`),
     mots: [t.data.titre, t.data.resume, t.data.numero != null ? `tp${t.data.numero} tp ${t.data.numero}` : '', d?.nom, nomProf(t.data.prof), t.data.matiere, ...(t.data.tags ?? [])].filter(Boolean).join(' ') });
 }
+const controles = (await getCollection('controles', (e: any) => !e.data.brouillon)).sort((a: any, b: any) => a.data.numero - b.data.numero);
+for (const c of controles) {
+  const d = discipline(c.data.prof);
+  index.push({ t: 'controle', titre: c.data.titre, sous: [d?.nom, nomProf(c.data.prof), 'sujet et correction'].filter(Boolean).join(' · '), lien: url(`controles/${c.id}/`),
+    mots: [c.data.titre, c.data.resume, `controle ${c.data.numero} contrôle${c.data.numero} evaluation évaluation corrigé correction`, d?.nom, nomProf(c.data.prof), c.data.matiere, ...(c.data.tags ?? [])].filter(Boolean).join(' ') });
+}
 for (const doc of await documents()) {
   const d = discipline(doc.profs[0]);
   const t = doc.nature === 'corrige' ? 'corrige' : doc.origine === 'prof' ? 'original' : 'document';
@@ -38,7 +44,7 @@ for (const doc of await documents()) {
 }
 
 const TYPES = [
-  ['cours', 'Cours'], ['tp', 'TP'], ['quiz', 'Quiz'], ['original', 'Document original'], ['corrige', 'Corrigé'], ['document', 'Document du site'],
+  ['cours', 'Cours'], ['tp', 'TP'], ['controle', 'Contrôle'], ['quiz', 'Quiz'], ['original', 'Document original'], ['corrige', 'Corrigé'], ['document', 'Document du site'],
 ] as const;
 const nb = Object.fromEntries(TYPES.map(([k]) => [k, index.filter((r) => r.t === k).length]));
 ---
@@ -63,12 +69,13 @@ const nb = Object.fromEntries(TYPES.map(([k]) => [k, index.filter((r) => r.t ===
   </div>
   <p class="muted biblio-compte" aria-live="polite" data-r-compte></p>
   <ul class="recherche-res" data-r-res></ul>
-  <div class="tile empty" data-r-vide hidden><Library size={28} stroke-width={1.4} />Rien trouvé. Essaie un autre mot, ou parcours <a class="lien" href={url('documents/')}>les documents</a>.</div>
+  <div class="tile empty" data-r-vide hidden><Library size={28} stroke-width={1.4} />Rien trouvé. Essaie un autre mot, ou parcours <a class="lien" href={url('bibliotheque/')}>la bibliothèque</a>.</div>
 
   <script type="application/json" id="index-recherche" set:html={jsonSur(index)} />
   <template data-r-icones>
     <span data-i="cours"><BookOpenText size={16} stroke-width={1.9} /></span>
     <span data-i="tp"><FlaskConical size={16} stroke-width={1.9} /></span>
+    <span data-i="controle"><ClipboardCheck size={16} stroke-width={1.9} /></span>
     <span data-i="quiz"><Target size={16} stroke-width={1.9} /></span>
     <span data-i="original"><FileText size={16} stroke-width={1.9} /></span>
     <span data-i="corrige"><FileCheck2 size={16} stroke-width={1.9} /></span>
@@ -77,7 +84,7 @@ const nb = Object.fromEntries(TYPES.map(([k]) => [k, index.filter((r) => r.t ===
 </Base>
 
 <script>
-  const LIBELLES: Record<string, string> = { cours: 'Cours', tp: 'TP', quiz: 'Quiz', original: 'Document original', corrige: 'Corrigé', document: 'Document du site' };
+  const LIBELLES: Record<string, string> = { cours: 'Cours', tp: 'TP', controle: 'Contrôle', quiz: 'Quiz', original: 'Document original', corrige: 'Corrigé', document: 'Document du site' };
   const ORDRE = ['cours', 'tp', 'quiz', 'original', 'corrige', 'document'];
   // Sans accents ni majuscules ; « tp 4 » et « tp4 » se valent
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\btp\s+(\d)/g, 'tp$1');

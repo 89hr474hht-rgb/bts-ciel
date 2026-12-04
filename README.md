@@ -27,8 +27,9 @@ src/content/cours/            → chapitres (.mdx) : résumé, cours complet, st
 src/content/exercices/        → exercices corrigés d'un chapitre (même nom que le cours)
 src/content/quiz/             → quiz et tests blancs (YAML, `langage:` pour le correcteur)
 src/content/tp/               → TP (.md/.mdx) — fichiers dans public/fichiers/tp/
+src/content/controles/        → contrôles rendus : sujet retranscrit + correction (PDF dans public/fichiers/controles/)
 src/lib/correcteur.ts         → correction des réponses tapées selon le langage (tests : tests/)
-src/lib/documents.ts          → inventaire des documents (page Documents, /documents/inventaire.csv)
+src/lib/documents.ts          → inventaire des documents (page Bibliothèque, /bibliotheque/inventaire.csv)
 src/site.config.ts            → profs (PROFS) et matières (DISCIPLINES)
 src/content/comptes-rendus/   → comptes rendus
 src/content/notes-profs/      → ce que les profs disent hors Pronote
