@@ -1,17 +1,8 @@
 {
-  "majLe": "2026-12-02T18:47:17.441Z",
+  "majLe": "2026-12-04T06:21:53.104Z",
   "devoirs": [
     {
-      "id": "147#h5MqCWeFgxKg1vm1o1W6eyBb2OPhrz9d7OI1MEqvt6w",
-      "matiere": "MATHEMATIQUES",
-      "profs": "M. EL HANDOUZ M.",
-      "pour": "2026-11-29T23:00:00.000Z",
-      "description": "Exercices donné en classe",
-      "pronote": "https://0770922j.index-education.net/pronote",
-      "couleur": "#F2ED82"
-    },
-    {
-      "id": "147#nmGqSj6w37f1T1XPKJp8fCyua1bkcIcLiJ-pcVGRMUM",
+      "id": "147#SuAO6YpSj3Xl9kxZYqSZwPKzNLBvEI0Zv42E3qeIRUA",
       "matiere": "MATHEMATIQUES",
       "profs": "M. EL HANDOUZ M.",
       "pour": "2026-12-06T23:00:00.000Z",
@@ -26,7 +17,7 @@
       "couleur": "#F2ED82"
     },
     {
-      "id": "147#2NwC-MfFBLjr1s1Cmv66vJPtCJMvtZ0ZOttqRcKYAuY",
+      "id": "147#b5N3QLZ1AH9bLFZjV9i3Og2erSqNgjv1QO-7OmxjE_o",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-07T23:00:00.000Z",
@@ -35,7 +26,7 @@
       "couleur": "#7CB927"
     },
     {
-      "id": "147#oBeoBdzF6-JQHfROY0r0PRnEuAqkH9ndU2xj3hyuYPA",
+      "id": "147#JPIsmQ28ebaITO9sltxxXQyIIqD22SwVTw1ZHTHKwog",
       "matiere": "ENS.SPEC. EN ANGLAIS",
       "profs": "LEROY J., KYTE R.",
       "pour": "2026-12-14T23:00:00.000Z",
@@ -44,7 +35,7 @@
       "couleur": "#FFED00"
     },
     {
-      "id": "147#CK4z-7VyiITyNqimjkQfitGXlj6vrFStE931CPDnX3c",
+      "id": "147#TYyf4QgmSkF_M3k0TOEe7M28smNdsM4ZNY92GJoPt0Y",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-14T23:00:00.000Z",
