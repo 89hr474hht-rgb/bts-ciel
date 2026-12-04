@@ -192,6 +192,10 @@ Il est dans « autres ». Sur `rapports`, il a `--x` : pas de liste, mais il peu
 `ls -ld rep`. Sans `d`, `ls -l rep` montre le contenu du répertoire.
 </Verifie>
 
+<Verifie question="Tu n'as pas le droit de lire /etc/shadow. Peux-tu quand même voir sa ligne avec ls -l /etc/shadow ?">
+Oui. Les droits, le propriétaire, la taille et la date ne font pas partie du **contenu** du fichier : `ls -l` les obtient en traversant `/etc`, ce qui demande seulement `x` sur ce répertoire. Le droit `r` sur le fichier sert à lire son contenu.
+</Verifie>
+
 ## Modifier les droits avec chmod
 
 ### La forme symbolique (lettres)

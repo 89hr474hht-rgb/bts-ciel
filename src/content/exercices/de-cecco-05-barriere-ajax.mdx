@@ -1,0 +1,95 @@
+---
+titre: "Exercices : bases, masques et requêtes AJAX"
+intro: "Exercices écrits pour le site, ce n'est pas une fiche du prof : une partie reprend, réécrits, des exercices proposés par un élève de la classe. Les conversions et les masques ont été vérifiés avec Node ; la requête AJAX a été exécutée dans Chrome (sans interface) avec un petit serveur PHP 8.6 qui jouait le rôle du Raspberry. Rien n'a été envoyé à la vraie barrière."
+---
+
+<Serie titre="Je convertis" texte="Un chiffre hexadécimal = 4 bits." />
+
+<Exo n="1" titre="Binaire, décimal, hexadécimal" niveau={1} duree="12 min">
+
+Convertis :
+
+1. `10110` (binaire) en décimal ;
+2. 77 en binaire ;
+3. 200 en hexadécimal ;
+4. `3F` (hexadécimal) en décimal ;
+5. `1101 0110` (binaire) en hexadécimal.
+
+<Corrige>
+
+1. 16 + 4 + 2 = **22**.
+2. 77 = 64 + 8 + 4 + 1 : `100 1101`.
+3. 200 = 12 × 16 + 8 : `C8` (C vaut 12).
+4. 3 × 16 + 15 = **63**.
+5. On coupe en paquets de 4 bits : `1101` = 13 = D, `0110` = 6 : `D6`.
+
+En JavaScript : `parseInt("10110", 2)` donne 22, `(77).toString(2)` donne `"1001101"`, `(200).toString(16)` donne `"c8"`, `parseInt("3F", 16)` donne 63.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Décoder l'état de la barrière" niveau={2} duree="15 min">
+
+Avec le tableau des masques du cours (E1 : b0 capteur d'entrée, b1 capteur de sortie, b4 capteur bas, b5 capteur haut ; E2 : b0 baisser la lisse, b1 monter la lisse, b2 gyrophare), décode les deux réponses de `cmd_get.php` :
+
+1. `"11 04"`
+2. `"22 02"`
+
+Pour chacune : E1 en binaire, les capteurs actifs, l'état de la barrière, et ce que commande E2.
+
+<Corrige>
+
+1. `0x11` = `0001 0001` : b0 et b4. Une voiture est au **capteur d'entrée**, la lisse est en **bas** (barrière fermée). `0x04` = `0000 0100` : b2, le **gyrophare** est allumé.
+2. `0x22` = `0010 0010` : b1 et b5. Une voiture est au **capteur de sortie**, la lisse est en **haut** (barrière ouverte). `0x02` : b1, la commande **monter la lisse** est active.
+
+```js
+var E1 = parseInt("11", 16);     // 17
+console.log(E1 & 0x01);          // 1  : capteur d'entrée
+console.log(E1 & 0x10);          // 16 : capteur bas
+console.log(E1 & 0x20);          // 0  : capteur haut inactif
+```
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="J'écris une requête AJAX" texte="open, fonction de réponse, send : toujours dans cet ordre." />
+
+<Exo n="3" titre="Récupérer trois compteurs" niveau={3} duree="20 min">
+
+Le serveur du parking propose `compteur.php`, qui répond une ligne comme `12;9;3` : voitures entrées, sorties, présentes, séparées par des points-virgules.
+
+1. Écris la fonction `charger()` qui demande `compteur.php` en **GET** avec `XMLHttpRequest` et écrit les trois valeurs dans les balises d'id `q1`, `q2` et `q3`.
+2. Que se passe-t-il si `compteur.php` n'existe pas (code 404) ? Et si le serveur est éteint ?
+
+<Corrige>
+
+```js
+var xhr = new XMLHttpRequest();
+
+function charger() {
+    xhr.open("GET", "compteur.php", true);              // asynchrone
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+            var t = xhr.responseText.split(";");        // "12;9;3" -> ["12", "9", "3"]
+            for (let i = 0; i < 3; i++) {
+                document.getElementById("q" + (i + 1)).innerHTML = t[i];
+            }
+        }
+    };
+    xhr.send();
+}
+```
+
+- `responseText` est **toujours une chaîne** : `split(";")` la découpe en tableau.
+- Les balises s'appellent `q1` à `q3` et les cases vont de 0 à 2 : d'où `"q" + (i + 1)`.
+- Exécuté dans Chrome avec un serveur PHP qui répond `12;9;3` : les trois balises affichent 12, 9 et 3. Pendant ce temps, `readyState` est passé par 1 (après `open`), puis 2, 3 et 4.
+
+2. Avec un 404, le serveur **a répondu** : la fonction est appelée jusqu'à `readyState` 4, mais `status` vaut 404, donc rien n'est écrit. `onerror` n'est **pas** appelée. Si le serveur est éteint, c'est une erreur **réseau** : `onerror` est appelée et `status` vaut 0. Les deux cas ont été provoqués dans le même essai.
+
+Pour aller plus loin (hors cours) : `fetch("compteur.php").then(r => r.text()).then(...)` fait la même requête avec une écriture plus récente ; le TP utilise `XMLHttpRequest`.
+
+</Corrige>
+
+</Exo>

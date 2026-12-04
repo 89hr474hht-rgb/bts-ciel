@@ -1,0 +1,193 @@
+---
+titre: "Exercices : opérateurs, DOM, minuteurs et tableaux"
+intro: "Exercices écrits pour le site, ce n'est pas une fiche du prof : une partie reprend, réécrits, des exercices proposés par un élève de la classe. Chaque résultat a été vérifié en exécutant le code avec Node (avec un faux DOM pour les balises). Cherche sur papier avant d'ouvrir le corrigé."
+---
+
+<Serie titre="Je prévois le résultat" texte="Avec +, une seule chaîne suffit pour que tout soit collé." />
+
+<Exo n="1" titre="Trouver la valeur" niveau={1} duree="10 min">
+
+Que valent ces expressions ? Précise s'il s'agit d'un nombre, d'une chaîne ou d'un booléen.
+
+```js
+"3" + 4
+3 + 4 + "5"
+"5" == 5
+"5" === 5
+7 % 3
+["a", "b", "c"].length
+new Date(2025, 8, 2).getDay()     // le 2 septembre 2025 est un mardi
+```
+
+<Corrige>
+
+| Expression | Valeur | Pourquoi |
+|---|---|---|
+| `"3" + 4` | `"34"` (chaîne) | une chaîne est présente : `+` colle |
+| `3 + 4 + "5"` | `"75"` (chaîne) | de gauche à droite : 3 + 4 = 7, puis 7 + `"5"` colle |
+| `"5" == 5` | `true` | `==` convertit avant de comparer |
+| `"5" === 5` | `false` | `===` compare aussi le type : chaîne contre nombre |
+| `7 % 3` | `1` (nombre) | le reste : 7 = 3 × 2 + 1 |
+| `["a", "b", "c"].length` | `3` (nombre) | trois cases, numérotées de 0 à 2 |
+| `new Date(2025, 8, 2).getDay()` | `2` (nombre) | le mois 8 est **septembre** (janvier = 0) ; `getDay()` donne le jour de la **semaine**, 0 = dimanche, donc mardi = 2 |
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="J'écris du JavaScript" texte="Une variable qui doit garder sa valeur se déclare hors de la fonction." />
+
+<Exo n="2" titre="Une horloge" niveau={2} duree="15 min">
+
+Écris le JavaScript qui affiche l'heure sous la forme `14:05:09` (toujours deux chiffres) dans la balise d'id `horloge`, et la met à jour chaque seconde. Réutilise la fonction `deuxChiffres` du cours.
+
+<Corrige>
+
+```js
+function deuxChiffres(n) {
+    if (n < 10) {
+        return "0" + n;
+    }
+    return n.toString();
+}
+
+function horloge() {
+    var d = new Date();                  // l'heure de cet instant
+    document.getElementById("horloge").innerHTML =
+        deuxChiffres(d.getHours()) + ":" + deuxChiffres(d.getMinutes()) + ":" + deuxChiffres(d.getSeconds());
+}
+
+horloge();                    // tout de suite, sans attendre 1 s
+setInterval(horloge, 1000);   // puis chaque seconde
+```
+
+- `new Date()` est créé **dans** la fonction : créé une seule fois en dehors, il garderait toujours la même heure (le piège de la date figée).
+- `setInterval(horloge, 1000)` reçoit le **nom** de la fonction, sans parenthèses.
+- Vérifié avec Node : à 14 h 5 min 9 s, la balise contient `14:05:09` ; à 9 h pile, `09:00:00`.
+
+<Apercu titre="L'horloge" hauteur={140} code={`<p>Il est <b id="horloge">--:--:--</b></p>
+
+<script>
+  function deuxChiffres(n) {
+    if (n < 10) {
+      return "0" + n;
+    }
+    return n.toString();
+  }
+
+  function horloge() {
+    var d = new Date();
+    document.getElementById("horloge").innerHTML =
+      deuxChiffres(d.getHours()) + ":" + deuxChiffres(d.getMinutes()) + ":" + deuxChiffres(d.getSeconds());
+  }
+
+  horloge();
+  setInterval(horloge, 1000);
+</script>`} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Faire tourner les logos" niveau={2} duree="15 min">
+
+Le dossier `static/images` contient `logo1.gif`, `logo2.gif` et `logo3.gif`. Écris le JavaScript qui :
+
+1. remplit un tableau `tab` avec les trois chemins, **avec une boucle** ;
+2. toutes les 3 secondes, affiche le logo suivant dans l'image d'id `image1`, et revient au premier après le dernier.
+
+Quels logos s'affichent aux cinq premiers changements, si la page démarre avec `logo1.gif` ?
+
+<Corrige>
+
+```js
+var tab = new Array(3);
+var indice_logo = 0;                       // globale : garde sa valeur entre deux appels
+for (let i = 0; i < 3; i++) {
+    tab[i] = "static/images/logo" + (i + 1).toString() + ".gif";   // logo1 à logo3
+}
+
+function changerLogo() {
+    indice_logo = (indice_logo + 1) % 3;   // 1, 2, 0, 1, 2...
+    document.getElementById("image1").src = tab[indice_logo];
+}
+
+setInterval(changerLogo, 3000);
+```
+
+- `i` va de 0 à 2 mais les fichiers sont numérotés de 1 à 3 : d'où `(i + 1)`.
+- Le modulo fait boucler : `(indice_logo + 1) % 3` ne dépasse jamais 2, la dernière case.
+- Les cinq premiers changements affichent `logo2.gif`, `logo3.gif`, `logo1.gif`, `logo2.gif`, `logo3.gif` (vérifié avec Node).
+
+<Apercu titre="Les trois logos" dossier="tp/TP6/www" hauteur={260} code={`<img id="image1" src="static/images/logo1.gif" alt="logo" width="200">
+
+<script>
+  var tab = new Array(3);
+  var indice_logo = 0;
+  for (let i = 0; i < 3; i++) {
+    tab[i] = "static/images/logo" + (i + 1).toString() + ".gif";
+  }
+
+  function changerLogo() {
+    indice_logo = (indice_logo + 1) % 3;
+    document.getElementById("image1").src = tab[indice_logo];
+  }
+
+  setInterval(changerLogo, 3000);
+</script>`} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Un compteur et sa remise à zéro" niveau={1} duree="10 min">
+
+Écris le HTML et le JavaScript d'un bouton « +1 », d'un bouton « Remise à zéro » et d'un `<label>` d'id `nb` qui affiche le nombre de clics.
+
+Pourquoi la variable du compteur doit-elle être déclarée **hors** de la fonction ? Qu'afficherait le label après trois clics si on la déclarait dedans ?
+
+<Corrige>
+
+```html
+<button onclick="ajouter()">+1</button>
+<button onclick="remettre()">Remise à zéro</button>
+<label id="nb">0</label>
+```
+
+```js
+var compteur = 0;                 // globale
+
+function ajouter() {
+    compteur++;
+    document.getElementById("nb").innerHTML = compteur;
+}
+
+function remettre() {
+    compteur = 0;
+    document.getElementById("nb").innerHTML = compteur;
+}
+```
+
+Déclarée **dans** `ajouter()`, la variable serait recréée à 0 à chaque appel, puis passerait à 1 : après trois clics, le label afficherait toujours `1` (vérifié avec Node). Déclarée dehors, elle garde sa valeur d'un clic à l'autre : 3 après trois clics.
+
+<Apercu titre="Le compteur" hauteur={120} code={`<button onclick="ajouter()">+1</button>
+<button onclick="remettre()">Remise à zéro</button>
+<label id="nb">0</label>
+
+<script>
+  var compteur = 0;
+
+  function ajouter() {
+    compteur++;
+    document.getElementById("nb").innerHTML = compteur;
+  }
+
+  function remettre() {
+    compteur = 0;
+    document.getElementById("nb").innerHTML = compteur;
+  }
+</script>`} />
+
+</Corrige>
+
+</Exo>

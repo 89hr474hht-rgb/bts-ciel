@@ -274,3 +274,45 @@ test:
     reponses: ['751', '0751']
     solution: '751'
     explication: "rwx = 4+2+1 = 7, r-x = 4+1 = 5, --x = 1. C'est aussi le résultat de chmod u+x,go=x,g+r sur un fichier en 666."
+
+  - id: t-cp-proprio
+    type: qcm
+    theme: copier
+    question: "Tu es eleve, ton masque vaut 002. Tu copies avec cp /etc/adduser.conf (root:root, rw-r--r--) dans ton répertoire. À qui appartient la copie ?"
+    choix:
+      - "eleve:eleve, en rw-r--r--"
+      - "root:root, en rw-r--r--"
+      - "eleve:eleve, en rw-rw-r--"
+      - "root:eleve, en rw-r--r--"
+    reponse: 0
+    explication: "Une copie nouvelle appartient à celui qui copie, avec son groupe principal. Ses droits sont ceux de l'original moins le masque : 644 sans 002 reste 644."
+
+  - id: t-cp-force
+    type: qcm
+    theme: copier
+    question: "notes.txt t'appartient, en r--------, dans ton répertoire d'accueil. Ton masque vaut 002. Que fait cp -f /etc/hosts notes.txt (hosts est en rw-r--r--) ?"
+    choix:
+      - "Elle échoue : Permission non accordée"
+      - "Elle supprime notes.txt, puis crée une copie nouvelle, en rw-r--r--"
+      - "Elle remplace le contenu et garde r--------"
+      - "Elle demande une confirmation"
+    reponse: 1
+    explication: "Sans -f, cp ne peut pas ouvrir notes.txt en écriture et échoue. Avec -f, il supprime la destination (permis : tu as w et x sur ton répertoire), puis crée une copie nouvelle, avec les droits de la source moins le masque."
+
+  - id: t-fstab
+    type: qcm
+    theme: montage
+    question: "Quel fichier liste les partitions à monter au démarrage, avec leur point de montage ?"
+    choix: ['/etc/fstab', '/proc/partitions', '/etc/hostname', '/etc/passwd']
+    reponse: 0
+    explication: "/etc/fstab (file systems table) est lu au démarrage. /proc/partitions liste les partitions connues du noyau, montées ou non."
+
+  - id: t-du-b
+    type: saisie
+    theme: disque
+    question: "Le fichier petit contient 3 octets mais du affiche 4. Écris la commande du qui affiche sa taille réelle, en octets."
+    placeholder: "du …"
+    casse: true
+    reponses: ['du -b petit', 'du -b ./petit', 'du --apparent-size --block-size=1 petit']
+    solution: 'du -b petit'
+    explication: "Sans -b, du compte les blocs occupés : 4 Kio pour 3 octets avec des blocs de 4 Kio. -b donne la taille apparente, en octets, comme ls -l."

@@ -319,3 +319,63 @@ test:
       - '^(sudo\s+)?(/usr/sbin/|/sbin/)?groupmod\s+compta\s+(-n\s*|--new-name[\s=])finances$'
     solution: "groupmod -n finances compta"
     explication: "Le nouveau nom suit -n, l'ancien vient à la fin. Le GID ne change pas, donc les fichiers du groupe non plus."
+
+  - id: t-home-700
+    type: qcm
+    theme: creer
+    question: "Sur Debian 13, root crée alice avec adduser. Qui peut lister le contenu de /home/alice ?"
+    choix:
+      - "alice et root seulement"
+      - "Tous les utilisateurs"
+      - "alice, root et les membres du groupe users"
+      - "root seulement, jusqu'à la première connexion d'alice"
+    reponse: 0
+    explication: "Depuis Debian 12, adduser crée le home en 700 (drwx------). Avant, il était en 755 : tout le monde pouvait le lister. root passe outre les droits."
+
+  - id: t-adduser-conf
+    type: qcm
+    theme: creer
+    question: "Dans quel fichier règle-t-on le shell par défaut des comptes créés par adduser ?"
+    choix: ['/etc/adduser.conf', '/etc/default/useradd', '/etc/skel/.bashrc', '/etc/passwd']
+    reponse: 0
+    explication: "La ligne DSHELL=/bin/bash de /etc/adduser.conf. /etc/default/useradd règle useradd (SHELL=/bin/sh). /etc/skel/.bashrc est copié dans les nouveaux homes, il ne choisit pas le shell."
+
+  - id: t-sudoers
+    type: qcm
+    theme: root
+    question: "eleve tape sudo ls /root et lit « eleve n'apparaît pas dans le fichier sudoers ». Sous Debian, que faire le plus simplement ?"
+    choix:
+      - "En root : adduser eleve sudo, puis eleve se reconnecte"
+      - "Taper sudo - ls /root"
+      - "chmod 777 /etc/sudoers"
+      - "Relancer la commande avec su à la place de sudo, sans mot de passe"
+    reponse: 0
+    explication: "Sous Debian, les membres du groupe sudo peuvent tout lancer avec sudo. Le nouveau groupe compte à la session suivante. On ne touche jamais aux droits de /etc/sudoers."
+
+  - id: t-grpck
+    type: qcm
+    theme: fichiers
+    question: "Tu as modifié /etc/group à la main. Quelle commande vérifie ses entrées ?"
+    choix: ['grpck', 'pwck', 'groups', 'getent group']
+    reponse: 0
+    explication: "grpck vérifie /etc/group et /etc/gshadow ; pwck fait de même pour /etc/passwd et /etc/shadow. getent group affiche les lignes sans les vérifier."
+
+  - id: t-useradd-defauts
+    type: saisie
+    theme: creer
+    question: "En root, écris la commande qui affiche les valeurs par défaut appliquées par useradd."
+    placeholder: "useradd …"
+    casse: true
+    reponses: ['useradd -D', '/usr/sbin/useradd -D']
+    solution: 'useradd -D'
+    explication: "useradd -D affiche les réglages par défaut (shell, groupe, dossier des homes, squelette), lus dans /etc/default/useradd."
+
+  - id: t-chsh
+    type: saisie
+    theme: modifier
+    question: "En root, avec chsh, change le shell de toto en /bin/bash."
+    placeholder: "chsh …"
+    casse: true
+    reponses: ['chsh -s /bin/bash toto', 'chsh --shell /bin/bash toto']
+    solution: 'chsh -s /bin/bash toto'
+    explication: "chsh -s change le champ 7 de /etc/passwd. usermod -s /bin/bash toto fait la même chose."

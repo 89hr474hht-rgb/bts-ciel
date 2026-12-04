@@ -1,0 +1,146 @@
+---
+titre: "Exercices : sélecteurs, couleurs, position et survol"
+intro: "Exercices écrits pour le site, ce n'est pas une fiche du prof : une partie reprend, réécrits, des exercices proposés par un élève de la classe. Les conversions de couleurs ont été vérifiées avec Node ; le CSS, par relecture et dans les aperçus. Cherche sur papier avant d'ouvrir le corrigé."
+---
+
+<Serie titre="Je calcule et je lis" texte="Une paire hexadécimale = premier chiffre × 16 + second chiffre." />
+
+<Exo n="1" titre="Couleurs en hexadécimal et en rgb()" niveau={1} duree="10 min">
+
+1. Le jaune est fait de rouge et de vert au maximum, sans bleu. Écris-le en `#RRGGBB` et en `rgb()`.
+2. Un gris moyen a ses trois composantes à 128. Écris-le en `#RRGGBB`.
+3. Convertis `#2E8B57` en `rgb()`.
+4. Que vaut `#F00` en écriture longue ?
+
+<Corrige>
+
+1. `#FFFF00` = `rgb(255, 255, 0)` : `FF` vaut 15 × 16 + 15 = 255.
+2. 128 = 8 × 16 + 0, soit `80` : `#808080`.
+3. `2E` = 2 × 16 + 14 = 46 ; `8B` = 8 × 16 + 11 = 139 ; `57` = 5 × 16 + 7 = 87. Donc `rgb(46, 139, 87)`, un vert (son nom CSS est `seagreen`).
+4. Chaque chiffre est doublé : `#FF0000`, le rouge pur.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Sélecteurs et priorité" niveau={1} duree="10 min">
+
+La page contient `<p class="info" id="date">Mardi</p>` et d'autres paragraphes.
+
+1. Écris une règle qui met **tous** les paragraphes en rouge.
+2. Une règle qui met en gras les éléments de classe `info`.
+3. Une règle qui donne une taille de `2em` à l'élément d'id `date`.
+4. On ajoute ces trois règles. De quelle couleur est « Mardi » ? Et un autre `<p class="info">` sans id ?
+
+```css
+#date { color: blue; }
+.info { color: green; }
+p     { color: red; }
+```
+
+<Corrige>
+
+```css
+p     { color: red; }
+.info { font-weight: bold; }
+#date { font-size: 2em; }
+```
+
+4. « Mardi » est **bleu** : l'id est le plus spécifique (id > classe > balise), même si sa règle est écrite en premier. Le paragraphe de classe `info` sans id est **vert** : la classe bat la balise.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="J'écris du CSS" texte="Dans :hover, seulement ce qui change ; la transition, dans la règle normale." />
+
+<Exo n="3" titre="Placer une image et la faire tourner" niveau={2} duree="12 min">
+
+L'image a `class="image3"`. Écris le CSS qui :
+
+- la place à 10 % de la hauteur de la fenêtre depuis le haut, et à 70 % de sa largeur depuis la gauche ;
+- lui donne une largeur de 20 % de la largeur de la fenêtre ;
+- la fait tourner de 10 degrés au survol, avec une animation de 0,3 s **à l'aller et au retour**.
+
+Puis donne sa position et sa largeur en pixels dans une fenêtre de 1000 × 600 px.
+
+<Corrige>
+
+```css
+.image3 {
+    position: absolute;
+    top: 10vh;
+    left: 70vw;
+    width: 20vw;
+    transition: transform 0.3s;   /* dans la règle normale : aussi au retour */
+}
+.image3:hover {
+    transform: rotate(10deg);
+}
+```
+
+- Sans `position: absolute` (ou `relative`, `fixed`), `top` et `left` seraient ignorés.
+- `vh` et `vw` valent 1 % de la hauteur et de la largeur de la **fenêtre** ; `%` dépendrait du parent.
+- Dans une fenêtre de 1000 × 600 px : `top` = 60 px, `left` = 700 px, largeur = 200 px. L'image s'arrête à 900 px, elle tient dans la fenêtre.
+
+<Apercu titre="Rotation au survol" dossier="tp/TP2/www" hauteur={260} code={`<style>
+.image3 {
+  position: absolute;
+  top: 10vh;
+  left: 40vw;      /* 70vw dans l'exercice : réduit pour tenir dans l'aperçu */
+  width: 20vw;
+  transition: transform 0.3s;
+}
+.image3:hover {
+  transform: rotate(10deg);
+}
+</style>
+<img class="image3" src="static/images/france.jpg" alt="France">`} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Un lien qui s'inverse au survol" niveau={2} duree="10 min">
+
+Le lien de déconnexion a `class="logout"`. Écris le CSS pour qu'il soit en texte blanc sur fond bleu acier (`#4682B4`), centré dans son bloc, et qu'au survol les deux couleurs s'échangent en 1 seconde, dans les deux sens.
+
+<Corrige>
+
+```css
+.logout {
+    display: block;               /* text-align centre le contenu d'un bloc */
+    color: white;
+    background-color: #4682B4;
+    text-align: center;
+    transition: color 1s, background-color 1s;
+}
+.logout:hover {
+    color: #4682B4;
+    background-color: white;
+}
+```
+
+- Le `:hover` ne répète pas `text-align` : il ne contient que ce qui **change**.
+- Deux propriétés animées : on les sépare par une virgule dans `transition` (ou `transition: all 1s`).
+- Un `<a>` est **en ligne** : sans `display: block`, `text-align` n'aurait pas d'effet visible sur lui.
+
+<Apercu titre="Survol en 1 seconde" hauteur={160} code={`<style>
+.logout {
+  display: block;
+  color: white;
+  background-color: #4682B4;
+  text-align: center;
+  padding: 10px;
+  transition: color 1s, background-color 1s;
+}
+.logout:hover {
+  color: #4682B4;
+  background-color: white;
+}
+</style>
+<a class="logout" href="#">DECONNEXION</a>`} />
+
+</Corrige>
+
+</Exo>

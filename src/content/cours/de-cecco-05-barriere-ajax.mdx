@@ -18,7 +18,7 @@ prerequis:
   - "Retrouver une balise avec getElementById et changer src, style ou disabled (chapitre 03)"
   - Compter en binaire sur 8 bits
 sources: "Rédigé par le site à partir du sujet du mini-projet (PDF du prof, 6 p.), des fichiers fournis avec le sujet (index.html, barriere2.js, barriere.min.js) et de la fiche refaite par un élève. Non relu par le prof."
-verification: "Code JavaScript (testEtat, masques, boutons, règle de fermeture) testé avec Node (macOS) sur des valeurs de E1 et E2 simulées, avec un faux DOM. Simulateur de la page non retesté dans un navigateur pour cette version. Rien n'a été testé sur la vraie barrière : les widgets de la page sont des simulations sans requête réseau."
+verification: "Code JavaScript (testEtat, masques, boutons, règle de fermeture) testé avec Node (macOS) sur des valeurs de E1 et E2 simulées, avec un faux DOM. Simulateur de la page non retesté dans un navigateur pour cette version. Rien n'a été testé sur la vraie barrière : les widgets de la page sont des simulations sans requête réseau. Étapes de readyState, codes 404 et 500 et erreur réseau : testés dans Chrome sans interface avec un serveur PHP 8.6 ; codes 301, 304 et 403 décrits d'après la documentation."
 aVerifier:
   - "Sens des capteurs (un capteur actif met-il son bit à 1 ?) : à vérifier en salle dans la console (F12)."
   - "L'adresse réelle du Raspberry n'est pas publiée : utiliser celle donnée en classe."
@@ -217,6 +217,36 @@ Asynchrone : le JS continue sans attendre la réponse.
 
 <Verifie question="Pourquoi teste-t-on readyState === 4 en plus de status === 200 ?">
 La fonction est appelée à chaque changement d'état ; on ne lit la réponse que complète (4) et correcte (200).
+</Verifie>
+
+### Les étapes de readyState et les codes HTTP
+
+`readyState` dit **où en est la requête**, côté navigateur. `status` donne le **code HTTP** de la réponse, choisi par le serveur.
+
+| `readyState` | Nom | Ce qui s'est passé |
+|---|---|---|
+| 0 | `UNSENT` | l'objet est créé, `open` pas encore appelé |
+| 1 | `OPENED` | `open` a été appelé (la valeur reste 1 juste après `send`) |
+| 2 | `HEADERS_RECEIVED` | les en-têtes de la réponse sont arrivés : `status` est connu |
+| 3 | `LOADING` | le corps de la réponse arrive |
+| 4 | `DONE` | terminé : réponse complète, ou échec |
+
+Dans un essai avec Chrome et un petit serveur PHP, la trace a bien donné 0 à la création, 1 après `open` et encore 1 après `send`, puis la fonction de réponse a été appelée avec 2, 3 et 4.
+
+| Code | Nom | Sens |
+|---|---|---|
+| 200 | OK | tout va bien, la réponse est dans le corps |
+| 301 | Moved Permanently | la ressource a **définitivement** changé d'adresse (en-tête `Location`) |
+| 302 | Found | redirection **temporaire** : c'est ce qu'envoie `header('Location: …')` en PHP (TP6) |
+| 304 | Not Modified | rien n'a changé depuis la dernière fois : le navigateur réutilise sa copie en cache |
+| 403 | Forbidden | le serveur refuse l'accès |
+| 404 | Not Found | la ressource n'existe pas |
+| 500 | Internal Server Error | le serveur a planté en préparant la réponse (par exemple une erreur fatale dans un script PHP, sur un serveur qui n'affiche pas les erreurs) |
+
+Les codes 2xx disent « réussi », 3xx « va voir ailleurs », 4xx « erreur du client » (mauvaise demande), 5xx « erreur du serveur ». Une erreur **réseau** (serveur éteint, câble débranché) ne donne aucun code : `onerror` est appelée et `status` vaut 0. Avec un 404 ou un 500, au contraire, le serveur a répondu : `readyState` arrive à 4 et `onerror` n'est pas appelée. Ces trois cas (404, 500 et serveur injoignable) ont été provoqués avec PHP 8.6 et Chrome.
+
+<Verifie question="xhr.status vaut 404. La fonction onerror est-elle appelée ?">
+Non : le serveur a répondu, avec le code « non trouvé ». `onerror` ne sert qu'aux erreurs réseau, quand aucune réponse n'arrive (`status` vaut alors 0).
 </Verifie>
 
 ## Le fichier minifié et la scrutation
@@ -834,6 +864,8 @@ xhr.onreadystatechange = function () {    // appelée à chaque changement d'ét
 };
 xhr.send("cmd=" + cmd);                   // OB, FB, AG ou EG
 ```
+
+`readyState` : 0 créé, 1 `open` appelé, 2 en-têtes reçus, 3 corps en cours, **4 terminé**. Codes HTTP : **200** OK, 301 déplacé définitivement, **302** redirection temporaire (`header('Location: …')`), 304 pas modifié (cache), 403 interdit, **404** introuvable, **500** erreur du serveur. Erreur réseau : `onerror`, `status` = 0 ; un 404 n'appelle pas `onerror`.
 
 **Minifié** : sans espaces ni commentaires, donc plus léger et plus vite **téléchargé** (pas vraiment plus vite exécuté). **Scrutation** : `setInterval(sendGetRequest, 1000)`, le nom de la fonction **sans parenthèses**, délai en ms.
 

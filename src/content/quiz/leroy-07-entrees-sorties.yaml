@@ -357,3 +357,69 @@ test:
       - '^cut\s+(-d\s*(''[;]''|"[;]"|\\;)\s+-f\s*3-?|-f\s*3-?\s+-d\s*(''[;]''|"[;]"|\\;))\s+(<\s*)?(\./)?annuaire\.txt$'
     solution: "cut -d';' -f3 annuaire.txt"
     explication: "-d donne le séparateur, -f le numéro du champ. Le ; est protégé par des quotes, sinon bash le prend pour un séparateur de commandes."
+
+  - id: t-noclobber
+    type: qcm
+    theme: sortie
+    question: "Après set -o noclobber, notes.txt existe. Que font ces deux commandes ?"
+    code: |
+      echo test > notes.txt
+      echo test >| notes.txt
+    choix:
+      - "La première est refusée par bash (fichier existant), la seconde écrase notes.txt"
+      - "Les deux écrasent notes.txt"
+      - "Les deux sont refusées"
+      - "La première ajoute test à la fin, la seconde écrase"
+    reponse: 0
+    explication: "noclobber interdit à > d'écraser un fichier existant : bash refuse et ne lance pas echo. >| force l'écrasement. >> reste permis."
+
+  - id: t-dev-null-lire
+    type: qcm
+    theme: sortie
+    question: "Qu'affiche wc -l < /dev/null ?"
+    choix: ['0', "Une erreur : /dev/null n'est pas lisible", 'Rien, la commande attend le clavier', '1']
+    reponse: 0
+    explication: "Lu, /dev/null donne tout de suite la fin de fichier : wc compte 0 ligne. Écrit, il avale tout."
+
+  - id: t-autre-terminal
+    type: saisie
+    theme: terminal
+    question: "Écris la commande qui affiche bonjour dans l'autre terminal, /dev/pts/1 (tu as le droit w dessus)."
+    placeholder: "echo …"
+    casse: true
+    reponses: ['echo bonjour > /dev/pts/1', 'echo "bonjour" > /dev/pts/1', "echo 'bonjour' > /dev/pts/1"]
+    solution: 'echo bonjour > /dev/pts/1'
+    explication: "Un terminal est un fichier : rediriger la sortie vers lui affiche le texte dans sa fenêtre. Sans le droit w, c'est bash qui affiche l'erreur."
+
+  - id: t-head-moins
+    type: saisie
+    theme: filtres
+    question: "Écris la commande head qui affiche le fichier f sauf ses 2 dernières lignes."
+    placeholder: "head …"
+    casse: true
+    reponses: ['head -n -2 f', 'head -n -2 < f']
+    solution: 'head -n -2 f'
+    explication: "Avec un nombre négatif, head -n affiche tout sauf les dernières lignes. head -n 2 afficherait les 2 premières."
+
+  - id: t-tail-plus
+    type: saisie
+    theme: filtres
+    question: "Écris la commande tail qui affiche le fichier f à partir de sa 6e ligne."
+    placeholder: "tail …"
+    casse: true
+    reponses: ['tail -n +6 f', 'tail -n +6 < f']
+    solution: 'tail -n +6 f'
+    explication: "Avec +N, tail -n part de la ligne N jusqu'à la fin. tail -n 6 afficherait les 6 dernières."
+
+  - id: t-echange-sorties
+    type: qcm
+    theme: deux
+    question: "Hors cours. Pourquoi cette commande, censée échanger les deux sorties, échoue-t-elle ?"
+    code: './sorties 2>&3 1>&2 3>&1 | wc -l'
+    choix:
+      - "Quand bash traite 2>&3, le descripteur 3 n'est pas encore ouvert : Mauvais descripteur de fichier"
+      - "Un programme n'a droit qu'aux descripteurs 0, 1 et 2"
+      - "Elle n'échoue pas : wc compte les 2 lignes d'erreur"
+      - "Il manque des espaces autour de >&"
+    reponse: 0
+    explication: "Bash lit les redirections de gauche à droite. Il faut mettre la destination de 1 de côté d'abord : ./sorties 3>&1 1>&2 2>&3 | wc -l, qui envoie les erreurs dans le tube (wc affiche 2)."

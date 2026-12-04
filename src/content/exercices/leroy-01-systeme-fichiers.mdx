@@ -1,0 +1,148 @@
+---
+titre: "Exercices : chemins et commandes de base"
+intro: "Exercices écrits par le site à partir du cours (ce n'est pas une fiche du prof). Cherche d'abord sur papier, puis vérifie dans le terminal de ta VM. Chaque réponse a été vérifiée en exécutant les commandes dans bash ; les messages cités sont ceux d'une Debian 13 en français."
+---
+
+<Serie titre="Je me repère dans l'arborescence" texte="Absolu : on part de /. Relatif : on part du répertoire de travail, et chaque .. remonte d'un étage." />
+
+<Exo n="1" titre="Références absolues et relatives" niveau={1} duree="10 min">
+
+On reprend l'arborescence du cours :
+
+```text
+/
+├── etc/   passwd
+├── home/
+│   ├── bob/
+│   │   └── public/
+│   │       └── unix/
+│   │           ├── tp/
+│   │           └── essais/
+│   │               ├── toto          (un fichier)
+│   │               ├── rep1/  fic1
+│   │               └── rep2/  fic1
+│   └── toto/
+│       ├── .profile   mbox
+│       └── projets/
+│           └── bidule/
+│               └── src/   main.cxx
+└── var/
+    └── spool/
+        └── mail/   toto
+```
+
+1. Donne la référence absolue du répertoire `essais`, puis celle du fichier `toto` qu'il contient.
+2. Le répertoire de travail est `/home/bob/public/unix/tp`. Donne la référence relative de `fic1` de `rep1`, de `main.cxx`, puis de `/etc/passwd`. Laquelle a-t-on intérêt à écrire en absolu ?
+3. Le répertoire de travail est `/home/toto/projets/bidule/src`. Donne la référence relative de `.profile` de toto, puis celle de `/var/spool/mail/toto`.
+4. Le répertoire de travail est `/home/toto`. Parmi `mbox`, `./mbox`, `/mbox`, `../toto/mbox`, lesquelles désignent `/home/toto/mbox` ?
+
+<Corrige>
+
+1. `/home/bob/public/unix/essais` (on peut ajouter un `/` final, car c'est un répertoire). Le fichier : `/home/bob/public/unix/essais/toto`, **sans** `/` final, car ce n'est pas un répertoire.
+2. On compte les étages à remonter depuis `tp` : `..` mène à `unix`, `../..` à `public`, `../../..` à `bob`, `../../../..` à `home`, `../../../../..` à `/`.
+
+   | Cible | Référence relative |
+   |---|---|
+   | `fic1` de `rep1` | `../essais/rep1/fic1` |
+   | `main.cxx` | `../../../../toto/projets/bidule/src/main.cxx` |
+   | `/etc/passwd` | `../../../../../etc/passwd` |
+
+   Pour `/etc/passwd`, la référence absolue est bien plus courte et marche de n'importe où : c'est elle qu'on écrit.
+3. Depuis `src` : `..` = `bidule`, `../..` = `projets`, `../../..` = `toto`. Donc `../../../.profile`. Pour le courrier, il faut remonter jusqu'à `/` (5 fois) : `../../../../../var/spool/mail/toto`.
+4. `mbox`, `./mbox` et `../toto/mbox` (on remonte à `/home` puis on redescend dans `toto`). `/mbox` commence par `/` : c'est un fichier `mbox` à la racine, qui n'existe pas.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Où suis-je ?" niveau={1} duree="5 min">
+
+Tu es connecté avec le compte `eleve`. Tu tapes ces commandes dans l'ordre. Donne ce qu'affiche `pwd` après chacune, et ce qu'affiche la ligne `cd -`.
+
+```bash
+cd /usr/share
+cd ../bin
+cd ../../etc/./apt
+cd -
+cd
+```
+
+<Corrige>
+
+| Commande | Répertoire de travail |
+|---|---|
+| `cd /usr/share` | `/usr/share` |
+| `cd ../bin` | `/usr/bin` : `..` remonte à `/usr` |
+| `cd ../../etc/./apt` | `/etc/apt` : deux `..` mènent à `/`, puis `etc`, `.` (on reste dans `etc`), `apt` |
+| `cd -` | `/usr/bin`, le répertoire d'avant le dernier `cd`. `cd -` **affiche** ce chemin : `/usr/bin` |
+| `cd` | `/home/eleve`, le répertoire d'accueil |
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je range mes fichiers" texte="mkdir, rmdir, cp, mv et rm : on lit la ligne entière avant de valider." />
+
+<Exo n="3" titre="Construire une arborescence" niveau={1} duree="8 min">
+
+Depuis ton répertoire d'accueil :
+
+1. En **une seule** commande, crée `projet/src/lib`, `projet/doc` et `projet/test` (`projet` n'existe pas encore).
+2. Copie `/etc/hosts` dans `projet/doc`, sous le nom `hosts.txt`.
+3. Affiche toute l'arborescence de `projet`.
+4. Pourquoi `mkdir projet/doc` aurait-il échoué au début ?
+
+<Corrige>
+
+```bash
+mkdir -p projet/src/lib projet/doc projet/test
+cp /etc/hosts projet/doc/hosts.txt
+ls -R projet
+```
+
+```text
+projet:
+doc  src  test
+
+projet/doc:
+hosts.txt
+
+projet/src:
+lib
+
+projet/src/lib:
+
+projet/test:
+```
+
+- `-p` crée aussi les répertoires intermédiaires (`projet`, `projet/src`) qui manquent.
+- Avec une seule source, la destination de `cp` peut être le **nouveau nom** de la copie.
+- 4) Sans `-p`, `projet` doit déjà exister : `mkdir` refuse avec le message « Aucun fichier ou dossier de ce type ».
+
+Au chapitre 5, tu verras une écriture plus courte avec des accolades : `mkdir -p projet/{src/lib,doc,test}`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Supprimer proprement" niveau={2} duree="10 min">
+
+On a créé trois répertoires imbriqués avec `mkdir -p a/b/c`, sans aucun fichier : `a` contient seulement `b`, `b` contient seulement `c`, et `c` est vide.
+
+1. Pourquoi `rmdir a` échoue-t-il ?
+2. Écris la commande `rmdir` qui supprime `c`, puis `b`, puis `a`, en une fois.
+3. Que fait `rmdir a a/b a/b/c` ? Que reste-t-il ensuite ?
+4. On recrée tout, puis on ajoute un fichier `a/b/notes`. Que fait `rmdir -p a/b/c` ?
+5. Quelle commande supprime `a` et tout son contenu ? Et la même chose en demandant confirmation à chaque fois ?
+
+<Corrige>
+
+1. `a` n'est pas vide : il contient `b`. `rmdir` ne supprime que les répertoires **vides** et répond « Le dossier n'est pas vide ».
+2. `rmdir -p a/b/c` : il supprime `a/b/c`, puis `a/b`, puis `a`. C'est la même chose que `rmdir a/b/c a/b a`.
+3. Les répertoires sont traités **dans l'ordre de la ligne**. `a` n'est pas vide (échec), `a/b` non plus (échec), `a/b/c` est vide : il est supprimé. Il reste `a` et `a/b`, désormais vide. L'ordre compte, comme pour `mkdir`.
+4. `c` est supprimé, puis `rmdir` refuse `a/b`, qui contient `notes`, et s'arrête : `a` et `a/b/notes` restent.
+5. `rm -r a`, et `rm -ri a` pour confirmer chaque suppression. Pas de corbeille : relis la ligne avant de valider.
+
+</Corrige>
+
+</Exo>

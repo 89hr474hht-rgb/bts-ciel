@@ -379,6 +379,10 @@ Image cliquable : `<a href="https://…" target="_blank"><img src="…" alt="…
 2) Sans `https://`, c'est un chemin relatif vers un fichier local nommé `www.chelles.fr`.
 </Verifie>
 
+<Verifie question="src ou href : lequel pour une image, lequel pour un lien ?">
+`src` (source) donne le fichier **chargé dans la page** : l'image de `<img src="…">`, le script de `<script src="…">`. `href` donne une **cible** ou un fichier relié : le lien `<a href="…">`, la feuille de style `<link href="…">`.
+</Verifie>
+
 ## Paragraphes et blocs
 
 Un élément **bloc** commence sur une nouvelle ligne et prend toute la largeur : `<h1>`, `<ul>`, `<li>`, `<p>`, `<div>`. Un élément **en ligne** reste dans le fil du texte : `<a>`, `<img>`, `<progress>`, `<i>`, `<span>`.

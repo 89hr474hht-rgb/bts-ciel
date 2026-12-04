@@ -1,0 +1,76 @@
+---
+titre: "Exercices : lister, copier, mesurer"
+intro: "Exercices écrits par le site à partir du cours (ce n'est pas une fiche du prof). Chaque réponse a été vérifiée en exécutant les commandes dans bash ; pour ce qui change d'un système à l'autre (taille des blocs, groupe d'un nouveau fichier), la réponse donnée est celle d'une Debian 13 avec un disque en ext4."
+---
+
+<Serie titre="Je choisis la bonne commande" texte="Une option de plus ou de moins, et ls ne montre plus la même chose." />
+
+<Exo n="1" titre="ls : la bonne option" niveau={1} duree="8 min">
+
+Écris la commande `ls` qui affiche :
+
+1. le détail de `/tmp` **lui-même**, et non de son contenu ;
+2. le détail de `/var/log`, trié par taille, **du plus petit au plus gros**, avec des tailles lisibles ;
+3. le détail de `/etc`, trié par date de modification, **le plus ancien en premier** ;
+4. le numéro d'inode des fichiers de `~/tp` ;
+5. tout le contenu de ton répertoire d'accueil, fichiers cachés compris, **sans** `.` ni `..` (option hors cours) ;
+6. un seul nom par ligne (option hors cours).
+
+<Corrige>
+
+1. `ls -ld /tmp` : `-d` montre le répertoire lui-même. On y voit `drwxrwxrwt`.
+2. `ls -lShr /var/log` : `-S` trie du plus gros au plus petit, `-r` inverse l'ordre, `-h` rend les tailles lisibles.
+3. `ls -ltr /etc` : `-t` met le plus récent en premier, `-r` inverse.
+4. `ls -i ~/tp` (ou `ls -li ~/tp` pour avoir aussi le détail).
+5. `ls -A ~` : comme `-a`, mais sans `.` et `..` (*almost all*).
+6. `ls -1`. Remarque : quand la sortie de `ls` part dans un fichier ou un tube (chapitre 7), il écrit déjà un nom par ligne.
+
+L'ordre des options n'a pas d'importance : `ls -lShr`, `ls -lhrS` et `ls -l -S -h -r` sont équivalents.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je prévois le résultat d'une copie" texte="Une copie nouvelle appartient à celui qui copie ; une destination qui existe garde ses attributs." />
+
+<Exo n="2" titre="cp, mv : propriétaire et droits" niveau={2} duree="12 min">
+
+Tu es `eleve` (groupe principal `eleve`), ton masque vaut `002`. Le fichier `/tmp/a` appartient à `root:root`, en `rwxr-xr-x`.
+
+1. `cp /tmp/a ~` : quels sont le propriétaire, le groupe et les droits de `~/a` ?
+2. `~/b` existe déjà, en `eleve:eleve` et `rw-------`. Que devient-il après `cp /tmp/a ~/b` ?
+3. `~/c` existe déjà, en `eleve:eleve` et `r--------`. Que fait `cp /tmp/a ~/c` ? Et `cp -f /tmp/a ~/c` ?
+4. Tu renommes ensuite `~/a` en `~/a2` avec `mv`. Qu'est-ce qui change dans `ls -li` ?
+
+<Corrige>
+
+1. `~/a` est une copie **nouvelle** : elle appartient à `eleve:eleve`. Ses droits sont ceux de l'original moins le masque : `755` sans `002` donne `755`, soit `rwxr-xr-x`.
+2. `b` existait : `cp` **remplace seulement son contenu** (il faut `w` dessus, c'est le cas). Il garde `eleve:eleve` et `rw-------`.
+3. Sans option, `cp` doit ouvrir `c` en écriture et n'a pas `w` : échec, « Permission non accordée », `c` ne change pas. Avec `-f`, `cp` **supprime** `c` (permis : `eleve` a `w` et `x` sur son répertoire d'accueil), puis crée une copie nouvelle : `eleve:eleve` et `rwxr-xr-x`, comme au 1.
+4. Seul le **nom** change. Dans une même partition, `mv` ne fait que modifier les entrées des répertoires : même numéro d'inode, même propriétaire, mêmes droits, même date.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Taille affichée, place occupée" niveau={2} duree="10 min">
+
+Sur ta VM (ext4, blocs de 4 Kio), le répertoire `essai` contient trois fichiers : `petit` (3 octets), `moyen` (5000 octets) et `vide` (0 octet).
+
+1. Quelles tailles affiche `ls -l essai` ? Et `du -k` pour chaque fichier ?
+2. Que vaut la ligne `total` de `ls -l essai` ?
+3. Dans un autre répertoire qui ne contient que trois fichiers vides, `ls -l` affiche `total 0`. Et `ls -la` ?
+4. Quelle option de `du` donne la taille du contenu, en octets ?
+
+<Corrige>
+
+1. `ls -l` donne la taille du **contenu** : 3, 5000 et 0 octets. `du` compte les **blocs occupés** : 4 Kio pour `petit` (1 bloc entier), 8 Kio pour `moyen` (5000 octets dépassent 4096 : 2 blocs), 0 pour `vide` (aucun bloc).
+2. `total 12` : la somme des blocs occupés, comptée en Kio sous Debian (4 + 8 + 0).
+3. Avec `-a`, `ls` liste aussi `.` et `..`. Chacun est un répertoire qui occupe un bloc de 4 Kio : `total 8`.
+4. `du -b` (taille apparente en octets) : 3 et 5000.
+
+Ni l'un ni l'autre n'a tort : `ls -l` dit ce que contient le fichier, `du` ce qu'il coûte sur le disque.
+
+</Corrige>
+
+</Exo>

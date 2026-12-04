@@ -77,6 +77,10 @@ Image : bash est un couteau suisse. Les commandes internes sont les outils déj�
 2) Externe : c'est un fichier exécutable, `/bin/bash`.
 </Verifie>
 
+<Verifie question="Le terminal et le shell, est-ce la même chose ?">
+Non. Le **terminal** est la fenêtre (ou la console `tty1`) : un clavier et un écran en mode texte. Le **shell** (`bash`) est le programme qui tourne dedans et interprète les commandes. Ce sont deux commandes externes différentes, par exemple `/usr/bin/xfce4-terminal` et `/bin/bash`.
+</Verifie>
+
 ## Où sont les commandes externes
 
 L'emplacement d'une commande externe n'est pas imposé, mais il existe des répertoires classiques.
@@ -386,6 +390,10 @@ $ which -a echo
 ```
 
 Après la copie, c'est `/home/toto/bin/echo` qui est trouvé en premier. Mais `type echo` répond toujours « primitive du shell » : l'interne reste prioritaire.
+
+<Verifie question="Que répond which cd ? Pourquoi ?">
+Rien : `which` se termine en échec sans rien afficher. `cd` est une commande interne, et aucun fichier `cd` n'existe dans les répertoires du PATH. Pour bash, c'est `type cd` qu'il faut taper : `cd est une primitive du shell`.
+</Verifie>
 
 <Terminal
   bash

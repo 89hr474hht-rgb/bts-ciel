@@ -287,3 +287,28 @@ test:
     motifs: ['^(if\s*)?\(?\s*(ouverte\s*&&\s*voiture|voiture\s*&&\s*ouverte)\s*\)?\s*\{?$']
     solution: 'if (ouverte && voiture)'
     explication: "On refuse FB si la barrière est ouverte ET qu'une voiture est présente : alert(...) puis return, sans envoyer la commande."
+
+  - id: t-404-onerror
+    type: qcm
+    theme: ajax
+    question: "La requête AJAX vise un fichier qui n'existe pas sur le serveur. Que se passe-t-il ?"
+    choix:
+      - "onerror est appelée et status vaut 0"
+      - "readyState arrive à 4, status vaut 404 et onerror n'est pas appelée"
+      - "readyState reste bloqué à 1"
+      - "Le navigateur recharge la page avec une erreur 404"
+    reponse: 1
+    explication: "Le serveur a répondu, avec le code 404 (non trouvé) : la requête se termine normalement (readyState 4), le test status === 200 est faux et rien n'est affiché. onerror ne sert qu'aux erreurs réseau, quand aucune réponse n'arrive (status 0). Vérifié dans Chrome avec un serveur PHP 8.6."
+
+  - id: t-codes-http
+    type: qcm
+    theme: ajax
+    question: "Lesquelles de ces associations entre code HTTP et sens sont justes ? (plusieurs réponses)"
+    choix:
+      - "200 : tout va bien"
+      - "302 : redirection temporaire, envoyée par header('Location: …') en PHP"
+      - "403 : la ressource n'existe pas"
+      - "500 : le serveur a planté en préparant la réponse"
+      - "304 : le serveur refuse l'accès"
+    reponse: [0, 1, 3]
+    explication: "403 veut dire accès interdit (404 : n'existe pas). 304 veut dire « pas modifié » : le navigateur réutilise sa copie en cache. Les 4xx sont des erreurs du client, les 5xx des erreurs du serveur."

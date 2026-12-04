@@ -283,6 +283,14 @@ Chaque ligne suit ensuite le même ordre : type, permissions, liens physiques, p
 Sans `-d`, `ls` affiche le **contenu** de `un-rep` (une ligne par fichier, plus `total`). Avec `-d`, il affiche une seule ligne : les détails de `un-rep` **lui-même**.
 </Verifie>
 
+<Verifie question="Dans le ls -al du chapitre 1, fic1 a 1 lien et un-rep en a 3. un-rep contient un seul sous-répertoire. D'où viennent ses 3 liens ?">
+Son nom dans `rep1`, sa propre entrée `.`, et l'entrée `..` de son sous-répertoire. Un répertoire a toujours au moins 2 liens, plus 1 par sous-répertoire.
+</Verifie>
+
+<Verifie question="Un répertoire contient trois fichiers, et ls -l y affiche total 0. Comment est-ce possible ? Et que donne ls -la ?">
+Les trois fichiers sont vides : un fichier vide n'occupe aucun bloc. Avec `-a`, `ls` affiche aussi `.` et `..`, deux répertoires qui occupent chacun un bloc de 4 Kio sous Debian (ext4) : `total 8`. La ligne `total` ne compte que les entrées affichées.
+</Verifie>
+
 ## Créer et supprimer des répertoires
 
 `mkdir [-vp] référence {référence}` (*make directory*), commande externe :
@@ -329,6 +337,10 @@ Une copie **nouvelle** appartient à l'utilisateur qui copie (et à son groupe).
 </Retenir>
 
 Si la destination est un fichier **qui existe**, `cp` **remplace son contenu** (il faut le droit `w` dessus) : elle garde son propriétaire, son groupe et ses permissions.
+
+<Verifie question="Le masque vaut 077. notes.txt existe déjà, en rw-r--r--. Quels sont ses droits après cp /etc/hosts notes.txt ?">
+Toujours `rw-r--r--`. La destination existait : `cp` remplace seulement son contenu. Le masque ne compte que pour un fichier **créé** par la copie.
+</Verifie>
 
 | Option | Effet |
 |---|---|

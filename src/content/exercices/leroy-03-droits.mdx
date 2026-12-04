@@ -1,0 +1,204 @@
+---
+titre: "Exercices : droits, chmod et umask"
+intro: "Exercices écrits par le site à partir du cours (ce n'est pas une fiche du prof). Chaque réponse a été vérifiée en exécutant chmod, umask et ls, et les cas à plusieurs comptes dans le terminal simulé du site ; le comportement donné est celui de Debian 13 (chmod GNU)."
+---
+
+<Serie titre="Je lis et j'écris des droits" texte="r = 4, w = 2, x = 1, dans l'ordre propriétaire, groupe, autres." />
+
+<Exo n="1" titre="Octal et lettres" niveau={1} duree="8 min">
+
+Convertis en octal : `rwxr-x---`, `rw-r--r--`, `r-x--x--x`.
+
+Convertis en lettres : `750`, `604`, `111`, puis, avec un bit spécial, `4755`, `1777` (un répertoire) et `4644`.
+
+<Corrige>
+
+| Lettres | Octal |
+|---|---|
+| `rwxr-x---` | **750** (4+2+1, 4+1, 0) |
+| `rw-r--r--` | **644** |
+| `r-x--x--x` | **511** |
+
+| Octal | Lettres |
+|---|---|
+| `750` | `rwxr-x---` |
+| `604` | `rw----r--` : rien pour le groupe, lecture pour les autres |
+| `111` | `--x--x--x` |
+| `4755` | `rwsr-xr-x` : setuid, `s` minuscule car le propriétaire a `x` (comme `/usr/bin/passwd`) |
+| `1777` | `rwxrwxrwt` : sticky bit, comme `/tmp` |
+| `4644` | `rwSr--r--` : setuid **sans** `x`, d'où le `S` majuscule (un réglage qui n'a pas de sens) |
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="chmod en lettres, à la chaîne" niveau={1} duree="6 min">
+
+Le fichier `fic` est en `rw-r--r--`. Donne ses droits après chaque commande (elles s'enchaînent).
+
+```bash
+chmod u+x fic
+chmod g=rw fic
+chmod o-r,g-w fic
+chmod a+r fic
+chmod go= fic
+```
+
+<Corrige>
+
+| Commande | Droits |
+|---|---|
+| `chmod u+x fic` | `rwxr--r--` |
+| `chmod g=rw fic` | `rwxrw-r--` : `=` fixe exactement le groupe |
+| `chmod o-r,g-w fic` | `rwxr-----` |
+| `chmod a+r fic` | `rwxr--r--` : `a` = u, g et o |
+| `chmod go= fic` | `rwx------` : rien après `=`, donc plus aucun droit pour g et o |
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je raisonne sur un cas" texte="Une seule catégorie s'applique : propriétaire, sinon groupe, sinon autres." />
+
+<Exo n="3" titre="Qui a quels droits ?" niveau={2} duree="12 min">
+
+```text
+-rw-r----x 1 alice dev  120 nov. 28 13:17 fic1
+dr-x-wx--- 2 bob   dev 4096 nov. 28 13:17 rep
+```
+
+`alice` est dans les groupes `alice` et `dev`, `bob` dans `bob` et `dev`, `carl` seulement dans `carl`.
+
+1. Quels droits ont `alice`, `bob` et `carl` sur `fic1` ?
+2. Quels droits a `bob` sur `rep` ? Peut-il y créer un fichier ?
+3. `fic1` est un script bash. `carl` peut-il l'afficher avec `cat` ? Le lancer avec `./fic1` ?
+4. `alice` peut-elle créer un fichier dans `rep` ? Lister `rep` ?
+
+<Corrige>
+
+1. `alice` est la propriétaire : `rw-`. `bob` n'est pas propriétaire mais il est dans `dev` : `r--`. `carl` est un « autre » : `--x`.
+2. `bob` est le **propriétaire** de `rep` : seuls les droits `u` comptent, `r-x`. Il peut lister et entrer, mais **pas** créer : le `-wx` du groupe ne s'ajoute pas au sien.
+3. `cat fic1` : non, pas de `r`. `./fic1` : non plus. Il a `x`, mais un script doit être **lu** par bash, et la lecture est refusée (« Permission non accordée »). Un programme compilé, lui, se lancerait avec `x` seul.
+4. `alice` est dans `dev` : droits `-wx` sur `rep`. Elle peut **créer** un fichier (`w` et `x`), mais **pas lister** (`ls rep` est refusé, pas de `r`). Elle peut toutefois atteindre un fichier dont elle connaît le nom.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Supprimer : c'est le répertoire qui décide" niveau={2} duree="8 min">
+
+```text
+drwxrwxr-x 2 toto toto 4096 nov. 28 13:17 .
+-r--r--r-- 1 toto toto   42 nov. 28 13:17 secret.txt
+```
+
+1. `toto` peut-il supprimer `secret.txt` ?
+2. Et `titi`, qui n'est pas dans le groupe `toto` ?
+3. Même question pour `titi` si le répertoire était en `drwxrwxrwt`.
+
+<Corrige>
+
+1. Oui : `toto` a `w` et `x` sur le répertoire, c'est ce qui compte. Comme le fichier est protégé en écriture, `rm` demande d'abord une confirmation.
+2. Non : pour le répertoire, `titi` est un « autre », avec `r-x`. Sans `w`, il ne peut pas supprimer d'entrée.
+3. Toujours non. Il a maintenant `w` et `x`, mais le `t` (sticky bit) ne permet de supprimer que ses **propres** fichiers : « Opération non permise ». C'est le réglage de `/tmp`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Ouvrir juste un passage" niveau={1} duree="5 min">
+
+Ton répertoire d'accueil est en `drwx------`. Tu veux que les autres puissent le **traverser** pour atteindre un dossier dont ils connaissent le nom, sans pouvoir lister ton contenu.
+
+1. Que donne `chmod o+x ~` ? Écris le résultat en lettres et en octal.
+2. Et `chmod go+x ~` à partir de `drwx------` ?
+
+<Corrige>
+
+1. `drwx-----x`, soit **701**. Seul le `x` des autres est ajouté : le groupe n'a toujours rien.
+2. `drwx--x--x`, soit **711**.
+
+Dans les deux cas, personne d'autre ne peut lister (`r` absent) : il faut connaître le nom exact de ce qu'on veut atteindre.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je calcule les droits à la création" texte="On retire les droits du masque : ce n'est pas une soustraction." />
+
+<Exo n="6" titre="umask : les calculs" niveau={2} duree="12 min">
+
+1. Pour chaque masque, donne les droits (en octal) d'un nouveau fichier créé avec `touch` et d'un nouveau répertoire créé avec `mkdir` : `022`, `027`, `077`, `007`, `002`, `066`, `033`.
+2. Avec `033`, un camarade calcule 666 − 033 = 633 pour un fichier. Pourquoi est-ce faux ?
+3. Quel masque donne des fichiers en `rw-r-----` et des répertoires en `rwxr-x---` ?
+
+<Corrige>
+
+1. Un fichier part de **666**, un répertoire de **777**, et on retire les droits présents dans le masque.
+
+   | umask | Fichier | Répertoire |
+   |---|---|---|
+   | `022` | 644 | 755 |
+   | `027` | 640 | 750 |
+   | `077` | 600 | 700 |
+   | `007` | 660 | 770 |
+   | `002` | 664 | 775 |
+   | `066` | 600 | 711 |
+   | `033` | 644 | 744 |
+
+2. 633 donnerait `rw--wx-wx` : on aurait **ajouté** des `x`, ce qu'un masque ne fait jamais. Le masque `033` retire `w` et `x` au groupe et aux autres. Or un fichier n'a pas de `x` au départ : il reste `rw-r--r--`, soit **644**. Le vrai calcul est `666 & ~033`.
+3. `027` : fichiers en 640, répertoires en 750. Le masque `037` donnerait aussi des fichiers en 640, mais des répertoires en 740 : le groupe ne pourrait plus les traverser.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je lis les droits spéciaux" texte="Minuscule : avec x. Majuscule : sans x." />
+
+<Exo n="7" titre="s, S et t dans ls -l" niveau={2} duree="10 min">
+
+Pour chaque ligne, nomme le bit spécial, dis ce qu'il fait ici et donne le mode en octal (4 chiffres).
+
+```text
+-rwsr-xr-x 1 root root  68248 mars  23  2025 /usr/bin/passwd
+drwxrwxrwt 9 root root    200 déc.   4 08:02 /tmp
+drwxrws--- 2 root gsec   4096 déc.   4 08:10 /home/secretariat/partage
+-rwSr--r-- 1 toto toto     35 déc.   4 08:15 essai
+```
+
+<Corrige>
+
+| Ligne | Bit | Effet | Octal |
+|---|---|---|---|
+| `passwd` | setuid (`s` chez u) | le programme tourne avec les droits de **root**, ce qui lui permet de modifier `/etc/shadow` | **4755** |
+| `/tmp` | sticky (`t` chez o) | chacun crée ses fichiers, mais ne supprime ou ne renomme que les siens | **1777** |
+| `partage` | setgid (`s` chez g) | les fichiers créés dedans appartiennent au groupe `gsec` | **2770** |
+| `essai` | setuid **sans** `x` (`S`) | aucun effet utile : le fichier n'est pas exécutable | **4644** |
+
+</Corrige>
+
+</Exo>
+
+<Exo n="8" titre="Réparer avec X quand les autres ont x" niveau={3} duree="12 min">
+
+Après un `chmod -R 775 monrep` malheureux, **tout** est en `rwxrwxr-x`, même les fichiers de données. On veut garder 775 pour les répertoires et revenir à 664 pour les fichiers.
+
+1. Le cours fait `chmod -R u-x,g-x,u+X,g+X` pour réparer un `chmod -R 770`. Que donne cette commande ici, sur un fichier ?
+2. Quelle commande donne le bon résultat ?
+3. `monrep` contenait aussi un vrai script, `sauve.sh`. Que devient-il ?
+
+<Corrige>
+
+1. Rien ne change. Les opérations se font dans l'ordre : après `u-x,g-x`, le fichier est en `rw-rw-r-x`. Le `x` des **autres** est toujours là, donc `u+X` voit « au moins un `x` » et remet celui du propriétaire, puis `g+X` celui du groupe. Retour à `rwxrwxr-x`.
+2. Il faut d'abord enlever **tous** les `x`, y compris celui des autres, puis ajouter `X` :
+
+   ```bash
+   chmod -R a-x,a+X monrep
+   ```
+
+   Fichiers : `rw-rw-r--` (664). Répertoires : `rwxrwxr-x` (775), car `X` donne toujours `x` à un répertoire.
+3. Il perd aussi son `x`, comme tous les fichiers. On le lui rend ensuite : `chmod u+x monrep/sauve.sh` (ou `a+x`). C'est le prix d'une correction en bloc.
+
+</Corrige>
+
+</Exo>

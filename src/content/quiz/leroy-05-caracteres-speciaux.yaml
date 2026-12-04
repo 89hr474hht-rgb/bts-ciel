@@ -314,3 +314,36 @@ test:
       - "un' 'nom\\ bizarre\\*"
     reponse: [0, 3, 4]
     explication: "Entre guillemets, le backslash placé devant l'étoile reste affiché : le deuxième choix cherche un nom contenant un backslash. Dans le troisième, l'espace après « nom » n'est pas protégé."
+
+  - id: t-bravo-historique
+    type: qcm
+    theme: protections
+    question: "En mode interactif, tu tapes date, puis la commande ci-dessous. Que se passe-t-il ?"
+    code: 'echo "Bravo !!"'
+    choix:
+      - "bash remplace !! par date : il affiche la ligne obtenue, echo \"Bravo date\", puis Bravo date"
+      - "Bravo !! s'affiche : les guillemets protègent le !"
+      - "Bravo suivi de la date du jour"
+      - "Une erreur : événement introuvable"
+    reponse: 0
+    explication: "Entre guillemets, ! reste actif : !! est remplacé par le texte de la commande précédente, sans la relancer. Pour afficher Bravo !!, on écrit echo 'Bravo !!'."
+
+  - id: t-caches-52
+    type: qcm
+    theme: motifs
+    question: "Sur Debian 13 (bash 5.2), le répertoire contient .bashrc, .profile et notes. Qu'affiche echo .* ?"
+    choix: ['.bashrc .profile', '. .. .bashrc .profile', '.bashrc .profile notes', '.*']
+    reponse: 0
+    explication: "Le motif .* prend les noms qui commencent par un point. Depuis bash 5.2, l'option globskipdots écarte . et .. ; les anciens bash les affichaient aussi."
+
+  - id: t-tilde-inconnu
+    type: qcm
+    theme: tilde
+    question: "L'utilisateur titi n'existe pas. Que cherche à copier cp ~titi/fic . ?"
+    choix:
+      - "Le fichier fic d'un répertoire nommé ~titi, dans le répertoire de travail"
+      - "Le fichier fic du répertoire d'accueil de l'utilisateur connecté"
+      - "Rien : bash affiche une erreur avant de lancer cp"
+      - "Le fichier /home/titi/fic"
+    reponse: 0
+    explication: "~titi n'est remplacé que si titi existe. Sinon le mot reste tel quel : cp reçoit ~titi/fic, un chemin relatif."

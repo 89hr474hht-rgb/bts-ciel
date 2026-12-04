@@ -1,0 +1,53 @@
+---
+titre: "Exercices : commandes internes, externes et PATH"
+intro: "Exercices écrits par le site à partir du cours (ce n'est pas une fiche du prof). Les réponses ont été vérifiées en exécutant les commandes dans bash et dans le terminal simulé du site ; les commandes présentes en version externe sont celles d'une Debian 13."
+---
+
+<Serie titre="Je sais qui exécute la commande" texte="type répond pour bash ; which ne connaît que le PATH." />
+
+<Exo n="1" titre="Interne ou externe ?" niveau={1} duree="10 min">
+
+1. Pour chacune de ces commandes, dis si elle est interne à bash, externe, ou les deux : `cd`, `ls`, `echo`, `pwd`, `umask`, `cat`, `type`, `man`, `help`, `kill`.
+2. Quelle commande permet de le vérifier, en affichant toutes les correspondances ?
+3. Sur la VM, `type -t ls` n'affiche ni `builtin` ni `file`. Qu'affiche-t-il, et pourquoi ?
+
+<Corrige>
+
+1. Sur Debian 13 :
+
+   | Seulement internes | Internes **et** externes | Seulement externes |
+   |---|---|---|
+   | `cd`, `umask`, `type`, `help` | `echo`, `pwd`, `kill` | `ls`, `cat`, `man` |
+
+   `cd` et `umask` modifient l'état de bash lui-même (répertoire de travail, masque) : elles ne peuvent être qu'internes. `echo`, `pwd` et `kill` existent aussi en fichier (`/usr/bin/echo`…), mais c'est la version interne qui gagne quand on tape le nom seul.
+2. `type -a nom`, par exemple `type -a echo` :
+
+   ```text
+   echo est une primitive du shell
+   echo est /usr/bin/echo
+   echo est /bin/echo
+   ```
+
+3. Il affiche `alias`. Le fichier `~/.bashrc` de Debian définit `ls` comme un alias de `ls --color=auto`, et un alias passe avant tout le reste. `type -t` ne donne que la **première** correspondance, en un mot. `type -a ls` montre l'alias, puis le fichier `/usr/bin/ls`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Le PATH" niveau={2} duree="12 min">
+
+1. Le programme `sorties` est dans le répertoire courant. Pourquoi `sorties` répond « commande introuvable », alors que `./sorties` marche ?
+2. Écris la commande qui ajoute le répertoire `bin` de ton répertoire d'accueil **au début** du PATH, pour le terminal en cours.
+3. Après la question 2, quelqu'un dépose un faux programme `ls` dans ce répertoire `bin`. Que se passe-t-il quand tu tapes `ls` ?
+4. Que répond `which cd` ? Et `type cd` ?
+
+<Corrige>
+
+1. `sorties` ne contient pas de `/` : bash le cherche dans les répertoires du PATH, et le répertoire courant n'y est pas. `./sorties` contient un `/` : c'est un chemin, bash lance ce fichier sans regarder le PATH.
+2. `PATH=$HOME/bin:$PATH` (ou `export PATH=$HOME/bin:$PATH`). Pour que ce soit permanent, on place la ligne dans `~/.bashrc`.
+3. C'est le **faux** `ls` qui est lancé : bash parcourt le PATH de gauche à droite et s'arrête au premier trouvé, ici `~/bin/ls`, avant `/usr/bin/ls`. L'alias `ls --color=auto` ne protège pas : après son remplacement, le mot `ls` est cherché dans le PATH comme d'habitude. Voilà pourquoi on ne met jamais en tête du PATH un répertoire où d'autres peuvent écrire.
+4. `which cd` n'affiche **rien** (et se termine en échec) : `cd` est une commande interne, il n'existe aucun fichier `cd` dans le PATH. `type cd` répond `cd est une primitive du shell`.
+
+</Corrige>
+
+</Exo>

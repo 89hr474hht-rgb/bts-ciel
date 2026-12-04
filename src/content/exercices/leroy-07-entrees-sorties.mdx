@@ -1,0 +1,256 @@
+---
+titre: "Exercices : redirections, tubes et filtres"
+intro: "Exercices écrits par le site à partir du cours et des fichiers du TP4 (ce n'est pas une fiche du prof). Chaque réponse a été vérifiée en exécutant les commandes dans bash sur les vrais annuaire.txt et cigale.txt du TP4 ; les options sont celles des commandes GNU de Debian 13. Les exercices marqués « hors cours » vont un peu plus loin que le chapitre."
+---
+
+<Serie titre="Je suis les flux" texte="0 = entrée standard, 1 = sortie standard, 2 = sortie d'erreur. Les redirections sont faites par bash, de gauche à droite." />
+
+<Exo n="1" titre="Les flux de less" niveau={1} duree="6 min">
+
+1. Avec `less /etc/passwd`, d'où vient le texte affiché ? D'où viennent les touches que tu tapes (Espace, `q`) ? Où part le texte des pages ?
+2. Mêmes questions pour `ls -l /usr/bin | less`.
+
+<Corrige>
+
+1. Le texte vient du fichier `/etc/passwd`, que `less` ouvre **lui-même** : c'est une entrée supplémentaire, pas son entrée standard. Les touches sont lues sur le **terminal de rattachement**, que `less` ouvre aussi lui-même. Les pages partent sur la **sortie standard**, l'écran.
+2. Cette fois, `less` n'a pas d'argument : le texte arrive par son **entrée standard**, branchée sur le tube. Les touches ne peuvent donc pas passer par là : `less` les lit toujours sur le terminal de rattachement. Les pages partent sur la sortie standard.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Prédire les redirections" niveau={2} duree="12 min">
+
+Le fichier `fic` existe, `absent` n'existe pas : `ls fic absent` écrit donc une ligne normale (`fic`) et un message d'erreur. Pour chaque commande, dis où va chaque ligne : écran, fichier, ou nulle part.
+
+```bash
+ls fic absent > o
+ls fic absent 2> e
+ls fic absent > o 2>&1
+ls fic absent 2>&1 > o
+ls fic absent &> /dev/null
+ls fic absent 2>> e
+```
+
+Puis : que contient `journal` après ces quatre lignes ?
+
+```bash
+echo un > journal
+echo deux >> journal
+echo trois > journal
+date >> journal
+```
+
+<Corrige>
+
+| Commande | `fic` (sortie 1) | Erreur (sortie 2) |
+|---|---|---|
+| `> o` | dans `o` | écran |
+| `2> e` | écran | dans `e` |
+| `> o 2>&1` | dans `o` | dans `o` |
+| `2>&1 > o` | dans `o` | **écran** |
+| `&> /dev/null` | nulle part | nulle part |
+| `2>> e` | écran | **ajoutée** à la fin de `e` |
+
+Le piège est la quatrième ligne : bash lit de gauche à droite. Quand il traite `2>&1`, la sortie 1 va encore à l'écran, donc la sortie 2 copie l'écran. Ensuite seulement, la sortie 1 part dans `o`.
+
+`journal` contient **deux lignes** : `trois`, puis la date. Le troisième `>` a vidé le fichier avant d'écrire.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Tube ou redirection ?" niveau={1} duree="6 min">
+
+Le répertoire contient seulement `a`, `b` et `c`.
+
+1. Que fait `ls > wc` ? Que contient ensuite le répertoire, et le fichier `wc` ?
+2. Que fait `ls | wc -l` juste après ?
+3. Quelle différence d'affichage entre `cat a | wc -l` et `wc -l a` ?
+
+<Corrige>
+
+1. `>` envoie vers un **fichier** : bash crée un fichier nommé `wc`, puis lance `ls`. Comme `wc` existe déjà à ce moment, la liste écrite dedans est `a`, `b`, `c`, `wc`, un nom par ligne.
+2. `|` envoie vers une **commande** : `wc -l` compte les lignes écrites par `ls`, et affiche **4** (le fichier `wc` compte maintenant).
+3. `cat a | wc -l` affiche le nombre seul : `wc` lit son entrée standard et ne connaît pas le nom du fichier. `wc -l a` affiche le nombre **suivi du nom** `a`.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je construis une chaîne de filtres" texte="On teste chaque morceau avant d'ajouter le suivant." />
+
+<Exo n="4" titre="Extraire des lignes de cigale.txt" niveau={1} duree="8 min">
+
+On travaille dans le répertoire du TP4, avec `cigale.txt`.
+
+1. Qu'affiche `wc cigale.txt` ?
+2. Affiche uniquement la 10e ligne.
+3. Affiche les lignes 3 à 6, avec leur numéro.
+
+<Corrige>
+
+1. `21 102 617 cigale.txt` : 21 lignes, 102 mots, 617 octets. Le fichier a 22 lignes de texte, mais la dernière n'a pas de retour à la ligne final : `wc -l` compte les retours à la ligne.
+2. `head -n 10 cigale.txt | tail -n 1` affiche `Quelque grain pour subsister`.
+3. `cat -n cigale.txt | head -n 6 | tail -n 4` : on numérote **d'abord**, sinon les numéros repartiraient de 1.
+
+   ```text
+        3	Se trouva fort dépourvue
+        4	Quand la bise fut venue :
+        5	un seul petit morceau
+        6	De mouche ou de vermisseau.
+   ```
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Les trois plus gros" niveau={1} duree="5 min">
+
+1. Affiche seulement les noms des 3 plus grosses entrées de `/etc`.
+2. Même chose avec le détail de `ls -l`. Attention à la première ligne de `ls -l`.
+
+<Corrige>
+
+1. `ls -S /etc | head -n 3` : `-S` trie du plus gros au plus petit, `head` garde les 3 premières lignes. Dans un tube, `ls` écrit un nom par ligne.
+2. `ls -lS /etc | tail -n +2 | head -n 3` : la première ligne de `ls -l` est `total …`, que `tail -n +2` saute.
+
+Les répertoires de `/etc` font souvent 4096 octets : ils peuvent apparaître dans le classement.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="6" titre="Statistiques sur /etc/passwd" niveau={2} duree="12 min">
+
+Écris la commande qui affiche :
+
+1. le nombre de comptes (une ligne par compte), sans le nom du fichier ;
+2. la liste des logins, triés ;
+3. les logins des comptes dont le shell est `/bin/bash` ;
+4. leur nombre ;
+5. chaque login et son répertoire d'accueil, séparés par `→`.
+
+<Corrige>
+
+1. `wc -l < /etc/passwd`
+2. `cut -d: -f1 /etc/passwd | sort`
+3. `grep '/bin/bash$' /etc/passwd | cut -d: -f1` : `grep` garde les lignes qui finissent par `/bin/bash` (le `$` de l'expression régulière veut dire « en fin de ligne » ; les apostrophes l'empêchent d'être pris par bash).
+4. `grep '/bin/bash$' /etc/passwd | wc -l` (ou `grep -c '/bin/bash$' /etc/passwd`, option hors cours).
+5. `cut -d: -f1,6 --output-delimiter=' → ' /etc/passwd`
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Le palmarès des codes postaux" niveau={3} duree="12 min">
+
+`annuaire.txt` (TP4) contient des lignes `nom;prénom;code`. On veut chaque code postal avec son nombre d'occurrences, du plus fréquent au moins fréquent. Options hors cours : `uniq -c` compte les lignes identiques qui se suivent, `sort -rn` trie par nombre décroissant.
+
+1. Que donne `cut -d';' -f3 annuaire.txt | sort | uniq -c | sort -rn` ? Qu'est-ce qui cloche ?
+2. Écris la bonne commande.
+
+<Corrige>
+
+1. On obtient **cinq** lignes, dont deux fois `13008` avec 1 chacune :
+
+   ```text
+         2 13013
+         1 27101
+         1 13014
+         1 13008
+         1 13008
+   ```
+
+   `annuaire.txt` vient de Windows : ses lignes finissent par `\r`, **sauf la dernière**. Le `13008` de la dernière ligne n'est donc pas identique à l'autre, qui porte un `\r` invisible.
+2. On retire les `\r` d'abord :
+
+   ```bash
+   tr -d '\r' < annuaire.txt | cut -d';' -f3 | sort | uniq -c | sort -rn
+   ```
+
+   ```text
+         2 13013
+         2 13008
+         1 27101
+         1 13014
+   ```
+
+   `sort` avant `uniq` est indispensable : `uniq` ne voit que les doublons **consécutifs**.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="8" titre="Majuscules et mots avec tr" niveau={2} duree="8 min">
+
+1. Affiche `cigale.txt` en majuscules. Pourquoi `tr 'a-z' 'A-Z' cigale.txt` est-il refusé ?
+2. Les lettres accentuées sont-elles mises en majuscules ?
+3. Affiche un mot par ligne.
+
+<Corrige>
+
+1. `tr 'a-z' 'A-Z' < cigale.txt`. `tr` ne lit **que** son entrée standard : il n'accepte pas de nom de fichier, d'où le refus (« opérande en trop »).
+2. Non : `tr` travaille octet par octet, et un `é` occupe deux octets qui ne sont pas dans la plage `a-z`. On obtient `LA CIGALE, AYANT CHANTé`.
+3. `tr -s ' ' '\n' < cigale.txt` : chaque suite d'espaces devient un seul retour à la ligne. La ponctuation reste collée aux mots (`Cigale,`), et le `\r` de fin de ligne aussi : il faudrait d'abord `tr -d '\r'`.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Pour aller plus loin" texte="Deux exercices qui sortent un peu du chapitre." />
+
+<Exo n="9" titre="Un fichier sans éditeur (here document)" niveau={2} duree="5 min">
+
+Le *here document* est présenté au chapitre 8. Crée le fichier `config.txt` contenant ces trois lignes, en une seule commande `cat`, sans éditeur :
+
+```text
+nom=toto
+port=22
+actif=oui
+```
+
+<Corrige>
+
+```bash
+cat << EOF > config.txt
+nom=toto
+port=22
+actif=oui
+EOF
+```
+
+`<< EOF` branche l'entrée standard de `cat` sur les lignes qui suivent, jusqu'à la ligne qui contient **seulement** `EOF`. `> config.txt` envoie la sortie standard dans le fichier. Une autre façon, vue dans ce chapitre : `cat > config.txt`, taper les lignes, puis CTRL+D.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="10" titre="Échanger les deux sorties (hors cours)" niveau={3} duree="12 min">
+
+Le programme `sorties` du TP4 écrit deux lignes sur la sortie standard et deux sur la sortie d'erreur. On veut faire passer **les erreurs** dans le tube, et envoyer les lignes normales à l'écran.
+
+1. Pourquoi `./sorties 2>&3 1>&2 3>&1 | wc -l` donne-t-il une erreur de bash ?
+2. Écris la bonne forme, en passant par un troisième descripteur, le 3. Que compte `wc -l` ?
+
+<Corrige>
+
+1. Bash traite les redirections de gauche à droite. `2>&3` veut copier la destination du descripteur 3, qui **n'est pas encore ouvert** : `bash: 3: Mauvais descripteur de fichier`. La commande n'est pas lancée.
+2. On met d'abord la destination de 1 de côté, dans 3 :
+
+   ```bash
+   ./sorties 3>&1 1>&2 2>&3 | wc -l
+   ```
+
+   | Étape | 1 | 2 | 3 |
+   |---|---|---|---|
+   | départ | tube | écran | — |
+   | `3>&1` | tube | écran | tube |
+   | `1>&2` | écran | écran | tube |
+   | `2>&3` | écran | tube | tube |
+
+   Les deux lignes normales s'affichent, les deux lignes d'erreur passent dans le tube : `wc -l` affiche **2**.
+
+</Corrige>
+
+</Exo>

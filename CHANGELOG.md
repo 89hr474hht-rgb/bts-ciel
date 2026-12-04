@@ -2,6 +2,18 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 4 décembre 2026 — Exercices corrigés de Linux et du web
+
+Motif : fusion avec le site d'un autre élève de la classe (avec son accord). Ses exercices, questions et pièges ont été réécrits, rangés dans nos chapitres et revérifiés un par un ; ses erreurs ne sont pas reprises.
+
+- **Linux (J. Leroy), nouvel onglet « Exercices »** dans les chapitres 1 à 7 : 35 exercices corrigés (chemins, ls, cp et mv, droits, umask, droits spéciaux, X majuscule, motifs et protections, interne ou externe, PATH, utilisateurs, redirections et tubes, cigale.txt). Chaque réponse a été exécutée sous bash ; ce qui dépend de Debian (outils GNU, comptes) est raisonné d'après Debian 13 et indiqué.
+- **Web (E. De Cecco), nouvel onglet « Exercices »** dans les 6 chapitres : 23 exercices corrigés (HTML, chemins, CSS, JavaScript, regex, AJAX, PHP et sécurité). Exécutés avec Node, PHP 8.6 et Chrome. Aucun ne corrige un fichier du TP6 à rendre ; les sessions sont marquées « hors cours ».
+- **Quiz** : 39 questions Linux (dont 11 sur la machine virtuelle et Debian du TP1, d'après le sujet du prof) et 8 questions web (codes HTTP, 404 et `onerror`, `isset`, antislash, cookies, chemins).
+- **Cours** : pièges ajoutés en « Vérifie » dans les chapitres 1 à 4 de Linux et 1, 2, 5 et 6 du web. Chapitre 05 du web : étapes de `readyState` et codes HTTP. Chapitre 06 : échappements par l'antislash, `isset` et `??`, code 302 de `header`, cookies et déconnexion complète (hors cours).
+- **Mémo des commandes Linux** (PDF, 2 pages, version du site limitée au programme des chapitres 1 à 9), dans les fiches de J. Leroy et la Bibliothèque.
+- Erreurs de l'autre site corrigées au passage : échange des sorties (`3>&1 1>&2 2>&3`, et non `2>&3 1>&2 3>&1` qui échoue), `chmod o+x` sur 700 donne 701, `cigale.txt` fait 617 octets, `"M\'sieur"` affiche l'antislash, regex qui ne reconnaissait pas « motts », code 302 (et non 301) pour `header('Location: …')`.
+- Vérification : `npm test` (toutes les réponses attendues des quiz acceptées), compilation complète, onglets Exercices contrôlés dans le navigateur.
+
 ## 4 décembre 2026 — TP8 de programmation web (PHP et MySQL)
 
 Motif : sujet du TP8 distribué par E. De Cecco.

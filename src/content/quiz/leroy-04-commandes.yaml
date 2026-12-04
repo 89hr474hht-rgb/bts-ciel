@@ -303,3 +303,53 @@ test:
     reponses: ['apropos partition', 'man -k partition', 'man --apropos partition']
     solution: 'apropos partition'
     explication: "apropos (ou man -k) cherche dans les noms et les descriptions. whatis (man -f) ne cherche que les pages qui portent exactement ce nom."
+
+  - id: t-type-t-ls
+    type: qcm
+    theme: type
+    question: "Dans le terminal de eleve, sur Debian, que répond type -t ls ?"
+    choix: ['alias', 'file', 'builtin', 'alias puis file, sur deux lignes']
+    reponse: 0
+    explication: "Le .bashrc de Debian définit l'alias ls='ls --color=auto'. type -t donne un seul mot : le premier trouvé dans l'ordre alias, mot-clé, fonction, interne, externe. type -a ls montre les deux : l'alias et /usr/bin/ls."
+
+  - id: t-man2
+    type: qcm
+    theme: manuel
+    question: "Que montre man 2 kill ?"
+    choix:
+      - "L'appel système kill, pour les programmeurs (langage C)"
+      - "La commande kill, celle qu'on tape dans le terminal"
+      - "Les deux premières pages de man kill"
+      - "Le format d'un fichier nommé kill"
+    reponse: 0
+    explication: "La section 2 contient les appels système, utilisés dans les programmes. La commande kill est en section 1 : man kill ou man 1 kill."
+
+  - id: t-help-s
+    type: saisie
+    theme: aide
+    question: "Écris la commande qui affiche seulement le synopsis de la commande interne cd."
+    placeholder: "help …"
+    casse: true
+    reponses: ['help -s cd']
+    solution: 'help -s cd'
+    explication: "help donne l'aide des commandes internes de bash ; -s se limite au synopsis. man cd ne donne rien d'utile : cd n'est pas un programme."
+
+  - id: t-echo-externe
+    type: saisie
+    theme: aide
+    question: "echo --help affiche juste --help. Écris une commande qui affiche l'aide de la version externe de echo."
+    placeholder: "…"
+    casse: true
+    reponses: ['/bin/echo --help', '/usr/bin/echo --help']
+    solution: '/usr/bin/echo --help'
+    explication: "Avec un chemin, bash lance le fichier au lieu de sa commande interne. L'echo externe de GNU connaît --help ; l'aide de l'interne s'obtient avec help echo."
+
+  - id: t-mandb
+    type: saisie
+    theme: manuel
+    question: "whatis ls répond « rien d'adéquat ». En root, sur Debian, écris la commande qui crée la base de données du manuel."
+    placeholder: "…"
+    casse: true
+    reponses: ['mandb', '/usr/bin/mandb']
+    solution: 'mandb'
+    explication: "whatis et apropos cherchent dans une base. Sur Debian, mandb (paquet man-db) la crée ; ailleurs, c'est makewhatis."

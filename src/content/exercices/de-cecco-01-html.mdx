@@ -1,0 +1,160 @@
+---
+titre: "Exercices : balises, structure et chemins"
+intro: "Exercices écrits pour le site, ce n'est pas une fiche du prof : une partie reprend, réécrits, des exercices proposés par un élève de la classe. Les chemins ont été vérifiés avec Node (résolution d'adresses) ; le HTML, par relecture. Cherche sur papier avant d'ouvrir le corrigé."
+---
+
+<Serie titre="Je lis du HTML" texte="Une balise ouverte se referme, dans l'ordre inverse de l'ouverture." />
+
+<Exo n="1" titre="Corriger une page" niveau={1} duree="10 min">
+
+Cette page s'affiche à peu près, mais elle contient beaucoup d'erreurs. Trouve-les toutes.
+
+```html
+<html>
+<head><title>Météo<title></head>
+<body>
+<h1>Relevés<h1>
+<ul><li>Température</ul></li>
+<img src=static/images/fond.jpg></img>
+<a href="https://www.chelles.fr/" target="blank">Chelles
+</body>
+```
+
+<Corrige>
+
+| Ligne | Problème | Correction |
+|---|---|---|
+| avant `<html>` | pas de déclaration HTML5 | `<!doctype html>` en toute première ligne |
+| `<html>` | langue absente | `<html lang="fr">` |
+| `<head>` | pas d'encodage : les accents risquent de mal s'afficher | `<meta charset="UTF-8">` |
+| `<title>` | jamais fermée | `</title>` |
+| `<h1>` | jamais fermée (un second `<h1>` s'ouvre) | `</h1>` |
+| `<ul><li>` | fermetures croisées | `</li></ul>` : on ferme d'abord la dernière ouverte |
+| `<img>` | `src` sans guillemets (toléré, à éviter), pas de `alt`, et `</img>` n'existe pas | `<img src="static/images/fond.jpg" alt="Fond">` : balise orpheline |
+| `<a>` | `target="blank"` ouvre un onglet **nommé** « blank », réutilisé ; lien jamais fermé | `target="_blank"` et `</a>` |
+| fin | `</html>` manque | `</html>` |
+
+```html
+<!doctype html>
+<html lang="fr">
+    <head>
+        <title>Météo</title>
+        <meta charset="UTF-8">
+    </head>
+    <body>
+        <h1>Relevés</h1>
+        <ul>
+            <li>Température</li>
+        </ul>
+        <img src="static/images/fond.jpg" alt="Fond">
+        <a href="https://www.chelles.fr/" target="_blank">Chelles</a>
+    </body>
+</html>
+```
+
+Le navigateur corrige beaucoup d'erreurs en silence : une page qui « s'affiche » n'est pas une page juste.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="J'écris du HTML" texte="Squelette d'abord, contenu ensuite." />
+
+<Exo n="2" titre="Écrire une page complète" niveau={2} duree="15 min">
+
+Écris une page HTML5 complète :
+
+- l'onglet affiche « Lycée » ;
+- un titre de niveau 1 « Bienvenue » ;
+- une liste **numérotée** de trois matières ;
+- l'image `logo.gif` du dossier `static/images`, **cliquable**, qui ouvre `https://www.chelles.fr/` dans un nouvel onglet ;
+- un paragraphe placé dans un `div` de classe `pied`.
+
+La page est enregistrée dans `www`, à côté du dossier `static`.
+
+<Corrige>
+
+```html
+<!doctype html>
+<html lang="fr">
+    <head>
+        <title>Lycée</title>
+        <meta charset="UTF-8">
+    </head>
+    <body>
+        <h1>Bienvenue</h1>
+        <ol>
+            <li>Informatique</li>
+            <li>Réseaux</li>
+            <li>Mathématiques</li>
+        </ol>
+        <a href="https://www.chelles.fr/" target="_blank">
+            <img src="static/images/logo.gif" alt="Logo du lycée">
+        </a>
+        <div class="pied">
+            <p>BTS CIEL 1</p>
+        </div>
+    </body>
+</html>
+```
+
+- `<title>` va dans le `<head>` : c'est le texte de l'**onglet**, pas un titre de la page.
+- `<ol>` donne une liste numérotée (`<ul>` : à puces).
+- Pour rendre une image cliquable, on la met **dans** le lien `<a>`.
+- Le chemin `static/images/logo.gif` est relatif au dossier de la page, `www`.
+
+<Apercu titre="Le rendu" dossier="tp/TP1/www" hauteur={320} code={`<h1>Bienvenue</h1>
+<ol>
+  <li>Informatique</li>
+  <li>Réseaux</li>
+  <li>Mathématiques</li>
+</ol>
+<a href="https://www.chelles.fr/" target="_blank">
+  <img src="static/images/logo.gif" alt="Logo du lycée" width="120">
+</a>
+<div class="pied">
+  <p>BTS CIEL 1</p>
+</div>`} />
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je trouve le bon chemin" texte="Un chemin relatif part du dossier du fichier qui l'écrit." />
+
+<Exo n="3" titre="Chemins relatifs dans un site" niveau={2} duree="12 min">
+
+Le site est rangé ainsi :
+
+```text
+www/
+├── meteo.html
+├── pages/
+│   └── contact.html
+└── static/
+    ├── css/
+    │   └── meteo.css
+    └── images/
+        ├── fond.jpg
+        └── logo.gif
+```
+
+1. Dans `meteo.html`, quel chemin relatif mène à `meteo.css` ?
+2. Dans `pages/contact.html`, quel chemin relatif mène à `logo.gif` ?
+3. Dans `meteo.css`, quel chemin relatif mène à `fond.jpg` (pour `background-image`) ?
+4. Quel chemin **depuis la racine du site** mène à `logo.gif` ? Pourquoi ne marche-t-il pas quand on ouvre la page par double-clic ?
+5. Le dossier `www` est `/home/moi/www`. Quel est le chemin **absolu** Linux de `meteo.css` ?
+6. Dans `pages/contact.html`, quelqu'un écrit `static/images/logo.gif`. Quel fichier le navigateur cherche-t-il ?
+
+<Corrige>
+
+1. `static/css/meteo.css` (ou `./static/css/meteo.css`).
+2. `../static/images/logo.gif` : `..` remonte de `pages` à `www`, puis on redescend.
+3. `../images/fond.jpg` : un chemin écrit dans un CSS part du dossier **du CSS** (`css`), pas de la page.
+4. `/static/images/logo.gif`. Par double-clic, il n'y a pas de site : `/` redevient la racine du **disque**, et `file:///static/images/logo.gif` n'existe pas.
+5. `/home/moi/www/static/css/meteo.css`.
+6. `pages/static/images/logo.gif` : le chemin part du dossier `pages`, où il n'y a pas de dossier `static`. L'image ne s'affiche pas.
+
+</Corrige>
+
+</Exo>

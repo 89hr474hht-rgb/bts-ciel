@@ -313,3 +313,67 @@ test:
     reponses: ['4754']
     solution: '4754'
     explication: "s minuscule dans la colonne u : setuid (4) et x présent, donc rwx = 7. r-x = 5, r-- = 4."
+
+  - id: t-umask-066
+    type: qcm
+    theme: umask
+    question: "Avec umask 066, quels droits reçoit un nouveau répertoire créé par mkdir ?"
+    choix: ['rwx--x--x (711)', 'rwx------ (700)', 'rw------- (600)', 'rwxr-xr-x (755)']
+    reponse: 0
+    explication: "777 & ~066 = 711 : le masque retire r et w au groupe et aux autres, mais pas x. Un fichier, lui, part de 666 et reçoit 600."
+
+  - id: t-umask-terminal
+    type: qcm
+    theme: umask
+    question: "Tu tapes umask 077 dans un terminal, puis tu ouvres un nouveau terminal. Que vaut le masque dans le nouveau ?"
+    choix:
+      - "La valeur par défaut : umask 077 ne valait que pour le premier terminal"
+      - "077, pour tous les terminaux"
+      - "0000"
+      - "077, mais seulement pour root"
+    reponse: 0
+    explication: "Le masque appartient au shell qui l'a reçu (et aux programmes qu'il lance). Pour le garder à chaque session, on écrit la commande dans un fichier d'initialisation comme ~/.profile."
+
+  - id: t-chown-deux-points
+    type: qcm
+    theme: proprio
+    question: "En root, que fait chown toto: fic1 (deux-points à la fin, sans groupe) ?"
+    choix:
+      - "Propriétaire toto, et groupe = groupe principal de toto"
+      - "Propriétaire toto, groupe inchangé"
+      - "Groupe toto seulement"
+      - "Une erreur de syntaxe"
+    reponse: 0
+    explication: "Avec les deux-points et rien derrière, chown met aussi le groupe principal de toto. Sans les deux-points (chown toto fic1), le groupe ne change pas."
+
+  - id: t-x-autres
+    type: qcm
+    theme: recursif
+    question: "Les fichiers de monrep sont en rwxrwxr-x. Que deviennent-ils après cette commande ?"
+    code: "chmod -R u-x,g-x,u+X,g+X monrep"
+    choix:
+      - "rw-rw-r-x"
+      - "rw-rw-r--"
+      - "rwxrwxr-x : rien ne change"
+      - "rw-rw----"
+    reponse: 2
+    explication: "Après u-x,g-x, les autres ont encore x. X voit donc « au moins un x » et remet celui de u, puis celui de g. Il faut retirer tous les x d'abord : chmod -R a-x,a+X monrep."
+
+  - id: t-o-plus-x
+    type: saisie
+    theme: chmod
+    question: "Le répertoire perso est en drwx------. Écris en octal (3 chiffres) ses droits après chmod o+x perso."
+    placeholder: '000'
+    reponses: ['701', '0701']
+    solution: '701'
+    explication: "Seul le x des autres est ajouté : rwx-----x, soit 7, 0, 1. Le groupe n'a toujours rien."
+
+  - id: t-mkdir-m
+    type: saisie
+    theme: umask
+    question: "Écris la commande qui crée le répertoire secret directement en rwx------, sans chmod ensuite."
+    placeholder: "mkdir …"
+    casse: true
+    reponses: ['mkdir -m 700 secret', 'mkdir -m 0700 secret', 'mkdir -m u=rwx,go= secret', 'mkdir -m u=rwx,g=,o= secret', 'mkdir -m go=,u=rwx secret']
+    solution: 'mkdir -m 700 secret'
+    explication: "-m fixe les droits dès la création, en octal ou en lettres, sans passer par le masque."

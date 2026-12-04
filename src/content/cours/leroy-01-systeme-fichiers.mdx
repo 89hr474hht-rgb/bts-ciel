@@ -305,6 +305,10 @@ Compte combien de `..` il faut pour remonter jusqu'au premier répertoire commun
 `../bob/public/unix/tp` : un `..` pour remonter à `/home`, puis on redescend dans `bob`. En absolu, c'est `/home/bob/public/unix/tp`.
 </Verifie>
 
+<Verifie question="Tu es dans /home/toto et tu tapes cd ../../../../.. : où arrives-tu ?">
+À la racine `/`. Deux `..` suffisent pour y arriver depuis `/home/toto`, et le `..` de la racine désigne la racine elle-même : les `..` en trop ne font rien.
+</Verifie>
+
 ## Se déplacer et lister
 
 ### Lire un synopsis
@@ -326,6 +330,10 @@ Synopsis : `cd [référence]` (*change directory*).
 | `cd ..` | monte au répertoire parent |
 | `cd /var/log` | va à un chemin absolu |
 | `cd projets/bidule` | va à un chemin relatif |
+
+<Verifie question="L'invite affiche eleve@debian:~/tp$. Quel est le répertoire de travail ?">
+`/home/eleve/tp`. L'invite se lit `utilisateur@machine:répertoire`, et `~` abrège le répertoire d'accueil de l'utilisateur. Le `$` final indique un compte normal (`#` pour root). `pwd` affiche le chemin complet.
+</Verifie>
 
 ### ls : lister le contenu d'un répertoire
 

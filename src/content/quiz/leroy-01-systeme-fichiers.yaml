@@ -15,6 +15,7 @@ themes:
   chemins: { titre: Les chemins absolus et relatifs, ancre: les-chemins-absolus-et-relatifs }
   navigation: { titre: Se déplacer et lister, ancre: se-déplacer-et-lister }
   manipulation: { titre: "Créer, copier, déplacer, supprimer", ancre: créer-copier-déplacer-supprimer }
+  vm: { titre: La VM Debian du TP1 }
 
 quiz:
   - id: q-blocs
@@ -124,6 +125,30 @@ quiz:
       - projets n'est pas vide
     reponse: 3
     explication: "rmdir ne supprime que des répertoires vides. Pour supprimer un répertoire et son contenu : rm -r projets."
+
+  - id: q-vm-hote
+    type: qcm
+    theme: vm
+    question: "Dans le TP1, que désigne la machine « hôte » ?"
+    choix:
+      - Le vrai PC, sur lequel tourne VirtualBox
+      - La VM Debian
+      - Le serveur du lycée qui fournit l'image ISO
+      - Le fichier .vdi du disque virtuel
+    reponse: 0
+    explication: "L'hôte (host) est la machine physique. La VM Debian, simulée par VirtualBox, est la machine invitée (guest)."
+
+  - id: q-vm-instantane
+    type: qcm
+    theme: vm
+    question: "À quoi sert l'instantané (snapshot) que le TP1 fait prendre à la fin, VM éteinte ?"
+    choix:
+      - À copier un fichier du PC vers la VM
+      - À enregistrer l'état de la VM pour pouvoir y revenir si quelque chose casse
+      - À augmenter la mémoire de la VM
+      - À installer les Additions invité
+    reponse: 1
+    explication: "Un instantané fige l'état de la VM. On en prend un avant chaque TP : si une commande en root abîme le système, on le restaure. Il occupe de la place sur le disque."
 
 test:
   - id: t-derniere-primaire
@@ -284,3 +309,93 @@ test:
       - '^cp\s+(-r|-R|-a|-rv|-vr|-Rv|-vR|-r\s+-v|-v\s+-r|--recursive)\s+(\./)?tp1/?\s+(\./)?tp1_sauvegarde/?$'
     solution: 'cp -r tp1 tp1_sauvegarde'
     explication: "-r (récursif) est obligatoire pour copier un répertoire. Comme tp1_sauvegarde n'existe pas, la copie prend ce nom."
+
+  - id: t-vm-trixie
+    type: qcm
+    theme: vm
+    question: "Quel est le nom de code de Debian 13, installée au TP1 ?"
+    choix: ['Trixie', 'Bookworm', 'Bullseye', 'Buster']
+    reponse: 0
+    explication: "Debian 10 Buster, 11 Bullseye, 12 Bookworm, 13 Trixie."
+
+  - id: t-vm-netinst
+    type: qcm
+    theme: vm
+    question: "Pourquoi le TP1 utilise-t-il l'image DVD/Live au lycée, et l'image netinst à la maison ?"
+    choix:
+      - "netinst est petite et télécharge le reste pendant l'installation : il faut Internet, que le réseau du lycée bloque sans le certificat de la Région"
+      - "netinst ne fonctionne que dans une machine virtuelle"
+      - "Le DVD installe un système sans bureau graphique"
+      - "netinst est réservée aux serveurs"
+    reponse: 0
+    explication: "L'image DVD/Live contient déjà les logiciels. netinst (net install) installe un système minimal et télécharge le reste : à la maison, aucun problème ; au lycée, les téléchargements sont bloqués tant que le certificat n'est pas installé, ce qui est impossible pendant l'installation."
+
+  - id: t-vm-souris
+    type: qcm
+    theme: vm
+    question: "Tu as cliqué dans la fenêtre de la VM : la souris y est « capturée ». Comment la rendre au PC hôte ?"
+    choix: ['Touche CTRL de droite', 'Touche Échap', 'CTRL + ALT + F1', 'CTRL + C']
+    reponse: 0
+    explication: "La touche hôte de VirtualBox est par défaut le CTRL de droite, rappelé en bas à droite de la fenêtre. Une fois les Additions invité installées, la souris passe librement d'un système à l'autre."
+
+  - id: t-vm-vdi
+    type: qcm
+    theme: vm
+    question: "Le disque virtuel est un fichier VDI alloué dynamiquement, de 20 Go au plus. Qu'est-ce qui est vrai ?"
+    choix:
+      - "Le fichier occupe tout de suite 20 Go sur le PC"
+      - "Le fichier grossit au fil des besoins, jusqu'à 20 Go, et ne rétrécit jamais, même si on supprime des fichiers dans la VM"
+      - "Le fichier rétrécit quand on désinstalle des paquets"
+      - "La VM s'arrête dès que le fichier atteint 8 Go"
+    reponse: 1
+    explication: "D'où le conseil du TP1 : régler Synaptic pour supprimer les paquets après installation, et installer les paquets par petits groupes."
+
+  - id: t-vm-mac
+    type: qcm
+    theme: vm
+    question: "Pourquoi faut-il régénérer les adresses MAC quand on clone une VM originelle ?"
+    choix:
+      - "Sinon toutes les VM clonées de la salle ont la même adresse MAC et entrent en conflit sur le réseau"
+      - "Sinon le clone ne démarre pas"
+      - "Pour changer le mot de passe root du clone"
+      - "Pour que le clone reste dans le groupe « originelles »"
+    reponse: 0
+    explication: "L'adresse MAC identifie la carte réseau. Deux machines avec la même adresse sur le même réseau se gênent : si toute la classe oublie, le réseau devient inutilisable."
+
+  - id: t-vm-vboxsf
+    type: qcm
+    theme: vm
+    question: "eleve veut ouvrir le dossier partagé VirtualBox, accessible seulement à root. Que faut-il faire ? (plusieurs réponses)"
+    choix:
+      - "En root : adduser eleve vboxsf"
+      - "Se déconnecter puis se reconnecter"
+      - "chmod 777 sur le dossier partagé"
+      - "Redémarrer VirtualBox sur le PC hôte"
+    reponse: [0, 1]
+    explication: "Le dossier partagé est réservé au groupe vboxsf. Un nouveau groupe n'est pris en compte qu'à la prochaine ouverture de session."
+
+  - id: t-vm-grub
+    type: qcm
+    theme: vm
+    question: "À la fin de l'installation, où le TP1 fait-il installer le chargeur de démarrage GRUB ?"
+    choix: ['Sur le disque /dev/sda', 'Sur la partition /dev/sda5', "Dans l'image ISO", 'Sur une clé USB']
+    reponse: 0
+    explication: "GRUB est écrit au début du disque principal, /dev/sda, pour démarrer la VM. sda5 est le swap."
+
+  - id: t-vm-apt
+    type: saisie
+    theme: vm
+    question: "En root, écris la commande qui recharge la liste des paquets disponibles, avant un apt install."
+    placeholder: "apt …"
+    casse: true
+    reponses: ['apt update', 'apt-get update']
+    solution: 'apt update'
+    explication: "apt update recharge la liste des paquets depuis les dépôts. apt upgrade installe ensuite les mises à jour, apt install un nouveau paquet."
+
+  - id: t-vm-certificat
+    type: qcm
+    theme: vm
+    question: "Au lycée, où le TP1 fait-il coller le certificat RIDF_CA.crt, avant de lancer update-ca-certificates ?"
+    choix: ['/usr/local/share/ca-certificates/', '/etc/apt/', '/root/', '/home/eleve/Bureau/']
+    reponse: 0
+    explication: "update-ca-certificates ajoute aux certificats reconnus ceux qu'il trouve dans /usr/local/share/ca-certificates/. Sans ce certificat, le réseau du lycée bloque les téléchargements des mises à jour."

@@ -283,3 +283,14 @@ test:
       - "<div> est un élément en ligne, comme <img>"
     reponse: [0, 1, 2]
     explication: "class et id sont des étiquettes sans effet visible seules : le CSS les vise avec . (classe) ou # (id). <div> est un bloc, <img> est en ligne."
+
+  - id: t-chemin-sous-dossier
+    type: saisie
+    langage: bash
+    theme: chemins
+    question: "La page www/pages/contact.html doit afficher www/static/images/logo.gif. Quel chemin relatif faut-il écrire dans src ?"
+    placeholder: "chemin relatif"
+    casse: true
+    reponses: ["../static/images/logo.gif", "./../static/images/logo.gif"]
+    solution: "../static/images/logo.gif"
+    explication: "Le chemin part du dossier de la page, pages : ../ remonte dans www, puis on descend dans static/images. Écrire static/images/logo.gif ferait chercher pages/static/images/logo.gif, qui n'existe pas."

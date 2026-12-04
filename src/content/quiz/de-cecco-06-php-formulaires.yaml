@@ -13,6 +13,7 @@ themes:
   login: { titre: Vérifier le login (login.php et header), ancre: vérifier-le-login-ligne-par-ligne }
   compte: { titre: Créer un compte, ancre: créer-un-compte }
   securite: { titre: Sessions et sécurité, ancre: la-sécurité }
+  sessions: { titre: Sessions et cookies, ancre: les-sessions-pour-rester-connecté }
 
 quiz:
   - id: q-serveur
@@ -110,6 +111,14 @@ quiz:
     choix: [htmlspecialchars, trim, strcmp, password_hash]
     reponse: 0
     explication: "htmlspecialchars transforme <, >, & et les guillemets en codes HTML (&lt;…) : le texte s'affiche sans s'exécuter."
+
+  - id: q-302
+    type: qcm
+    theme: login
+    question: "Quel code HTTP le serveur renvoie-t-il avec header('Location: meteo.php') ?"
+    choix: ['200 OK', '302 Found', '404 Not Found', '500 Internal Server Error']
+    reponse: 1
+    explication: "Un en-tête Location fait passer la réponse en 302 Found, une redirection temporaire : curl -i affiche HTTP/1.1 302 Found puis Location: meteo.php (vérifié avec PHP 8.6)."
 
 test:
   - id: t-serveur
@@ -340,3 +349,48 @@ test:
       - session_start() se place tout en haut, avant tout affichage
     reponse: [1, 3]
     explication: "valider() tourne chez le client et se contourne : il faut revérifier côté serveur (preg_match). Les mots de passe sont en clair (un vrai site utilise password_hash). session_start, comme header, doit précéder tout affichage."
+
+  - id: t-antislash-doubles
+    type: qcm
+    theme: syntaxe
+    question: "Qu'affiche ce code ?"
+    code: |-
+      <?php
+      echo "Bonjour M\'sieur";
+      ?>
+    choix: ["Bonjour M'sieur", "Bonjour M\\'sieur", "Une erreur de syntaxe", "Bonjour Msieur"]
+    reponse: 1
+    explication: "Entre guillemets doubles, \\' n'est pas un échappement connu : l'antislash reste affiché (testé avec PHP 8.6). Une apostrophe s'écrit telle quelle entre guillemets doubles, \"Bonjour M'sieur\", ou s'échappe entre apostrophes, 'Bonjour M\\'sieur'."
+
+  - id: t-isset
+    type: saisie
+    theme: get-post
+    question: "Écris la condition qui vaut vrai si la case login existe dans $_POST."
+    placeholder: 'isset(…)'
+    casse: true
+    reponses: ['isset($_POST["login"])', "isset($_POST['login'])"]
+    motifs:
+      - '^isset\s*\(\s*\$_POST\[\s*["'']login["'']\s*\]\s*\)\s*;?$'
+    solution: 'isset($_POST["login"])'
+    explication: "isset renvoie true si la case existe et ne vaut pas null. Sans ce test, ouvrir la page directement affiche l'avertissement « Undefined array key ». Attention : un champ envoyé vide existe, isset renvoie alors true."
+
+  - id: t-session-cookie
+    type: qcm
+    theme: sessions
+    question: "Lesquelles de ces affirmations sont vraies ? (plusieurs réponses)"
+    choix:
+      - "Un cookie est stocké chez le client, qui peut le modifier"
+      - "Le contenu de $_SESSION voyage dans le cookie PHPSESSID"
+      - "Le cookie PHPSESSID transporte seulement l'identifiant de la session"
+      - "setcookie peut être appelé après un echo"
+      - "Une valeur lue dans $_COOKIE doit être vérifiée comme une saisie de formulaire"
+    reponse: [0, 2, 4]
+    explication: "Le cookie est gardé par le navigateur et renvoyé à chaque requête : le visiteur peut le modifier, on ne lui fait donc pas confiance. $_SESSION reste sur le serveur, le cookie PHPSESSID ne porte que l'identifiant. setcookie envoie un en-tête : avant tout affichage, comme header et session_start."
+
+  - id: t-redir-index
+    type: qcm
+    theme: sessions
+    question: "redir.php renvoie vers index.php quand le visiteur n'est pas connecté. Sur quelle page ne faut-il surtout PAS mettre require('redir.php') ?"
+    choix: [index.php, meteo.php, mesures.php]
+    reponse: 0
+    explication: "index.php est la page de connexion : protégée par redir.php, elle renverrait vers elle-même en boucle et personne ne pourrait se connecter. meteo.php (et mesures.php, qui donne les mesures) sont les pages à protéger."

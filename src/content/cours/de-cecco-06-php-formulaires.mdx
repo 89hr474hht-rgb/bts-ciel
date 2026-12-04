@@ -19,7 +19,7 @@ prerequis:
   - Savoir ce que sont une requête HTTP, GET et POST (chapitre 05)
   - Ouvrir un terminal dans un dossier
 sources: "Rédigé par le site à partir du sujet du TP6 (PDF du prof, 5 p.), des fichiers du site distribués avec le TP et de la fiche refaite par un élève. Non relu par le prof."
-verification: "JavaScript et regex testés avec Node (macOS). PHP non exécuté (pas de PHP sur la machine de rédaction) : les comportements PHP décrits (require, strcmp avec un tableau, $ et \\z) viennent de la documentation de PHP, l'injection de ligne dans logins.txt a été simulée en Python et les sorties du terminal sont simulées."
+verification: "JavaScript et regex testés avec Node (macOS). PHP non exécuté (pas de PHP sur la machine de rédaction) : les comportements PHP décrits (require, strcmp avec un tableau, $ et \\z) viennent de la documentation de PHP, l'injection de ligne dans logins.txt a été simulée en Python et les sorties du terminal sont simulées. Compléments ajoutés ensuite (guillemets et antislash, isset, code 302, cookies et déconnexion) : exemples exécutés avec PHP 8.6 (php -S et curl)."
 aVerifier:
   - "Les exemples PHP, y compris la version corrigée de la partie sécurité, n'ont pas été exécutés : à tester avec php -S."
   - "Version de PHP des postes de la salle (7 ou 8) : à confirmer, elle change ce que fait strcmp avec un tableau."
@@ -102,6 +102,10 @@ Un fichier `.php` ouvert par double-clic ne marche pas : sans serveur, personne 
 C'est la **page par défaut** : le serveur l'envoie quand on demande le dossier (`localhost:8888` sans nom de fichier).
 </Verifie>
 
+<Verifie question="Quelle adresse IP se cache derrière localhost, et pourquoi faut-il écrire :8888 ?">
+`localhost` désigne la machine elle-même : **127.0.0.1** en IPv4 (`::1` en IPv6). Sans numéro, le navigateur utilise le port par défaut de HTTP, **80** (443 pour HTTPS). Le mini serveur écoute sur 8888 : il faut donc l'écrire. Sous Linux, ouvrir un port de 0 à 1023 demande les droits d'administrateur, d'où un port plus haut pour les essais.
+</Verifie>
+
 <Verifie question="Avec Ctrl+U sur la page de connexion, vois-tu require('tete.php') ?">
 Non. On voit seulement le HTML produit par `tete.php`, déjà inséré à sa place par le serveur.
 </Verifie>
@@ -151,6 +155,39 @@ if ($compte["login"] == "Jean" and $compte["pwd"] != "") { echo "ok"; } else { e
 
 <Verifie question="Avec quel symbole colle-t-on deux chaînes en PHP ?">
 Le point `.` (en JavaScript, c'était `+`).
+</Verifie>
+
+### Guillemets, apostrophes et antislash
+
+Un antislash `\` devant un caractère l'**échappe** : il change son sens. Les deux sortes de chaînes ne comprennent pas les mêmes échappements. Entre apostrophes, seuls `\'` et `\\` sont compris ; tout le reste est écrit tel quel.
+
+| Écrit dans le code | Entre apostrophes `'…'` | Entre guillemets doubles `"…"` |
+|---|---|---|
+| `\n` | `\n` tel quel | un retour à la ligne |
+| `\$` | `\$` tel quel | le signe `$` (pas de variable) |
+| `\'` | une apostrophe | `\'` tel quel : l'antislash reste affiché |
+| `\"` | `\"` tel quel | un guillemet |
+| `\\` | un antislash | un antislash |
+
+Pour mettre une apostrophe dans une chaîne, le plus simple est de choisir l'autre sorte de guillemets. Pour une case de tableau associatif dans des guillemets doubles, on l'entoure d'accolades.
+
+```php
+<?php
+echo "Bonjour M'sieur";          // Bonjour M'sieur
+echo 'Bonjour M\'sieur';         // Bonjour M'sieur
+echo "Bonjour M\'sieur";         // Bonjour M\'sieur : l'antislash s'affiche
+echo "Prix : 20\$";              // Prix : 20$
+$compte = ["login" => "Jean"];
+echo "Login : {$compte["login"]}";   // Login : Jean
+?>
+```
+
+<Retenir type="attention">
+`'Bonjour M'sieur'` est une **erreur de syntaxe** : la chaîne se ferme après le M, et PHP refuse tout le fichier (« Parse error »). Écris `"Bonjour M'sieur"`, ou `'Bonjour M\'sieur'`.
+</Retenir>
+
+<Verifie question={'Qu\'affiche echo "Bonjour M\\\'sieur"; (guillemets doubles) ?'}>
+`Bonjour M\'sieur` : entre guillemets doubles, `\'` n'est pas un échappement, l'antislash reste. Testé avec PHP 8.6.
 </Verifie>
 
 ## Le formulaire HTML
@@ -271,6 +308,29 @@ Non, POST n'est pas chiffré ; seul HTTPS chiffre.
 
 <Verifie question={'Pour <input name="pwd" id="motdepasse">, quelle case de $_POST contient la saisie ?'}>
 `$_POST["pwd"]` : c'est le `name` qui compte, pas l'`id`.
+</Verifie>
+
+### Une case qui n'existe pas : isset
+
+N'importe qui peut ouvrir `login.php` ou `meteo.php` directement, sans passer par le formulaire. Les cases de `$_POST` ou `$_GET` n'existent alors pas, et lire `$_GET["user"]` affiche l'avertissement « Undefined array key "user" ». **`isset(...)`** renvoie `true` si la variable ou la case **existe** (et ne vaut pas `null`), `false` sinon : on teste **avant** de lire.
+
+```php
+<?php
+if (isset($_GET["user"])) {
+    $user = $_GET["user"];
+} else {
+    $user = "visiteur";                     // valeur par défaut
+}
+// la même chose en une ligne, avec l'opérateur ?? (PHP 7 et plus)
+$user = $_GET["user"] ?? "visiteur";
+echo "<h1>RELEVES SUR CHELLES pour M. " . htmlspecialchars($user) . "</h1>";
+?>
+```
+
+Un champ envoyé **vide** existe quand même : `isset` renvoie `true` pour `""`. Pour refuser un champ vide côté serveur, on teste en plus `trim($_POST["login"]) != ""`.
+
+<Verifie question={'Le formulaire est envoyé avec le champ login vide. Que vaut isset($_POST["login"]) ?'}>
+`true` : la case existe, elle contient une chaîne vide. `isset` ne dit pas si le champ est rempli. Testé avec PHP 8.6.
 </Verifie>
 
 ## Vérifier avant l'envoi avec valider
@@ -538,6 +598,8 @@ On ne sait que le login est libre qu'après avoir lu **toutes** les lignes.
 
 Une réponse HTTP part en deux temps : d'abord les **en-têtes**, puis le **corps** (le HTML). Dès que PHP a envoyé le moindre caractère de page (un `echo`, du HTML, même une ligne vide avant `<?php`), il est trop tard : PHP affiche « Cannot modify header information - headers already sent » et ne redirige pas. Donc **`header()` avant tout affichage**. Certaines configurations mettent la page en mémoire tampon et masquent l'erreur ; ne compte pas dessus.
 
+Avec un en-tête `Location`, PHP change aussi le **code** de la réponse : **302 Found**, une redirection temporaire (le tableau des codes HTTP est au chapitre 05). C'est la première ligne qu'affiche `curl -i` dans le terminal du début : `HTTP/1.1 302 Found`, puis `Location: meteo.php`.
+
 ### header n'arrête pas le script
 
 Et `header()` **n'arrête pas le script**. C'est le bug de `creation_compte.php` dans le site, qui se termine ainsi :
@@ -560,6 +622,10 @@ Correction : **`exit;`** après chaque `header`, ou la redirection vers `info_co
 
 <Verifie question="Pourquoi appeler header() avant tout echo ?">
 Les en-têtes partent avant le corps ; une fois du texte envoyé, c'est trop tard.
+</Verifie>
+
+<Verifie question="Quel code HTTP accompagne header('Location: index.php') ?">
+**302 Found** (redirection temporaire), suivi de l'en-tête `Location: index.php`. Vérifié avec PHP 8.6 et `curl -i`.
 </Verifie>
 
 <Verifie question="Dans le site, quelle page voit-on en essayant de créer le compte Jean ?">
@@ -636,6 +702,47 @@ Sur le serveur ; le client garde seulement l'identifiant, dans un cookie.
 
 <Verifie question="Pourquoi require('redir.php') doit-il être la première ligne de meteo.php ?">
 `redir.php` appelle `session_start()` et `header()`, qui doivent passer avant tout affichage.
+</Verifie>
+
+### Les cookies et la déconnexion complète (hors cours)
+
+Cette partie va **au-delà du TP6** : le TP sur les sessions n'est pas encore publié sur le site, et le prof n'a pas encore présenté les cookies en détail. Elle sert à comprendre ce que fait le cookie `PHPSESSID`.
+
+Un **cookie** est un petit texte que le serveur demande au navigateur de garder. Le navigateur le **stocke chez lui** et le **renvoie** automatiquement à chaque requête vers ce site. En PHP, **`setcookie(nom, valeur, expiration)`** l'envoie (c'est un en-tête : avant tout affichage), et **`$_COOKIE`** le relit, **à la requête suivante** seulement.
+
+```php
+<?php
+setcookie("theme", "sombre", time() + 3600);   // valable une heure
+if (isset($_COOKIE["theme"])) {
+    echo "Thème : " . htmlspecialchars($_COOKIE["theme"]);
+} else {
+    echo "Pas encore de cookie";                // première visite
+}
+?>
+```
+
+| | Session (`$_SESSION`) | Cookie (`$_COOKIE`) |
+|---|---|---|
+| Où sont les données | sur le **serveur** | chez le **client**, dans le navigateur |
+| Le visiteur peut-il les modifier ? | non, il n'a que l'identifiant | **oui** : on ne fait jamais confiance à un cookie |
+| Durée | jusqu'à la déconnexion ou l'expiration de la session | jusqu'à la date d'expiration choisie |
+
+Une déconnexion **complète** vide le tableau puis détruit la session sur le serveur. `session_destroy()` seul supprime les données côté serveur, mais **ne vide pas** `$_SESSION` dans le script en cours. Le `logout.php` fourni avec le TP6 ne fait ni l'un ni l'autre : il vide seulement `$_SESSION["id"]`, ce qui suffit pour que `redir.php` refuse l'accès.
+
+```php
+<?php
+session_start();
+$_SESSION = [];          // vide les données dans ce script
+session_destroy();       // supprime la session sur le serveur
+header('Location: index.php');
+exit;
+?>
+```
+
+Ces deux scripts ont été exécutés avec PHP 8.6 et `curl` : au premier appel, `Pas encore de cookie` avec un en-tête `Set-Cookie: theme=sombre` ; au second, le cookie revient. Un cookie modifié à la main (`curl -b "theme=..."`) est reçu tel quel par PHP.
+
+<Verifie question="Une session et un cookie, est-ce la même chose ?">
+Non. La session est stockée **sur le serveur** (`$_SESSION`) ; le cookie est stocké **chez le client**, qui peut le modifier. La session utilise un cookie, `PHPSESSID`, seulement pour transporter son identifiant.
 </Verifie>
 
 ## Du PHP qui répond au JavaScript
@@ -870,6 +977,8 @@ $c = ["login" => "Jean"];       // tableau associatif : $c["login"] vaut "Jean"
 foreach ($t as $v) { echo $v; } // parcourt chaque case
 ```
 
+Antislash : entre apostrophes, seuls `\'` et `\\` comptent ; entre guillemets doubles, `\n`, `\$`, `\"` et `\\` comptent, mais `"M\'sieur"` affiche l'antislash. **`isset($_POST["login"])`** dit si la case existe (vrai aussi pour un champ vide) ; `$_GET["user"] ?? "visiteur"` donne une valeur par défaut.
+
 ## Le formulaire
 
 **`action`** = fichier PHP qui traite, **`method`** = GET ou POST, **`name`** = nom de la case côté PHP (pas l'`id`), **`required`** = champ obligatoire, `<label for="id">` décrit le champ. **`onsubmit="return valider()"`** bloque l'envoi si `valider()` renvoie `false` ; sans `return`, le formulaire part toujours.
@@ -904,7 +1013,7 @@ GET met les données **dans l'adresse** (`login.php?login=Jean&pwd=123`) ; POST 
 
 ## Le script de connexion
 
-Pour chaque ligne de `logins.txt` : couper, nettoyer, comparer. **`header('Location: …')`** redirige le navigateur. Il doit venir **avant tout affichage** et **n'arrête pas le script** : un `header` suivant le **remplace**, d'où **`exit;`** juste après.
+Pour chaque ligne de `logins.txt` : couper, nettoyer, comparer. **`header('Location: …')`** redirige le navigateur (code HTTP **302**). Il doit venir **avant tout affichage** et **n'arrête pas le script** : un `header` suivant le **remplace**, d'où **`exit;`** juste après.
 
 ```php
 $data = file("logins.txt");
@@ -928,7 +1037,7 @@ exit;
 
 **`require('tete.php')`** insère et exécute le fichier à cet endroit, **quand l'exécution arrive à cette ligne** (pas avant le démarrage du script). Fichier manquant : `require` **arrête** (erreur fatale), `include` **avertit et continue**.
 
-HTTP n'a pas de mémoire. **`session_start()`** (tout en haut) ouvre la session ; l'identifiant (`session_id()`) voyage dans un **cookie** ; **`$_SESSION`** est rangé **sur le serveur** et suit le visiteur de page en page. `login.php` doit y mettre `$_SESSION["id"] = session_id();`, `meteo.php` doit commencer par `require('redir.php')`, et `logout.php` vide la case.
+HTTP n'a pas de mémoire. **`session_start()`** (tout en haut) ouvre la session ; l'identifiant (`session_id()`) voyage dans un **cookie** ; **`$_SESSION`** est rangé **sur le serveur** et suit le visiteur de page en page. `login.php` doit y mettre `$_SESSION["id"] = session_id();`, `meteo.php` doit commencer par `require('redir.php')`, et `logout.php` vide la case. Hors cours : un **cookie** (`setcookie`, `$_COOKIE`) est gardé **chez le client**, qui peut le modifier ; une déconnexion complète fait `$_SESSION = [];` puis `session_destroy();`.
 
 **`mesures.php`** répond à l'AJAX par une ligne de texte : `rand(0, count($meteo)-1)` choisit une ligne de `meteo.txt`, `printf("%s %s %s %s", ...)` l'écrit.
 

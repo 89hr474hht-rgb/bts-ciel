@@ -1,0 +1,107 @@
+---
+titre: "Exercices : écrire et lire des regex"
+intro: "Exercices écrits pour le site, ce n'est pas une fiche du prof : une partie reprend, réécrits et corrigés, des exercices proposés par un élève de la classe. Chaque regex a été testée avec Node sur les exemples donnés, et tu peux la retester dans les testeurs. Cherche sur papier avant d'ouvrir le corrigé."
+---
+
+<Serie titre="J'écris des regex" texte="Pour valider un champ entier : ^ au début, $ à la fin." />
+
+<Exo n="1" titre="Cinq formats à valider" niveau={2} duree="20 min">
+
+Écris la regex JavaScript qui valide le champ **en entier** :
+
+1. un code postal français : exactement 5 chiffres ;
+2. un numéro de téléphone : 10 chiffres collés, le premier est un 0 ;
+3. un login de 4 à 8 caractères, chacun lettre, chiffre ou `_` ;
+4. une plaque d'immatriculation `AB-123-CD` (majuscules, tirets) ;
+5. une heure `hh:mm` de `00:00` à `23:59`.
+
+<Corrige>
+
+1. `/^[0-9]{5}$/` (ou `/^\d{5}$/`). Refuse `7750`, `775000` et `77 500`.
+2. `/^0[0-9]{9}$/` : le `0`, puis **9** autres chiffres. Refuse `612345678` et `06 12 34 56 78`.
+3. `/^\w{4,8}$/` : `\w` = `[a-zA-Z0-9_]`. Refuse `abc`, `jean-paul` et `Éric` (le É n'est pas dans `\w`).
+4. `/^[A-Z]{2}-[0-9]{3}-[A-Z]{2}$/`. Refuse `ab-123-cd` et `AB123CD`.
+5. `/^([01][0-9]|2[0-3]):[0-5][0-9]$/` : soit 0 ou 1 suivi d'un chiffre (00 à 19), soit 2 suivi de 0 à 3 (20 à 23) ; puis les minutes de 00 à 59. Refuse `24:00`, `9:30` et `12:60`.
+
+Les parenthèses du 5 sont indispensables : sans elles, `/^[01][0-9]|2[0-3]:[0-5][0-9]$/` se lit « commence par 00 à 19 » **ou** « finit par 20:00 à 23:59 », et accepte `19abc`.
+
+<Regex titre="L'heure hh:mm" motif="^([01][0-9]|2[0-3]):[0-5][0-9]$" exemples={['00:00', '09:30', '23:59', '24:00', '9:30', '12:60']} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Un mot de passe et le bouton d'envoi" niveau={3} duree="20 min">
+
+Un mot de passe doit avoir **au moins 10 caractères**, au moins une majuscule, au moins un chiffre, au moins un caractère parmi `!` `?` `#` `*`, et **aucun espace**.
+
+1. Écris la regex, avec des lookahead.
+2. Lesquels sont acceptés : `Chelles77!`, `chelles77!x`, `Chelles77xx`, `Chelles 77!x`, `CHELLES#2026` ?
+3. Écris le JavaScript qui laisse le bouton d'id `ok` grisé tant que le champ d'id `mdp` ne correspond pas.
+
+<Corrige>
+
+1. `/^(?=.*[A-Z])(?=.*[0-9])(?=.*[!?#*])\S{10,}$/`. Les trois regards vérifient la présence d'une majuscule, d'un chiffre et d'un symbole **sans avancer** ; puis `\S{10,}` lit au moins 10 caractères qui ne sont pas des blancs, jusqu'à la fin.
+2. `Chelles77!` (10 caractères pile) et `CHELLES#2026` sont acceptés. `chelles77!x` n'a pas de majuscule, `Chelles77xx` pas de symbole, `Chelles 77!x` contient un espace.
+3. Le bouton est grisé dès le départ (`disabled` dans le HTML), et son état est recalculé à chaque modification du champ :
+
+```js
+document.getElementById("mdp").oninput = function () {
+    var regex = /^(?=.*[A-Z])(?=.*[0-9])(?=.*[!?#*])\S{10,}$/;
+    document.getElementById("ok").disabled = !regex.test(this.value);
+};
+```
+
+Saisie valide : `test()` renvoie `true`, le `!` donne `false`, le bouton s'active. Pas de drapeau `g` avec `test()`.
+
+<Regex titre="Le mot de passe" motif="^(?=.*[A-Z])(?=.*[0-9])(?=.*[!?#*])\S{10,}$" exemples={['Chelles77!', 'chelles77!x', 'Chelles77xx', 'Chelles 77!x', 'CHELLES#2026']} />
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je lis des regex" texte="Lis de gauche à droite : quel caractère, combien de fois, où." />
+
+<Exo n="3" titre="Que reconnaît cette regex ?" niveau={2} duree="20 min">
+
+Pour chaque regex, dis en français ce qu'elle reconnaît et donne un exemple.
+
+1. `/^m.+s$/`
+2. `/^m[ai]is$|^m[ot]{2}s$/` : reconnaît-elle « mais », « mois », « mots », « motts » ?
+3. `/[aeiou]{2,3}n/`
+4. `/\s[a-z]{4}\./`
+5. `/@\w+\.(\w{3})\s/`
+
+<Corrige>
+
+1. Un texte qui commence par `m`, finit par `s`, avec **au moins un** caractère quelconque entre les deux : « mois », « mots », « messages ». Refuse « ms » (rien au milieu) et « Mois » (majuscule).
+2. Deux possibilités, chacune ancrée :
+   - `^m[ai]is$` : m, puis a **ou** i, puis « is » : « mais » et « miis » ;
+   - `^m[ot]{2}s$` : m, puis **deux** caractères pris dans `o` et `t`, puis s : « mots », mais aussi « moos », « mtos », « mtts ».
+
+   « mois » est **refusé** : le `i` n'est pas dans `[ot]`, et le `o` n'est pas dans `[ai]`. « motts » est refusé aussi : il y a trois caractères entre m et s, pas deux. Le second membre est trop large pour ne viser que « mots ».
+3. Deux ou trois voyelles suivies d'un `n`, n'importe où : « ain » dans « chaine », « oin » dans « coin ». C'est le masque du cours.
+4. Un blanc, quatre minuscules, puis un vrai point (`\.`) : un mot de quatre lettres en fin de phrase. Dans « Le cours est fini. », elle trouve `` fini.``, espace devant compris.
+5. Une arobase, des caractères de mot, un point, **trois** caractères de mot (capturés par les parenthèses), puis un blanc : la fin d'une adresse mail en `.com` ou `.org` suivie d'une espace. Dans « écrire à jean@gmail.com demain », elle trouve `@gmail.com `, espace final compris. Elle rate `.fr` (deux lettres) et `ac-creteil` (le tiret n'est pas dans `\w`).
+
+<Regex titre="Mais, mois, mots, motts" motif="^m[ai]is$|^m[ot]{2}s$" exemples={['mais', 'miis', 'mois', 'mots', 'moos', 'motts']} />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Le piège des ancres" niveau={1} duree="8 min">
+
+1. On veut un champ qui ne contient **que** des chiffres, et on écrit `/[0-9]+/`. Donne une saisie fausse qui est acceptée, puis corrige.
+2. Même question avec `/[a-zA-Z0-9_]/` pour un login.
+
+<Corrige>
+
+1. `/[0-9]+/` cherche des chiffres **quelque part** : « ab12cd » est accepté. Correction : `/^[0-9]+$/`.
+2. `/[a-zA-Z0-9_]/` se contente d'**un** bon caractère n'importe où : « `<script>a` » est accepté grâce au `a`. Correction : `/^[a-zA-Z0-9_]+$/`, la regex de `valider()` au TP6.
+
+<Regex titre="Sans ancres" motif="[0-9]+" exemples={['123', 'ab12cd', '']} />
+
+</Corrige>
+
+</Exo>

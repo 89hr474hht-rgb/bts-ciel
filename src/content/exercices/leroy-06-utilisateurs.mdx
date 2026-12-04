@@ -1,0 +1,120 @@
+---
+titre: "Exercices : comptes, groupes et dossier partagé"
+intro: "Exercices écrits par le site à partir du cours (ce n'est pas une fiche du prof). Les comptes, les noms et les numéros sont des exemples. Les commandes d'administration ont été essayées dans le terminal simulé du site ; leur comportement est celui décrit pour Debian 13. Sur ta VM, fais un instantané avant de créer des comptes."
+---
+
+<Serie titre="Je lis les fichiers du système" texte="/etc/passwd : 7 champs séparés par des deux-points." />
+
+<Exo n="1" titre="Lire une ligne de /etc/passwd" niveau={1} duree="8 min">
+
+```text
+martin_c:x:1003:1005:C. Martin,B12,01 02 03 04 05,,:/home/secretariat/martin_c:/bin/bash
+```
+
+1. Quel est l'UID de ce compte ? Le GID de son groupe primaire ?
+2. Où est rangé son mot de passe ?
+3. Que contient le champ 5, et quel bureau occupe-t-il ?
+4. Quel est son répertoire d'accueil ? Son shell ?
+5. Quelle commande modifie le champ 5 ? Et le champ 7 ?
+6. Comment retrouver le **nom** du groupe 1005 ?
+
+<Corrige>
+
+1. UID **1003** (champ 3), GID du groupe primaire **1005** (champ 4).
+2. Le `x` du champ 2 renvoie à `/etc/shadow`, lisible seulement par root (et le groupe `shadow`). On n'y trouve qu'une empreinte, jamais le mot de passe en clair.
+3. Le champ **GECOS** : nom complet, bureau, téléphones, séparés par des virgules. Bureau **B12**.
+4. `/home/secretariat/martin_c` et `/bin/bash`.
+5. `chfn` pour le champ 5, `chsh` pour le champ 7 (par exemple `chsh -s /bin/bash martin_c`).
+6. `getent group 1005`, qui affiche la ligne de ce groupe dans `/etc/group`.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="J'administre" texte="Une ligne qui commence par # se tape en root." />
+
+<Exo n="2" titre="su, su - et le PATH" niveau={2} duree="8 min">
+
+Tu es connecté en `eleve`, dans `/home/eleve/tp`. Tu tapes `su`, le mot de passe de root, puis `adduser test`. Réponse : « commande introuvable ».
+
+1. Pourquoi ?
+2. Donne trois façons de s'en sortir.
+3. Après `su`, que répond `pwd` ? Et après `su -` ?
+4. Comment revenir à ton compte ?
+
+<Corrige>
+
+1. Avec `su` sans tiret, tu es root, mais tu gardes l'environnement d'`eleve`, dont son PATH. Il ne contient pas `/usr/sbin`, le répertoire de `adduser`.
+2. Taper le chemin : `/usr/sbin/adduser test`. Ajouter le répertoire au PATH : `PATH=$PATH:/usr/sbin` (comme dans les sujets du TP). Ou, le plus simple : `exit`, puis `su -`, qui charge l'environnement de root.
+3. Avec `su`, on reste là où on était : `/home/eleve/tp`. Avec `su -`, on arrive dans le répertoire d'accueil de root : `/root`.
+4. `exit` : le shell root se termine, on retrouve celui d'`eleve` (l'invite repasse de `#` à `$`).
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="adduser ou useradd ?" niveau={2} duree="8 min">
+
+Sous Debian, root tape `adduser toto` sur une machine, `useradd toto` (sans option) sur une autre. Cite quatre différences dans le résultat, puis la commande `useradd` qui s'approche le plus de `adduser`.
+
+<Corrige>
+
+| | `adduser toto` | `useradd toto` |
+|---|---|---|
+| Répertoire d'accueil | créé, en `700` | écrit dans `/etc/passwd`, mais **pas créé** |
+| `/etc/skel` | copié dans le home | rien n'est copié |
+| Mot de passe | demandé deux fois | aucun (`!` dans `/etc/shadow`) : `passwd toto` ensuite |
+| Shell | `/bin/bash` | `/bin/sh` |
+| GECOS | demandé (nom complet, bureau…) | vide |
+| Réglages par défaut | `/etc/adduser.conf` | `/etc/default/useradd` |
+
+La plus proche : `useradd -m -s /bin/bash toto`, puis `passwd toto`. C'est pourquoi le cours conseille `adduser` sous Debian.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Un dossier pour le service compta" niveau={3} duree="15 min">
+
+En root, mets en place :
+
+- le groupe `compta` ;
+- les utilisateurs `paul` et `lea`, tous deux membres de `compta` ;
+- le dossier `/srv/compta`, où les membres de `compta` peuvent tout faire et les autres rien ;
+- les fichiers créés dedans doivent appartenir au groupe `compta` et être **modifiables** par les autres membres.
+
+Écris les commandes, puis ce qu'affiche `ls -ld /srv/compta`.
+
+<Corrige>
+
+```text
+# addgroup compta
+# adduser paul
+# adduser lea
+# adduser paul compta
+# adduser lea compta
+# mkdir /srv/compta
+# chown :compta /srv/compta
+# chmod 2770 /srv/compta
+# ls -ld /srv/compta
+drwxrws--- 2 root compta 4096 … /srv/compta
+```
+
+- `chown :compta` change seulement le groupe ; `root` reste propriétaire.
+- `2770` = `770` (tout pour root et `compta`, rien pour les autres) **plus** le setgid (`2`), le `s` du groupe : chaque nouveau fichier appartient à `compta`, quel que soit son auteur. On peut aussi écrire `chmod 770` puis `chmod g+s`.
+- Pour que les collègues puissent **modifier** les fichiers, chacun doit avoir un masque qui laisse `w` au groupe : `umask 002`, à placer à la fin de son `~/.profile` (c'est déjà la valeur par défaut d'un compte créé par `adduser` sous Debian 13).
+- `paul` et `lea` doivent se **reconnecter** pour que le nouveau groupe soit pris en compte.
+
+<Terminal
+  bash
+  titre="Le dossier de compta"
+  intro="Tu es root. paul et lea existent déjà. Monte le dossier, puis écris dedans avec paul et complète avec lea."
+  cwd="/root"
+  user="root"
+  comptes={{ paul: ['paul'], lea: ['lea'] }}
+  suggestions={['addgroup compta', 'adduser paul compta', 'adduser lea compta', 'mkdir /srv/compta', 'chown :compta /srv/compta', 'chmod 2770 /srv/compta', 'ls -ld /srv/compta', 'su paul', 'umask 002; echo "Budget" > /srv/compta/budget.txt', 'ls -l /srv/compta', 'exit', 'su lea', 'echo "Relu" >> /srv/compta/budget.txt; cat /srv/compta/budget.txt', 'exit']}
+/>
+
+</Corrige>
+
+</Exo>

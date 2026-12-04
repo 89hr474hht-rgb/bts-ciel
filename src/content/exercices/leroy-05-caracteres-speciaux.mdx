@@ -1,0 +1,115 @@
+---
+titre: "Exercices : motifs, tilde et protections"
+intro: "Exercices écrits par le site à partir du cours (ce n'est pas une fiche du prof), avec d'autres fichiers que ceux du cours. Chaque réponse a été vérifiée en exécutant les commandes dans bash ; les réglages sont ceux de bash 5.2 sur Debian 13."
+---
+
+<Serie titre="J'écris des motifs" texte="* = n'importe quelle suite, ? = un caractère, [ ] = un caractère d'un ensemble. Aucun ne prend le point initial." />
+
+<Exo n="1" titre="Le bon motif" niveau={1} duree="10 min">
+
+Écris un motif pour chaque liste de fichiers (répertoire courant, sauf indication) :
+
+1. les noms qui commencent par une majuscule ;
+2. les noms d'exactement 3 caractères ;
+3. les noms qui finissent par un chiffre ;
+4. `tp1.sh`, `tp2.sh`… jusqu'à `tp9.sh`, mais pas `tp12.sh` ;
+5. les noms qui contiennent un tiret ;
+6. les noms qui ne commencent pas par un chiffre ;
+7. les fichiers cachés de ton répertoire d'accueil.
+
+<Corrige>
+
+| N° | Motif | Remarque |
+|---|---|---|
+| 1 | `[A-Z]*` | depuis bash 5.0, la plage `[A-Z]` suit l'ordre ASCII : seulement les majuscules |
+| 2 | `???` | trois `?`, trois caractères exactement |
+| 3 | `*[0-9]` | n'importe quoi, puis un chiffre à la fin |
+| 4 | `tp[0-9].sh` | un seul caractère entre `tp` et `.sh` ; `tp?.sh` prendrait aussi `tpA.sh` |
+| 5 | `*-*` | hors des crochets, le tiret n'a rien de spécial |
+| 6 | `[!0-9]*` (ou `[^0-9]*`) | les fichiers cachés ne sont pas pris non plus |
+| 7 | `~/.*` | sous bash 5.2 (Debian 13), `.` et `..` ne sont plus dans la liste |
+
+Pour le 7, sur un bash plus ancien, `~/.*` donne aussi `~/.` et `~/..`. On écrivait alors `~/.[!.]*`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Que reçoit cp ?" niveau={2} duree="8 min">
+
+Le répertoire courant contient `notes.txt`, `Notes.TXT`, `.config.txt`, `essai 1.txt` (avec une espace), `rapport.txt.bak`, `1er.txt` et le répertoire `sauvegarde`.
+
+Tu tapes `cp *.txt sauvegarde/`. Quels arguments reçoit `cp`, et combien ?
+
+<Corrige>
+
+```text
+cp 1er.txt 'essai 1.txt' notes.txt sauvegarde/
+```
+
+**4 arguments** : trois fichiers et la destination.
+
+- `Notes.TXT` n'est pas pris : Linux distingue les majuscules, et `.TXT` n'est pas `.txt`.
+- `.config.txt` n'est pas pris : `*` ne remplace jamais le point initial.
+- `rapport.txt.bak` ne finit pas par `.txt`.
+- `essai 1.txt` reste **un seul** argument : le découpage en mots a lieu **avant** l'expansion des chemins, une espace venue d'un nom de fichier ne coupe donc rien.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je prévois l'affichage" texte="Apostrophes : tout est protégé. Guillemets : $ reste actif. Backslash : un seul caractère." />
+
+<Exo n="3" titre="Protections : prédire l'affichage" niveau={2} duree="10 min">
+
+Le répertoire courant contient `a.txt` et `b.txt` ; `HOME` vaut `/home/eleve`. Prédis l'affichage de chaque ligne.
+
+```bash
+echo *.txt $HOME
+echo '*.txt $HOME'
+echo "*.txt $HOME"
+echo \*.txt \$HOME
+echo ~ '~' "~"
+echo {1..3}{a,b}
+V='*.txt' ; echo $V "$V"
+```
+
+<Corrige>
+
+```text
+a.txt b.txt /home/eleve
+*.txt $HOME
+*.txt /home/eleve
+*.txt $HOME
+/home/eleve ~ ~
+1a 1b 2a 2b 3a 3b
+a.txt b.txt *.txt
+```
+
+1. Rien n'est protégé : le motif et la variable sont remplacés.
+2. Les apostrophes protègent tout.
+3. Les guillemets protègent `*` mais laissent passer `$`.
+4. Chaque backslash protège le caractère qui le suit.
+5. Le tilde n'est remplacé que s'il n'est pas protégé, ni par des apostrophes, ni par des guillemets.
+6. Chaque élément de la séquence est combiné avec chaque élément de la liste.
+7. Le contenu de `V` arrive avant l'expansion des chemins : sans guillemets, `*.txt` devient la liste des fichiers ; avec, il reste tel quel.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Un nom avec une espace" niveau={1} duree="6 min">
+
+1. Crée un fichier nommé `mon fichier.txt` de trois façons différentes.
+2. Un camarade a tapé `touch mon fichier.txt`. Qu'a-t-il créé ?
+3. Écris une seule commande `rm` qui supprime tout ce qui a été créé aux questions 1 et 2.
+
+<Corrige>
+
+1. `touch mon\ fichier.txt`, `touch 'mon fichier.txt'` ou `touch "mon fichier.txt"`. La touche Tab ajoute d'elle-même le backslash.
+2. **Deux** fichiers : `mon` et `fichier.txt`. L'espace non protégée sépare deux arguments.
+3. `rm 'mon fichier.txt' mon fichier.txt` : le premier argument est protégé, les deux suivants sont les fichiers en trop.
+
+</Corrige>
+
+</Exo>

@@ -1,0 +1,231 @@
+---
+titre: "Exercices : chaînes, fichiers, formulaires et sécurité en PHP"
+intro: "Exercices écrits pour le site, ce n'est pas une fiche du prof : une partie reprend, réécrits et corrigés, des exercices proposés par un élève de la classe. Chaque script a été exécuté avec PHP 8.6 (php -S et curl) ; les affichages donnés sont ceux obtenus. Aucun exercice ne corrige un fichier du TP6 à rendre."
+---
+
+<Serie titre="Je prévois l'affichage" texte="Guillemets doubles : variables et \n remplacés. Apostrophes : presque rien." />
+
+<Exo n="1" titre="Guillemets, point et antislash" niveau={1} duree="12 min">
+
+Avec `$n = "Jean";` et `$a = 3;`, qu'affiche chaque ligne ?
+
+```php
+echo 'Salut $n';
+echo "Salut $n";
+echo "Total : " . $a + 2;
+echo "Prix : 20\$";
+echo strcmp("abc", "abc");
+echo "Bonjour M\'sieur";
+echo 'Bonjour M\'sieur';
+echo 'Ligne\n';
+```
+
+<Corrige>
+
+```text
+Salut $n
+Salut Jean
+Total : 5
+Prix : 20$
+0
+Bonjour M\'sieur
+Bonjour M'sieur
+Ligne\n
+```
+
+1. Entre apostrophes, `$n` n'est pas remplacé.
+2. Entre guillemets doubles, il l'est.
+3. En PHP 8, `+` passe **avant** `.` : on calcule `$a + 2` = 5, puis on colle. Écris quand même `"Total : " . ($a + 2)` : les parenthèses rendent l'intention claire.
+4. `\$` empêche PHP de chercher une variable : on obtient le signe `$`.
+5. `strcmp` renvoie 0 quand les chaînes sont identiques.
+6. Piège : entre guillemets doubles, `\'` n'est **pas** un échappement connu, l'antislash reste affiché. Une apostrophe s'écrit telle quelle entre guillemets doubles : `"Bonjour M'sieur"`.
+7. Entre apostrophes, `\'` donne une apostrophe : `Bonjour M'sieur`. Sans l'antislash, `'Bonjour M'sieur'` provoque une erreur de syntaxe (la chaîne se ferme après le M).
+8. Entre apostrophes, `\n` reste un antislash suivi d'un n.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="J'écris du PHP" texte="Toujours tester le script avec php -S avant de le croire juste." />
+
+<Exo n="2" titre="Les températures de meteo.txt" niveau={2} duree="20 min">
+
+`meteo.txt` (TP6) contient une ligne par relevé : température, hygrométrie, pression, qualité de l'air.
+
+```text
+25 60 1013 87
+24 61 1010 50
+23 65 1012 72
+22 64 1008 65
+21 70 1005 98
+20 67 1009 57
+13 65 1017 80
+5 64 1000 50
+30 70 1023 40
+```
+
+Écris `temperatures.php`, qui affiche les températures dans une liste HTML `<ul>`, puis la moyenne avec un chiffre après la virgule et la température la plus haute.
+
+<Corrige>
+
+```php
+<?php
+$lignes = file("meteo.txt");
+$total = 0;
+$max = -100;
+echo "<ul>\n";
+foreach ($lignes as $l) {
+    $m = explode(" ", $l);           // "25 60 1013 87\n" -> ["25", "60", "1013", "87\n"]
+    echo "<li>" . $m[0] . " °C</li>\n";
+    $total = $total + $m[0];
+    if ($m[0] > $max) {
+        $max = $m[0];
+    }
+}
+echo "</ul>\n";
+printf("Moyenne : %.1f °C, maximum : %d °C\n", $total / count($lignes), $max);
+?>
+```
+
+Fin de l'affichage obtenu :
+
+```text
+<li>30 °C</li>
+</ul>
+Moyenne : 20.3 °C, maximum : 30 °C
+```
+
+- La température est la **première** case : le `\n` reste collé à la dernière (`"87\n"`), donc ici `trim` n'est pas nécessaire.
+- Le total vaut 183 pour 9 lignes : 183 / 9 = 20,33…, affiché `20.3` grâce à `%.1f`.
+- `$max` part d'une valeur plus basse que toute température possible, puis prend chaque valeur plus grande.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Un formulaire et sa page de réponse" niveau={2} duree="20 min">
+
+1. Écris un formulaire qui envoie `login` et `code` à `acces.php`, en POST, avec deux champs obligatoires (le code est masqué à l'écran).
+2. Écris `acces.php` : si le code vaut `1234`, afficher « Bonjour » suivi du login, **sans faille XSS** ; sinon, renvoyer vers `index.php`. Si on ouvre `acces.php` directement, sans formulaire, renvoyer aussi vers `index.php`, sans avertissement.
+3. Quelle adresse verrait-on avec la méthode GET ? Quel code HTTP accompagne la redirection ?
+
+<Corrige>
+
+```html
+<form action="acces.php" method="POST">
+    <label for="login">Login :</label>
+    <input type="text" id="login" name="login" required>
+    <label for="code">Code :</label>
+    <input type="password" id="code" name="code" required>
+    <input type="submit" value="Entrer">
+</form>
+```
+
+```php
+<?php
+if (!isset($_POST["login"]) or !isset($_POST["code"])) {
+    header('Location: index.php');     // page ouverte sans le formulaire
+    exit;
+}
+if ($_POST["code"] == "1234") {
+    echo "Bonjour " . htmlspecialchars($_POST["login"]);
+} else {
+    header('Location: index.php');
+    exit;
+}
+?>
+```
+
+- `isset` vérifie que la case existe. Sans lui, ouvrir `acces.php` directement afficherait l'avertissement « Undefined array key ».
+- `htmlspecialchars` : envoyé avec le login `<b>Jean</b>`, la page affiche `Bonjour &lt;b&gt;Jean&lt;/b&gt;`, du texte et non du gras.
+- `exit` après chaque `header` : la redirection est décidée, le script s'arrête.
+- En GET : `acces.php?login=Jean&code=1234`, le code est lisible dans l'adresse et l'historique.
+- Avec `curl -i`, la redirection arrive avec le code **302 Found** et l'en-tête `Location: index.php`. Une requête GET vers ce script est aussi renvoyée vers `index.php`, car `$_POST` est alors vide.
+
+<Requete
+  titre="Simule l'envoi du formulaire"
+  methode="POST"
+  choixMethode
+  action="acces.php"
+  champs={[
+    { nom: 'login', label: 'Login', valeur: 'Jean' },
+    { nom: 'code', label: 'Code', valeur: '1234', type: 'password' },
+  ]}
+/>
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="Je cherche les failles" texte="Toute donnée qui vient du visiteur est suspecte : adresse, formulaire, cookie." />
+
+<Exo n="4" titre="Repérer les failles d'un script" niveau={2} duree="15 min">
+
+Ce script d'inscription n'est pas celui du TP. Liste ses problèmes de sécurité.
+
+```php
+<?php
+echo "<h1>Bienvenue " . $_GET["nom"] . "</h1>";
+$f = fopen("comptes.txt", "a");
+fwrite($f, $_GET["login"] . " " . $_GET["pwd"] . "\n");
+fclose($f);
+?>
+```
+
+<Corrige>
+
+1. **XSS** : `$_GET["nom"]` est affiché tel quel. Avec `?nom=<script>alert(1)</script>`, la page renvoyée contient vraiment `<h1>Bienvenue <script>alert(1)</script></h1>`. Il faut `htmlspecialchars($_GET["nom"])`.
+2. **GET** pour un mot de passe : il apparaît dans l'adresse, l'historique et les journaux du serveur. Il faut un formulaire en POST.
+3. **Mot de passe en clair** dans `comptes.txt` : il faut stocker `password_hash($pwd, PASSWORD_DEFAULT)`.
+4. **Aucune vérification** côté serveur : login déjà pris, longueur, caractères. Un mot de passe `abcd%0AJean%20000` (avec un retour à la ligne codé `%0A`) a écrit **deux** lignes dans le fichier, dont un faux compte `Jean 000`.
+5. **Fichier téléchargeable** : `comptes.txt` est dans le dossier servi, `curl http://localhost:8888/comptes.txt` l'affiche en entier. Il faut le ranger hors du dossier du site.
+6. Sans **HTTPS**, tout circule en clair sur le réseau, même en POST.
+
+Les attaques 1, 4 et 5 ont été lancées avec `php -S` et `curl` sur une copie locale de ce script.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Protéger une page avec une session" niveau={3} duree="20 min">
+
+Hors cours : le TP sur les sessions n'est pas encore publié sur le site. Revois d'abord la partie « Les sessions pour rester connecté » du cours.
+
+1. Écris le début de `admin.php` : la page n'est accessible que si `$_SESSION["login"]` vaut `admin` ; sinon, redirection vers `index.php`.
+2. Écris un `logout.php` qui ferme complètement la session.
+3. Pourquoi `session_start()` et `header()` doivent-ils venir avant le moindre HTML ?
+
+<Corrige>
+
+```php
+<?php
+session_start();
+if (!isset($_SESSION["login"]) or $_SESSION["login"] != "admin") {
+    header('Location: index.php');
+    exit;
+}
+?>
+<h1>Administration</h1>
+```
+
+```php
+<?php
+// logout.php
+session_start();
+$_SESSION = [];          // vide les données dans ce script
+session_destroy();       // supprime la session sur le serveur
+header('Location: index.php');
+exit;
+?>
+```
+
+- `isset` évite l'avertissement quand personne n'est connecté (la case n'existe pas).
+- `session_destroy()` supprime les données de la session sur le serveur, mais **ne vide pas** le tableau `$_SESSION` du script en cours : d'où `$_SESSION = []` avant.
+- Le `logout.php` fourni avec le TP6 ne contient pas `session_destroy()` : il vide seulement `$_SESSION["id"]`, ce qui suffit à faire échouer le test de `redir.php`.
+- `session_start()` envoie un cookie et `header()` un en-tête : les en-têtes partent **avant** le corps de la page. Après du HTML, PHP refuse (« headers already sent », ou « Session cannot be started after headers have already been sent »).
+
+Testé avec `curl` et un fichier de cookies : sans session, 302 vers `index.php` ; connecté en `eleve`, 302 ; connecté en `admin`, 200 et la page ; après `logout.php`, de nouveau 302.
+
+</Corrige>
+
+</Exo>
