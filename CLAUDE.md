@@ -40,7 +40,8 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   versions refaites : `origine: prof`, `refait` ou `copie` (copie d'un original modifiée : masquage, fichier complété ;
   `note:` obligatoire) sur chaque fichier, et `nature:` (sujet, depart, cours, fiche, corrige, complement, script, lot).
   Ne jamais modifier un original : écart ou erreur → encadré `<Ecart document="…" dit="…">` sur la page ; original retiré →
-  `/Volumes/SSD-H/BTS CIEL - Originaux retirés du site/`. Inventaire calculé : `src/lib/documents.ts` (page `/bibliotheque/`,
+  `/Volumes/SSD-H/BTS CIEL - Originaux retirés du site/`. Inventaire calculé : `src/lib/documents.ts` (page `/bibliotheque/` rangée par prof puis cours / TP / contrôle entiers via `bibliotheque()` ;
+  un fichier est rangé dans la page de son dossier : `tp/…` dans le TP, `cours/…` dans le chapitre ;
   `/bibliotheque/inventaire.csv` ; `/documents/` redirige).
 - Statut d'un cours ou d'un TP (bloc « Statut ») : `sources`, `verification`, `aVerifier`, et `prerequis` (cours),
   `preparation` / `securite` / `seance` (TP). Ne jamais écrire qu'un contenu est validé par un prof.

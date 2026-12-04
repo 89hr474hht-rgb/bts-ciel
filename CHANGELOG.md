@@ -2,6 +2,15 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 4 décembre 2026 — Bibliothèque refaite, rangée par prof
+
+Motif : demande de la classe (une bibliothèque plus simple : par prof, avec les cours et les TP entiers, une recherche et peu de filtres).
+
+- **Rangement par prof** : chaque prof a sa section, avec ses cours, ses TP, ses contrôles et ses fiches générales. Une ligne = un chapitre, un TP ou un contrôle entier ; on la déplie pour voir et télécharger tous ses fichiers (originaux du prof d'abord, puis versions du site, corrigés en dernier), le zip complet du TP et le lien vers sa page. Remplace la liste de 230 fichiers en vrac.
+- **Une recherche et deux filtres** : type (cours, TP, contrôles) et prof. Les cinq menus déroulants (matière, type, statut, prof, format) sont retirés. Une recherche sur un nom de fichier (ex. « sorties.cxx ») ouvre la bonne fiche et ne garde que les fichiers qui correspondent. Lien direct vers une fiche : `/bibliotheque/#leroy-tp4-entrees-sorties`. Les anciennes adresses (`?rubrique=controle`) marchent toujours.
+- **Audit** : les 230 fichiers de l'inventaire sont tous présents (comparaison des liens de la page et du CSV), aucun fichier cité n'est manquant. Un sujet de TP cité par un chapitre est rangé dans le TP (plus de doublons d'un chapitre à l'autre). Correction : type de fichier précisé pour les 2 PDF du chapitre 7 de Linux, qui n'en avaient pas (les zips des TP sont reconnus automatiquement).
+- Vérifié dans le navigateur à 320, 375, 820 et 1180 px (pas de débordement), filtres, recherche, lien direct et liens depuis les pages des matières.
+
 ## 4 décembre 2026 — Contrôles corrigés et Bibliothèque
 
 Motif : demande de la classe (une rubrique pour se corriger sur les contrôles, une bibliothèque de tous les documents).

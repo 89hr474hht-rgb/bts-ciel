@@ -800,27 +800,50 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .prose-lib { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
 
 /* --- Bibliothèque de documents --- */
-.doc-legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px 20px; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
-.doc-legende p { display: grid; gap: 4px; justify-items: start; }
 .statut-doc { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
 .statut-doc.prof { background: var(--grass-a3); color: var(--grass-11); }
 .statut-doc.refait { background: var(--blue-a3); color: var(--blue-11); }
 .statut-doc.copie { background: var(--amber-a3); color: var(--amber-11); }
-.biblio-filtres { flex-wrap: wrap; }
-.selects { display: flex; flex-wrap: wrap; gap: 8px; }
-.selects label { display: grid; gap: 2px; font-size: 11.5px; color: var(--muted); font-weight: 500; }
-.selects select { min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 0; background: var(--tile); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: inherit; font-size: 14px; }
+.statut-doc.mixte { background: var(--sand-a3); color: var(--muted); }
+
+/* Bibliothèque : rayons par prof, une ligne dépliable par cours / TP / contrôle */
+.bib-outils { position: static; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-bottom: 12px; }
+.bib-outils .bib-profs { grid-column: 1 / -1; }
+.bib-n { font-size: 11px; opacity: .6; }
+.bib-legende { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 12.5px; margin: 0 0 6px; }
+.bib-legende .statut-doc { margin-right: 6px; }
+.bib-compte { font-size: 13px; min-height: 1.4em; margin-bottom: 8px; }
+.bib-rayon { margin-bottom: 40px; scroll-margin-top: calc(var(--nav-h) + 16px); }
+.bib-rayon[hidden], .bib-groupe[hidden], .bib-u[hidden], .bib-fichiers li[hidden] { display: none; }
+.bib-prof { display: flex; align-items: center; gap: 12px; font-size: 20px; letter-spacing: -0.02em; margin-bottom: 14px; }
+.bib-prof small { display: block; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-top: 2px; }
+.bib-prof-ic { width: 36px; height: 36px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--m3, var(--tile-2)); color: var(--m11, var(--fg)); }
+.bib-type { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+.bib-liste { padding: 4px; }
+.bib-u { scroll-margin-top: calc(var(--nav-h) + 16px); }
+.bib-u + .bib-u { border-top: 1px solid var(--line); }
+.bib-u > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 76px minmax(0, 1fr) auto 16px; gap: 12px; align-items: center; min-height: 48px; padding: 8px 12px; border-radius: 10px; transition: background-color .15s; }
+.bib-u > summary::-webkit-details-marker { display: none; }
+.bib-u > summary:hover { background: var(--hover); }
+.bib-u .chev { color: var(--faint); transition: transform .2s var(--ease); }
+.bib-et { font-size: 12px; color: var(--m11, var(--muted)); white-space: nowrap; }
+.bib-titre { font-weight: 600; font-size: 14.5px; line-height: 1.3; overflow-wrap: anywhere; }
+.bib-resume { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.bib-corps { padding: 4px 12px 14px calc(12px + 76px + 12px); }
+.bib-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+.bib-fichiers { gap: 4px; }
+.bib-fichiers .file { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 10px; padding: 7px 12px 7px 8px; border-radius: 10px; }
+.bib-fichiers .ft { width: 32px; height: 32px; border-radius: 8px; font-size: 9px; }
+.bib-fichiers .fs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 3px; }
+.bib-fichiers .statut-doc { font-family: var(--font); font-size: 11px; padding: 1px 6px; }
+.bib-fichiers .fnote { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.bib-dl { color: var(--faint); }
+.bib-fichiers .file:hover .bib-dl { color: var(--fg); }
+.bib-pied, .biblio-pied { margin-top: 8px; font-size: 13px; }
 .biblio-compte { margin: 4px 0 10px; font-size: 13px; }
-.biblio { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-.biblio-doc { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 14px 16px; }
-.biblio-doc[hidden] { display: none; }
-.biblio-nom { font-weight: 600; overflow-wrap: anywhere; }
-.biblio-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
-.biblio-meta .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--m9, var(--ink)); margin-right: 5px; }
-.biblio-ratt { font-size: 13px; margin-top: 6px; }
-.biblio-doublon { font-size: 12px; margin-top: 4px; }
-.biblio-dl { align-self: center; }
-.biblio-pied { margin-top: 18px; font-size: 13px; }
+.doc-legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px 20px; font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+.doc-legende p { display: grid; gap: 4px; justify-items: start; }
+.bib-pied svg { vertical-align: -1px; }
 
 /* --- Apprendre : matières --- */
 .matieres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; margin-bottom: 20px; }
@@ -1164,8 +1187,8 @@ summary.av-tete:hover { background: var(--hover); }
 html[data-pdf] .exo-liste, html[data-pdf] .statut { display: none; }
 
 /* Notes de fichier : un chemin ou une empreinte SHA-256 ne doit pas élargir la page */
-.fnote, .biblio-nom, .file-name { overflow-wrap: anywhere; }
-.file > *, .biblio-corps { min-width: 0; }
+.fnote, .file-name { overflow-wrap: anywhere; }
+.file > * { min-width: 0; }
 
 /* --- Signaler une erreur --- */
 .signal { display: grid; gap: 16px; max-width: 760px; }
@@ -1421,7 +1444,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .chips button { height: 44px; }
   .seg button, .seg-lg button { height: 44px; }
   .search { height: 44px; }
-  .selects select { min-height: 44px; }
   .brand { min-height: 44px; }
   .ex-file { min-height: 44px; }
   .q-sym button { min-width: 44px; height: 44px; } .gr-sl { min-height: 44px; } .verif summary { min-height: 48px; }
@@ -1448,15 +1470,16 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .toolbar, .view-switch, .doc-aside { position: static; }
 }
 
-/* Bibliothèque sur téléphone : bouton sous le texte */
+/* Bibliothèque sur téléphone : résumé sous le titre, puces de prof sur une ligne qui défile */
 @media (max-width: 760px) {
-  .biblio-doc { grid-template-columns: auto minmax(0, 1fr); }
-  .biblio-dl { grid-column: 2; justify-self: start; }
-  .selects { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-  .selects select { width: 100%; }
+  .bib-outils { grid-template-columns: minmax(0, 1fr); }
+  .bib-outils .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .bib-outils .chips button { flex: none; }
+  .bib-u > summary { grid-template-columns: 56px minmax(0, 1fr) 16px; gap: 4px 10px; }
+  .bib-resume { grid-column: 2; grid-row: 2; white-space: normal; }
+  .bib-u .chev { grid-column: 3; grid-row: 1 / span 2; }
+  .bib-corps { padding: 4px 6px 12px; }
 }
-.biblio-filtres { position: static; }
-.statut-doc.mixte { background: var(--sand-a3); color: var(--muted); }
 .h-section { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin: 20px 0 10px; }
 
 /* Aide : dans le menu sur ordinateur, en icône sur téléphone et tablette (la barre du bas n'a que 5 places) */

@@ -188,3 +188,61 @@ export function grouperFichiers(fichiers: any[], dansTp: boolean): Groupe[] {
       ];
   return g.filter((x) => x.liste.length);
 }
+
+/* --- Bibliothèque rangée par prof : un cours, un TP ou un contrôle = une fiche avec tous ses fichiers --- */
+export type Unite = {
+  id: string;
+  type: Rattachement['type'];
+  etiquette: string; // « Ch. 3 », « TP 4 », « Contrôle 4 »
+  titre: string;
+  lien: string;
+  fichiers: Document[];
+  zip?: Document; // archive complète du TP
+  texte: string; // mots pour la recherche
+};
+export type Rayon = { prof: (typeof PROFS)[number]; discipline: string; unites: Unite[] };
+
+/** Dossier d'un fichier → type de page qui le « possède » (un sujet de TP cité par un cours reste rangé dans le TP) */
+const proprietaire = (chemin: string): Rattachement['type'] | null =>
+  chemin.startsWith('tp/') ? 'tp' : chemin.startsWith('controles/') ? 'controle' : chemin.startsWith('cours/') ? 'cours' : null;
+
+export async function bibliotheque(): Promise<Rayon[]> {
+  const docs = await documents();
+  // Sujet et fichiers fournis d'abord, puis cours et fiches, exercices, et les corrigés en dernier
+  const ordre: Nature[] = ['sujet', 'depart', 'cours', 'fiche', 'complement', 'script', 'corrige', 'lot'];
+  const tri = (a: Document, b: Document) =>
+    Number(a.origine !== 'prof' && a.origine !== 'copie') - Number(b.origine !== 'prof' && b.origine !== 'copie')
+    || ordre.indexOf(a.nature) - ordre.indexOf(b.nature) || a.nom.localeCompare(b.nom, 'fr', { numeric: true });
+  /** Fichiers rangés dans une page : ceux de son dossier, plus ceux qu'aucune page du bon type ne possède */
+  const fichiersDe = (lien: string, type: Rattachement['type']) => docs.filter((d) => {
+    if (!d.rattachements.some((r) => r.lien === lien)) return false;
+    const p = proprietaire(d.chemin);
+    return !p || p === type || !d.rattachements.some((r) => r.type === p);
+  }).sort(tri);
+  const unite = (type: Rattachement['type'], id: string, etiquette: string, titre: string, lien: string, prof: string): Unite => {
+    const tous = fichiersDe(lien, type);
+    const zip = tous.find((d) => d.nature === 'lot');
+    const fichiers = tous.filter((d) => d !== zip);
+    const nom = PROFS.find((p) => p.cle === prof);
+    return { id, type, etiquette, titre, lien, fichiers, zip,
+      texte: [etiquette, titre, RUBRIQUES[type], nom?.nom, nom?.matiere, ...fichiers.map((d) => `${d.nom} ${basename(d.chemin)}`)].join(' ').toLowerCase() };
+  };
+  const sansNumero = (t: string) => t.replace(/^(TP|Contrôle)\s*\d+\s*[—–:-]\s*/i, '');
+  const cours = (await getCollection('cours', (e: any) => !e.data.brouillon)).sort((a: any, b: any) => a.data.chapitre - b.data.chapitre);
+  const tps = (await getCollection('tp', (e: any) => !e.data.brouillon && !e.data.absent)).sort((a: any, b: any) => (a.data.numero ?? 0) - (b.data.numero ?? 0));
+  const controles = (await getCollection('controles', (e: any) => !e.data.brouillon)).sort((a: any, b: any) => a.data.numero - b.data.numero);
+  const rayons: Rayon[] = [];
+  for (const p of PROFS) {
+    const unites: Unite[] = [
+      ...cours.filter((e: any) => e.data.prof === p.cle).map((e: any) => unite('cours', e.id, `Ch. ${e.data.chapitre}`, e.data.titre, url(`cours/${e.id}/`), p.cle)),
+      ...tps.filter((e: any) => e.data.prof === p.cle).map((e: any) => unite('tp', e.id, `TP ${e.data.numero ?? ''}`.trim(), sansNumero(e.data.titre), url(`tp/${e.id}/`), p.cle)),
+      ...controles.filter((e: any) => e.data.prof === p.cle).map((e: any) => unite('controle', e.id, `Contrôle ${e.data.numero}`, sansNumero(e.data.titre), url(`controles/${e.id}/`), p.cle)),
+    ];
+    const ressources = docs.filter((d) => d.profs.includes(p.cle) && d.rattachements.some((r) => r.type === 'ressource')).sort(tri);
+    if (ressources.length) unites.push({ id: `${p.cle}-ressources`, type: 'ressource', etiquette: 'Fiches', titre: 'Ressources générales du prof', lien: '',
+      fichiers: ressources, texte: ['ressources fiches', p.nom, p.matiere, ...ressources.map((d) => d.nom)].join(' ').toLowerCase() });
+    const pleines = unites.filter((u) => u.fichiers.length || u.zip);
+    if (pleines.length) rayons.push({ prof: p, discipline: discipline(p.cle)?.cle ?? 'autre', unites: pleines });
+  }
+  return rayons;
+}

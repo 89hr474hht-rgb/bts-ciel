@@ -46,8 +46,7 @@ const controlesDe = (cleProf: string) => controles.filter((e: any) => e.data.pro
     ) : (
       <>
         <div class="matiere-raccourcis reveal" style="--i:1">
-          <a class="btn btn-ghost" href={url(`bibliotheque/?discipline=${m.cle}&origine=prof`)}><Library size={15} stroke-width={2} />Documents originaux</a>
-          <a class="btn btn-ghost" href={url(`bibliotheque/?discipline=${m.cle}`)}><FileText size={15} stroke-width={2} />Tous les documents</a>
+          <a class="btn btn-ghost" href={url(`bibliotheque/?prof=${m.profsInfos.map((p: any) => p.cle).join(',')}`)}><Library size={15} stroke-width={2} />Tous les documents</a>
         </div>
 
         {plusieurs && (
