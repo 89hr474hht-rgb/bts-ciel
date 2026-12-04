@@ -15,20 +15,37 @@ securite:
   - "Le compte MySQL eleve / eleve a tous les droits sur la base meteo et un mot de passe connu de tous : crée-le seulement sur ta machine de TP."
   - "En root dans MySQL, DROP DATABASE efface tout sans demander : relis la commande avant de valider."
   - "N'écris jamais le login tapé dans le formulaire directement dans le texte de la requête SQL : utilise les ? de la requête préparée, comme l'INSERT de creation_compte.php (voir « Ce que ce code ne protège pas »)."
-sources: "Résumé rédigé par le site à partir du sujet du prof « Côté serveur : initiation SQL » (PDF, 5 p.) et des fichiers fournis. Non relu par le prof. Pas de corrigé publié."
-verification: "Fichiers copiés à l'identique depuis le dossier distribué (comparaison fichier par fichier) : ce sont les fichiers de départ, avec les pointillés à compléter. load_db.py exécuté avec Python sur meteo.txt : il redonne exactement releves.sql. PHP et MySQL non exécutés (absents de la machine de rédaction) : les remarques sur le code sont déduites du code et de la documentation."
+sources: "Résumé et corrigé rédigés par le site à partir du sujet du prof « Côté serveur : initiation SQL » (PDF, 5 p.) et des fichiers fournis. TP non noté : corrigé publié. Ce n'est pas un corrigé du prof, non relu par lui."
+verification: "Fichiers de départ copiés à l'identique depuis le dossier distribué. Corrigé exécuté avec PHP 8.6 et MariaDB 13.1 (macOS) sur le site du TP : scripts SQL (lancés deux fois de suite), connexion de Jean, Jacques et Paul, mauvais mot de passe, login inconnu, création de compte puis connexion, login déjà pris, longueur incorrecte, injection SQL refusée. Écarts du sujet et failles de la page testés aussi (SELEC, -U, sudo -p, DROP DATABASE, virgules manquantes, meteo.php sans connexion, dossier SQL téléchargeable, injection avec une requête concaténée). load_db.py relancé : il redonne exactement releves.sql."
 aVerifier:
   - "Numéro du TP : 8 d'après le nom du dossier distribué (le sujet porte « T1 »). Le site n'a pas de TP7 de ce prof."
   - "Date de la séance à préciser (le site a reçu le TP le 4 décembre)."
-  - "Aucun script fourni ne crée la table releves : releves.sql échoue tant qu'elle n'existe pas. Suite prévue dans un prochain TP ?"
+  - "Aucun script fourni ne crée la table releves : releves.sql échoue tant qu'elle n'existe pas. Suite prévue dans un prochain TP ? (Le corrigé la crée.)"
+  - "Testé avec MariaDB, pas avec MySQL : le serveur des postes du lycée n'est pas connu du site."
 fichiers:
   - nom: "Sujet : côté serveur, initiation SQL (PDF)"
     chemin: tp/TP8/TP8-sujet-initiation-SQL.pdf
     origine: prof
     nature: sujet
-  - nom: TP8 complet — sujet + fichiers de départ (zip)
+  - nom: TP8 complet — sujet, fichiers de départ et corrigé (zip)
     chemin: tp/TP8.zip
     origine: prof
+  - nom: "Corrigé : creation_db.sql"
+    chemin: tp/TP8/corrige/creation_db.sql
+    origine: refait
+    nature: corrige
+  - nom: "Corrigé : insertion_users.sql"
+    chemin: tp/TP8/corrige/insertion_users.sql
+    origine: refait
+    nature: corrige
+  - nom: "Corrigé : login.php (complété et commenté)"
+    chemin: tp/TP8/corrige/login.php
+    origine: refait
+    nature: corrige
+  - nom: "Corrigé : creation_compte.php (complété et commenté)"
+    chemin: tp/TP8/corrige/creation_compte.php
+    origine: refait
+    nature: corrige
 ---
 
 **Programmation web — côté serveur, suite du TP6.** Les comptes ne sont plus dans un fichier texte mais dans une base de données MySQL nommée `meteo`.
@@ -78,13 +95,104 @@ Sur l'image du sujet, le `try` est en ligne 3 et la gestion de l'erreur (`catch`
 
 ## Ce que ce code ne protège pas
 
-Comportements déduits du code et de la documentation de PHP et MySQL, non exécutés :
+Testé avec PHP 8.6 et MariaDB 13.1 sur le site du TP :
 
-- **Injection SQL.** Si le login tapé est collé dans le texte de la requête (`"... WHERE login='$login'"`), quelqu'un peut taper un morceau de SQL à la place d'un login, par exemple pour passer la vérification. La parade est déjà dans `creation_compte.php` : des `?` dans la requête, et les valeurs passées à `execute(array(...))`. PDO les envoie séparément, le serveur ne les lit jamais comme du SQL.
+- **Injection SQL.** Si ce qui est tapé est collé dans le texte de la requête (`"... WHERE login='$login' AND mot_passe='$pwd'"`), le mot de passe `' OR '1'='1` ouvre le compte de Jean sans connaître son mot de passe, et le login `Jean'-- ` aussi : le texte tapé devient du SQL. La parade est déjà dans `creation_compte.php` : des `?` dans la requête, et les valeurs passées à `execute(array(...))`. PDO les envoie à part, le serveur ne les lit jamais comme du SQL : avec le corrigé, les deux attaques renvoient vers « login inconnu ».
 - **Mots de passe en clair** dans la table `logs` : quiconque lit la base les voit tous. En vrai, on stocke `password_hash($pwd, PASSWORD_DEFAULT)` et on vérifie avec `password_verify` (voir le chapitre 06).
-- **`redir.php` n'arrête pas la page.** Après `header('location: index.php')`, PHP continue d'exécuter `meteo.php` : la page est envoyée quand même. Un outil comme `curl`, qui ne suit pas la redirection, la reçoit en entier. Il faut `exit;` juste après le `header(...)`.
+- **`redir.php` n'arrête pas la page.** Sans connexion, `meteo.php` répond bien par une redirection vers `index.php`, mais PHP continue d'exécuter la page et l'envoie quand même (avec des avertissements `Undefined array key`). Le navigateur suit la redirection, mais `curl localhost:8888/meteo.php`, qui ne la suit pas, reçoit toute la page. Il faut `exit;` juste après le `header(...)`.
 - **Le dossier `SQL` est dans `www`**, le dossier servi par `php -S` : `localhost:8888/SQL/creation_db.sql` se télécharge, avec le mot de passe de la base une fois le script complété. Les scripts SQL se rangent hors du site.
+- **Les logins ignorent les majuscules.** MySQL compare les textes sans tenir compte de la casse : `jean` se connecte au compte `Jean` (avec son mot de passe), et `jean` ne peut pas être créé à côté de `Jean`.
 
 <Retenir titre="L'essentiel du TP">
 On ne touche jamais directement aux données : on envoie des **requêtes** au serveur MySQL (`CREATE`, `INSERT`, `SELECT`…). En PHP, **PDO** ouvre la connexion dans un `try` / `catch`, et une **requête préparée avec des `?`** reçoit les valeurs tapées par l'utilisateur sans risque d'injection.
 </Retenir>
+
+## Corrigé
+
+Corrigé proposé par le site, pas un corrigé du prof. Les fichiers complets sont dans le dossier `corrige/` du TP (liste des fichiers en haut de la page) : pour les essayer, copie `login.php` et `creation_compte.php` dans ton dossier `www`, à la place des fichiers à trous. Essaie d'abord seul : ouvre un bloc seulement pour vérifier.
+
+<Corrige titre="VI.1.1 — creation_db.sql, et le symbole %">
+```sql
+DROP DATABASE IF EXISTS meteo;
+DROP USER IF EXISTS 'eleve'@'%';
+DROP USER IF EXISTS ''@'localhost';
+
+CREATE DATABASE meteo;
+USE meteo;
+CREATE TABLE IF NOT EXISTS logs (
+    id INT NOT NULL AUTO_INCREMENT,
+    login VARCHAR(20) NOT NULL,
+    mot_passe VARCHAR(20) NOT NULL,
+    PRIMARY KEY (id)
+);
+
+CREATE USER IF NOT EXISTS 'eleve'@'%' IDENTIFIED BY 'eleve';
+GRANT ALL PRIVILEGES ON meteo.* TO 'eleve'@'%';
+FLUSH PRIVILEGES;
+```
+
+- **`%` veut dire « n'importe quelle machine »** : `'eleve'@'%'` peut se connecter depuis n'importe quel hôte (le poste lui-même ou une autre machine du réseau). `'eleve'@'localhost'` ne pourrait se connecter que depuis le serveur.
+- `meteo.*` = toutes les tables de la base `meteo`, et rien d'autre : `eleve` ne peut pas toucher aux autres bases.
+- `IF EXISTS` sur la première ligne évite l'erreur au tout premier lancement (`Can't drop database 'meteo'; database doesn't exist`).
+- **`DROP USER IF EXISTS ''@'localhost'`** (pas dans le sujet) : certaines installations ont un utilisateur **anonyme** (login vide) sur `localhost`. Il passe avant `'eleve'@'%'`, et `eleve` est refusé : `Access denied for user 'eleve'@'localhost'`. C'est arrivé pendant le test du corrigé ; sans utilisateur anonyme, la ligne ne change rien.
+- Le fichier du corrigé crée aussi la table `releves` (absente du sujet), pour pouvoir charger `releves.sql`.
+- Lancement : `sudo mysql < creation_db.sql` (en root, car on crée un utilisateur et on donne des droits).
+</Corrige>
+
+<Corrige titre="VI.1.2 — insertion_users.sql">
+```sql
+USE meteo;
+INSERT INTO logs (login, mot_passe) VALUES
+('Jean', '123'),
+('Jacques', '456'),
+('Paul', '789');
+```
+
+- Une seule requête : les lignes sont séparées par des **virgules**, et la requête se termine par un **point-virgule** (les deux manquaient dans le modèle).
+- On ne donne pas `id` : MySQL le calcule grâce à `AUTO_INCREMENT`.
+- `mot_passe` est un `VARCHAR` : les valeurs s'écrivent entre apostrophes.
+- Lancement : `mysql -u eleve -p < insertion_users.sql` (mot de passe `eleve`). Vérification : `SELECT * FROM logs;` affiche les 3 comptes, avec les id 1, 2 et 3.
+</Corrige>
+
+<Corrige titre="VI.2 — login.php : ce qu'il fait, et les trous">
+**Ce que fait le fichier.** Il reçoit le formulaire de `index.php` (méthode POST). Il charge les paramètres de `acces_base.php` et ouvre la connexion avec **PDO**, dans un `try` : en cas d'erreur, le `catch` affiche le message. Il cherche dans la table `logs` la ligne du login tapé. Si aucune ligne n'existe, ou si le mot de passe ne correspond pas, il envoie vers `login_inconnu.php`. Sinon il démarre une **session**, y range l'identifiant de session et le login, et envoie vers `meteo.php`. `redir.php`, chargé au début de `meteo.php`, vérifie cet identifiant : sans connexion réussie, retour à l'accueil.
+
+Les lignes à compléter :
+
+```php
+$sql = "SELECT * FROM logs WHERE login = ?;";
+$results = $conn->prepare($sql);
+$results->execute(array($login));
+$res = $results->fetchAll(PDO::FETCH_ASSOC);
+
+if(empty($res) || $res[0]["mot_passe"] !== $pwd) {
+    header('location: login_inconnu.php');
+}
+```
+
+- Comme le demande le sujet, on lit la ligne du **login**, puis on compare le **mot de passe** en PHP. `$res` est un tableau de lignes : `$res[0]["mot_passe"]` est le mot de passe de la première (et seule) ligne.
+- Les trois cas du sujet : login inexistant (`empty($res)`), mauvais mot de passe (`!==`), sinon connexion.
+- `execute` reçoit maintenant le login : c'est la valeur qui remplace le `?`. Ne jamais écrire `"... WHERE login='$login'"`.
+- La condition du fichier de départ, `if(........))`, avait une parenthèse fermante en trop.
+- Variante en une seule requête : `SELECT * FROM logs WHERE login = ? AND mot_passe = ?;` avec `execute(array($login, $pwd))`, puis `if(empty($res))`. Elle marche, mais MySQL compare alors aussi le mot de passe **sans tenir compte des majuscules** : `ABCD` est accepté pour `abcd` (testé). La comparaison `!==` en PHP, elle, respecte la casse.
+</Corrige>
+
+<Corrige titre="VI.3 — creation_compte.php : ce qu'il fait, et les trous">
+**Ce que fait le fichier.** Il reçoit le formulaire de `creer_compte.php`. Il vérifie d'abord que le login et le mot de passe font **de 4 à 8 caractères** (`iconv_strlen`), sinon il envoie vers `adv_caract_autor.php`. Il se connecte à la base (même `try` / `catch` que `login.php`), cherche si le login existe déjà, et si oui envoie vers `login_deja_utilise.php`. Sinon il ajoute le compte avec un `INSERT` et envoie vers `info_compte_cree.php`.
+
+Les lignes à compléter :
+
+```php
+$sql = "SELECT * FROM logs WHERE login = ?;";
+$results = $conn->prepare($sql);
+$results->execute(array($login));
+// ...
+$sql = "INSERT INTO logs (login, mot_passe) VALUES (?,?);";
+```
+
+- Le premier `execute()` du fichier de départ n'avait pas d'argument : il faut lui donner le login, qui remplace le `?`.
+- Dans l'`INSERT`, on nomme les colonnes `login` et `mot_passe` : `id` est rempli par MySQL. Les deux `?` reçoivent `$login` puis `$pwd` (ligne `execute(array($login, $pwd))`, déjà écrite).
+- La page d'erreur parle de « caractères non spéciaux », mais le code ne vérifie que la longueur : un login avec une espace ou un `<` est accepté.
+- Test : crée un compte, connecte-toi avec, puis essaie de le recréer : la page « CE LOGIN EXISTE DEJA » doit s'afficher.
+</Corrige>
+
