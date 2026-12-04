@@ -46,8 +46,11 @@
   matiere: Mathématiques
   prof: el-handouz
   titre: Les nombres complexes
-  details: "Le contenu exact à réviser n'a pas encore été communiqué."
-  apreciser: true
+  details: "D'après les cours faits en classe : la partie 1 du chapitre (forme algébrique, plan complexe, somme, différence, produit, conjugué, inverse et quotient, module et distance). L'argument n'est pas encore commencé."
+  voir:
+    - { nom: "Révision du contrôle (jusqu'à lundi 23 h)", lien: "cours/el-handouz-02-revision-complexes/", type: cours }
+    - { nom: "Quiz et test blanc du contrôle", lien: "cours/el-handouz-02-revision-complexes/entrainement/", type: quiz }
+    - { nom: "Chapitre complet : nombres complexes", lien: "cours/el-handouz-02-nombres-complexes/", type: cours }
 
 - id: 2026-12-07-controle-physique-de-cecco
   type: controle

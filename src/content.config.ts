@@ -103,6 +103,11 @@ export const collections = {
       sources: z.string().optional(),
       verification: z.string().optional(),
       aVerifier: z.array(z.string()).default([]),
+      /**
+       * Page temporaire (révision d'un contrôle) : avec `brouillon: true`, elle reste absente des listes,
+       * mais sa page et son entraînement sont publiés jusqu'à cette date (heure comprise), puis disparaissent.
+       */
+      jusqua: z.coerce.date().optional(),
     }),
   ),
   tp: dossier(

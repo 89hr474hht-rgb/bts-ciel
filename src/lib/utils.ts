@@ -165,6 +165,17 @@ export async function entrees(section: SectionKey, absents = false) {
   return (liste as any[]).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+/**
+ * Révision temporaire (champ `jusqua` d'un cours en brouillon) encore en ligne au moment de la compilation.
+ * Elle n'apparaît dans aucune liste : seulement sa page, son entraînement et le bandeau de l'accueil.
+ */
+export function revisionActive(e: any, maintenant = Date.now()): boolean {
+  return !!(e?.data?.brouillon && e.data.jusqua && maintenant < e.data.jusqua.valueOf());
+}
+export async function revisionsActives() {
+  return ((await getCollection('cours', (e: any) => revisionActive(e))) as any[]).sort((a, b) => a.data.jusqua.valueOf() - b.data.jusqua.valueOf());
+}
+
 export function lienEntree(section: SectionKey, id: string) {
   return url(`${section}/${id}/`);
 }

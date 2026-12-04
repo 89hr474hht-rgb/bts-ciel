@@ -17,7 +17,7 @@ import Indice from '../../components/cours/Indice.astro';
 import Corrige from '../../components/cours/Corrige.astro';
 import { SECTIONS, SECTION_KEYS, type SectionKey } from '../../site.config';
 import {
-  entrees, lienEntree, matiere, styleMatiere, styleCouleur, prof, fmt, url, discipline,
+  entrees, revisionsActives, lienEntree, matiere, styleMatiere, styleCouleur, prof, fmt, url, discipline,
 } from '../../lib/utils';
 
 export async function getStaticPaths() {
@@ -29,6 +29,8 @@ export async function getStaticPaths() {
       // Cours : chapitres précédent / suivant chez le même prof
       liste.sort((a, b) => (a.data.prof ?? '').localeCompare(b.data.prof ?? '') || a.data.chapitre - b.data.chapitre);
     }
+    // Révisions temporaires de contrôle : page publiée, mais hors des listes et sans chapitre voisin
+    if (section === 'cours') for (const entree of await revisionsActives()) chemins.push({ params: { section, id: entree.id }, props: { entree, prec: null, suiv: null } });
     liste.forEach((entree, i) => {
       const meme = (x: any) => x && (!['cours', 'tp'].includes(section) || x.data.prof === entree.data.prof);
       chemins.push({

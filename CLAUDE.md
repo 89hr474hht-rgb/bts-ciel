@@ -94,6 +94,10 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   `graphe` / `tableau` / `plan` = figure. Quiz = définitions du cours ; test blanc = cas d'exercices.
 - Physique : `<Oscillo>`, `<CircuitRC>`, `<Bode>`, `<Dephasage>`, `<Masse>`, `<EchelleLog>`, `<Decibel>`, `<Signal>`, `<Diviseur>`, `<Facade>`, `<Hauteur>`, `<Reservoir>`, `<Balancoires>`
   (cadre `FigPhys`). C++ : `<Cpp>` (éditeur exécutable et pas à pas, interpréteur `src/lib/cpp.ts`), `<Memoire>`, `<Deroule>`, `<Compilation>`.
+- Révision temporaire d'un contrôle (exceptionnel, sur demande) : un cours `<prof>-NN-revision-<sujet>.mdx` avec `brouillon: true`
+  et `jusqua: AAAA-MM-JJTHH:MM:SS+01:00` (+ quiz et exercices du même nom). Absent des listes ; page, entraînement et tuile
+  d'accueil publiés jusqu'à `jusqua` (masqués ensuite par `src/lib/temporaire.ts`, plus générés à la compilation suivante).
+  Seulement ce qui a été fait en classe. Supprimer les trois fichiers après le contrôle.
 - Deux matières pour un même prof = deux clés (`salamat` physique, `salamat-info` C++) : TP et chapitres restent séparés.
 - Ne jamais publier les réponses d'un TP noté ou d'un DM à rendre **chez le prof qui le note** (ex. TP C++ de Salamat).
   NEOU (`neou`, C++, mêmes sujets que Salamat + TP6) : rien n'est à rendre, tout est publié (sujets refaits, corrigés, programmes corrigés).

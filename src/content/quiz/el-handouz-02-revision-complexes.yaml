@@ -1,0 +1,232 @@
+cours: el-handouz-02-revision-complexes
+maths: true
+
+themes:
+  algebrique: { titre: "Forme algébrique", ancre: forme-algébrique }
+  plan: { titre: "Le plan complexe", ancre: le-plan-complexe }
+  somme: { titre: "Somme et différence", ancre: somme-et-différence }
+  produit: { titre: "Produit", ancre: produit }
+  conjugue: { titre: "Le conjugué", ancre: le-conjugué }
+  quotient: { titre: "Inverse et quotient", ancre: inverse-et-quotient }
+  module: { titre: "Module et distance", ancre: module-et-distance }
+
+# ---------------------------------------------------------------- Quiz : le cours fait en classe
+quiz:
+  - id: q-i2
+    type: qcm
+    theme: algebrique
+    question: 'Quelle est la propriété qui définit le nombre $i$ ?'
+    choix: ['$i=-1$', '$i^2=-1$', '$i^2=1$', '$i=\sqrt{1}$']
+    reponse: 1
+    explication: 'On construit $i$ tel que $i^2=-1$. C''est ce qui permet de résoudre $x^2+3=0$ : $x=i\sqrt3$ ou $x=-i\sqrt3$.'
+
+  - id: q-im
+    type: qcm
+    theme: algebrique
+    question: 'Quelle est la partie imaginaire de $z=5-3i$ ?'
+    choix: ['$-3i$', '$-3$', '$3$', '$5$']
+    reponse: 1
+    explication: 'Pour $z=a+ib$, la partie imaginaire est le réel $b$, sans le $i$, avec son signe : $z=5+(-3)i$, donc c''est $-3$.'
+
+  - id: q-pur
+    type: qcm
+    theme: algebrique
+    question: 'Parmi ces nombres, lesquels sont des imaginaires purs ?'
+    choix: ['$-4i$', '$2+i$', '$i\sqrt3$', '$-1$']
+    reponse: [0, 2]
+    explication: 'Un imaginaire pur a une partie réelle nulle ($z=ib$) : $-4i$ et $i\sqrt3$. $2+i$ a une partie réelle égale à 2, et $-1$ est un réel (partie imaginaire nulle).'
+
+  - id: q-affixe
+    type: qcm
+    theme: plan
+    question: 'Dans le plan complexe, où se trouve le point d''affixe $z=-2+3i$ ?'
+    choix: ['$(3\,;-2)$', '$(-2\,;3)$', '$(2\,;-3)$', '$(-2\,;-3)$']
+    reponse: 1
+    explication: 'Au nombre $a+ib$ on associe le point $M(a\,;b)$ : partie réelle en abscisse, partie imaginaire en ordonnée. Ici $(-2\,;3)$.'
+
+  - id: q-oppose
+    type: qcm
+    theme: somme
+    question: 'Les points d''affixes $z$ et $-z$ sont symétriques par rapport à…'
+    choix: ['l''axe des réels', 'l''axe des imaginaires', 'l''origine $O$', 'la droite $y=x$']
+    reponse: 2
+    explication: '$-z=-a-ib$ : les deux coordonnées changent de signe, c''est la symétrie de centre $O$. Le conjugué, lui, est symétrique par rapport à l''axe des réels.'
+
+  - id: q-somme
+    type: qcm
+    theme: somme
+    question: 'Que vaut $(-3+2i)+(-4-5i)$ ?'
+    choix: ['$-7-3i$', '$1+7i$', '$-7+7i$', '$22+7i$']
+    reponse: 0
+    explication: 'On ajoute les parties réelles ($-3-4=-7$) et les parties imaginaires ($2-5=-3$). $1+7i$ est la différence, $22+7i$ le produit.'
+
+  - id: q-produit-formule
+    type: qcm
+    theme: produit
+    question: 'Si $z=a+ib$ et $z''=a''+ib''$, que vaut $zz''$ ?'
+    choix: ['$aa''+bb''+i(ab''+a''b)$', '$(aa''-bb'')+i(ab''+a''b)$', '$aa''+ibb''$', '$(aa''+bb'')+i(ab''-a''b)$']
+    reponse: 1
+    explication: 'On développe : $aa''+iab''+ia''b+i^2bb''$. Comme $i^2=-1$, le terme $i^2bb''$ devient $-bb''$ : $(aa''-bb'')+i(ab''+a''b)$.'
+
+  - id: q-conj
+    type: qcm
+    theme: conjugue
+    question: 'Quel est le conjugué de $z=-3+2i$ ?'
+    choix: ['$3-2i$', '$-3-2i$', '$3+2i$', '$-2+3i$']
+    reponse: 1
+    explication: 'On change seulement le signe de la partie imaginaire : $\overline z=-3-2i$. $3-2i$ est l''opposé $-z$.'
+
+  - id: q-zzbar
+    type: qcm
+    theme: conjugue
+    question: 'Si $z=a+ib$, que vaut $z\,\overline z$ ?'
+    choix: ['$a^2-b^2$', '$a^2+b^2$', '$2a$', '$2ib$']
+    reponse: 1
+    explication: '$(a+ib)(a-ib)=a^2-iab+iab-i^2b^2=a^2+b^2$, un réel positif. $2a$ est $z+\overline z$, et $2ib$ est $z-\overline z$.'
+
+  - id: q-module
+    type: qcm
+    theme: module
+    question: 'Que vaut le module de $z=5-7i$ ?'
+    choix: ['$\sqrt{74}$', '$\sqrt{-24}$', '$12$', '$\sqrt{24}$']
+    reponse: 0
+    explication: '$|z|=\sqrt{a^2+b^2}=\sqrt{5^2+(-7)^2}=\sqrt{25+49}=\sqrt{74}$. Le carré de $-7$ est $+49$, et on ne met jamais le $i$ au carré.'
+
+# ---------------------------------------------------------------- Test blanc : des cas d'exercices
+test:
+  - id: t-produit
+    type: saisie
+    theme: produit
+    question: 'Écris $(-1+3i)(2-7i)$ sous forme algébrique.'
+    reponses: ['19+13i', '13i+19']
+    expr: '19+13i'
+    solution: '$19+13i$'
+    placeholder: 'a+bi'
+    explication: '$-2+7i+6i-21i^2=-2+13i+21=19+13i$. Si tu trouves $-23+13i$, tu as oublié que $-21i^2=+21$.'
+
+  - id: t-carre
+    type: saisie
+    theme: produit
+    question: 'Écris $(2-3i)^2$ sous forme algébrique.'
+    reponses: ['-5-12i', '-12i-5']
+    expr: '-5-12i'
+    solution: '$-5-12i$'
+    placeholder: 'a+bi'
+    explication: '$(2-3i)^2=4-12i+9i^2=4-12i-9=-5-12i$. Le carré de $-3i$ est $9i^2=-9$, pas $+9$.'
+
+  - id: t-difference
+    type: saisie
+    theme: somme
+    question: 'Écris $2(1-3i)-(4-i)$ sous forme algébrique.'
+    reponses: ['-2-5i', '-5i-2']
+    expr: '-2-5i'
+    solution: '$-2-5i$'
+    placeholder: 'a+bi'
+    explication: 'On distribue : $2-6i-4+i$. Le moins devant la parenthèse change les deux signes ($-4$ et $+i$). On regroupe : $-2-5i$.'
+
+  - id: t-triple
+    type: qcm
+    theme: produit
+    question: 'Que vaut $(1+i)(-3-2i)(1-5i)$ ?'
+    choix: ['$-26$', '$-13+13i$', '$26i$', '$-26-26i$']
+    reponse: 0
+    explication: 'On avance par étapes : $(-3-2i)(1-5i)=-3+15i-2i+10i^2=-13+13i$, puis $(1+i)(-13+13i)=-13+13i-13i+13i^2=-26$. $-13+13i$ est seulement le produit des deux derniers.'
+
+  - id: t-egalite
+    type: qcm
+    theme: algebrique
+    question: '$x$ et $y$ sont réels et $(x+2)+i(y-1)=5-3i$. Que valent $x$ et $y$ ?'
+    choix: ['$x=3$ et $y=-2$', '$x=3$ et $y=-4$', '$x=7$ et $y=-2$', '$x=3$ et $y=2$']
+    reponse: 0
+    explication: 'Deux complexes sont égaux quand leurs parties réelles et leurs parties imaginaires sont égales : $x+2=5$ donne $x=3$, et $y-1=-3$ donne $y=-2$.'
+
+  - id: t-lecture
+    type: qcm
+    theme: plan
+    question: 'Lis les affixes des points $A$ et $B$ de la figure.'
+    plan: { max: 4, pts: [{ re: -3, im: 1, nom: "A", vecteur: false }, { re: 2, im: -2, nom: "B", vecteur: false }] }
+    choix: ['$z_A=1-3i$ et $z_B=-2+2i$', '$z_A=-3+i$ et $z_B=2-2i$', '$z_A=3-i$ et $z_B=-2+2i$', '$z_A=-3i+1$ et $z_B=2i-2$']
+    reponse: 1
+    explication: 'L''abscisse donne la partie réelle, l''ordonnée la partie imaginaire : $A(-3\,;1)$ donne $-3+i$, et $B(2\,;-2)$ donne $2-2i$.'
+
+  - id: t-conj-oppose
+    type: qcm
+    theme: conjugue
+    question: '$z=4-i$. Associe : quel nombre est $\overline z$, et lequel est $-z$ ?'
+    choix: ['$\overline z=4+i$ et $-z=-4+i$', '$\overline z=-4+i$ et $-z=4+i$', '$\overline z=-4-i$ et $-z=-4+i$', '$\overline z=4+i$ et $-z=-4-i$']
+    reponse: 0
+    explication: 'Le conjugué change seulement le signe de la partie imaginaire : $4+i$. L''opposé change les deux signes : $-4+i$.'
+
+  - id: t-conj-prop
+    type: qcm
+    theme: conjugue
+    question: 'Lesquelles de ces égalités sont vraies pour tous les complexes $z$ et $z''$ ?'
+    choix: ['$\overline{zz''}=\overline z\;\overline{z''}$', '$\overline{\overline z}=-z$', '$\overline{z+z''}=\overline z+\overline{z''}$', '$z\,\overline z=a^2-b^2$']
+    reponse: [0, 2]
+    explication: 'Le conjugué d''un produit est le produit des conjugués, et celui d''une somme la somme des conjugués. Mais $\overline{\overline z}=z$ (on revient au départ), et $z\,\overline z=a^2+b^2$, avec un plus.'
+
+  - id: t-inverse
+    type: saisie
+    theme: quotient
+    question: 'Écris $\dfrac1{3+2i}$ sous forme algébrique.'
+    reponses: ['3/13-2/13i', '3/13-2i/13', '(3-2i)/13']
+    expr: '3/13-2i/13'
+    solution: '$\dfrac3{13}-\dfrac2{13}i$'
+    placeholder: 'a+bi'
+    explication: '$\dfrac{3-2i}{(3+2i)(3-2i)}=\dfrac{3-2i}{9+4}=\dfrac3{13}-\dfrac2{13}i$. On multiplie en haut et en bas par le conjugué du dénominateur.'
+
+  - id: t-quotient-4
+    type: saisie
+    theme: quotient
+    question: 'Écris $\dfrac4{5-3i}$ sous forme algébrique (fractions simplifiées).'
+    reponses: ['10/17+6/17i', '10/17+6i/17', '(10+6i)/17']
+    expr: '10/17+6i/17'
+    solution: '$\dfrac{10}{17}+\dfrac6{17}i$'
+    placeholder: 'a+bi'
+    explication: '$\dfrac{4(5+3i)}{25+9}=\dfrac{20+12i}{34}=\dfrac{10}{17}+\dfrac6{17}i$. En bas, $a^2+b^2$ avec un plus (34, pas 16), et le signe de $+12i$ se garde.'
+
+  - id: t-quotient
+    type: saisie
+    theme: quotient
+    question: 'Écris $\dfrac{3+i}{1+2i}$ sous forme algébrique.'
+    reponses: ['1-i', '-i+1']
+    expr: '1-i'
+    solution: '$1-i$'
+    placeholder: 'a+bi'
+    explication: '$\dfrac{(3+i)(1-2i)}{1+4}=\dfrac{3-6i+i-2i^2}{5}=\dfrac{5-5i}{5}=1-i$.'
+
+  - id: t-quotient-methode
+    type: qcm
+    theme: quotient
+    question: 'Pour écrire $\dfrac{2i-1}{2+7i}$ sous forme algébrique, on multiplie en haut et en bas par…'
+    choix: ['$2i-1$', '$-2i-1$', '$2-7i$', '$-2-7i$']
+    reponse: 2
+    explication: 'Par le conjugué du dénominateur : $\overline{2+7i}=2-7i$. En bas, on obtient $2^2+7^2=53$, un réel. Le résultat est $\dfrac{12}{53}+\dfrac{11}{53}i$.'
+
+  - id: t-module
+    type: saisie
+    theme: module
+    question: 'Calcule le module de $z=-4-2i$ (simplifie la racine).'
+    reponses: ['2sqrt(5)', '2√5', 'sqrt(20)', '√20']
+    expr: '2sqrt(5)'
+    solution: '$2\sqrt5$'
+    placeholder: 'ex. 3sqrt(2)'
+    explication: '$|z|=\sqrt{(-4)^2+(-2)^2}=\sqrt{16+4}=\sqrt{20}=\sqrt{4\times5}=2\sqrt5$.'
+
+  - id: t-distance
+    type: saisie
+    theme: module
+    question: '$A$ a pour affixe $2-i$ et $B$ a pour affixe $-1+3i$. Calcule la distance $AB$.'
+    reponses: ['5']
+    expr: '5'
+    solution: '$5$'
+    placeholder: 'un nombre'
+    explication: '$z_B-z_A=(-1+3i)-(2-i)=-3+4i$, donc $AB=\sqrt{9+16}=5$.'
+
+  - id: t-distance-piege
+    type: qcm
+    theme: module
+    question: '$M$ a pour affixe $-2+5i$ et $N$ pour affixe $-4-2i$. Que vaut $MN$ ?'
+    choix: ['$\sqrt{53}$', '$\sqrt{45}$', '$\sqrt{29}+\sqrt{20}$', '$\sqrt{13}$']
+    reponse: 0
+    explication: '$z_M-z_N=(-2+5i)-(-4-2i)=2+7i$, donc $MN=\sqrt{4+49}=\sqrt{53}$. Additionner les modules $|z_M|+|z_N|$ ne donne pas la distance.'

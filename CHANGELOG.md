@@ -2,6 +2,16 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 4 décembre 2026 — Révision du contrôle de maths (nombres complexes), page temporaire
+
+Motif : demande de la classe, pour le contrôle du lundi 7 décembre (M. El Handouz). Page exceptionnelle, en ligne jusqu'au lundi 7 décembre à 23 h.
+
+- **Nouvelle page « Révision du contrôle : nombres complexes »**, en haut de l'accueil : seulement ce qui a été fait en classe (forme algébrique, plan complexe, somme, différence, produit, conjugué et ses propriétés, inverse et quotient, module et distance ; pas l'argument). Cours, fiche de révision, 14 exercices corrigés (les exercices faits en classe, ceux de la fiche du prof au programme, des exercices du site et un exercice type contrôle), quiz de 10 questions et test blanc de 15 questions.
+- Écrite d'après le polycopié du prof (pages 1 et 2) et les notes prises en classe ; les photos ne sont pas publiées. Écart signalé : dans l'exemple de soustraction du polycopié, la ligne commence par « z₁ + z₂ » au lieu de « z₁ − z₂ » (le résultat 1 + 7i est juste).
+- **Agenda** : le contrôle du 7 décembre n'est plus « à préciser » ; il indique la partie au programme et renvoie vers la révision, son entraînement et le chapitre complet.
+- **Pages temporaires** (nouveau) : un chapitre peut être publié jusqu'à une date donnée, hors des listes du site ; passé l'heure, la page et la tuile de l'accueil disparaissent.
+- Vérification : tous les résultats recalculés par programme avec des fractions exactes (exemples du polycopié, exercices faits en classe, exercices et questions du site) ; réponses à taper du test blanc contrôlées avec le correcteur du site ; compilation complète.
+
 ## 4 décembre 2026 — Exercices corrigés de Linux et du web
 
 Motif : fusion avec le site d'un autre élève de la classe (avec son accord). Ses exercices, questions et pièges ont été réécrits, rangés dans nos chapitres et revérifiés un par un ; ses erreurs ne sont pas reprises.

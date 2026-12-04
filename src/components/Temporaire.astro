@@ -1,0 +1,22 @@
+---
+/**
+ * Bandeau d'une page temporaire (révision d'un contrôle, champ `jusqua` du cours) : « en ligne jusqu'à… ».
+ * Passé l'heure, src/lib/temporaire.ts remplace la page par un message, même sans nouvelle compilation ;
+ * la compilation suivante ne génère plus la page du tout (revisionActive dans src/lib/utils.ts).
+ */
+import { Clock } from '@lucide/astro';
+import { url } from '../lib/utils';
+import { finRevision } from '../lib/temporaire';
+
+interface Props { jusqua: Date; retour: string; retourNom: string }
+const { jusqua, retour, retourNom } = Astro.props;
+---
+<aside class="callout temporaire" data-jusqua={jusqua.toISOString()} data-page data-retour={url(retour)} data-retour-nom={retourNom}>
+  <p class="callout-title"><Clock size={12} stroke-width={2.2} /> Page temporaire</p>
+  <div class="callout-body"><p>En ligne jusqu'au <b>{finRevision(jusqua)}</b>, puis elle disparaît. Le chapitre complet reste disponible : <a class="lien" href={url(retour)}>{retourNom}</a>.</p></div>
+</aside>
+
+<script>
+  import { expirer } from '../lib/temporaire';
+  document.addEventListener('astro:page-load', expirer);
+</script>

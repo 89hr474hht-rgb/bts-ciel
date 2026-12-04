@@ -7,7 +7,8 @@ import {
 } from '@lucide/astro';
 import Base from '../../../layouts/Base.astro';
 import ProfIcone from '../../../components/ProfIcone.astro';
-import { prof, matiere, styleCouleur, url, jsonSur, discipline } from '../../../lib/utils';
+import Temporaire from '../../../components/Temporaire.astro';
+import { prof, matiere, styleCouleur, url, jsonSur, discipline, revisionActive } from '../../../lib/utils';
 import { riche, echapper } from '../../../lib/maths';
 import { dessiner } from '../../../lib/graphe';
 import { tableau } from '../../../lib/variations';
@@ -19,7 +20,7 @@ export async function getStaticPaths() {
   const chemins = [];
   for (const q of quiz) {
     const cours = await getEntry('cours', q.data.cours);
-    if (cours && !cours.data.brouillon) chemins.push({ params: { id: cours.id }, props: { quiz: q, cours } });
+    if (cours && (!cours.data.brouillon || revisionActive(cours))) chemins.push({ params: { id: cours.id }, props: { quiz: q, cours } });
   }
   return chemins;
 }
@@ -54,6 +55,7 @@ const donnees = jsonSur({
   quiz: quiz.data.quiz.map(preparer),
   test: quiz.data.test.map(preparer),
 });
+const principal = d.jusqua ? (await getCollection('cours', (c: any) => !c.data.brouillon && c.data.prof === d.prof && c.data.chapitre === d.chapitre))[0] : null;
 const nb = { quiz: quiz.data.quiz.length, test: quiz.data.test.length };
 const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
 ---
@@ -77,6 +79,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
 
     <!-- ============ MENU ============ -->
     <section data-ecran="menu">
+      {d.jusqua && principal && <Temporaire jusqua={d.jusqua} retour={`cours/${principal.id}/`} retourNom={`${principal.data.titre} (chapitre ${principal.data.chapitre})`} />}
       <header class="page-head reveal" style="margin-bottom:22px">
         <div>
           {

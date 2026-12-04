@@ -47,6 +47,7 @@ import Reservoir from './cours/Reservoir.astro';
 import Balancoires from './cours/Balancoires.astro';
 import Fichiers from './Fichiers.astro';
 import Statut from './Statut.astro';
+import Temporaire from './Temporaire.astro';
 import { riche } from '../lib/maths';
 import { SECTIONS } from '../site.config';
 import { lienEntree, matiere, styleCouleur, prof, fichierUrl, url, discipline } from '../lib/utils';
@@ -94,6 +95,8 @@ const tpsLies = (await getCollection('tp', (t: any) => !t.data.brouillon && !t.d
   .sort((a: any, b: any) => a.data.numero - b.data.numero);
 // Contrôles corrigés qui portent sur ce chapitre (champ `cours:` du contrôle)
 const controlesLies = (await getCollection('controles', (c: any) => !c.data.brouillon && c.data.cours.includes(entree.id))).sort((x: any, y: any) => x.data.numero - y.data.numero);
+// Révision temporaire d'un contrôle : renvoi vers le chapitre complet du même prof
+const principal = d.jusqua ? (await getCollection('cours', (c: any) => !c.data.brouillon && c.data.prof === d.prof && c.data.chapitre === d.chapitre))[0] : null;
 const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.origine !== 'refait' && f.chemin.toLowerCase().endsWith('.' + ext));
 ---
 
@@ -124,6 +127,8 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
       </div>
       <span class="chap-num" aria-label={`Chapitre ${d.chapitre}`}><small>Chapitre</small>{num}</span>
     </header>
+
+    {d.jusqua && principal && <Temporaire jusqua={d.jusqua} retour={`cours/${principal.id}/`} retourNom={`${principal.data.titre} (chapitre ${principal.data.chapitre})`} />}
 
     {
       tpsLies.length > 0 && (
