@@ -151,3 +151,15 @@ export function lireBode(e: EtatBode): [string, string][] {
   const q = filtre(e.type, e.f / e.fc);
   return [['f', si(e.f, 'Hz')], ['Vs/Ve', nombre(q.g, q.g < 0.1 ? 3 : 2)], ['Gain', `${nombre(dB(q.g), 1)} dB`], ['φ', `${nombre(deg(q.phi), 0)}° = ${nombre(q.phi)} rad`], ['Coupure fc', si(e.fc, 'Hz')]];
 }
+
+/* ---------- Spectre : un bâton par sinus (représentation fréquentielle) ---------- */
+export type Raie = { f: number; a: number; nom?: string };
+export function spectre(W: number, raies: Raie[], fmax: number, amax: number, unite = 'V'): string {
+  const H = Math.round(Math.max(190, Math.min(240, W * 0.42))), gx = 30, dx = W - 12, haut = 30, bas = H - 34;
+  const X = (f: number) => gx + (f / fmax) * (dx - gx - 8), Y = (a: number) => bas - (a / amax) * (bas - haut);
+  const o = [ligne(gx, bas, dx, bas, 'ph-axe'), ligne(gx, bas, gx, 8, 'ph-axe'), texte(gx + 8, 16, `amplitude (${unite})`, 'start', 'mu'), texte(dx, bas + 28, 'f (Hz)', 'end', 'mu'), texte(gx, bas + 16, '0', 'middle', 'ph-num')];
+  for (const rr of raies) {
+    o.push(ligne(X(rr.f), bas, X(rr.f), Y(rr.a), 'ph-raie'), texte(X(rr.f), Y(rr.a) - 8, rr.nom ?? `${nombre(rr.a)} ${unite}`, 'middle', 'b halo'), texte(X(rr.f), bas + 16, nombre(rr.f), 'middle', 'ph-num'));
+  }
+  return svg(W, H, o.join(''), 'Spectre : un bâton par sinus');
+}

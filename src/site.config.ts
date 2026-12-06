@@ -56,6 +56,8 @@ export const PROFS: { cle: string; nom: string; pronote: string; matiere: string
     ressources: [{ nom: 'Mémo des commandes Linux (chapitres 1 à 9, TP1 à TP5)', chemin: 'cours/leroy/memo-commandes.pdf' }] },
   { cle: 'el-handouz', nom: 'M. El Handouz', pronote: 'EL HANDOUZ M.', matiere: 'Mathématiques', couleur: 'blue', icone: 'maths' },
   { cle: 'salamat', nom: 'A. Salamat', pronote: 'SALAMAT A.', matiere: 'Physique-chimie', couleur: 'amber', icone: 'physique' },
+  // E. De Cecco fait aussi de la physique (chapitre 3) : clé à part pour ne pas mélanger avec ses cours de web
+  { cle: 'de-cecco-physique', nom: 'E. De Cecco', pronote: 'DE CECCO E.', matiere: 'Physique-chimie', couleur: 'amber', icone: 'physique' },
   // Même prof, autre matière : clé à part pour que ses TP et chapitres d'info ne se mélangent pas à la physique
   { cle: 'salamat-info', nom: 'A. Salamat', pronote: 'SALAMAT A.', matiere: 'Informatique — C++', couleur: 'orange', icone: 'cpp' },
   { cle: 'neou', nom: 'B. Neou', pronote: 'NEOU B.', matiere: 'Informatique — C++', couleur: 'indigo', icone: 'accolades',
@@ -96,7 +98,7 @@ export type Discipline = { cle: string; nom: string; court: string; couleur: str
 export const DISCIPLINES: Discipline[] = [
   { cle: 'maths', nom: 'Mathématiques', court: 'Maths', couleur: 'blue', icone: 'maths', profs: ['el-handouz'],
     description: 'Études de fonctions et nombres complexes : cours, fiches, exercices corrigés et figures interactives.' },
-  { cle: 'physique', nom: 'Physique', court: 'Physique', couleur: 'amber', icone: 'physique', profs: ['salamat'],
+  { cle: 'physique', nom: 'Physique', court: 'Physique', couleur: 'amber', icone: 'physique', profs: ['salamat', 'de-cecco-physique'],
     description: "Mesures à l'oscilloscope, dipôles et filtres RC, diagramme de Bode : à partir des TP." },
   { cle: 'cpp', nom: 'C++', court: 'C++', couleur: 'orange', icone: 'cpp', profs: ['salamat-info', 'neou'],
     description: 'Premiers programmes, conditions, boucles, fonctions et tableaux en C++, avec un éditeur exécutable.' },

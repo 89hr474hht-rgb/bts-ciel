@@ -2,6 +2,19 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 6 décembre 2026 — Révision du contrôle de physique (signaux alternatifs), page temporaire
+
+Motif : demande de la classe, pour le contrôle de physique du lundi 7 décembre (E. De Cecco, début du chapitre 3). Page exceptionnelle, en ligne jusqu'au lundi 7 décembre à 23 h, sur le modèle de celle de maths.
+
+- **Nouvelle page « Révision du contrôle de physique : les signaux alternatifs »**, en haut de l'accueil : seulement ce qui a été fait en classe (signal continu ou alternatif, signal sinusoïdal, période, fréquence et pulsation, signal rectangulaire, composante continue, représentations temporelle et fréquentielle, synthèse). Cours avec courbes réglables et oscilloscope simulé, fiche de révision, 10 exercices corrigés (les exemples du cours, des exercices du site et un exercice type contrôle), quiz de 10 questions et test blanc de 15 questions.
+- Écrite d'après les notes prises en classe ; les photos ne sont pas publiées. Aucun document du prof n'était disponible.
+- **Nouvelle figure** : représentation fréquentielle (un bâton par sinus).
+- **E. De Cecco en physique** : clé à part (`de-cecco-physique`), comme A. Salamat pour le C++, pour ne pas mélanger avec ses cours de web. Sa carte apparaît dans « Les profs ».
+- **Agenda** : le contrôle du 7 décembre indique la partie au programme et renvoie vers la révision et son entraînement.
+- La révision de maths s'appelle maintenant « Révision du contrôle de maths : nombres complexes », pour la distinguer.
+- Pages temporaires : le bandeau « Page temporaire » (et sa disparition à l'heure dite) marche aussi quand le chapitre complet n'existe pas encore sur le site.
+- Vérification : toutes les valeurs recalculées par programme (Python) ; réponses à taper du test blanc contrôlées avec le correcteur du site ; compilation complète.
+
 ## 4 décembre 2026 — Révision du contrôle de maths (nombres complexes), page temporaire
 
 Motif : demande de la classe, pour le contrôle du lundi 7 décembre (M. El Handouz). Page exceptionnelle, en ligne jusqu'au lundi 7 décembre à 23 h.

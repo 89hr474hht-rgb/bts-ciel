@@ -1,0 +1,240 @@
+cours: de-cecco-physique-03-revision-signaux-alternatifs
+maths: true
+
+themes:
+  continu: { titre: "Continu ou alternatif", ancre: continu-ou-alternatif }
+  sinus: { titre: "Le signal sinusoïdal", ancre: le-signal-sinusoïdal }
+  formules: { titre: "Période, fréquence, pulsation", ancre: période-fréquence-pulsation }
+  rectangle: { titre: "Le signal rectangulaire", ancre: le-signal-rectangulaire }
+  composante: { titre: "Composante continue", ancre: signal-avec-une-composante-continue }
+  temporelle: { titre: "Représentation temporelle", ancre: représentation-temporelle }
+  frequentielle: { titre: "Représentation fréquentielle", ancre: représentation-fréquentielle }
+  synthese: { titre: "Synthèse", ancre: synthèse }
+
+# ---------------------------------------------------------------- Quiz : le cours fait en classe
+quiz:
+  - id: q-continu
+    type: qcm
+    theme: continu
+    question: 'Qu''est-ce qui caractérise un signal continu ?'
+    choix: ['Sa valeur ne dépend pas du temps', 'Il est positif puis négatif', 'Il est fait d''un motif qui se répète', 'Sa fréquence vaut 50 Hz']
+    reponse: 0
+    explication: 'Un signal continu garde la même valeur à tout instant (exemple : une pile). Un signal alternatif, lui, dépend du temps.'
+
+  - id: q-amplitude
+    type: qcm
+    theme: sinus
+    question: 'Dans $v(t)=a\sin(\omega t)$, que représente $a$ ?'
+    choix: ['La période', 'L''amplitude (valeur maximale)', 'La pulsation', 'La fréquence']
+    reponse: 1
+    explication: '$a$ est l''amplitude, en volts : le signal varie entre $-a$ et $+a$. $\omega$ est la pulsation.'
+
+  - id: q-periodique
+    type: qcm
+    theme: sinus
+    question: 'Que signifie « périodique » ?'
+    choix: ['Le signal est toujours positif', 'Le signal est fait d''un motif qui se répète', 'Le signal ne dépend pas du temps', 'Le signal est rectangulaire']
+    reponse: 1
+    explication: 'Périodique = un motif qui se répète. La durée de ce motif est la période $T$.'
+
+  - id: q-periode
+    type: qcm
+    theme: formules
+    question: 'La période $T$ d''un signal, c''est…'
+    choix: ['le nombre de motifs par seconde', 'la durée d''un motif', 'la valeur maximale du signal', 'la hauteur crête à crête']
+    reponse: 1
+    explication: '$T$ est la durée d''un motif, en secondes. Le nombre de motifs par seconde, c''est la fréquence $f=\frac1T$.'
+
+  - id: q-frequence
+    type: qcm
+    theme: formules
+    question: 'Quelle formule relie la fréquence $f$ et la période $T$ ?'
+    choix: ['$f=2\pi T$', '$f=\frac1T$', '$f=T^2$', '$f=\frac{2\pi}{T}$']
+    reponse: 1
+    explication: 'En 1 seconde il y a $N$ motifs de durée $T$ : $N\times T=1$, donc $f=\frac1T$, en hertz (Hz). $\frac{2\pi}{T}$, c''est la pulsation $\omega$.'
+
+  - id: q-pulsation
+    type: qcm
+    theme: formules
+    question: 'Quelle est la pulsation $\omega$ d''un signal de fréquence $f$ ?'
+    choix: ['$\omega=\frac{f}{2\pi}$', '$\omega=2\pi f$', '$\omega=\frac1f$', '$\omega=\pi f$']
+    reponse: 1
+    explication: '$\omega=2\pi f=\frac{2\pi}T$, en radians par seconde (rad/s).'
+
+  - id: q-cours
+    type: qcm
+    theme: formules
+    question: 'Un signal a une fréquence de 100 Hz. Que vaut sa période ?'
+    choix: ['100 s', '10 ms', '1 ms', '0,1 s']
+    reponse: 1
+    explication: '$T=\frac1{100}=10^{-2}$ s $=10$ ms. C''est l''exemple du cours.'
+
+  - id: q-rectangle
+    type: qcm
+    theme: rectangle
+    question: 'Pourquoi un signal rectangulaire qui vaut $+a$ puis $-a$ est-il alternatif ?'
+    choix: ['Parce qu''il est positif puis négatif', 'Parce qu''il a des angles droits', 'Parce qu''il ne dépend pas du temps', 'Parce qu''il a une composante continue']
+    reponse: 0
+    explication: 'Il passe de valeurs positives à des valeurs négatives : c''est ce qui le rend alternatif. Ses formules sont les mêmes : $f=\frac1T$, $\omega=2\pi f$.'
+
+  - id: q-composante
+    type: qcm
+    theme: composante
+    question: 'Le signal $v(t)=V_0+a\sin(\omega t)$ est la superposition de…'
+    choix: ['deux signaux alternatifs', 'un signal continu et un signal alternatif', 'deux signaux continus', 'un signal rectangulaire et un sinus']
+    reponse: 1
+    explication: '$V_0$ est la composante continue, $a\sin(\omega t)$ la partie alternative. Le signal n''est plus centré sur 0 mais sur $V_0$.'
+
+  - id: q-baton
+    type: qcm
+    theme: frequentielle
+    question: 'Dans la représentation fréquentielle, comment représente-t-on $v(t)=a\sin(2\pi f t)$ ?'
+    choix: ['Par une courbe en fonction du temps', 'Par un bâton placé à $f$, de hauteur $a$', 'Par un bâton placé à $a$, de hauteur $f$', 'Par deux bâtons, à $-a$ et $+a$']
+    reponse: 1
+    explication: 'Un sinus = un bâton : sa position donne la fréquence, sa hauteur l''amplitude.'
+
+# ---------------------------------------------------------------- Test blanc : comme au contrôle
+test:
+  - id: t-T-50
+    type: saisie
+    theme: formules
+    question: 'Un signal a une fréquence de 50 Hz. Que vaut sa période, en millisecondes ?'
+    reponses: ['20', '20 ms', '20ms']
+    expr: '20'
+    motifs: ['^\s*20\s*ms\s*$']
+    solution: '$20$ ms'
+    placeholder: 'en ms'
+    explication: '$T=\frac1{50}=0{,}02$ s $=20$ ms.'
+
+  - id: t-f-400
+    type: saisie
+    theme: formules
+    question: 'Un signal a une période de 2,5 ms. Que vaut sa fréquence, en hertz ?'
+    reponses: ['400', '400 Hz', '400Hz']
+    expr: '400'
+    motifs: ['^\s*400\s*hz\s*$']
+    solution: '$400$ Hz'
+    placeholder: 'en Hz'
+    explication: 'On convertit d''abord : $2{,}5$ ms $=2{,}5\times10^{-3}$ s. Puis $f=\frac1{0{,}0025}=400$ Hz.'
+
+  - id: t-omega-100
+    type: saisie
+    theme: formules
+    question: 'Que vaut la pulsation d''un signal de 100 Hz ? Écris-la avec $\pi$.'
+    reponses: ['200pi', '200π', '200*pi']
+    expr: '200*pi'
+    motifs: ['^\s*628([.,]\d*)?\s*(rad/s)?\s*$', '^\s*200\s*(π|pi)\s*rad/s\s*$']
+    solution: '$200\pi\approx628$ rad/s'
+    placeholder: 'en rad/s'
+    explication: '$\omega=2\pi f=2\pi\times100=200\pi\approx628$ rad/s.'
+
+  - id: t-f-omega
+    type: saisie
+    theme: formules
+    question: '$u(t)=4\sin(1000\pi t)$. Quelle est sa fréquence, en hertz ?'
+    reponses: ['500', '500 Hz', '500Hz']
+    expr: '500'
+    motifs: ['^\s*500\s*hz\s*$']
+    solution: '$500$ Hz'
+    placeholder: 'en Hz'
+    explication: '$\omega=1000\pi=2\pi f$, donc $f=\frac{1000\pi}{2\pi}=500$ Hz.'
+
+  - id: t-valeur
+    type: saisie
+    theme: formules
+    question: '$v(t)=2\sin(2\pi\times100\times t)$. Que vaut $v(t)$ à $t=2{,}5$ ms, en volts ?'
+    reponses: ['2', '2 V', '2V']
+    expr: '2'
+    motifs: ['^\s*2\s*v\s*$']
+    solution: '$2$ V'
+    placeholder: 'en V'
+    explication: '$v=2\sin(2\pi\times100\times2{,}5\times10^{-3})=2\sin\left(\frac\pi2\right)=2$ V : le maximum, un quart de période après le départ.'
+
+  - id: t-periode-calcul
+    type: qcm
+    theme: formules
+    question: 'Le calcul fait en classe : $v(10^{-2})=2\sin(2\pi\times100\times10^{-2})$ vaut…'
+    choix: ['$2$', '$0$', '$-2$', '$0{,}22$']
+    reponse: 1
+    explication: '$2\pi\times100\times10^{-2}=2\pi$ et $\sin(2\pi)=0$ : à $t=T=10$ ms, le signal revient à 0. Si tu trouves $0{,}22$, ta calculatrice est en degrés.'
+
+  - id: t-ms
+    type: qcm
+    theme: formules
+    question: 'Combien font 10 ms en secondes ?'
+    choix: ['$10^{-1}$ s', '$10^{-2}$ s', '$10^{-3}$ s', '$10^{3}$ s']
+    reponse: 1
+    explication: '$1$ ms $=10^{-3}$ s, donc $10$ ms $=10\times10^{-3}=10^{-2}=0{,}01$ s.'
+
+  - id: t-crete
+    type: qcm
+    theme: sinus
+    question: 'Sur un graphique, un sinus centré sur 0 va de $-4$ V à $+4$ V. Que vaut son amplitude ?'
+    choix: ['8 V', '4 V', '2 V', '0 V']
+    reponse: 1
+    explication: 'L''amplitude $a$ est la valeur maximale, mesurée depuis le centre : $4$ V. Les $8$ V sont la hauteur crête à crête, $2a$.'
+
+  - id: t-max
+    type: saisie
+    theme: composante
+    question: '$v(t)=4+3\sin(\omega t)$. Quelle est sa valeur maximale, en volts ?'
+    reponses: ['7', '7 V', '7V']
+    expr: '7'
+    motifs: ['^\s*7\s*v\s*$']
+    solution: '$7$ V'
+    placeholder: 'en V'
+    explication: 'Le maximum vaut $V_0+a=4+3=7$ V.'
+
+  - id: t-min
+    type: saisie
+    theme: composante
+    question: '$v(t)=4+3\sin(\omega t)$. Quelle est sa valeur minimale, en volts ?'
+    reponses: ['1', '1 V', '1V']
+    expr: '1'
+    motifs: ['^\s*1\s*v\s*$']
+    solution: '$1$ V'
+    placeholder: 'en V'
+    explication: 'Le minimum vaut $V_0-a=4-3=1$ V : ce signal reste toujours positif.'
+
+  - id: t-rectangle
+    type: saisie
+    theme: rectangle
+    question: 'Un signal vaut $+5$ V pendant 1 ms, puis $-5$ V pendant 1 ms, et recommence. Quelle est sa fréquence, en hertz ?'
+    reponses: ['500', '500 Hz', '500Hz']
+    expr: '500'
+    motifs: ['^\s*500\s*hz\s*$']
+    solution: '$500$ Hz'
+    placeholder: 'en Hz'
+    explication: 'Un motif complet = 1 ms à $+5$ V et 1 ms à $-5$ V : $T=2$ ms. Donc $f=\frac1{0{,}002}=500$ Hz.'
+
+  - id: t-phase
+    type: qcm
+    theme: temporelle
+    question: '$v_1(t)=2\sin(2\pi\times100\times t)$ et $v_2(t)=2\sin\left(2\pi\times100\times t-\frac\pi6\right)$. Qu''est-ce qui les différencie ?'
+    choix: ['L''amplitude', 'La fréquence', 'Un décalage dans le temps', 'Rien du tout']
+    reponse: 2
+    explication: 'Même amplitude ($2$ V), même fréquence ($100$ Hz) : le $-\frac\pi6$ décale seulement la courbe dans le temps.'
+
+  - id: t-spectre-2
+    type: qcm
+    theme: frequentielle
+    question: 'Représentation fréquentielle de $w(t)=3\sin(2\pi\times50\times t)+\sin(2\pi\times150\times t)$ ?'
+    choix: ['Un bâton à 50 Hz de hauteur 4 V', 'Deux bâtons : 50 Hz (3 V) et 150 Hz (1 V)', 'Deux bâtons : 3 Hz (50 V) et 1 Hz (150 V)', 'Une courbe en fonction du temps']
+    reponse: 1
+    explication: 'Deux sinus, donc deux bâtons, chacun à sa fréquence et de la hauteur de son amplitude.'
+
+  - id: t-expression
+    type: qcm
+    theme: frequentielle
+    question: 'Une représentation fréquentielle a un seul bâton à 1 kHz, de hauteur 2 V. Quel est le signal ?'
+    choix: ['$v(t)=1000\sin(2t)$', '$v(t)=2\sin(2\pi\times1000\times t)$', '$v(t)=2+1000t$', '$v(t)=2\sin(1000t)$']
+    reponse: 1
+    explication: 'Un bâton = un sinus : amplitude $2$ V et fréquence $1000$ Hz, soit $2\sin(2\pi\times1000\times t)$. Dans $2\sin(1000t)$, $1000$ serait la pulsation, pas la fréquence.'
+
+  - id: t-synthese
+    type: qcm
+    theme: synthese
+    question: 'Que dit la synthèse du cours ?'
+    choix: ['Tout signal périodique est la somme de différents sinus', 'Tout signal est continu', 'Seuls les sinus ont une fréquence', 'Un signal rectangulaire n''a pas de période']
+    reponse: 0
+    explication: 'Tout signal périodique est la somme de sinus, chacun avec une amplitude et une fréquence bien définies, et cette décomposition est unique. D''où l''intérêt de la représentation fréquentielle.'

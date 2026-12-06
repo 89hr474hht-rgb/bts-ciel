@@ -13,14 +13,17 @@ const cours = await getCollection('cours', (c: any) => !c.data.brouillon);
 // Rangé par matière (comme Apprendre) ; le prof est indiqué quand une matière en a plusieurs
 const parProf = DISCIPLINES.map((dsc) => {
   const profs = PROFS.filter((p) => dsc.profs.includes(p.cle));
-  return {
-    p: { nom: dsc.nom, matiere: profs.map((x) => x.nom).join(', '), couleur: dsc.couleur, icone: dsc.icone },
-    plusieurs: profs.length > 1,
-    chapitres: profs.flatMap((pr) => cours
+  const chapitres = profs.flatMap((pr) => cours
       .filter((c: any) => c.data.prof === pr.cle)
       .sort((a: any, b: any) => a.data.chapitre - b.data.chapitre)
       .map((c: any) => ({ c, q: quiz.find((x: any) => x.data.cours === c.id), prof: pr.nom }))
-      .filter((x: any) => x.q)),
+      .filter((x: any) => x.q));
+  // Seulement les profs qui ont un chapitre avec quiz (une clé sans contenu ne s'affiche pas)
+  const noms = [...new Set(chapitres.map((x: any) => x.prof))];
+  return {
+    p: { nom: dsc.nom, matiere: noms.join(', '), couleur: dsc.couleur, icone: dsc.icone },
+    plusieurs: noms.length > 1,
+    chapitres,
   };
 }).filter((g) => g.chapitres.length);
 ---

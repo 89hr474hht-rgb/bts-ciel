@@ -79,7 +79,9 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
 
     <!-- ============ MENU ============ -->
     <section data-ecran="menu">
-      {d.jusqua && principal && <Temporaire jusqua={d.jusqua} retour={`cours/${principal.id}/`} retourNom={`${principal.data.titre} (chapitre ${principal.data.chapitre})`} />}
+      {d.jusqua && (principal
+      ? <Temporaire jusqua={d.jusqua} retour={`cours/${principal.id}/`} retourNom={`${principal.data.titre} (chapitre ${principal.data.chapitre})`} />
+      : <Temporaire jusqua={d.jusqua} complet={false} retour={`apprendre/${discipline(d.prof)?.cle ?? ''}/`} retourNom={discipline(d.prof)?.nom ?? 'Apprendre'} />)}
       <header class="page-head reveal" style="margin-bottom:22px">
         <div>
           {

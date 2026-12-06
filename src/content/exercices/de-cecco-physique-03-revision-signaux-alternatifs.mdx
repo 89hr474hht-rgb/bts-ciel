@@ -1,0 +1,241 @@
+---
+titre: "Exercices pour le contrôle : les signaux alternatifs"
+intro: "Seulement la partie vue en classe (début du chapitre 3). Cherche sur papier avant d'ouvrir chaque correction, avec une calculatrice en mode radians. Série 1 : les exemples du cours, remis au propre. Série 2 : exercices du site, avec d'autres valeurs. Série 3 : un exercice type contrôle. Tous les résultats ont été recalculés par programme."
+---
+
+<Serie titre="1. Les exemples du cours" texte="Refais-les sans regarder : ce sont les plus proches du contrôle." />
+
+<Exo n="C1" titre="Le sinus de 100 Hz" niveau={1} duree="10 min">
+
+Un signal sinusoïdal a une amplitude `$a=2$` V et une fréquence `$f=100$` Hz.
+
+1. Calculer sa période `$T$`, en secondes puis en millisecondes.
+2. Calculer sa pulsation `$\omega$`.
+3. Écrire l'expression de `$v(t)$`.
+4. Calculer `$v(t)$` pour `$t=0$` ; `$2{,}5$` ; `$5$` ; `$7{,}5$` et `$10$` ms, puis tracer une période.
+
+<Corrige>
+
+1. `$T=\dfrac1f=\dfrac1{100}=10^{-2}$` s `$=10$` ms.
+2. `$\omega=2\pi f=2\pi\times100=200\pi\approx628$` rad/s.
+3. `$v(t)=2\sin(2\pi\times100\times t)=2\sin(200\pi t)$`.
+4. On met `$t$` en secondes :
+
+| `$t$` | 0 | 2,5 ms | 5 ms | 7,5 ms | 10 ms |
+|---|---|---|---|---|---|
+| `$200\pi t$` | 0 | `$\frac\pi2$` | `$\pi$` | `$\frac{3\pi}2$` | `$2\pi$` |
+| `$v(t)$` | 0 V | 2 V | 0 V | −2 V | 0 V |
+
+<Graphe titre="Une période de $v(t)$" var="t" x={[0,10.5]} y={[-2.6,2.6]} pasx={2.5} pasy={1} fixe haut={240} f={[{ e: '2*sin(2*pi*t/10)', nom: 'v(t)' }]} pts={[{ x: 2.5, y: 2, nom: '2 V', pos: 'h' }, { x: 7.5, y: -2, nom: '−2 V', pos: 'b' }]} />
+
+C'est le calcul fait en classe : `$v(10^{-2})=2\sin(2\pi\times100\times10^{-2})=2\sin(2\pi)=0$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="C2" titre="Deux signaux, deux représentations" niveau={2} duree="10 min">
+
+`$v_1(t)=2\sin(2\pi\times100\times t)$` et `$v_2(t)=2\sin\left(2\pi\times100\times t-\dfrac\pi6\right)$`.
+
+1. Donner l'amplitude et la fréquence de chaque signal.
+2. Qu'est-ce qui change entre `$v_1$` et `$v_2$` sur la représentation temporelle ?
+3. Dessiner la représentation fréquentielle de `$v_1$`.
+
+<Corrige>
+
+1. Les deux : amplitude `$2$` V, fréquence `$100$` Hz (le nombre devant `$t$` est `$2\pi f$` avec `$f=100$`).
+2. Seulement la position : `$v_2$` est la même courbe, **décalée dans le temps** (de `$\frac1{12}$` de période, environ `$0{,}83$` ms). Le `$-\dfrac\pi6$` ne change ni la hauteur ni la période.
+3. Un bâton à `$100$` Hz, de hauteur `$2$` V.
+
+<Spectre titre="Représentation fréquentielle de $v_1$" raies={[{ f: 100, a: 2 }]} fmax={300} amax={3} />
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="2. Entraînement" texte="Exercices du site, avec d'autres valeurs que le cours." />
+
+<Exo n="1" titre="Continu ou alternatif ?" niveau={1} duree="5 min">
+
+Pour chaque signal, dire s'il est continu ou alternatif.
+
+1. La tension d'une batterie de voiture, 12 V.
+2. Un signal qui vaut `$+5$` V pendant 1 ms, puis `$-5$` V pendant 1 ms, et recommence.
+3. `$v(t)=3\sin(100\pi t)$`.
+4. `$v=4{,}5$` V à tout instant.
+
+<Corrige>
+
+1. **Continu** : 12 V tout le temps, la valeur ne dépend pas du temps.
+2. **Alternatif** (rectangulaire) : la valeur dépend du temps, positive puis négative.
+3. **Alternatif** (sinusoïdal) : `$v$` dépend de `$t$` et varie entre `$-3$` et `$+3$` V.
+4. **Continu**.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Période, fréquence, pulsation" niveau={1} duree="15 min">
+
+Compléter le tableau (donner `$\omega$` avec `$\pi$`, puis une valeur approchée).
+
+| | `$T$` | `$f$` | `$\omega$` |
+|---|---|---|---|
+| a | 20 ms | | |
+| b | | 1 kHz | |
+| c | | | `$100\pi$` rad/s |
+| d | 2,5 ms | | |
+| e | | 440 Hz | |
+
+<Corrige>
+
+| | `$T$` | `$f$` | `$\omega$` |
+|---|---|---|---|
+| a | 20 ms | `$\frac1{0{,}02}=50$` Hz | `$100\pi\approx314$` rad/s |
+| b | `$\frac1{1000}=1$` ms | 1 kHz | `$2000\pi\approx6283$` rad/s |
+| c | 20 ms | `$\frac{100\pi}{2\pi}=50$` Hz | `$100\pi$` rad/s |
+| d | 2,5 ms | `$\frac1{0{,}0025}=400$` Hz | `$800\pi\approx2513$` rad/s |
+| e | `$\frac1{440}\approx2{,}27$` ms | 440 Hz | `$880\pi\approx2765$` rad/s |
+
+Méthode : `$T$` toujours **en secondes** dans `$f=\dfrac1T$` ; pour remonter de `$\omega$` à `$f$`, on divise par `$2\pi$`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Lire un graphique" niveau={2} duree="10 min">
+
+<Graphe titre="Signal à étudier" var="t" x={[0,8.5]} y={[-4,4]} pasx={1} pasy={1} fixe haut={260} f={[{ e: '3*sin(2*pi*t/4)', nom: 'v(t)' }]} legende="Temps en millisecondes, tension en volts." />
+
+1. Lire l'amplitude `$a$` et la période `$T$`.
+2. En déduire la fréquence et la pulsation.
+3. Écrire l'expression de `$v(t)$`.
+
+<Corrige>
+
+1. Le sommet est à `$3$` V : `$a=3$` V. Le motif se répète toutes les `$4$` ms : `$T=4$` ms `$=4\times10^{-3}$` s.
+2. `$f=\dfrac1{4\times10^{-3}}=250$` Hz et `$\omega=2\pi\times250=500\pi\approx1571$` rad/s.
+3. `$v(t)=3\sin(500\pi t)$`, soit `$3\sin(2\pi\times250\times t)$`.
+
+Piège : on lit `$T$` sur **un motif complet** (de 0 à 4 ms), pas sur une seule bosse (2 ms).
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Calculer des valeurs" niveau={2} duree="10 min">
+
+`$v(t)=5\sin(2\pi\times50\times t)$`.
+
+1. Que valent l'amplitude, la fréquence et la période ?
+2. Calculer `$v(0)$`, `$v(5\text{ ms})$`, `$v(10\text{ ms})$`, `$v(15\text{ ms})$` et `$v(2\text{ ms})$`.
+
+<Corrige>
+
+1. `$a=5$` V, `$f=50$` Hz, `$T=\dfrac1{50}=0{,}02$` s `$=20$` ms.
+2. 5, 10 et 15 ms sont le quart, la moitié et les trois quarts de la période :
+   - `$v(0)=5\sin(0)=0$` V ;
+   - `$v(5\text{ ms})=5\sin\left(\dfrac\pi2\right)=5$` V (maximum) ;
+   - `$v(10\text{ ms})=5\sin(\pi)=0$` V ;
+   - `$v(15\text{ ms})=5\sin\left(\dfrac{3\pi}2\right)=-5$` V (minimum) ;
+   - `$v(2\text{ ms})=5\sin(2\pi\times50\times0{,}002)=5\sin(0{,}2\pi)\approx2{,}94$` V.
+
+Si la calculatrice donne `$0{,}055$` pour `$\sin(0{,}2\pi)$`, elle est en degrés.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Composante continue" niveau={2} duree="10 min">
+
+`$v(t)=2+3\sin(2\pi\times1000\times t)$`.
+
+1. De quels deux signaux est-il la somme ?
+2. Donner la composante continue, l'amplitude, la fréquence et la période.
+3. Entre quelles valeurs varie `$v(t)$` ? Le signal est-il centré sur 0 ?
+
+<Corrige>
+
+1. D'un signal **continu** `$V_0=2$` V et d'un signal **alternatif** sinusoïdal `$3\sin(2\pi\times1000\times t)$`.
+2. `$V_0=2$` V ; `$a=3$` V ; `$f=1000$` Hz `$=1$` kHz ; `$T=\dfrac1{1000}=1$` ms.
+3. De `$V_0-a=2-3=-1$` V à `$V_0+a=2+3=5$` V. Il n'est pas centré sur 0 mais sur `$2$` V.
+
+<Graphe titre="$v(t)=2+3\sin(2\pi\times1000\times t)$" var="t" x={[0,2.1]} y={[-2,6]} pasx={0.25} pasy={1} fixe haut={240} f={[{ e: '2+3*sin(2*pi*t)', nom: 'v(t)' }, { e: '2', nom: 'V_0', pointille: true, c: 2 }]} legende="Temps en ms. La courbe oscille autour de $V_0=2$ V (pointillés)." />
+
+</Corrige>
+
+</Exo>
+
+<Exo n="6" titre="Signal rectangulaire" niveau={1} duree="5 min">
+
+Un signal vaut `$+4$` V pendant `$0{,}25$` ms, puis `$-4$` V pendant `$0{,}25$` ms, et recommence.
+
+1. Pourquoi est-il alternatif ?
+2. Calculer sa période, sa fréquence et sa pulsation.
+
+<Corrige>
+
+1. Il est **positif puis négatif**.
+2. Un motif = une partie à `$+4$` V **et** une partie à `$-4$` V : `$T=0{,}25+0{,}25=0{,}5$` ms `$=5\times10^{-4}$` s.
+   `$f=\dfrac1{5\times10^{-4}}=2000$` Hz `$=2$` kHz et `$\omega=2\pi\times2000=4000\pi\approx12\,566$` rad/s.
+
+Piège : `$0{,}25$` ms n'est qu'une moitié de motif.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Représentation fréquentielle" niveau={2} duree="10 min">
+
+1. Dessiner la représentation fréquentielle de `$v_1(t)=4\sin(2\pi\times200\times t)$` et de `$v_2(t)=1{,}5\sin(1000\pi t)$`.
+2. Un signal a pour représentation fréquentielle un seul bâton à `$1$` kHz, de hauteur `$2$` V. Écrire son expression.
+3. `$w(t)=3\sin(2\pi\times100\times t)+\sin(2\pi\times300\times t)$`. Combien de bâtons a sa représentation fréquentielle ? Où, et de quelle hauteur ?
+
+<Corrige>
+
+1. `$v_1$` : un bâton à `$200$` Hz, hauteur `$4$` V. `$v_2$` : `$2\pi f=1000\pi$` donc `$f=500$` Hz ; un bâton à `$500$` Hz, hauteur `$1{,}5$` V.
+2. `$v(t)=2\sin(2\pi\times1000\times t)=2\sin(2000\pi t)$`.
+3. `$w$` est la somme de deux sinus, donc **deux bâtons** : à `$100$` Hz (hauteur `$3$` V) et à `$300$` Hz (hauteur `$1$` V).
+
+<Spectre titre="Représentation fréquentielle de $w(t)$" raies={[{ f: 100, a: 3 }, { f: 300, a: 1 }]} fmax={400} amax={4} />
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="3. Type contrôle" texte="Toutes les notions à la suite. Compte 20 minutes, sans le cours." />
+
+<Exo n="8" titre="Tout le programme en un exercice" niveau={3} duree="20 min">
+
+On étudie `$v(t)=6\sin(400\pi t)$`.
+
+1. Le signal est-il continu ou alternatif ? Justifier.
+2. Donner l'amplitude et la pulsation. En déduire la fréquence et la période.
+3. Calculer `$v(1{,}25\text{ ms})$`, `$v(2{,}5\text{ ms})$`, `$v(3{,}75\text{ ms})$` et `$v(1\text{ ms})$`.
+4. Tracer une période de `$v(t)$`.
+5. Dessiner sa représentation fréquentielle.
+6. On ajoute une tension continue de `$1$` V : `$u(t)=1+6\sin(400\pi t)$`. Entre quelles valeurs varie `$u(t)$` ?
+7. Que dit la synthèse du cours sur un signal périodique quelconque ?
+
+<Corrige>
+
+1. **Alternatif** : `$v$` dépend du temps et passe par des valeurs positives puis négatives (entre `$-6$` et `$+6$` V).
+2. `$a=6$` V et `$\omega=400\pi\approx1257$` rad/s. `$f=\dfrac{\omega}{2\pi}=\dfrac{400\pi}{2\pi}=200$` Hz et `$T=\dfrac1{200}=5\times10^{-3}$` s `$=5$` ms.
+3. 1,25 ; 2,5 et 3,75 ms sont le quart, la moitié et les trois quarts de `$T$` :
+   `$v(1{,}25\text{ ms})=6\sin\left(\dfrac\pi2\right)=6$` V ; `$v(2{,}5\text{ ms})=6\sin(\pi)=0$` V ; `$v(3{,}75\text{ ms})=6\sin\left(\dfrac{3\pi}2\right)=-6$` V ;
+   `$v(1\text{ ms})=6\sin(400\pi\times0{,}001)=6\sin(0{,}4\pi)\approx5{,}71$` V.
+4. 
+
+<Graphe titre="$v(t)=6\sin(400\pi t)$" var="t" x={[0,5.3]} y={[-7,7]} pasx={1.25} pasy={2} fixe haut={240} f={[{ e: '6*sin(2*pi*t/5)', nom: 'v(t)' }]} pts={[{ x: 1.25, y: 6, nom: '6 V', pos: 'h' }, { x: 3.75, y: -6, nom: '−6 V', pos: 'b' }]} legende="Temps en ms : la courbe revient à 0 à $T=5$ ms." />
+
+5. Un bâton à `$200$` Hz, de hauteur `$6$` V.
+
+<Spectre titre="Représentation fréquentielle de $v(t)$" raies={[{ f: 200, a: 6 }]} fmax={500} amax={8} />
+
+6. `$V_0=1$` V et `$a=6$` V : de `$1-6=-5$` V à `$1+6=7$` V.
+7. Tout signal périodique est la somme de différents sinus, chacun avec une amplitude et une fréquence bien définies, et cette décomposition est unique. Sa représentation fréquentielle a donc un bâton par sinus.
+
+</Corrige>
+
+</Exo>

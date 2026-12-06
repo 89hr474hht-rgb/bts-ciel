@@ -1,0 +1,31 @@
+---
+/**
+ * Représentation fréquentielle (spectre) : un bâton par sinus, placé à sa fréquence, de hauteur son amplitude.
+ *   <Spectre raies={[{ f: 100, a: 2 }]} fmax={500} amax={3} />
+ *   raies : { f (Hz), a (amplitude), nom (étiquette, sinon « a V ») } · image fixe, redessinée à la largeur de l'écran
+ */
+import FigPhys from './FigPhys.astro';
+import { spectre, type Raie } from '../../lib/phys-dessins';
+interface Props { titre?: string; legende?: string; raies: Raie[]; fmax?: number; amax?: number; unite?: string }
+const { titre = 'Représentation fréquentielle', legende, raies, unite = 'V' } = Astro.props;
+const fmax = Astro.props.fmax ?? Math.max(...raies.map((r) => r.f)) * 1.25;
+const amax = Astro.props.amax ?? Math.max(...raies.map((r) => r.a)) * 1.2;
+---
+<FigPhys titre={titre} legende={legende} reset={false} data-spectre={JSON.stringify({ raies, fmax, amax, unite })}>
+  <div class="gr-zone inerte sp-zone" data-zone set:html={spectre(640, raies, fmax, amax, unite)} />
+</FigPhys>
+
+<style is:global>.sp-zone { padding: 6px 10px 2px; } .ph-raie { stroke: var(--pa); stroke-width: 5; }</style>
+
+<script>
+  import { surPage } from '../../lib/widgets';
+  import { spectre } from '../../lib/phys-dessins';
+  import { surLargeur } from '../../lib/phys';
+  surPage('[data-spectre]', (root: HTMLElement) => {
+    if (root.dataset.pret) return;
+    root.dataset.pret = '1';
+    const D = JSON.parse(root.dataset.spectre!);
+    const zone = root.querySelector<HTMLElement>('[data-zone]')!;
+    surLargeur(zone, (w) => { zone.innerHTML = spectre(w - 20, D.raies, D.fmax, D.amax, D.unite); });
+  });
+</script>

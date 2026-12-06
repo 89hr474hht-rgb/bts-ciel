@@ -57,7 +57,11 @@
   date: 2026-12-07
   matiere: Physique-chimie
   prof: de-cecco
-  titre: Le début du chapitre 3
+  titre: Les signaux alternatifs (début du chapitre 3)
+  details: "D'après les cours faits en classe : signal continu ou alternatif, signal sinusoïdal (amplitude, période, fréquence, pulsation), signal rectangulaire, composante continue, représentations temporelle et fréquentielle."
+  voir:
+    - { nom: "Révision du contrôle (jusqu'à lundi 23 h)", lien: "cours/de-cecco-physique-03-revision-signaux-alternatifs/", type: cours }
+    - { nom: "Quiz et test blanc du contrôle", lien: "cours/de-cecco-physique-03-revision-signaux-alternatifs/entrainement/", type: quiz }
 
 - id: 2026-12-07-tp-info-salamat
   type: devoir

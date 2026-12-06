@@ -1,0 +1,246 @@
+---
+titre: "Révision du contrôle de physique : les signaux alternatifs"
+matiere: Physique-chimie
+prof: de-cecco-physique
+chapitre: 3
+date: 2026-12-06
+duree: 30 min
+# Page temporaire : absente des listes, en ligne jusqu'à lundi 7 décembre 23 h (heure de Paris)
+brouillon: true
+jusqua: 2026-12-07T23:00:00+01:00
+resume: "Seulement ce qui a été fait en classe pour le contrôle du lundi 7 décembre (début du chapitre 3) : signal continu ou alternatif, signal sinusoïdal (amplitude, période, fréquence, pulsation), signal rectangulaire, composante continue, représentations temporelle et fréquentielle."
+objectifs:
+  - Dire si un signal est continu ou alternatif
+  - Lire l'amplitude et la période d'un signal sur un graphique
+  - Calculer la fréquence et la pulsation à partir de la période, et inversement
+  - Utiliser l'expression v(t) = a·sin(ωt) et calculer une valeur de v(t)
+  - Reconnaître un signal rectangulaire et un signal avec une composante continue
+  - Passer de l'expression d'un sinus à sa représentation fréquentielle (un bâton)
+prerequis:
+  - "Convertir des millisecondes en secondes (1 ms = 10⁻³ s)"
+  - "Utiliser les puissances de 10 et la touche sin de la calculatrice, en radians"
+tags: [signaux, sinusoïdal, période, fréquence, pulsation, spectre, contrôle]
+sources: "Rédigé par le site pour le contrôle du 7 décembre, d'après les notes prises en classe (« Les signaux alternatifs », 5 pages photographiées). Les photos ne sont pas publiées. Aucun document du prof n'était disponible. Non relu par le prof."
+verification: "Toutes les valeurs (périodes, fréquences, pulsations, valeurs de v(t)) des exemples, des « Vérifie-toi », des exercices et du quiz ont été recalculées par programme (Python). Les réponses à taper du test blanc sont contrôlées par programme."
+aVerifier:
+  - "Ce que couvre le contrôle est déduit des notes de cours (« le début du chapitre 3 ») : à confirmer avec le prof."
+  - "Dans les notes, la phase φ de v₂(t) est seulement écrite (exemple −π/6), sans explication : le site la décrit en une phrase."
+  - "La dernière phrase des notes (« pour chaque signal, la décomposition est unique ») est peu lisible sur la photo."
+---
+
+<Complet>
+
+## Continu ou alternatif
+
+**Rappel : le signal continu.** Sa valeur `$v$` **ne dépend pas du temps** : la courbe est une droite horizontale. Exemple : la tension d'une pile.
+
+<Graphe titre="Un signal continu" var="t" x={[0,10]} y={[-1,6]} fixe haut={220} f={[{ e: '4', nom: 'v=4\\text{ V}' }]} legende="Quel que soit l'instant $t$, $v=4$ V : la valeur ne change pas." />
+
+**Le signal alternatif.** Sa valeur **dépend du temps** : on la note `$v(t)$`. Elle passe par des valeurs **positives puis négatives**.
+
+<Retenir titre="Continu ou alternatif">
+
+- **Continu** : `$v$` ne dépend pas du temps.
+- **Alternatif** : `$v(t)$` dépend du temps, et passe par des valeurs positives puis négatives.
+
+</Retenir>
+
+<Verifie maths question="La tension d'une pile de 9 V est-elle continue ou alternative ? Et celle d'une prise de courant (230 V, 50 Hz) ?">
+
+La pile donne une tension **continue** : 9 V tout le temps. La prise donne une tension **alternative** : elle change sans arrêt de valeur et de signe, 50 fois par seconde.
+
+</Verifie>
+
+## Le signal sinusoïdal
+
+Un signal est **périodique** quand il est fait d'un **motif qui se répète**. Le signal sinusoïdal est périodique, et son motif est une sinusoïde.
+
+<Retenir titre="Expression d'un signal sinusoïdal">
+
+`$$v(t)=a\cdot\sin(\omega t)$$`
+
+- `$a$` : l'**amplitude**, la valeur maximale, en volts (V). Le signal varie entre `$-a$` et `$+a$`.
+- `$\omega$` (oméga) : la **pulsation**, en radians par seconde (rad/s).
+- `$t$` : le temps, en secondes (s).
+
+</Retenir>
+
+<Graphe titre="Règle l'amplitude et la fréquence" var="t" x={[0,20]} y={[-4.5,4.5]} pasx={2.5} haut={300} f={[{ e: 'a*sin(2*pi*f*t/1000)', nom: 'v(t)' }]} params={[{ n: 'a', min: 0.5, max: 4, val: 2, pas: 0.5 }, { n: 'f', min: 50, max: 400, val: 100, pas: 50 }]} x0={2.5} legende="Le temps $t$ est en millisecondes. $a$ change la hauteur, $f$ (en Hz) change le nombre de motifs : plus $f$ est grand, plus les motifs sont serrés." />
+
+## Période, fréquence, pulsation
+
+**La période** `$T$` est la **durée d'un motif**, en secondes.
+
+**Combien de motifs en 1 seconde ?** Si on en compte `$N$`, ils durent chacun `$T$`, donc `$N\times T=1$` et `$N=\dfrac1T$`. Ce nombre de motifs par seconde s'appelle la **fréquence**.
+
+<Retenir titre="Les trois formules">
+
+`$$f=\frac1T\qquad\qquad \omega=2\pi f=\frac{2\pi}{T}$$`
+
+| Grandeur | Signification | Unité |
+|---|---|---|
+| `$T$` période | durée d'un motif | seconde (s) |
+| `$f$` fréquence | nombre de motifs par seconde | hertz (Hz) |
+| `$\omega$` pulsation | `$2\pi f$` | radian par seconde (rad/s) |
+
+On peut donc aussi écrire : `$v(t)=a\cdot\sin(2\pi f\,t)$`.
+
+</Retenir>
+
+**L'exemple du cours.** `$a=2$` V et `$f=100$` Hz.
+
+- Période : `$T=\dfrac1f=\dfrac1{100}=10^{-2}$` s `$=10$` ms.
+- Pulsation : `$\omega=2\pi\times100=200\pi\approx628$` rad/s.
+- Expression : `$v(t)=2\sin(2\pi\times100\times t)$`.
+
+On découpe la période en quatre : la courbe part de 0, monte à `$+2$` V à `$2{,}5$` ms, revient à 0 à `$5$` ms, descend à `$-2$` V à `$7{,}5$` ms et revient à 0 à `$10$` ms.
+
+<Graphe titre="$v(t)=2\sin(2\pi\times100\times t)$ sur une période" var="t" x={[0,10.5]} y={[-2.6,2.6]} pasx={2.5} pasy={1} haut={280} f={[{ e: '2*sin(2*pi*t/10)', nom: 'v(t)' }]} pts={[{ x: 2.5, y: 2, nom: '2,5 ms', pos: 'h' }, { x: 5, y: 0, nom: '5 ms', pos: 'h' }, { x: 7.5, y: -2, nom: '7,5 ms', pos: 'b' }, { x: 10, y: 0, nom: 'T = 10 ms', pos: 'h' }]} x0={2.5} legende="Temps en ms. Un motif complet dure $T=10$ ms. Déplace le point pour lire $v(t)$." />
+
+**Calcul fait en classe.** À `$t=10^{-2}$` s (une période) :
+
+`$$v(10^{-2})=2\times\sin(2\pi\times100\times10^{-2})=2\times\sin(2\pi)=0$$`
+
+<Retenir type="attention">
+
+- Le temps se met **en secondes** dans la formule : `$2{,}5$` ms `$=2{,}5\times10^{-3}$` s.
+- La calculatrice doit être **en radians** (mode RAD), pas en degrés.
+
+</Retenir>
+
+<Verifie maths question="Un signal a une fréquence $f=50$ Hz. Que valent sa période et sa pulsation ?">
+
+`$T=\dfrac1{50}=0{,}02$` s `$=20$` ms et `$\omega=2\pi\times50=100\pi\approx314$` rad/s.
+
+</Verifie>
+
+<Verifie maths question="Pour l'exemple du cours ($a=2$ V, $f=100$ Hz), que vaut $v(t)$ à $t=2{,}5$ ms ?">
+
+`$v=2\sin(2\pi\times100\times2{,}5\times10^{-3})=2\sin\left(\dfrac\pi2\right)=2\times1=2$` V. C'est le maximum : un quart de période après le départ.
+
+</Verifie>
+
+## Le signal rectangulaire
+
+Le signal reste à `$+a$` pendant une moitié de période, puis à `$-a$` pendant l'autre moitié, et recommence. Il est **alternatif**, car il est **positif puis négatif**. Il est périodique, donc on garde les mêmes formules : `$f=\dfrac1T$` et `$\omega=2\pi f$`.
+
+<Oscillo titre="Sinus ou rectangle : même période" voies={[{ forme: 'carre', f: 100, a: 2, vdiv: 1 }]} sdiv={2.5e-3} reglages={['forme']} lecture legende="Signal de 100 Hz et 2 V d'amplitude. Change la forme : la hauteur et la largeur du motif ne bougent pas, donc l'amplitude et la période restent les mêmes." />
+
+**À quoi ça sert ?** Les signaux alternatifs ont l'immense avantage de **se propager** : c'est ce qui permet la **transmission** d'informations.
+
+## Signal avec une composante continue
+
+Parfois le signal n'est **pas centré sur 0** : il oscille autour d'une valeur `$V_0$`.
+
+<Retenir titre="Composante continue">
+
+`$$v(t)=V_0+a\cdot\sin(\omega t)$$`
+
+Ce sont **deux signaux superposés** : l'un **continu** (`$V_0$`), l'autre **alternatif** (`$a\sin(\omega t)$`).
+
+Le signal varie entre `$V_0-a$` (minimum) et `$V_0+a$` (maximum).
+
+</Retenir>
+
+<Graphe titre="Ajoute une composante continue" var="t" x={[0,20]} y={[-5,8]} pasx={2.5} haut={300} f={[{ e: 'k+a*sin(2*pi*t/10)', nom: 'v(t)' }, { e: 'k', nom: 'V_0', pointille: true, c: 2 }]} params={[{ n: 'k', min: -2, max: 5, val: 3, pas: 0.5 }, { n: 'a', min: 0.5, max: 3, val: 2, pas: 0.5 }]} x0={2.5} legende="Ici $k$ joue le rôle de $V_0$ (temps en ms). $V_0$ déplace toute la courbe vers le haut ou vers le bas ; la période ne change pas." />
+
+<Verifie maths question="$v(t)=5+2\sin(200\pi t)$. Que valent la composante continue, l'amplitude, la fréquence, le maximum et le minimum ?">
+
+`$V_0=5$` V et `$a=2$` V. `$\omega=200\pi$`, donc `$f=\dfrac{\omega}{2\pi}=100$` Hz. Maximum : `$5+2=7$` V ; minimum : `$5-2=3$` V.
+
+</Verifie>
+
+## Représentation temporelle
+
+On trace le signal **en fonction du temps** : c'est ce qu'on a fait jusqu'ici, et ce qu'affiche un oscilloscope.
+
+Les deux exemples du cours ont la même amplitude et la même fréquence (`$a=2$` V, `$f=100$` Hz) :
+
+- `$v_1(t)=a_1\sin(\omega t)=2\sin(2\pi\times100\times t)$` ;
+- `$v_2(t)=a_2\sin(\omega t+\varphi)=2\sin\left(2\pi\times100\times t-\dfrac\pi6\right)$`.
+
+Le terme `$\varphi$` (phi) **décale la courbe dans le temps** sans changer sa hauteur ni sa période.
+
+<Graphe titre="$v_1$ et $v_2$ : même amplitude, même période" var="t" x={[0,20]} y={[-2.6,2.6]} pasx={2.5} pasy={1} haut={280} f={[{ e: '2*sin(2*pi*t/10)', nom: 'v_1(t)' }, { e: '2*sin(2*pi*t/10-pi/6)', nom: 'v_2(t)', pointille: true }]} x0={2.5} legende="Temps en ms. $v_2$ est la même courbe que $v_1$, décalée vers la droite de $\frac1{12}$ de période (environ $0{,}83$ ms), car $\frac\pi6$ est le douzième de $2\pi$." />
+
+## Représentation fréquentielle
+
+Au lieu de tracer toute la courbe, on place **un bâton** :
+
+- à la **fréquence** `$f$` du sinus, sur l'axe horizontal ;
+- de hauteur égale à son **amplitude** `$a$`.
+
+<Retenir titre="Un bâton = un sinus">
+
+`$v(t)=a\sin(2\pi f\,t)$` se représente par **un seul bâton**, placé à `$f$`, de hauteur `$a$`.
+
+</Retenir>
+
+<Spectre titre="$v_1(t)=2\sin(2\pi\times100\times t)$ : un bâton" raies={[{ f: 100, a: 2 }]} fmax={500} amax={3} legende="Toute la courbe de $v_1$ (amplitude 2 V, fréquence 100 Hz) est résumée par ce bâton." />
+
+<Verifie maths question="Comment représenter $v(t)=3\sin(2\pi\times50\times t)$ en fréquentiel ? Et $u(t)=4\sin(1000\pi t)$ ?">
+
+Pour `$v$` : un bâton à `$50$` Hz, de hauteur `$3$` V. Pour `$u$` : `$\omega=1000\pi=2\pi f$`, donc `$f=500$` Hz ; un bâton à `$500$` Hz, de hauteur `$4$` V.
+
+</Verifie>
+
+## Synthèse
+
+<Retenir titre="Ce qu'il faut retenir">
+
+1. La représentation **fréquentielle** est beaucoup plus **facile** pour représenter les signaux : un bâton par sinus au lieu d'une courbe.
+2. **Tout signal périodique est la somme de différents sinus**, chacun avec une amplitude et une fréquence bien définies.
+3. Pour chaque signal, cette décomposition est **unique**.
+
+</Retenir>
+
+**Pour voir (pas à apprendre).** En ajoutant à un sinus de 100 Hz des sinus plus petits de 300 Hz et 500 Hz, on se rapproche déjà d'un signal rectangulaire. Le spectre de cette somme a trois bâtons.
+
+<Graphe titre="Additionner des sinus" var="t" x={[0,20]} y={[-3,3]} pasx={2.5} haut={280} f={[{ e: '2*sin(2*pi*t/10)+k*(2/3)*sin(6*pi*t/10)+m*(2/5)*sin(10*pi*t/10)', nom: 'v(t)' }]} params={[{ n: 'k', min: 0, max: 1, val: 0, pas: 1 }, { n: 'm', min: 0, max: 1, val: 0, pas: 1 }]} x0={2.5} legende="Mets $k=1$ (ajoute 300 Hz), puis $m=1$ (ajoute 500 Hz) : la courbe s'aplatit en haut et en bas, comme un rectangle." />
+
+<Spectre titre="Spectre de la somme : trois bâtons" raies={[{ f: 100, a: 2 }, { f: 300, a: 0.67, nom: '0,67 V' }, { f: 500, a: 0.4, nom: '0,4 V' }]} fmax={600} amax={2.6} />
+
+</Complet>
+
+<Resume>
+
+## Les formules
+
+| Notion | À savoir |
+|---|---|
+| Continu | `$v$` ne dépend pas du temps |
+| Alternatif | `$v(t)$` dépend du temps, positif puis négatif |
+| Sinusoïdal | `$v(t)=a\sin(\omega t)=a\sin(2\pi f\,t)$`, entre `$-a$` et `$+a$` |
+| Période `$T$` | durée d'un motif, en s |
+| Fréquence `$f$` | `$f=\dfrac1T$`, nombre de motifs par seconde, en Hz |
+| Pulsation `$\omega$` | `$\omega=2\pi f=\dfrac{2\pi}T$`, en rad/s |
+| Composante continue | `$v(t)=V_0+a\sin(\omega t)$`, entre `$V_0-a$` et `$V_0+a$` |
+| Phase | `$v(t)=a\sin(\omega t+\varphi)$` : même courbe, décalée dans le temps |
+| Fréquentiel | un sinus = un bâton à `$f$`, de hauteur `$a$` |
+| Synthèse | tout signal périodique = somme de sinus (décomposition unique) |
+
+**Exemple du cours** : `$a=2$` V, `$f=100$` Hz, `$T=10$` ms, `$\omega=200\pi\approx628$` rad/s, `$v(t)=2\sin(2\pi\times100\times t)$`.
+
+## Les méthodes
+
+- **Lire un graphique** : `$a$` = hauteur entre l'axe (ou `$V_0$`) et le sommet ; `$T$` = durée d'un motif complet, entre deux points identiques.
+- **De `$T$` à `$f$` et `$\omega$`** : convertir `$T$` en secondes, puis `$f=\dfrac1T$` et `$\omega=2\pi f$`.
+- **De `$\omega$` à `$f$`** : `$f=\dfrac{\omega}{2\pi}$` ; si `$\omega=200\pi$`, alors `$f=100$` Hz.
+- **Calculer `$v(t)$`** : mettre `$t$` en secondes, calculatrice en radians.
+- **Représentation fréquentielle** : un bâton par sinus, à sa fréquence, de hauteur son amplitude.
+
+## Les erreurs fréquentes
+
+- Oublier de convertir les ms en s : `$10$` ms `$=10^{-2}$` s `$=0{,}01$` s.
+- Calculatrice en degrés : `$\sin(2\pi)$` doit donner `$0$`.
+- Confondre `$f$` (Hz) et `$\omega$` (rad/s) : `$\omega=2\pi f$`, donc `$\omega$` est environ 6,28 fois plus grand.
+- Prendre la hauteur crête à crête (`$2a$`) pour l'amplitude `$a$`.
+- Avec une composante continue, mesurer l'amplitude depuis l'axe au lieu de `$V_0$`.
+
+## La veille du contrôle
+
+1. Relire les formules ci-dessus (5 min).
+2. Refaire l'exemple du cours sans regarder : `$T$`, `$\omega$`, `$v(t)$` à `$2{,}5$` ; `$5$` ; `$7{,}5$` et `$10$` ms (onglet Exercices).
+3. Faire le quiz, puis le test blanc (bouton « S'entraîner »).
+
+</Resume>
