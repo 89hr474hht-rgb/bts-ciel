@@ -2,6 +2,15 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 6 décembre 2026 — Corrigé du devoir maison de maths (nombres complexes)
+
+Motif : demande de la classe.
+
+- **Fiche d'exercices de M. El Handouz, exercices 2 et 3** : les questions du devoir maison (exercice 2, questions 4, 5 et 6 ; exercice 3, questions 3, 5 et 6) ne sont plus masquées. Les résultats sont dans les tableaux, avec le calcul détaillé de chaque question, sur la page Exercices du chapitre et sur celle de la révision du contrôle.
+- **Exercice 4 (puissances de i)** : la deuxième méthode de la question e (somme géométrique), retirée parce qu'elle donnait la réponse d'une question du devoir maison, est remise.
+- Ce sont des résultats proposés par le site, pas un corrigé du prof.
+- Vérification : chaque résultat recalculé par programme (Python) ; compilation complète.
+
 ## 6 décembre 2026 — Révision du contrôle de physique (signaux alternatifs), page temporaire
 
 Motif : demande de la classe, pour le contrôle de physique du lundi 7 décembre (E. De Cecco, début du chapitre 3). Page exceptionnelle, en ligne jusqu'au lundi 7 décembre à 23 h, sur le modèle de celle de maths.

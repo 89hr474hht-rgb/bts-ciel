@@ -101,6 +101,7 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - Deux matières pour un même prof = deux clés (`salamat` physique, `salamat-info` C++ ; `de-cecco` web, `de-cecco-physique` physique) : TP et chapitres restent séparés.
 - Ne jamais publier les réponses d'un TP noté ou d'un DM à rendre **chez le prof qui le note** (ex. TP C++ de Salamat).
   NEOU (`neou`, C++, mêmes sujets que Salamat + TP6) : rien n'est à rendre, tout est publié (sujets refaits, corrigés, programmes corrigés).
+  Exception décidée le 6 décembre 2026 : le corrigé du DM de maths (nombres complexes, El Handouz, exercices 2 et 3 de la fiche) est publié.
 - Quiz `src/content/quiz/<id-du-cours>.yaml` : `themes` (titre + ancre = slug d'un `##` du complet),
   `quiz` (8–10 QCM rapides, l'essentiel) et `test` (10–15 questions plus dures, dont des `saisie`
   à taper : commandes, balises, adresses…). Questions utiles et ciblées uniquement, chaque question
