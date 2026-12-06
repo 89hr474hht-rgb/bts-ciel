@@ -7,7 +7,8 @@ Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modificat
 Motif : demande de la classe, pour le contrôle de physique du lundi 7 décembre (E. De Cecco, début du chapitre 3). Page exceptionnelle, en ligne jusqu'au lundi 7 décembre à 23 h, sur le modèle de celle de maths.
 
 - **Nouvelle page « Révision du contrôle de physique : les signaux alternatifs »**, en haut de l'accueil : seulement ce qui a été fait en classe (signal continu ou alternatif, signal sinusoïdal, période, fréquence et pulsation, signal rectangulaire, composante continue, représentations temporelle et fréquentielle, synthèse). Cours avec courbes réglables et oscilloscope simulé, fiche de révision, 10 exercices corrigés (les exemples du cours, des exercices du site et un exercice type contrôle), quiz de 10 questions et test blanc de 15 questions.
-- Écrite d'après les notes prises en classe ; les photos ne sont pas publiées. Aucun document du prof n'était disponible.
+- Écrite d'après les notes prises en classe. Aucun document du prof n'était disponible.
+- **Téléchargements** (demande de la classe) : les photos des 5 pages de notes prises en classe, en un PDF (recadrées, métadonnées des photos retirées), le cours refait et la fiche de révision en PDF. Dans les PDF, la figure « Additionner des sinus » montre la somme des trois sinus, et le bandeau « Page temporaire » n'apparaît pas.
 - **Nouvelle figure** : représentation fréquentielle (un bâton par sinus).
 - **E. De Cecco en physique** : clé à part (`de-cecco-physique`), comme A. Salamat pour le C++, pour ne pas mélanger avec ses cours de web. Sa carte apparaît dans « Les profs ».
 - **Agenda** : le contrôle du 7 décembre indique la partie au programme et renvoie vers la révision et son entraînement.

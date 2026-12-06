@@ -20,12 +20,16 @@ prerequis:
   - "Convertir des millisecondes en secondes (1 ms = 10⁻³ s)"
   - "Utiliser les puissances de 10 et la touche sin de la calculatrice, en radians"
 tags: [signaux, sinusoïdal, période, fréquence, pulsation, spectre, contrôle]
-sources: "Rédigé par le site pour le contrôle du 7 décembre, d'après les notes prises en classe (« Les signaux alternatifs », 5 pages photographiées). Les photos ne sont pas publiées. Aucun document du prof n'était disponible. Non relu par le prof."
+sources: "Rédigé par le site pour le contrôle du 7 décembre, d'après les notes prises en classe (« Les signaux alternatifs », 5 pages photographiées, en téléchargement ci-dessous). Aucun document du prof n'était disponible. Non relu par le prof."
 verification: "Toutes les valeurs (périodes, fréquences, pulsations, valeurs de v(t)) des exemples, des « Vérifie-toi », des exercices et du quiz ont été recalculées par programme (Python). Les réponses à taper du test blanc sont contrôlées par programme."
 aVerifier:
   - "Ce que couvre le contrôle est déduit des notes de cours (« le début du chapitre 3 ») : à confirmer avec le prof."
   - "Dans les notes, la phase φ de v₂(t) est seulement écrite (exemple −π/6), sans explication : le site la décrit en une phrase."
   - "La dernière phrase des notes (« pour chaque signal, la décomposition est unique ») est peu lisible sur la photo."
+fichiers:
+  - { nom: "Cours refait (PDF)", chemin: cours/de-cecco-physique/03-signaux-alternatifs-complet.pdf, role: complet, origine: refait, nature: cours }
+  - { nom: "Fiche de révision (PDF)", chemin: cours/de-cecco-physique/03-signaux-alternatifs-resume.pdf, role: resume, origine: refait, nature: fiche }
+  - { nom: "Notes prises en classe (photos)", chemin: cours/de-cecco-physique/03-signaux-alternatifs-notes-photos.pdf, origine: refait, nature: cours, note: "Les 5 pages de notes manuscrites prises en classe, recadrées. Ce n'est pas un document distribué par le prof." }
 ---
 
 <Complet>
@@ -196,7 +200,7 @@ Pour `$v$` : un bâton à `$50$` Hz, de hauteur `$3$` V. Pour `$u$` : `$\omega=1
 
 **Pour voir (pas à apprendre).** En ajoutant à un sinus de 100 Hz des sinus plus petits de 300 Hz et 500 Hz, on se rapproche déjà d'un signal rectangulaire. Le spectre de cette somme a trois bâtons.
 
-<Graphe titre="Additionner des sinus" var="t" x={[0,20]} y={[-3,3]} pasx={2.5} haut={280} f={[{ e: '2*sin(2*pi*t/10)+k*(2/3)*sin(6*pi*t/10)+m*(2/5)*sin(10*pi*t/10)', nom: 'v(t)' }]} params={[{ n: 'k', min: 0, max: 1, val: 0, pas: 1 }, { n: 'm', min: 0, max: 1, val: 0, pas: 1 }]} x0={2.5} legende="Mets $k=1$ (ajoute 300 Hz), puis $m=1$ (ajoute 500 Hz) : la courbe s'aplatit en haut et en bas, comme un rectangle." />
+<Graphe titre="Additionner des sinus" var="t" x={[0,20]} y={[-3,3]} pasx={2.5} haut={280} f={[{ e: '2*sin(2*pi*t/10)+k*(2/3)*sin(6*pi*t/10)+m*(2/5)*sin(10*pi*t/10)', nom: 'v(t)' }, { e: '2*sin(2*pi*t/10)', nom: '\\text{sinus seul}', pointille: true, c: 2 }]} params={[{ n: 'k', min: 0, max: 1, val: 1, pas: 1 }, { n: 'm', min: 0, max: 1, val: 1, pas: 1 }]} x0={2.5} legende="Avec $k=1$ (sinus de 300 Hz ajouté) et $m=1$ (sinus de 500 Hz ajouté), la somme s'aplatit en haut et en bas, comme un rectangle. Mets $k$ et $m$ à 0 pour revenir au sinus seul (pointillés)." />
 
 <Spectre titre="Spectre de la somme : trois bâtons" raies={[{ f: 100, a: 2 }, { f: 300, a: 0.67, nom: '0,67 V' }, { f: 500, a: 0.4, nom: '0,4 V' }]} fmax={600} amax={2.6} />
 
