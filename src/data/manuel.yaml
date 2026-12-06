@@ -63,14 +63,6 @@
     - { nom: "Révision du contrôle (jusqu'à lundi 23 h)", lien: "cours/de-cecco-physique-03-revision-signaux-alternatifs/", type: cours }
     - { nom: "Quiz et test blanc du contrôle", lien: "cours/de-cecco-physique-03-revision-signaux-alternatifs/entrainement/", type: quiz }
 
-- id: 2026-12-07-tp-info-salamat
-  type: devoir
-  date: 2026-12-07
-  matiere: Informatique
-  prof: salamat-info
-  titre: Rendre les TP2 et TP3 de C++ (évalués)
-  details: "Si ce n'est pas déjà fait : à déposer sur l'espace de dépôt des devoirs, dans la semaine du 7 décembre."
-
 - id: 2026-12-08-oral-anglais-devices
   type: oral
   date: 2026-12-08
@@ -85,6 +77,14 @@
   prof: salamat
   titre: "Rendre le TP2 (oscilloscope, dipôles RC)"
   details: "Complet et entièrement rempli : rédaction et diagramme de Bode compris."
+
+- id: 2026-12-09-tp-info-salamat
+  type: devoir
+  date: 2026-12-09
+  matiere: Informatique
+  prof: salamat-info
+  titre: Rendre les TP2 et TP3 de C++ (évalués)
+  details: "Si ce n'est pas déjà fait : à déposer sur l'espace de dépôt des devoirs, au plus tard le mercredi 9 décembre."
 
 # --- Plus tard ----------------------------------------------------------------
 

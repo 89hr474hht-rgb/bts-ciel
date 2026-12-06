@@ -2,6 +2,14 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 6 décembre 2026 — Rendu des TP2 et TP3 de C++ (A. Salamat)
+
+Motif : information donnée par la classe.
+
+- **Agenda** : les TP2 et TP3 de C++ sont à rendre au plus tard le **mercredi 9 décembre** (au lieu de « dans la semaine du 7 décembre », affiché au lundi 7).
+- Pages des TP2 et TP3 de A. Salamat : la date de rendu indiquée passe au 9 décembre.
+- Vérification : compilation complète, agenda de l'accueil contrôlé.
+
 ## 6 décembre 2026 — Corrigé du devoir maison de maths (nombres complexes)
 
 Motif : demande de la classe.
