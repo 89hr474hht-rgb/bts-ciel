@@ -6,11 +6,12 @@
  * Animation d'après « Shader Animation » de 21st.dev (Three.js remplacé par du WebGL simple).
  */
 import { ArrowDown } from '@lucide/astro';
+// Titre en serif (Source Serif 4, licence OFL) : chargée seulement sur cette page
+import '@fontsource-variable/source-serif-4/opsz.css';
 ---
 <section class="bib-intro" aria-labelledby="t-bibliotheque" data-bib-intro>
   <canvas class="bib-intro-onde" aria-hidden="true" data-onde></canvas>
   <div class="bib-intro-txt">
-    <p class="bib-intro-sur">BTS CIEL · Documents</p>
     <h1 id="t-bibliotheque">Bibliothèque</h1>
     <p class="bib-intro-desc">Cours, TP et sujets de contrôle de chaque professeur, à consulter et à télécharger.</p>
   </div>

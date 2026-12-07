@@ -17,6 +17,7 @@
     "@blockshub/pawnote-lts": "^1.6.4",
     "@fontsource-variable/geist": "^5.3.0",
     "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
     "@lucide/astro": "^1.85.0",
     "@radix-ui/colors": "^3.0.0",
     "astro": "^7.4.13",

@@ -8,7 +8,7 @@ Motif : signalé par la classe (la bulle de l'en-tête tremblait sans arrêt) et
 
 - **En-tête** : pendant l'effet « jelly », la bulle se décalait sur le côté puis revenait (jusqu'à 15 px), parce que l'étirement se faisait autour du mauvais point. Corrigé : la bulle s'étire autour de son propre centre et va droit à sa place.
 - **En-tête** : effet « jelly » calmé (étirement deux fois plus faible au survol), sans à-coup quand on passe vite d'un lien à l'autre ; le glissement d'une page à l'autre n'est plus coupé au chargement.
-- **Bibliothèque** : titre plus sobre (graisse plus légère, petit surtitre « BTS CIEL · Documents ») et phrase réécrite : « Cours, TP et sujets de contrôle de chaque professeur, à consulter et à télécharger. »
+- **Bibliothèque** : titre en police serif (Source Serif 4, licence libre OFL, chargée seulement sur cette page) et phrase réécrite : « Cours, TP et sujets de contrôle de chaque professeur, à consulter et à télécharger. »
 - Vérification : position de la bulle mesurée image par image (survol, balayage rapide de tous les liens, changement de page) ; titre contrôlé à 375 et 1180 px.
 
 ## 7 décembre 2026 (soir) — Ouverture animée de la Bibliothèque

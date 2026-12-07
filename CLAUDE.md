@@ -53,7 +53,7 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   `src/site.config.ts`. Utiliser un de ces noms dans `matiere:` ; ajouter un alias si besoin.
 - En-tête et barre d'onglets du téléphone en verre (`--verre*`, `backdrop-filter`, reflets en `box-shadow` inset, pas de dégradé) avec une bulle sous l'onglet actif (`src/lib/bulle.ts`, attribut `data-bulle`, effet « jelly » via `scale`).
   Écrire seulement `backdrop-filter` (le préfixe `-webkit-` est dans un `@supports` à part, sinon le minifieur supprime la version standard).
-- Design : Geist / Geist Mono (Fontsource), couleurs Radix (`sand` + une couleur par matière),
+- Design : Geist / Geist Mono (Fontsource) ; seule exception, le titre de l'ouverture de la Bibliothèque en Source Serif 4 (Fontsource, OFL, importée dans `BibIntro.astro` seulement), couleurs Radix (`sand` + une couleur par matière),
   icônes Lucide (`@lucide/astro`). Pas de dégradés (exceptions voulues par la classe, sur l'accueil seulement : le bouton « C'est parti ! » du bloc `DocsSalamat` et le motif de fond `.acc-fond` en haut de page, tous deux repris de uiverse.io, licence MIT) ; ouverture de la Bibliothèque : onde WebGL `src/lib/onde.ts` (d'après « Shader Animation » de 21st.dev, jouée une fois) dans `BibIntro.astro`, avec en-tête `.sur-noir` et flèche « jelly » après 5 s sans bouger, pas d'emoji, tuiles `.tile`. Les scripts
   des pages s'exécutent sur `astro:page-load` (transitions de page activées).
 - Accueil (`src/pages/index.astro`) : `Entete` (date, chiffres, point du jour calculé par `src/lib/briefing.ts`, bloc entouré d'une lumière douce qui tourne, blanche en sombre et foncée en clair : `.acc-lueur`, `offset-path`), `AFaire` (agenda
