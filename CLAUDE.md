@@ -52,7 +52,7 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - Matières : la liste (nom affiché, couleur Radix, alias Pronote) est dans `MATIERES` de
   `src/site.config.ts`. Utiliser un de ces noms dans `matiere:` ; ajouter un alias si besoin.
 - Design : Geist / Geist Mono (Fontsource), couleurs Radix (`sand` + une couleur par matière),
-  icônes Lucide (`@lucide/astro`). Pas de dégradés (seule exception voulue : le bouton arc-en-ciel « Voir la correction » du bloc `DocsSalamat` de l'accueil), pas d'emoji, tuiles `.tile`. Les scripts
+  icônes Lucide (`@lucide/astro`). Pas de dégradés (exceptions voulues par la classe, sur l'accueil seulement : le bouton « C'est parti ! » du bloc `DocsSalamat` et le motif de fond `.acc-fond` en haut de page, tous deux repris de uiverse.io, licence MIT), pas d'emoji, tuiles `.tile`. Les scripts
   des pages s'exécutent sur `astro:page-load` (transitions de page activées).
 - Accueil (`src/pages/index.astro`) : `Entete` (date, chiffres, point du jour calculé par `src/lib/briefing.ts`), `AFaire` (agenda
   « À venir » par jour, détail dépliable), `Edt`, puis Réviser, Derniers ajouts et Profs. Peu de cadres : titres de section + tuiles cliquables.

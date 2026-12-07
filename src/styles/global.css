@@ -1176,8 +1176,29 @@ summary.av-tete:hover { background: var(--hover); }
 .acc-go { color: var(--faint); transition: transform .2s var(--ease), color .15s; }
 .acc-liste a:hover .acc-go { color: var(--fg); transform: translateX(2px); }
 
+/* Accueil : motif en fond, seulement en haut de la page, qui se fond dans le fond du site.
+   Motif « Variation of csemszepp's pattern » de marcelodolza (uiverse.io/marcelodolza/kind-panther-75, licence MIT). */
+.acc-fond {
+  position: absolute; top: 0; left: 0; right: 0; height: clamp(460px, 62vh, 680px); z-index: -1; pointer-events: none;
+  --s: 100px; --c1: #f8b195; --c2: #355c7d;
+  --_g: var(--c2) 4% 14%, var(--c1) 14% 24%, var(--c2) 22% 34%, var(--c1) 34% 44%, var(--c2) 44% 56%, var(--c1) 56% 66%, var(--c2) 66% 76%, var(--c1) 76% 86%, var(--c2) 86% 96%;
+  background:
+    radial-gradient(100% 100% at 100% 0, var(--c1) 4%, var(--_g), #0008 96%, #0000),
+    radial-gradient(100% 100% at 0 100%, #0000, #0008 4%, var(--_g), var(--c1) 96%) var(--c1);
+  background-size: var(--s) var(--s);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 25%, rgba(0, 0, 0, .55) 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 25%, rgba(0, 0, 0, .55) 55%, transparent 100%);
+}
+/* Voile : le texte posé sur le motif reste lisible */
+.acc-fond::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 40%, transparent); }
+@media print { .acc-fond { display: none; } }
+/* Titre et chiffres posés directement sur le motif : un halo de la couleur du fond pour les garder lisibles */
+.acc-fond ~ .acc :is(.acc-date, .acc-stats) { text-shadow: 0 0 14px var(--bg), 0 0 6px var(--bg), 0 1px 2px var(--bg); }
+.acc-fond ~ .acc .acc-date-n { color: color-mix(in srgb, var(--fg) 72%, transparent); }
+
 /* Accueil : documents de A. Salamat (TP oscilloscope) et bouton « Voir la correction ».
-   Exception voulue par la classe à la règle « pas de dégradés » : bouton arc-en-ciel animé. */
+   Exception voulue par la classe à la règle « pas de dégradés » : bouton « C'est parti ! » repris de
+   uiverse.io/chandrasek_6406/honest-emu-76 (licence MIT), classes préfixées ub-. */
 .acc-dl { display: grid; gap: 16px; }
 .acc-dl-head h2 { margin: 4px 0 6px; font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
 .acc-dl-txt { margin: 0; max-width: 62ch; color: var(--muted); font-size: 15px; }
@@ -1188,33 +1209,60 @@ summary.av-tete:hover { background: var(--hover); }
 .acc-dl-nom { display: grid; gap: 2px; min-width: 0; }
 .acc-dl-nom b { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
 .acc-dl-nom span { font-size: 12.5px; color: var(--muted); }
-.acc-dl-cta { display: flex; }
+.acc-dl-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: -24px 0 -20px; }
+.acc-dl-cta .ub { margin-left: -36px; }
+.acc-dl-cta-txt { font-size: 14px; color: var(--muted); }
 .acc-dl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
-.btn-arc {
-  position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 10px;
-  min-height: 54px; padding: 0 28px; border-radius: 999px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em;
-  color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
-  background: linear-gradient(90deg, #ff3b3b, #ff9f1c, #ffd60a, #2ecc71, #1fb6ff, #6c5cff, #ff4fd8, #ff3b3b);
-  background-size: 300% 100%;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, .5) inset, 0 6px 22px rgba(255, 79, 216, .35), 0 0 34px rgba(31, 182, 255, .35);
-  animation: arc-defile 5s linear infinite, arc-halo 3s ease-in-out infinite;
-  transition: transform .18s var(--ease);
+.ub { position: relative; display: flex; justify-content: center; align-items: center; padding: 36px; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; text-decoration: none; }
+.ub:focus-visible .ub-body { box-shadow: 0 20px 40px rgba(0, 0, 0, .08), 0 0 0 3px var(--fg); }
+.ub-q { position: absolute; width: 50%; height: 50%; z-index: 50; }
+.ub-q-tl { top: 0; left: 0; } .ub-q-tr { top: 0; right: 0; } .ub-q-bl { bottom: 0; left: 0; } .ub-q-br { bottom: 0; right: 0; }
+.ub-body {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px 18px 40px; border-radius: 24px; background: #fff;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .08), 0 0 0 1px rgba(0, 0, 0, .03);
+  transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease; z-index: 10;
 }
-.btn-arc::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .7) 50%, transparent 65%);
-  background-size: 260% 100%; animation: arc-reflet 2.6s ease-in-out infinite;
+.ub:has(.ub-q-tl:hover) .ub-body { transform: translate(-6px, -6px); }
+.ub:has(.ub-q-tr:hover) .ub-body { transform: translate(6px, -6px); }
+.ub:has(.ub-q-bl:hover) .ub-body { transform: translate(-6px, 6px); }
+.ub:has(.ub-q-br:hover) .ub-body { transform: translate(6px, 6px); }
+.ub-label { display: flex; overflow: hidden; height: 40px; align-items: center; font-family: var(--font); font-size: 34px; font-weight: 700; color: #1e293b; letter-spacing: -0.02em; }
+.ub:has(.ub-q-tl:hover) .ub-label { transform: translate(-2px, -2px); }
+.ub:has(.ub-q-tr:hover) .ub-label { transform: translate(2px, -2px); }
+.ub:has(.ub-q-bl:hover) .ub-label { transform: translate(-2px, 2px); }
+.ub:has(.ub-q-br:hover) .ub-label { transform: translate(2px, 2px); }
+.ub-l { display: inline-block; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), color .3s; transform-origin: center center; }
+.ub:hover .ub-l { transform: rotateX(360deg); color: #353535; transition-delay: calc(var(--i) * .03s); }
+.ub-l.ub-sp { width: 10px; }
+.ub-chip-box { margin-left: 32px; position: relative; }
+.ub-chip { width: 62px; height: 60px; position: relative; display: flex; align-items: center; justify-content: center; border-radius: 16px; overflow: hidden; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); isolation: isolate; }
+.ub-chip::before {
+  content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: conic-gradient(from 0deg, #ff000090, #ff8a0090, #ffff0090, #00ff0090, #0099ff90, #0000ff90, #8b00ff90, #ff000090);
+  animation: ub-spin 4s linear infinite; z-index: 1;
 }
-.btn-arc:hover { transform: translateY(-2px) scale(1.03); }
-.btn-arc:active { transform: scale(.98); }
-.btn-arc:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
-@keyframes arc-defile { to { background-position: 300% 0; } }
-@keyframes arc-reflet { 0% { background-position: 160% 0; } 60%, 100% { background-position: -60% 0; } }
-@keyframes arc-halo {
-  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 255, 255, .5) inset, 0 6px 22px rgba(255, 79, 216, .35), 0 0 34px rgba(31, 182, 255, .35); }
-  50% { box-shadow: 0 0 0 2px rgba(255, 255, 255, .5) inset, 0 6px 26px rgba(255, 214, 10, .45), 0 0 44px rgba(46, 204, 113, .4); }
+.ub-chip-in {
+  position: absolute; inset: 3px; border-radius: 14px; z-index: 2; display: flex; align-items: center; justify-content: center;
+  background: conic-gradient(from 0deg, #ff5d5d, #ffb663, #ffff67, #66ff66, #64c1ff, #6767ff, #b964ff, #ff6666);
 }
-@media (prefers-reduced-motion: reduce) { .btn-arc, .btn-arc::after { animation: none; } }
+.ub-ico { width: 28px; height: 28px; stroke: #fff; z-index: 3; transform: translateX(-4px); animation: ub-fleche 2s ease-in-out infinite; transition: stroke .3s; }
+.ub:hover .ub-chip { transform: scale(1.1); }
+.ub:hover .ub-chip::before { background: conic-gradient(from 0deg, #ff0000, #ff8a00, #ffff00, #00ff00, #0099ff, #0000ff, #8b00ff, #ff0000); animation: ub-spin 1.5s linear infinite; }
+.ub:hover .ub-chip-in { background: conic-gradient(from 0deg, #ff4646, #ffaa49, #ffff44, #54ff54, #54bbff, #4d4dff, #af4eff, #ff4848); }
+.ub:hover .ub-ico { animation: none; transform: translateX(1px); }
+.ub-aura {
+  position: absolute; right: -25px; top: 50%; width: 110px; height: 110px; border-radius: 50%;
+  background: conic-gradient(from 0deg, #ff0000, #ff8a00, #ffff00, #00ff00, #0099ff, #0000ff, #8b00ff, #ff0000);
+  filter: blur(30px); opacity: .6; transform: translateY(-50%) translateZ(-10px); z-index: -1;
+  transition: all .5s cubic-bezier(.2, .8, .2, 1); animation: ub-aura 4s linear infinite;
+}
+.ub:hover .ub-aura { opacity: .8; width: 130px; height: 130px; right: -35px; filter: blur(35px); }
+.ub:active .ub-body { transform: scale(.96) !important; }
+@keyframes ub-spin { to { transform: rotate(360deg); } }
+@keyframes ub-fleche { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(5px); } }
+@keyframes ub-aura { from { transform: translateY(-50%) rotate(0deg); } to { transform: translateY(-50%) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ub-chip::before, .ub-ico, .ub-aura { animation: none; } .ub:hover .ub-l { transform: none; } }
 @media print { .acc-dl { display: none; } }
 .acc-profs .vide .prof-ico { filter: grayscale(1); opacity: .6; }
 .acc-profs .vide b { color: var(--muted); }
@@ -1556,7 +1604,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Accueil, documents de A. Salamat : téléphone */
 @media (max-width: 760px) {
   .acc-dl-liste { grid-template-columns: 1fr; }
-  .btn-arc { width: 100%; justify-content: center; }
+  .acc-dl-cta { margin: -18px 0 -6px; }
+  .acc-dl-cta .ub { margin-left: -24px; }
+  .acc-dl-cta-txt { flex-basis: 100%; margin-top: -16px; }
+  .ub { padding: 24px; }
+  .ub-body { padding: 14px 14px 14px 26px; border-radius: 20px; }
+  .ub-label { font-size: 26px; height: 32px; }
+  .ub-chip-box { margin-left: 20px; }
+  .ub-chip { width: 52px; height: 50px; }
   .acc-dl-actions .btn { flex: 1 1 0; }
 }
 @media (pointer: coarse) { .acc-dl-actions .btn { min-height: 44px; } }

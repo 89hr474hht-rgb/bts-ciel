@@ -8,7 +8,8 @@ Motif : demande de la classe.
 
 - **Correction du TP2 « Dipôles RC en régime sinusoïdal »**, en bas de la page du TP2 et en PDF (6 pages) : valeurs attendues des deux tableaux (amplitude de sortie, rapport, décibels, déphasage en radians et en degrés, décalage à lire à l'oscilloscope), calcul de τ et de ω₀, diagrammes de Bode (gain et phase) des deux montages sur une grille logarithmique en rad/s, réglages du classeur Bode.xls et conclusions (passe-bas à 1000 rad/s, passe-haut à environ 2128 rad/s). Correction écrite par le site, pas un corrigé du prof.
 - Les valeurs sont théoriques (pas de mesure en salle) : la liste « Ce qui n'est pas sûr » précise les hypothèses (amplitude de 5 V crête, résistance interne du GBF, petites tensions difficiles à lire, affichage de Bode.xls non vérifié dans Excel).
-- **Accueil** : nouveau bloc « Télécharger les documents de A. Salamat » (sujets des TP1 et TP2, papier semi-logarithmique, classeur Bode.xls, correction en PDF, zip de chaque TP) avec un bouton « Voir la correction du TP2 ».
+- **Accueil** : nouveau bloc « Télécharger les documents de A. Salamat » (sujets des TP1 et TP2, papier semi-logarithmique, classeur Bode.xls, correction en PDF, zip de chaque TP) avec un bouton « C'est parti ! » vers la correction du TP2 (bouton de chandrasek_6406 sur uiverse.io, licence MIT).
+- **Accueil** : motif de vagues en fond, seulement en haut de la page, qui se fond progressivement dans le fond du site (motif de marcelodolza sur uiverse.io, licence MIT). Titre et chiffres du haut gardés lisibles par un léger halo.
 - **Agenda** : contrôle possible de physique (E. De Cecco) le lundi 14 décembre, peut-être sur tout le chapitre 3, à confirmer ; s'entraîner avec la fiche d'exercices faite en classe.
 - Vérification : toutes les valeurs calculées par programme (Python) avec les formules H(p) du sujet ; diagrammes et PDF relus ; compilation complète ; accueil et page du TP2 contrôlés à 375 px et sur ordinateur.
 
