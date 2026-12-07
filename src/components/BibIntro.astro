@@ -1,0 +1,82 @@
+---
+/**
+ * Ouverture de la Bibliothèque : plein écran noir, une onde de lumière (src/lib/onde.ts, jouée une seule fois),
+ * le titre et une phrase. On descend pour arriver à la bibliothèque (#bib-contenu).
+ * Après 5 s sans bouger en haut de la page, une flèche « jelly » invite à descendre.
+ * Animation d'après « Shader Animation » de 21st.dev (Three.js remplacé par du WebGL simple).
+ */
+import { ArrowDown } from '@lucide/astro';
+---
+<section class="bib-intro" aria-labelledby="t-bibliotheque" data-bib-intro>
+  <canvas class="bib-intro-onde" aria-hidden="true" data-onde></canvas>
+  <div class="bib-intro-txt">
+    <h1 id="t-bibliotheque">Bibliothèque</h1>
+    <p>Tous les documents de la classe au même endroit : cours, TP et contrôles, rangés par prof, avec les originaux des profs et les versions refaites par le site.</p>
+  </div>
+  <a class="bib-fleche" href="#bib-contenu" aria-label="Descendre vers la bibliothèque" data-fleche tabindex="-1">
+    <ArrowDown size={22} stroke-width={2} />
+  </a>
+</section>
+
+<script>
+  import { lancerOnde } from '../lib/onde';
+
+  const ATTENTE = 5000;
+
+  function init() {
+    const intro = document.querySelector<HTMLElement>('[data-bib-intro]');
+    if (!intro) return;
+    const canvas = intro.querySelector<HTMLCanvasElement>('[data-onde]')!;
+    const fleche = intro.querySelector<HTMLElement>('[data-fleche]')!;
+    const arreter = lancerOnde(canvas, () => intro.classList.add('onde-finie'));
+    document.documentElement.classList.add('a-intro');
+
+    // En-tête sombre tant que le milieu de sa pilule (≈ 36 px du haut) passe au-dessus de l'ouverture noire
+    const barre = document.querySelector<HTMLElement>('.topbar');
+    const ligne = () => `-35px 0px -${Math.max(0, window.innerHeight - 37)}px 0px`;
+    let io: IntersectionObserver;
+    const observer = () => {
+      io?.disconnect();
+      io = new IntersectionObserver(([e]) => barre?.classList.toggle('sur-noir', e.isIntersecting), { rootMargin: ligne() });
+      io.observe(intro);
+    };
+    observer();
+    window.addEventListener('resize', observer);
+
+    // Flèche : 5 s sans bouger, en haut de la page → elle apparaît ; on descend → elle s'en va
+    let minuteur = 0;
+    const enHaut = () => window.scrollY < intro.offsetHeight * 0.4;
+    const montrer = (oui: boolean) => {
+      fleche.classList.toggle('visible', oui);
+      fleche.tabIndex = oui ? 0 : -1;
+    };
+    const relancer = () => {
+      clearTimeout(minuteur);
+      if (!enHaut()) { montrer(false); return; }
+      if (fleche.classList.contains('visible')) return;
+      minuteur = window.setTimeout(() => { if (enHaut()) montrer(true); }, ATTENTE);
+    };
+    const evts = ['scroll', 'pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+    evts.forEach((t) => window.addEventListener(t, relancer, { passive: true }));
+    relancer();
+
+    fleche.addEventListener('click', (e) => {
+      e.preventDefault();
+      const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('bib-contenu')?.scrollIntoView({ behavior: doux ? 'smooth' : 'auto' });
+      montrer(false);
+    });
+
+    document.addEventListener('astro:before-swap', () => {
+      arreter();
+      io.disconnect();
+      window.removeEventListener('resize', observer);
+      clearTimeout(minuteur);
+      evts.forEach((t) => window.removeEventListener(t, relancer));
+      barre?.classList.remove('sur-noir');
+      document.documentElement.classList.remove('a-intro');
+    }, { once: true });
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

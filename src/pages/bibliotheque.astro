@@ -5,6 +5,7 @@
 import { Search, Download, Library, Flag, ChevronRight, ArrowUpRight, FileSpreadsheet } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import ProfIcone from '../components/ProfIcone.astro';
+import BibIntro from '../components/BibIntro.astro';
 import { bibliotheque, ORIGINES, RUBRIQUES, type Unite } from '../lib/documents';
 import { disciplineParCle, fichierUrl, styleCouleur, url } from '../lib/utils';
 
@@ -29,11 +30,13 @@ const resume = (u: Unite) => {
 ---
 
 <Base titre="Bibliothèque" description="Tous les documents de la classe, rangés par prof : cours, TP et contrôles, avec les originaux des profs et les versions du site.">
-  <header class="page-head reveal">
+  <BibIntro />
+
+  <header class="page-head bib-tete" id="bib-contenu">
     <div>
       <p class="eyebrow">{rayons.length} profs · {unites.filter((u) => u.type !== 'ressource').length} cours, TP et contrôles · {nbFichiers} fichiers</p>
-      <h1>Bibliothèque</h1>
-      <p>Tous les documents, rangés par prof. Déplie un cours ou un TP pour télécharger ses fichiers.</p>
+      <h2>Tous les documents</h2>
+      <p>Rangés par prof. Déplie un cours ou un TP pour télécharger ses fichiers.</p>
     </div>
   </header>
 
