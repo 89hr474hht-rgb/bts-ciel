@@ -2,6 +2,15 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 7 décembre 2026 (soir) — Accueil refait, icônes dans le menu
+
+Motif : demande de la classe.
+
+- **Menu du haut** : chaque rubrique a son icône (Accueil, Apprendre, TP, Contrôles, Bibliothèque, Vie de classe, Aide), les mêmes que dans la barre d'onglets du téléphone, qui est mise à jour. Sur tablette, faute de place, seules les icônes sont affichées (le nom apparaît au survol), sauf pour la rubrique où l'on se trouve.
+- **Accueil** : présentation plus simple, dans le style de la Bibliothèque. Grande date en haut, le point du jour dans un bloc en verre, puis une section par sujet séparée par un trait fin : documents de A. Salamat (texte à gauche, fichiers en liste à droite), À venir, Emploi du temps, Réviser (trois grands chiffres), Derniers ajouts et Les profs (listes sans cadre). Rien n'est retiré.
+- **Accueil** : le motif de fond coloré est remplacé par de fines particules qui coulent doucement, en gris sur le fond clair et en blanc sur le fond sombre. Effet allégé (nombre de particules selon la taille de l'écran, arrêt quand l'onglet est caché) ; image fixe si « Réduire les animations » est activé.
+- Vérification : Chrome (clair et sombre ; 320, 375, 820, 1020, 1180 et 1440 px, aucun débordement sur le côté) et Safari (iPhone) ; coût mesuré : environ 5 % du processeur pour les particules, aucune saccade.
+
 ## 7 décembre 2026 (soir) — Bibliothèque : filtres animés, page plus légère
 
 Motif : demande de la classe.

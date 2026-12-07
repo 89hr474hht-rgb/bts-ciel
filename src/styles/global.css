@@ -149,7 +149,10 @@ html[data-vt='theme']::view-transition-new(root) { animation: vtFonduEntree .35s
 .brand-sub { color: var(--faint); font-weight: 500; }
 
 .nav { position: relative; display: flex; gap: 2px; }
-.nav a { position: relative; z-index: 1; white-space: nowrap; padding: 7px 13px; border-radius: 999px; color: var(--muted); font-size: 14px; font-weight: 500; transition: color .2s, background-color .15s; }
+.nav a { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; padding: 7px 13px; border-radius: 999px; color: var(--muted); font-size: 14px; font-weight: 500; transition: color .2s, background-color .15s; }
+/* Icône du menu : un peu plus discrète que le texte, pleine sur l'onglet actif ou survolé */
+.nav a > svg { flex: none; opacity: .8; transition: opacity .2s; }
+.nav a:hover > svg, .nav a[aria-current='page'] > svg { opacity: 1; }
 .nav a:hover { color: var(--fg); background: var(--hover); }
 .nav a[aria-current='page'] { color: var(--fg); background: var(--tile); box-shadow: var(--shadow); }
 /* Avec la bulle (JavaScript actif) : plus de fond par lien, c'est la bulle qui le dessine */
@@ -182,6 +185,7 @@ main:focus { outline: none; }
    on n'écrit que backdrop-filter, et le préfixe à part, pour les vieux Safari (iOS 16-17) seulement. */
 @supports (-webkit-backdrop-filter: blur(1px)) and (not (backdrop-filter: blur(1px))) {
   .topbar-inner, .tabbar { -webkit-backdrop-filter: blur(22px) saturate(1.8); }
+  .acc-faits.tile { -webkit-backdrop-filter: blur(14px) saturate(1.4); }
   .toolbar, .view-switch { -webkit-backdrop-filter: blur(12px); }
   .q-actions { -webkit-backdrop-filter: blur(10px); }
 }
@@ -1221,26 +1225,29 @@ details[open] > summary .chev { transform: rotate(90deg); }
    Peu de cadres : des titres de section, des filets, et des surfaces
    seulement là où l'on clique.
    ========================================================================== */
-.acc { display: grid; gap: clamp(40px, 5vw, 60px); }
+.acc { display: grid; gap: clamp(48px, 6vw, 80px); }
+/* Une section = un filet en haut, un titre, son contenu (comme les rangs de la Bibliothèque) */
+.acc > :is(.acc-sec, .acc-dl, .acc-duo) { border-top: 1px solid var(--line); padding-top: clamp(22px, 3vw, 34px); }
+.acc-duo > .acc-sec { border-top: 0; padding-top: 0; }
 .acc-sec { min-width: 0; scroll-margin-top: calc(var(--nav-h) + 16px); }
 .acc-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 16px; }
-.acc-sec-head h2 { display: inline-flex; align-items: baseline; gap: 10px; font-size: 21px; letter-spacing: -0.035em; }
+.acc-sec-head h2 { display: inline-flex; align-items: baseline; gap: 10px; font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; letter-spacing: -0.04em; }
 .acc-n { font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--faint); }
 .acc-sec-aide { font-size: 13px; color: var(--muted); }
 .acc-sec-aide b { color: var(--fg); font-weight: 600; }
 .acc-vide { padding: 22px; border-radius: var(--r); background: var(--tile-2); color: var(--muted); font-size: 14px; text-align: center; }
 
 /* En-tête : la date, trois chiffres, le point du jour */
-.acc-tete { display: grid; gap: 18px; }
-.acc-haut { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; }
-.acc-date { font-size: clamp(32px, 4.4vw, 48px); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
+.acc-tete { display: grid; gap: 22px; padding-block: clamp(20px, 7vw, 96px) 0; }
+.acc-haut { display: grid; justify-items: start; gap: 12px; }
+.acc-date { font-size: clamp(44px, 7.4vw, 96px); font-weight: 600; letter-spacing: -0.055em; line-height: .98; }
 .acc-date-n { color: var(--faint); }
-.acc-stats { display: flex; gap: 2px; margin-right: -10px; }
+.acc-stats { display: flex; gap: 2px; margin-left: -10px; }
 .acc-stats a { display: flex; align-items: baseline; gap: 6px; padding: 6px 10px; border-radius: 10px; font-size: 13px; color: var(--muted); transition: background-color .15s, color .15s; }
 .acc-stats a:hover { background: var(--hover); color: var(--fg); }
 .acc-stats b { font-family: var(--mono); font-size: 18px; font-weight: 500; letter-spacing: -0.03em; color: var(--fg); font-variant-numeric: tabular-nums; }
 .acc-faits { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.acc-faits.tile { padding: 0; }
+.acc-faits.tile { padding: 0; background: var(--verre); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 1px 0 var(--verre-reflet), inset 0 0 0 1px var(--verre-bord), var(--verre-ombre); }
 /* Lueur qui fait le tour du bloc du haut, en boucle, à vitesse constante le long du bord (offset-path).
    Un disque blanc très flou, sans rotation, découpé sur le bord : la lumière s'allume et s'éteint en douceur
    des deux côtés et passe les coins arrondis sans à-coup. Le trait (2 px) est à cheval sur le bord : visible aussi en thème clair. */
@@ -1251,7 +1258,7 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .acc-lueur { display: none; }
 @supports (offset-path: border-box) {
   .acc-lueur {
-    display: block; position: absolute; inset: -1px; z-index: 2; border-radius: calc(var(--r) + 1px); pointer-events: none; padding: 2px;
+    display: block; position: absolute; inset: -1px; z-index: 2; border-radius: calc(var(--r) + 1px); pointer-events: none; padding: 2px; overflow: clip; /* la lumière ne fait pas défiler la page sur le côté */
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
@@ -1274,7 +1281,7 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .fait dd a { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.35; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color .15s; }
 .fait dd a:hover { text-decoration-color: var(--line-2); }
 .fait-note { font-size: 13px; color: var(--muted); }
-.acc-bienvenue { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--tile-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 13.5px; color: var(--muted); }
+.acc-bienvenue { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--verre); box-shadow: inset 0 0 0 1px var(--line); font-size: 13.5px; color: var(--muted); }
 .acc-bienvenue a { color: var(--fg); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2); }
 .acc-fermer { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
 .acc-fermer:hover { background: var(--hover); color: var(--fg); }
@@ -1333,7 +1340,16 @@ summary.av-tete:hover { background: var(--hover); }
 .edt-corps { padding: 18px 18px 20px; }
 
 /* Réviser : trois accès */
-.acc-acces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.acc-acces { list-style: none; margin: 0 -16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Trois accès sans cadre : un grand chiffre, le nom, une ligne d'aide */
+.acc-acces .acc-lien { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 16px 16px; border-radius: 14px; transition: background-color .15s; }
+.acc-acces .acc-lien:hover { background: var(--hover); }
+.acc-acces .acc-lien-n { font-family: inherit; font-size: clamp(34px, 4vw, 52px); font-weight: 600; line-height: 1; letter-spacing: -0.06em; }
+.acc-acces .acc-go { grid-row: 1; grid-column: 2; align-self: start; }
+.acc-acces .acc-lien:hover .acc-go { color: var(--fg); transform: translate(2px, -2px); }
+.acc-acces .acc-lien-txt { grid-column: 1 / -1; gap: 2px; }
+.acc-acces .acc-lien-txt b { display: inline-flex; align-items: center; gap: 7px; }
+.acc-acces .acc-lien-txt b svg { color: var(--muted); }
 .acc-lien { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 16px 18px; height: 100%; }
 .acc-ico { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: var(--tile-2); color: var(--fg); transition: background-color .25s, color .25s; }
 .acc-lien:hover .acc-ico { background: var(--ink); color: var(--ink-fg); }
@@ -1354,7 +1370,7 @@ summary.av-tete:hover { background: var(--hover); }
 
 /* Derniers ajouts et profs : des listes */
 .acc-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 36px); align-items: start; }
-.acc-liste { list-style: none; margin: 0; padding: 6px; }
+.acc-liste { list-style: none; margin: 0 -12px; padding: 0; }
 .acc-liste li { position: relative; }
 .acc-liste li + li::before { content: ''; position: absolute; left: 12px; right: 12px; top: 0; height: 1px; background: var(--line); }
 .acc-liste li > :is(a, div) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; transition: background-color .15s; }
@@ -1368,43 +1384,32 @@ summary.av-tete:hover { background: var(--hover); }
 .acc-go { color: var(--faint); transition: transform .2s var(--ease), color .15s; }
 .acc-liste a:hover .acc-go { color: var(--fg); transform: translateX(2px); }
 
-/* Accueil : motif en fond, seulement en haut de la page, qui se fond dans le fond du site.
-   Motif « Variation of csemszepp's pattern » de marcelodolza (uiverse.io/marcelodolza/kind-panther-75, licence MIT). */
-.acc-fond {
-  position: absolute; top: 0; left: 0; right: 0; height: clamp(460px, 62vh, 680px); z-index: -1; pointer-events: none;
-  --s: 100px; --c1: #f8b195; --c2: #355c7d;
-  --_g: var(--c2) 4% 14%, var(--c1) 14% 24%, var(--c2) 22% 34%, var(--c1) 34% 44%, var(--c2) 44% 56%, var(--c1) 56% 66%, var(--c2) 66% 76%, var(--c1) 76% 86%, var(--c2) 86% 96%;
-  background:
-    radial-gradient(100% 100% at 100% 0, var(--c1) 4%, var(--_g), #0008 96%, #0000),
-    radial-gradient(100% 100% at 0 100%, #0000, #0008 4%, var(--_g), var(--c1) 96%) var(--c1);
-  background-size: var(--s) var(--s);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 25%, rgba(0, 0, 0, .55) 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 25%, rgba(0, 0, 0, .55) 55%, transparent 100%);
-}
-/* Voile : le texte posé sur le motif reste lisible */
-.acc-fond::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 40%, transparent); }
-@media print { .acc-fond { display: none; } }
-/* Titre et chiffres posés directement sur le motif : un halo de la couleur du fond pour les garder lisibles */
-.acc-fond ~ .acc :is(.acc-date, .acc-stats) { text-shadow: 0 0 14px var(--bg), 0 0 6px var(--bg), 0 1px 2px var(--bg); }
-.acc-fond ~ .acc .acc-date-n { color: color-mix(in srgb, var(--fg) 72%, transparent); }
+/* Accueil : fond de particules (src/lib/particules.ts), fixe derrière toute la page.
+   100lvh : couvre aussi l'écran quand la barre d'adresse du téléphone se replie (pas de redimensionnement). */
+.acc-particules { position: fixed; top: 0; left: 0; z-index: -1; display: block; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+@media print { .acc-particules { display: none; } }
 
 /* Accueil : documents de A. Salamat (TP oscilloscope) et bouton « Voir la correction ».
    Exception voulue par la classe à la règle « pas de dégradés » : bouton « C'est parti ! » repris de
    uiverse.io/chandrasek_6406/honest-emu-76 (licence MIT), classes préfixées ub-. */
-.acc-dl { display: grid; gap: 16px; }
-.acc-dl-head h2 { margin: 4px 0 6px; font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
-.acc-dl-txt { margin: 0; max-width: 62ch; color: var(--muted); font-size: 15px; }
-.acc-dl-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.acc-dl-f { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px; height: 100%; }
+.acc-dl { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px clamp(32px, 5vw, 72px); align-items: start; }
+.acc-dl-g { display: grid; gap: 16px; align-content: start; }
+.acc-dl-head h2 { margin: 4px 0 8px; font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.15; }
+.acc-dl-txt { margin: 0; max-width: 62ch; color: var(--muted); font-size: 14.5px; }
+.acc-dl-liste { list-style: none; margin: 0 -12px; padding: 0; display: grid; }
+.acc-dl-liste li { position: relative; }
+.acc-dl-liste li + li::before { content: ''; position: absolute; left: 12px; right: 12px; top: 0; height: 1px; background: var(--line); }
+.acc-dl-f { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; transition: background-color .15s; }
+.acc-dl-f:hover { background: var(--hover); }
 .acc-dl-f > svg { color: var(--muted); transition: transform .2s var(--ease), color .15s; }
 .acc-dl-f:hover > svg { color: var(--fg); transform: translateY(2px); }
 .acc-dl-nom { display: grid; gap: 2px; min-width: 0; }
-.acc-dl-nom b { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+.acc-dl-nom b { font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em; }
 .acc-dl-nom span { font-size: 12.5px; color: var(--muted); }
 .acc-dl-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: -16px 0 -14px; }
 .acc-dl-cta .ub { margin-left: -24px; }
 .acc-dl-cta-txt { font-size: 14px; color: var(--muted); }
-.acc-dl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
+.acc-dl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .ub { position: relative; display: flex; justify-content: center; align-items: center; padding: 24px; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; text-decoration: none; }
 .ub:focus-visible .ub-body { box-shadow: 0 20px 40px rgba(0, 0, 0, .08), 0 0 0 3px var(--fg); }
 .ub-q { position: absolute; width: 50%; height: 50%; z-index: 50; }
@@ -1591,8 +1596,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (max-width: 1020px) {
   /* Accueil : deux jours par ligne, accès plus compacts */
   .plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .acc-lien-txt span { display: none; }
-  .acc-lien { padding: 14px 16px; }
+  .acc-dl { grid-template-columns: minmax(0, 1fr); }
   /* Accueil : jour → emploi du temps → à faire → le reste */
 
   /* Documents : une colonne, la colonne de droite se répartit autour du contenu */
@@ -1624,11 +1628,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* --- Téléphone ----------------------------------------------------------------- */
 @media (max-width: 760px) {
   /* Accueil : une seule colonne, tout se lit au pouce */
-  .acc { gap: 34px; }
-  .acc-tete { gap: 14px; }
-  .acc-haut { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .acc-date { font-size: clamp(28px, 8.6vw, 34px); }
-  .acc-stats { margin: 0 0 0 -10px; }
+  .acc { gap: 40px; }
+  .acc-tete { gap: 16px; padding-top: 18px; }
+  .acc-haut { gap: 6px; }
+  .acc-date { font-size: clamp(38px, 12vw, 52px); }
   .acc-faits { grid-template-columns: minmax(0, 1fr); }
   .fait { display: grid; grid-template-columns: 122px minmax(0, 1fr); gap: 4px 12px; align-items: baseline; padding: 13px 16px; }
   .fait + .fait { border-left: 0; border-top: 1px solid var(--line); }
@@ -1638,18 +1641,17 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .fait-note { font-size: 12.5px; }
   .acc-bienvenue { align-items: flex-start; font-size: 13px; padding-left: 14px; }
   .acc-sec-head { margin-bottom: 12px; }
-  .acc-sec-head h2 { font-size: 19px; }
+  .acc-sec-head h2 { font-size: 22px; }
   [data-afaire] .acc-sec-aide { display: none; }
   .plan { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .plan-n { font-size: 26px; }
   .acc-suite { width: 100%; height: 46px; }
   .edt-corps { padding: 14px; }
-  .acc-acces { gap: 8px; }
-  .acc-lien { position: relative; grid-template-columns: minmax(0, 1fr); justify-items: start; align-content: space-between; gap: 18px; padding: 14px; min-height: 112px; }
-  .acc-lien-txt b { font-size: 13.5px; line-height: 1.25; }
-  .acc-lien-txt span { display: none; }
-  .acc-lien-n { position: absolute; top: 12px; right: 13px; font-size: 18px; }
-  .acc-ico { width: 36px; height: 36px; border-radius: 10px; }
+  .acc-acces { margin-inline: -10px; }
+  .acc-acces .acc-lien { padding: 12px 10px 14px; gap: 6px; }
+  .acc-acces .acc-lien-n { font-size: 32px; }
+  .acc-acces .acc-lien-txt b { font-size: 13.5px; line-height: 1.25; }
+  .acc-acces .acc-lien-txt b svg, .acc-acces .acc-lien-txt span, .acc-acces .acc-go { display: none; }
   .acc-duo { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .acc-liste:not(.acc-profs) li:nth-child(n+5) { display: none; }
   main { padding-top: 18px; }
@@ -1804,7 +1806,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* Accueil, documents de A. Salamat : téléphone */
 @media (max-width: 760px) {
-  .acc-dl-liste { grid-template-columns: 1fr; }
   .acc-dl-cta { margin: -12px 0 -6px; }
   .acc-dl-cta .ub { margin-left: -18px; }
   .acc-dl-cta-txt { flex-basis: 100%; margin-top: -10px; }
@@ -1819,6 +1820,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .topbar-inner { gap: 14px; }
   .brand-sub { display: none; }
   .nav a { padding-inline: 10px; }
+}
+/* Pas la place pour tout écrire (761–1100 px) : icônes seules, sauf l'onglet actif qui garde son nom.
+   Le nom reste lu par les lecteurs d'écran et s'affiche au survol (title). */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .nav a:not([aria-current='page']) { padding-inline: 11px; }
+  .nav a:not([aria-current='page']) .nav-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* Bibliothèque, téléphone : la flèche passe au-dessus de la barre d'onglets */
 @media (max-width: 760px) {

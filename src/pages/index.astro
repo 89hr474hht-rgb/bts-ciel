@@ -42,7 +42,8 @@ const lienProf = (cle: string) => {
 ---
 
 <Base>
-  <div class="acc-fond" aria-hidden="true"></div>
+  <!-- Fond : particules qui coulent doucement (src/lib/particules.ts), derrière toute la page -->
+  <canvas class="acc-particules" aria-hidden="true" data-particules></canvas>
   <div class="acc">
     <Entete nbTp={parSection.tp.length} nbCours={parSection.cours.length} />
     {revisions.map((r: any) => (
@@ -64,10 +65,10 @@ const lienProf = (cle: string) => {
       <ul class="acc-acces">
         {tuiles.map((t) => (
           <li>
-            <a class="tile acc-lien" href={t.href}>
-              <span class="acc-ico"><t.I size={18} stroke-width={1.8} /></span>
-              <span class="acc-lien-txt"><b>{t.titre}</b><span>{t.sous}</span></span>
+            <a class="acc-lien" href={t.href}>
               <span class="acc-lien-n">{t.n}</span>
+              <span class="acc-lien-txt"><b><t.I size={16} stroke-width={1.9} />{t.titre}</b><span>{t.sous}</span></span>
+              <ArrowUpRight class="acc-go" size={16} stroke-width={2} />
             </a>
           </li>
         ))}
@@ -81,7 +82,7 @@ const lienProf = (cle: string) => {
           recents.length === 0 ? (
             <p class="acc-vide">Aucun document pour l'instant.</p>
           ) : (
-            <ul class="tile acc-liste">
+            <ul class="acc-liste">
               {recents.map(({ s, e }) => (
                 <li style={styleMatiere(e.data.matiere)}>
                   <a href={lienEntree(s, e.id)}>
@@ -100,7 +101,7 @@ const lienProf = (cle: string) => {
 
       <section class="acc-sec reveal" style="--i:5" aria-labelledby="t-profs">
         <header class="acc-sec-head"><h2 id="t-profs">Les profs</h2></header>
-        <ul class="tile acc-liste acc-profs">
+        <ul class="acc-liste acc-profs">
           {
             PROFS.map((p) => {
               const n = docsProf(p.cle);
@@ -125,5 +126,12 @@ const lienProf = (cle: string) => {
 
 <script>
   import { expirer } from '../lib/temporaire';
-  document.addEventListener('astro:page-load', expirer);
+  import { lancerParticules } from '../lib/particules';
+  document.addEventListener('astro:page-load', () => {
+    expirer();
+    const fond = document.querySelector<HTMLCanvasElement>('[data-particules]');
+    if (!fond) return;
+    const arreter = lancerParticules(fond);
+    document.addEventListener('astro:before-swap', arreter, { once: true });
+  });
 </script>

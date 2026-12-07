@@ -21,9 +21,10 @@ const tp2 = tps.find((tp: any) => tp.id === 'salamat-tp2-dipoles-rc');
 ---
 {tps.length > 0 && (
   <section class="acc-dl reveal" style="--i:2" aria-labelledby="t-docs-salamat">
+    <div class="acc-dl-g">
     <header class="acc-dl-head">
       <p class="eyebrow">Physique · A. Salamat · TP oscilloscope</p>
-      <h2 id="t-docs-salamat">Télécharger les documents de A. Salamat</h2>
+      <h2 id="t-docs-salamat">Documents de A. Salamat</h2>
       <p class="acc-dl-txt">Les sujets du TP1 et du TP2, le papier semi-logarithmique et le classeur Bode.xls, tels que le prof les a donnés. Avec la correction du TP2 proposée par le site.</p>
     </header>
     {tp2 && (
@@ -65,12 +66,18 @@ const tp2 = tps.find((tp: any) => tp.id === 'salamat-tp2-dipoles-rc');
         <span class="acc-dl-cta-txt">La correction du TP2</span>
       </div>
     )}
+    <div class="acc-dl-actions">
+      {zips.map((z: any) => (
+        <a class="btn btn-ghost" href={fichierUrl(z.f.chemin)} download><Download size={15} stroke-width={2} />Tout le TP{z.tp} (zip)</a>
+      ))}
+    </div>
+    </div>
     <ul class="acc-dl-liste">
       {docs.map((f: any) => {
         const ext = extension(f.chemin);
         return (
           <li>
-            <a class="tile acc-dl-f" href={fichierUrl(f.chemin)} download>
+            <a class="acc-dl-f" href={fichierUrl(f.chemin)} download>
               <span class:list={['ft', ext]}>{ext.slice(0, 4)}</span>
               <span class="acc-dl-nom"><b>{f.nom}</b><span>TP{f.tp} · {f.origine === 'prof' ? 'document du prof' : 'écrit par le site'} · {tailleFichier(f.chemin)}</span></span>
               <Download size={17} stroke-width={2} />
@@ -79,10 +86,5 @@ const tp2 = tps.find((tp: any) => tp.id === 'salamat-tp2-dipoles-rc');
         );
       })}
     </ul>
-    <div class="acc-dl-actions">
-      {zips.map((z: any) => (
-        <a class="btn btn-ghost" href={fichierUrl(z.f.chemin)} download><Download size={15} stroke-width={2} />Tout le TP{z.tp} (zip)</a>
-      ))}
-    </div>
   </section>
 )}
