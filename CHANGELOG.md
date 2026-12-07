@@ -9,6 +9,7 @@ Motif : demande de la classe (barre du haut façon iOS).
 - **En-tête** : la barre du haut devient une pilule de verre translucide (flou de l'arrière-plan, reflet clair sur le bord, ombre douce), détachée du haut de l'écran ; elle se resserre et devient un peu plus opaque dès qu'on fait défiler la page.
 - **Bulle** : une bulle de verre se pose sous la rubrique ouverte, suit la souris ou la touche Tab, et glisse d'une rubrique à l'autre en changeant de page. Même chose pour la barre d'onglets du téléphone.
 - **Correction** : le flou des barres collantes (filtres des listes, bascule Résumé / Complet, boutons du quiz sur téléphone) ne s'appliquait pas dans Chrome ; il s'applique maintenant partout.
+- **Mode clair** : bulle blanche en relief (bord net, ombre douce) au lieu d'un gris pâle peu visible. **Effet « jelly »** léger : la bulle s'étire dans le sens du mouvement puis rebondit un peu avant de se poser, et s'écrase légèrement à l'appui (coupé avec « Réduire les animations »).
 - Sans flou possible, avec « Réduire la transparence » ou en contraste élevé : fond plein, sans bulle animée.
 - Vérification : compilation ; rendu contrôlé à 320, 375, 761, 820, 1020 et 1180 px, en thème clair et sombre ; bulle alignée sur la rubrique active (mesure à l'écran), survol, clavier, changement de page et retour arrière sans erreur.
 

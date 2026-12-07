@@ -114,8 +114,8 @@ html[data-vt='theme']::view-transition-new(root) { animation: vtFonduEntree .35s
   --verre-bord: rgba(40, 32, 16, .08);
   --verre-reflet: rgba(255, 255, 255, .95);
   --verre-ombre: 0 12px 32px -14px rgba(40, 32, 16, .30), 0 2px 6px -2px rgba(40, 32, 16, .10);
-  --bulle: rgba(40, 32, 16, .075);
-  --bulle-ombre: inset 0 0 0 .5px rgba(40, 32, 16, .07), inset 0 1px 0 rgba(255, 255, 255, .7);
+  --bulle: #fff;
+  --bulle-ombre: 0 0 0 .5px rgba(40, 32, 16, .12), inset 0 -1px 0 rgba(40, 32, 16, .04), 0 1px 1px rgba(40, 32, 16, .06), 0 3px 10px -2px rgba(40, 32, 16, .18);
 }
 :root.dark {
   --verre: color-mix(in srgb, var(--sand-2) 60%, transparent);
