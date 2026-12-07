@@ -139,8 +139,9 @@ html[data-vt='theme']::view-transition-new(root) { animation: vtFonduEntree .35s
 /* Bulle qui glisse sous l'onglet actif (src/lib/bulle.ts) */
 .bulle {
   position: absolute; left: 0; top: 0; z-index: 0; width: var(--w, 0); height: var(--h, 0); border-radius: 999px;
-  transform: translate(var(--x, 0), var(--y, 0)); background: var(--bulle); box-shadow: var(--bulle-ombre); pointer-events: none;
-  transition: transform .5s cubic-bezier(.3, 1.35, .45, 1), width .5s cubic-bezier(.3, 1.35, .45, 1), height .3s, opacity .2s;
+  /* translate (et non transform) : l'étirement « jelly » (scale) se fait autour du centre de la bulle, sans la déplacer */
+  translate: var(--x, 0) var(--y, 0); background: var(--bulle); box-shadow: var(--bulle-ombre); pointer-events: none;
+  transition: translate .5s cubic-bezier(.3, 1.3, .45, 1), width .5s cubic-bezier(.3, 1.3, .45, 1), height .3s, opacity .2s;
 }
 .bulle.sans-anim { transition: none; }
 .brand { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; font-size: 16px; }
@@ -383,8 +384,9 @@ a.row:hover { background: var(--hover); }
 }
 .bib-intro-onde { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; }
 .bib-intro-txt { padding: var(--nav-h) 24px 0; max-width: 680px; }
-.bib-intro h1 { font-size: clamp(48px, 11vw, 124px); font-weight: 600; letter-spacing: -0.055em; line-height: .95; text-shadow: 0 2px 32px rgba(0, 0, 0, .65); animation: bib-intro-in 1s var(--ease) .15s both; }
-.bib-intro p { margin: 20px auto 0; max-width: 46ch; font-size: clamp(15px, 1.7vw, 17.5px); line-height: 1.55; color: rgba(255, 255, 255, .74); text-shadow: 0 1px 16px rgba(0, 0, 0, .8); animation: bib-intro-in 1s var(--ease) .4s both; }
+.bib-intro-sur { font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .55); animation: bib-intro-in 1s var(--ease) .05s both; }
+.bib-intro h1 { margin-top: 18px; font-size: clamp(46px, 9.5vw, 108px); font-weight: 500; letter-spacing: -0.05em; line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 0 28px rgba(0, 0, 0, .35); animation: bib-intro-in 1s var(--ease) .15s both; }
+.bib-intro-desc { margin: 22px auto 0; max-width: 38ch; text-wrap: balance; font-size: clamp(15px, 1.6vw, 17px); line-height: 1.5; color: rgba(255, 255, 255, .7); text-shadow: 0 1px 12px rgba(0, 0, 0, .7); animation: bib-intro-in 1s var(--ease) .35s both; }
 @keyframes bib-intro-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
 /* Flèche « jelly » : apparaît après 5 s sans bouger, rebondit en s'étirant et en s'écrasant */
 .bib-fleche {
