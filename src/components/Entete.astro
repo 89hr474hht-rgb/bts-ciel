@@ -33,14 +33,19 @@ const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
     </nav>
   </div>
 
-  <dl class="acc-faits tile" data-faits>
-    {depart.map((f) => (
-      <div class:list={['fait', f.ton]}>
-        <dt>{f.label}</dt>
-        <dd><a href="#a-faire">{f.valeur}</a>{f.note && <span class="fait-note">{f.note}</span>}</dd>
-      </div>
-    ))}
-  </dl>
+  <!-- Cadre lumineux : un point de lumière fait le tour du bloc en boucle (CSS seul, .acc-lueur) -->
+  <div class="acc-faits-cadre">
+    <span class="acc-halo" aria-hidden="true"><span></span></span>
+    <dl class="acc-faits tile" data-faits>
+      {depart.map((f) => (
+        <div class:list={['fait', f.ton]}>
+          <dt>{f.label}</dt>
+          <dd><a href="#a-faire">{f.valeur}</a>{f.note && <span class="fait-note">{f.note}</span>}</dd>
+        </div>
+      ))}
+    </dl>
+    <span class="acc-lueur" aria-hidden="true"><span></span></span>
+  </div>
 
   <p class="acc-bienvenue" data-bienvenue>
     <script is:inline data-astro-rerun>

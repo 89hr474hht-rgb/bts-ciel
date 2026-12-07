@@ -16,6 +16,11 @@ export default defineConfig({
   redirects: {
     // « Documents » devient « Bibliothèque » (déc. 2026)
     '/documents/': vers('/bibliotheque/'),
+    // Révisions de contrôle du 7 décembre retirées : on renvoie vers les chapitres
+    '/cours/el-handouz-02-revision-complexes/': vers('/cours/el-handouz-02-nombres-complexes/'),
+    '/cours/el-handouz-02-revision-complexes/entrainement/': vers('/cours/el-handouz-02-nombres-complexes/entrainement/'),
+    '/cours/de-cecco-physique-03-revision-signaux-alternatifs/': vers('/cours/de-cecco-physique-03-signaux-alternatifs/'),
+    '/cours/de-cecco-physique-03-revision-signaux-alternatifs/entrainement/': vers('/cours/de-cecco-physique-03-signaux-alternatifs/entrainement/'),
     '/cours/leroy-01-droits/': vers('/cours/leroy-03-droits/'),
     '/cours/leroy-01-droits/entrainement/': vers('/cours/leroy-03-droits/entrainement/'),
     '/cours/leroy-02-commandes/': vers('/cours/leroy-04-commandes/'),

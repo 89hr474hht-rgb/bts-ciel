@@ -2,6 +2,17 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 7 décembre 2026 (soir) — Fin des révisions de contrôle, lueur sur l'accueil
+
+Motif : demande de la classe ; les contrôles du 7 décembre sont passés.
+
+- **Révisions retirées** : la page de révision du contrôle de maths (nombres complexes) et ses liens sur l'accueil et dans l'agenda sont supprimés. Rien n'est perdu : le chapitre complet « Nombres complexes » (cours, exercices, quiz, fiche du prof) reste en place.
+- **Physique (E. De Cecco)** : la révision « signaux alternatifs » était la seule page de ce chapitre ; elle devient un chapitre normal, « Les signaux alternatifs » (chapitre 3), visible dans Cours et dans Apprendre › Physique, avec ses exercices, son quiz, son test blanc, la fiche, le cours en PDF et les photos des notes prises en classe. PDF du cours et de la fiche refaits avec le nouveau titre. Le contrôle possible du 14 décembre renvoie vers ce chapitre.
+- Les anciennes adresses des pages de révision renvoient vers les chapitres.
+- **Accueil** : une lueur orange fait le tour du bloc « Aujourd'hui / Prochain oral / D'ici 7 jours », en boucle, à vitesse constante (coupée avec « Réduire les animations »).
+- **En-tête** : effet « jelly » de la bulle un peu plus marqué.
+- Vérification : compilation et `npm test` ; anciennes adresses redirigées ; chapitre, entraînement et PDF relus ; lueur contrôlée image par image en thème clair et sombre, à 375 et 1180 px.
+
 ## 7 décembre 2026 — En-tête en verre avec bulle
 
 Motif : demande de la classe (barre du haut façon iOS).

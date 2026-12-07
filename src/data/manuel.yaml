@@ -48,8 +48,7 @@
   titre: Les nombres complexes
   details: "D'après les cours faits en classe : la partie 1 du chapitre (forme algébrique, plan complexe, somme, différence, produit, conjugué, inverse et quotient, module et distance). L'argument n'est pas encore commencé."
   voir:
-    - { nom: "Révision du contrôle (jusqu'à lundi 23 h)", lien: "cours/el-handouz-02-revision-complexes/", type: cours }
-    - { nom: "Quiz et test blanc du contrôle", lien: "cours/el-handouz-02-revision-complexes/entrainement/", type: quiz }
+    - { nom: "Quiz et test blanc", lien: "cours/el-handouz-02-nombres-complexes/entrainement/", type: quiz }
     - { nom: "Chapitre complet : nombres complexes", lien: "cours/el-handouz-02-nombres-complexes/", type: cours }
 
 - id: 2026-12-07-controle-physique-de-cecco
@@ -60,8 +59,8 @@
   titre: Les signaux alternatifs (début du chapitre 3)
   details: "D'après les cours faits en classe : signal continu ou alternatif, signal sinusoïdal (amplitude, période, fréquence, pulsation), signal rectangulaire, composante continue, représentations temporelle et fréquentielle."
   voir:
-    - { nom: "Révision du contrôle (jusqu'à lundi 23 h)", lien: "cours/de-cecco-physique-03-revision-signaux-alternatifs/", type: cours }
-    - { nom: "Quiz et test blanc du contrôle", lien: "cours/de-cecco-physique-03-revision-signaux-alternatifs/entrainement/", type: quiz }
+    - { nom: "Le cours : les signaux alternatifs", lien: "cours/de-cecco-physique-03-signaux-alternatifs/", type: cours }
+    - { nom: "Quiz et test blanc", lien: "cours/de-cecco-physique-03-signaux-alternatifs/entrainement/", type: quiz }
 
 - id: 2026-12-08-oral-anglais-devices
   type: oral
@@ -96,6 +95,9 @@
   titre: "Contrôle possible : le chapitre 3 (signaux alternatifs)"
   details: "Contrôle annoncé comme possible, pas confirmé. Il porterait peut-être sur tout le chapitre 3, à confirmer. Bien s'entraîner avec la fiche d'exercices faite en classe."
   apreciser: true
+  voir:
+    - { nom: "Le cours : les signaux alternatifs", lien: "cours/de-cecco-physique-03-signaux-alternatifs/", type: cours }
+    - { nom: "Quiz et test blanc", lien: "cours/de-cecco-physique-03-signaux-alternatifs/entrainement/", type: quiz }
 
 - id: 2026-12-15-oral-leroy-transmission
   type: oral
