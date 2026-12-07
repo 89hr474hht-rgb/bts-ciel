@@ -24,6 +24,7 @@ const libelleProf = (r: (typeof rayons)[number]) => {
   <BibIntro />
 
   <!-- Barre de recherche en verre (collante) : un seul rang, recherche + type + prof -->
+  <div class="bib-seuil" aria-hidden="true" data-bib-seuil></div>
   <div class="bib-barre" id="bib-contenu" data-bib-outils>
     <label class="bib-q">
       <Search size={17} stroke-width={2} />
@@ -124,6 +125,7 @@ const libelleProf = (r: (typeof rayons)[number]) => {
     const aucun = document.querySelector<HTMLElement>('[data-aucun]')!;
     const index = document.querySelector<HTMLElement>('[data-index]')!;
     suivreIndex(index, rayons);
+    cacherEntete(zone);
     const params = new URLSearchParams(location.search);
     // Anciennes adresses : ?rubrique=controle (type), ?discipline=… n'existe plus
     const filtres: Record<string, string[]> = {
@@ -193,6 +195,35 @@ const libelleProf = (r: (typeof rayons)[number]) => {
     q.addEventListener('input', filtrer);
     filtrer();
     ouvrirCible();
+  }
+  // Arrivé à la barre de recherche (quand elle est collante : ordinateur et tablette), l'en-tête monte et disparaît ;
+  // la barre prend sa place en haut. On remonte au-dessus de la barre : l'en-tête revient.
+  function cacherEntete(barre: HTMLElement) {
+    const entete = document.querySelector<HTMLElement>('.topbar');
+    const seuil = document.querySelector<HTMLElement>('[data-bib-seuil]');
+    if (!entete || !seuil) return;
+    const racine = document.documentElement;
+    let attente = 0;
+    const maj = () => {
+      attente = 0;
+      const collante = getComputedStyle(barre).position === 'sticky';
+      const hauteur = parseFloat(getComputedStyle(racine).getPropertyValue('--nav-h')) || 64;
+      // La barre colle sous l'en-tête quand le haut de sa place d'origine passe sous l'en-tête
+      const cache = collante && seuil.getBoundingClientRect().top <= hauteur + 8;
+      entete.classList.toggle('cache', cache);
+      racine.classList.toggle('sans-entete', cache);
+    };
+    const demander = () => { if (!attente) attente = requestAnimationFrame(maj); };
+    window.addEventListener('scroll', demander, { passive: true });
+    window.addEventListener('resize', demander);
+    maj();
+    document.addEventListener('astro:before-swap', () => {
+      window.removeEventListener('scroll', demander);
+      window.removeEventListener('resize', demander);
+      cancelAnimationFrame(attente);
+      entete.classList.remove('cache');
+      racine.classList.remove('sans-entete');
+    }, { once: true });
   }
   // Index des profs : un clic descend jusqu'au prof ; le prof qu'on parcourt est marqué
   function suivreIndex(index: HTMLElement, rayons: HTMLElement[]) {

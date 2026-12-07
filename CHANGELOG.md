@@ -2,6 +2,13 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 7 décembre 2026 (soir) — Bibliothèque : l'en-tête laisse la place à la recherche
+
+Motif : demande de la classe.
+
+- **Bibliothèque** (ordinateur et tablette) : quand on arrive à la barre de recherche, l'en-tête du site monte et disparaît ; la barre de recherche prend sa place tout en haut, avec plus de place pour les documents. Il revient dès qu'on remonte au-dessus de la barre. Sur téléphone, rien ne change (la barre n'y reste pas en haut).
+- Vérification : Chrome et Safari (vue ordinateur) en descendant et en remontant, clic dans l'index des profs, passage à une autre page (l'en-tête y est bien affiché) ; 375, 820 et 1180 px.
+
 ## 7 décembre 2026 (soir) — Bibliothèque : accès direct à un prof
 
 Motif : demande de la classe.
