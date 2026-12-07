@@ -1129,8 +1129,9 @@ details[open] > summary .chev { transform: rotate(90deg); }
 /* Lueur qui fait le tour du bloc du haut, en boucle, à vitesse constante le long du bord (offset-path).
    Un disque blanc très flou, sans rotation, découpé sur le bord : la lumière s'allume et s'éteint en douceur
    des deux côtés et passe les coins arrondis sans à-coup. Le trait (2 px) est à cheval sur le bord : visible aussi en thème clair. */
-.acc-faits-cadre { position: relative; border-radius: var(--r); --lueur-op: .7; }
-:root:not(.dark) .acc-faits-cadre { --lueur-op: 1; }
+.acc-faits-cadre { position: relative; border-radius: var(--r); --lueur: #fff; --lueur-op: .7; }
+/* Thème clair : lumière foncée (encre chaude) à la place du blanc */
+:root:not(.dark) .acc-faits-cadre { --lueur: var(--sand-12); --lueur-op: .55; }
 .acc-faits-cadre > .acc-faits { z-index: 1; }
 .acc-lueur { display: none; }
 @supports (offset-path: border-box) {
@@ -1142,7 +1143,7 @@ details[open] > summary .chev { transform: rotate(90deg); }
   .acc-lueur > span {
     position: absolute; top: 0; left: 0; width: 180px; height: 180px; border-radius: 50%;
     offset-path: border-box; offset-rotate: 0deg; offset-distance: 0%;
-    background: #fff; opacity: var(--lueur-op); filter: blur(28px);
+    background: var(--lueur); opacity: var(--lueur-op); filter: blur(28px);
     animation: acc-tour 9s linear infinite; will-change: offset-distance;
   }
 }
