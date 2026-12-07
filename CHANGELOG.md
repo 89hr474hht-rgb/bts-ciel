@@ -2,6 +2,13 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 7 décembre 2026 (soir) — Bibliothèque : l'en-tête reste en haut
+
+Motif : signalé par la classe (sur la Bibliothèque, l'en-tête partait vers le haut en descendant et ne revenait qu'en remontant).
+
+- **Bibliothèque** : un réglage de l'ouverture noire (couper ce qui dépasse sur les côtés de la page) empêchait l'en-tête de rester en haut dans Safari. Il est retiré : l'ouverture prend maintenant exactement la largeur de la fenêtre, sans rien faire dépasser.
+- Vérification : en-tête mesuré en haut de l'écran pendant toute la descente ; aucun débordement sur le côté (320, 375, 820 et 1180 px, avec et sans barre de défilement visible).
+
 ## 7 décembre 2026 (soir) — Bibliothèque : contenu refait
 
 Motif : demande de la classe (même style que l'ouverture, plus simple et plus rapide à lire).

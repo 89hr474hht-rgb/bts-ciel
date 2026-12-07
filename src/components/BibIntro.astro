@@ -31,7 +31,10 @@ import '@fontsource-variable/source-serif-4/opsz.css';
     const canvas = intro.querySelector<HTMLCanvasElement>('[data-onde]')!;
     const fleche = intro.querySelector<HTMLElement>('[data-fleche]')!;
     const arreter = lancerOnde(canvas, () => intro.classList.add('onde-finie'));
-    document.documentElement.classList.add('a-intro');
+    // Largeur de la fenêtre sans la barre de défilement : l'ouverture prend toute la largeur sans rien faire dépasser
+    const racine = document.documentElement;
+    const largeur = () => racine.style.setProperty('--plein', `${racine.clientWidth}px`);
+    largeur();
 
     // En-tête sombre tant que le milieu de sa pilule (≈ 36 px du haut) passe au-dessus de l'ouverture noire
     const barre = document.querySelector<HTMLElement>('.topbar');
@@ -44,6 +47,7 @@ import '@fontsource-variable/source-serif-4/opsz.css';
     };
     observer();
     window.addEventListener('resize', observer);
+    window.addEventListener('resize', largeur);
 
     // Flèche : 5 s sans bouger, en haut de la page → elle apparaît ; on descend → elle s'en va
     let minuteur = 0;
@@ -73,10 +77,11 @@ import '@fontsource-variable/source-serif-4/opsz.css';
       arreter();
       io.disconnect();
       window.removeEventListener('resize', observer);
+      window.removeEventListener('resize', largeur);
       clearTimeout(minuteur);
       evts.forEach((t) => window.removeEventListener(t, relancer));
       barre?.classList.remove('sur-noir');
-      document.documentElement.classList.remove('a-intro');
+      racine.style.removeProperty('--plein');
     }, { once: true });
   }
 

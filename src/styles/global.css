@@ -375,12 +375,13 @@ a.row:hover { background: var(--hover); }
 .page-head p { color: var(--muted); margin-top: 14px; max-width: 52ch; font-size: 15.5px; }
 
 /* Bibliothèque : ouverture plein écran (BibIntro.astro), noire dans les deux thèmes, onde WebGL jouée une fois */
-:root.a-intro body { overflow-x: clip; }
 .bib-intro {
   position: relative; isolation: isolate; display: grid; place-items: center; text-align: center;
   height: 100svh; min-height: 440px; overflow: hidden; background: #000; color: #fff;
   margin-top: calc(-1 * (var(--nav-h) + clamp(24px, 4vw, 44px)));
-  margin-inline: calc(50% - 50vw); margin-bottom: clamp(36px, 6vw, 64px);
+  /* Pleine largeur sans la barre de défilement (--plein, mesurée par BibIntro.astro) : rien ne dépasse, donc pas besoin de
+     couper le débordement sur body (overflow-x sur body empêche l'en-tête de rester en haut dans Safari) */
+  margin-inline: calc(50% - var(--plein, 100vw) / 2); margin-bottom: clamp(36px, 6vw, 64px);
 }
 .bib-intro-onde { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; }
 /* Fondu du bas de l'ouverture vers le fond de la page (transition douce vers la bibliothèque) */
