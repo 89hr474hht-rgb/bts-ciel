@@ -2,6 +2,14 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 7 décembre 2026 (soir) — Bibliothèque : filtres animés, page plus légère
+
+Motif : demande de la classe.
+
+- **Bibliothèque** : en choisissant un filtre (Tout, Cours, TP, Contrôles, un prof) ou en tapant une recherche, les dossiers et fichiers qui ne correspondent plus se replient en douceur au lieu de disparaître d'un coup, et ceux qui reviennent se déplient ; le reste de la liste glisse à sa nouvelle place. Changement immédiat si « Réduire les animations » est activé sur l'appareil.
+- **Bibliothèque** : page plus légère. Les petites icônes de la liste sont dessinées par la feuille de style au lieu d'être répétées près de 400 fois dans la page (page 315 Ko → 202 Ko, un quart d'éléments en moins). L'onde de l'ouverture est calculée en moins de pixels sur les grands écrans, puis remplacée par une simple image une fois finie (la carte graphique est libérée). Moins de calculs pendant le défilement et le redimensionnement.
+- Vérification : Chrome (clair et sombre, 375 et 1440 px) et Safari (iPhone) ; filtres enchaînés rapidement, recherche, aucun résultat puis retour, lien avec filtres dans l'adresse ; défilement sans saccade mesuré.
+
 ## 7 décembre 2026 (soir) — Bibliothèque : l'en-tête laisse la place à la recherche
 
 Motif : demande de la classe.

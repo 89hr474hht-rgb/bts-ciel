@@ -2,7 +2,7 @@
 // Bibliothèque : tous les documents téléchargeables, rangés par prof, puis par cours, TP et contrôle entiers.
 // Une ligne = une page du site (chapitre, TP, contrôle) ; on la déplie pour voir et télécharger ses fichiers.
 // Un original du prof n'est jamais présenté comme une version du site, et inversement.
-import { Search, Download, ChevronDown, ArrowUpRight } from '@lucide/astro';
+import { Search, ChevronDown } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
 import BibIntro from '../components/BibIntro.astro';
 import { bibliotheque, ORIGINES } from '../lib/documents';
@@ -72,7 +72,7 @@ const libelleProf = (r: (typeof rayons)[number]) => {
                   <span class="bib-et">{u.etiquette}</span>
                   <span class="bib-titre">{u.titre}</span>
                   <span class="bib-n">{u.fichiers.length}<span class="sr-only"> fichier{u.fichiers.length > 1 ? 's' : ''}</span></span>
-                  <ChevronDown class="bib-chev" size={16} stroke-width={2} />
+                  <span class="bib-ic bib-chev" aria-hidden="true"></span>
                 </summary>
                 <div class="bib-corps">
                   <ul class="bib-fichiers">
@@ -85,15 +85,15 @@ const libelleProf = (r: (typeof rayons)[number]) => {
                             <span class="bib-f-meta"><span class:list={['bib-o', d.origine]}>{ORIGINES[d.origine].court}</span>{d.taille && <span>{d.taille}</span>}</span>
                             {d.note && <span class="bib-f-note">{d.note}</span>}
                           </span>
-                          <Download size={16} stroke-width={1.8} class="bib-dl" />
+                          <span class="bib-ic bib-dl" aria-hidden="true"></span>
                         </a>
                       </li>
                     ))}
                   </ul>
                   {(u.lien || u.zip) && (
                     <p class="bib-actions">
-                      {u.lien && <a href={u.lien}>{u.type === 'tp' ? 'Ouvrir la page du TP' : u.type === 'controle' ? 'Se corriger en ligne' : 'Ouvrir le cours'}<ArrowUpRight size={14} stroke-width={2} /></a>}
-                      {u.zip && <a href={fichierUrl(u.zip.chemin)} download data-astro-reload>Tout télécharger (zip{u.zip.taille ? `, ${u.zip.taille}` : ''})<Download size={14} stroke-width={2} /></a>}
+                      {u.lien && <a href={u.lien}>{u.type === 'tp' ? 'Ouvrir la page du TP' : u.type === 'controle' ? 'Se corriger en ligne' : 'Ouvrir le cours'}<span class="bib-ic bib-ic-sm bib-ic-lien" aria-hidden="true"></span></a>}
+                      {u.zip && <a href={fichierUrl(u.zip.chemin)} download data-astro-reload>Tout télécharger (zip{u.zip.taille ? `, ${u.zip.taille}` : ''})<span class="bib-ic bib-ic-sm bib-ic-dl" aria-hidden="true"></span></a>}
                     </p>
                   )}
                 </div>
@@ -116,6 +116,8 @@ const libelleProf = (r: (typeof rayons)[number]) => {
 </Base>
 
 <script>
+  import { basculer, visible } from '../lib/repli';
+
   function init() {
     const zone = document.querySelector<HTMLElement>('[data-bib-outils]');
     if (!zone) return;
@@ -150,50 +152,77 @@ const libelleProf = (r: (typeof rayons)[number]) => {
       });
     }
     if (params.get('q')) q.value = params.get('q')!;
-    function filtrer() {
+    // anime = false au chargement (état de départ posé d'un coup), true ensuite
+    function filtrer(anime = true) {
       for (const g of groupes) {
         const actifs = filtres[g.dataset.filtre!];
         g.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v ? actifs.includes(b.dataset.v) : !actifs.length)));
       }
       const mots = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
       const cherche = mots.length > 0;
+      const tout = (t: string) => mots.every((m) => t.includes(m));
       let n = 0;
-      for (const r of rayons) {
+      // Arbre de ce qui doit être visible : prof → groupe (Cours, TP…) → ligne → fichier
+      type Noeud = { el: HTMLElement; v: boolean; enfants: Noeud[]; avant?: () => void; ouvert?: () => boolean };
+      const arbre: Noeud[] = rayons.map((r) => {
         const profOk = !filtres.prof.length || filtres.prof.includes(r.dataset.rayon!);
-        let nr = 0;
-        for (const grp of r.querySelectorAll<HTMLElement>('[data-groupe]')) {
-          let ng = 0;
-          for (const u of grp.querySelectorAll<HTMLDetailsElement>('[data-unite]')) {
-            const ok = profOk && (!filtres.type.length || filtres.type.includes(u.dataset.type!)) && mots.every((m) => u.dataset.texte!.includes(m));
-            u.hidden = !ok;
+        const grps: Noeud[] = [...r.querySelectorAll<HTMLElement>('[data-groupe]')].map((grp) => {
+          const us: Noeud[] = [...grp.querySelectorAll<HTMLDetailsElement>('[data-unite]')].map((u) => {
+            const ok = profOk && (!filtres.type.length || filtres.type.includes(u.dataset.type!)) && tout(u.dataset.texte!);
             // Recherche : si le titre ne suffit pas, on ouvre la fiche et on ne garde que les fichiers qui correspondent
             const fichiers = [...u.querySelectorAll<HTMLElement>('[data-fichier]')];
-            const titre = (u.querySelector('summary')?.textContent ?? '').toLowerCase();
-            const parFichier = ok && cherche && !mots.every((m) => titre.includes(m));
-            fichiers.forEach((f) => (f.hidden = parFichier && !mots.every((m) => f.dataset.texte!.includes(m)) && fichiers.some((x) => mots.every((m) => x.dataset.texte!.includes(m)))));
-            if (parFichier) u.open = true;
-            else if (u.dataset.auto) u.open = false;
-            if (parFichier) u.dataset.auto = '1'; else delete u.dataset.auto;
-            if (ok) ng++;
-          }
-          grp.hidden = ng === 0;
-          nr += ng;
-        }
-        r.hidden = nr === 0;
-        index.querySelector<HTMLElement>(`[data-aller="${r.dataset.rayon}"]`)?.parentElement?.toggleAttribute('hidden', nr === 0);
+            const parFichier = ok && cherche && !tout((u.querySelector('summary')?.textContent ?? '').toLowerCase());
+            const unFichier = parFichier && fichiers.some((x) => tout(x.dataset.texte!));
+            return {
+              el: u, v: ok,
+              enfants: fichiers.map((f) => ({ el: f, v: !unFichier || tout(f.dataset.texte!), enfants: [] })),
+              avant: () => {
+                if (parFichier) u.open = true;
+                else if (u.dataset.auto) u.open = false;
+                if (parFichier) u.dataset.auto = '1'; else delete u.dataset.auto;
+              },
+              ouvert: () => u.open,
+            };
+          });
+          return { el: grp, v: us.some((x) => x.v), enfants: us };
+        });
+        const nr = grps.reduce((t, g) => t + g.enfants.filter((x) => x.v).length, 0);
         n += nr;
+        return { el: r, v: nr > 0, enfants: grps };
+      });
+      // On n'anime que le bloc le plus haut qui change (un prof entier, un groupe, une ligne ou un fichier).
+      // Un bloc qui revient : son contenu est remis d'abord (il se déplie déjà complet).
+      // Un bloc qui part : son contenu ne bouge pas pendant qu'il se replie.
+      const sansAnim = (x: Noeud) => {
+        if (x.v) { x.avant?.(); x.enfants.forEach(sansAnim); }
+        basculer(x.el, x.v, false);
+      };
+      const appliquer = (x: Noeud, anim: boolean) => {
+        const change = visible(x.el) !== x.v;
+        if (!x.v) { basculer(x.el, false, anim && change); return; }
+        x.avant?.();
+        if (change) { x.enfants.forEach(sansAnim); basculer(x.el, true, anim); return; }
+        const animEnfants = anim && (x.ouvert ? x.ouvert() : true);
+        x.enfants.forEach((e) => appliquer(e, animEnfants));
+      };
+      arbre.forEach((x) => appliquer(x, anime));
+      for (const x of arbre) {
+        const lien = index.querySelector<HTMLElement>(`[data-aller="${x.el.dataset.rayon}"]`)?.parentElement;
+        if (lien) basculer(lien, x.v, anime);
       }
       compte.textContent = cherche || filtres.type.length || filtres.prof.length ? `${n} résultat${n > 1 ? 's' : ''}` : '';
-      aucun.hidden = n > 0;
+      basculer(aucun, n === 0, anime);
+      // Index : prof marqué après le filtrage (et une fois les blocs repliés)
       window.dispatchEvent(new Event('scroll'));
+      setTimeout(() => window.dispatchEvent(new Event('scroll')), 320);
       const p = new URLSearchParams();
       if (filtres.type.length) p.set('type', filtres.type.join(','));
       if (filtres.prof.length) p.set('prof', filtres.prof.join(','));
       if (q.value.trim()) p.set('q', q.value.trim());
       history.replaceState(history.state, '', `${location.pathname}${p.size ? '?' + p : ''}${location.hash}`);
     }
-    q.addEventListener('input', filtrer);
-    filtrer();
+    q.addEventListener('input', () => filtrer());
+    filtrer(false);
     ouvrirCible();
   }
   // Arrivé à la barre de recherche (quand elle est collante : ordinateur et tablette), l'en-tête monte et disparaît ;
@@ -204,22 +233,32 @@ const libelleProf = (r: (typeof rayons)[number]) => {
     if (!entete || !seuil) return;
     const racine = document.documentElement;
     let attente = 0;
+    // Lus une fois (et à chaque redimensionnement), pas à chaque défilement
+    let collante = false;
+    let hauteur = 64;
+    let etat: boolean | null = null;
+    const mesurer = () => {
+      collante = getComputedStyle(barre).position === 'sticky';
+      hauteur = parseFloat(getComputedStyle(racine).getPropertyValue('--nav-h')) || 64;
+    };
     const maj = () => {
       attente = 0;
-      const collante = getComputedStyle(barre).position === 'sticky';
-      const hauteur = parseFloat(getComputedStyle(racine).getPropertyValue('--nav-h')) || 64;
       // La barre colle sous l'en-tête quand le haut de sa place d'origine passe sous l'en-tête
       const cache = collante && seuil.getBoundingClientRect().top <= hauteur + 8;
+      if (cache === etat) return;
+      etat = cache;
       entete.classList.toggle('cache', cache);
       racine.classList.toggle('sans-entete', cache);
     };
     const demander = () => { if (!attente) attente = requestAnimationFrame(maj); };
+    const redim = () => { mesurer(); demander(); };
     window.addEventListener('scroll', demander, { passive: true });
-    window.addEventListener('resize', demander);
+    window.addEventListener('resize', redim);
+    mesurer();
     maj();
     document.addEventListener('astro:before-swap', () => {
       window.removeEventListener('scroll', demander);
-      window.removeEventListener('resize', demander);
+      window.removeEventListener('resize', redim);
       cancelAnimationFrame(attente);
       entete.classList.remove('cache');
       racine.classList.remove('sans-entete');
@@ -240,10 +279,13 @@ const libelleProf = (r: (typeof rayons)[number]) => {
     const marquer = () => {
       const ligne = (document.querySelector('.bib-barre')?.getBoundingClientRect().bottom ?? 120) + 40;
       let actif = '';
-      for (const r of rayons) if (!r.hidden && r.getBoundingClientRect().top <= ligne) actif = r.dataset.rayon!;
-      if (!actif) actif = rayons.find((r) => !r.hidden)?.dataset.rayon ?? '';
+      for (const r of rayons) if (visible(r) && r.getBoundingClientRect().top <= ligne) actif = r.dataset.rayon!;
+      if (!actif) actif = rayons.find((r) => visible(r))?.dataset.rayon ?? '';
+      if (actif === dernier) return;
+      dernier = actif;
       liens.forEach((l) => (l.dataset.aller === actif ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
     };
+    let dernier = '';
     let attente = 0;
     const auDefilement = () => { if (!attente) attente = requestAnimationFrame(() => { attente = 0; marquer(); }); };
     window.addEventListener('scroll', auDefilement, { passive: true });

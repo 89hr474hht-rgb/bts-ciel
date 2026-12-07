@@ -3,6 +3,9 @@
  * Shader repris du composant « Shader Animation » de 21st.dev, réécrit en WebGL simple (sans Three.js).
  * L'onde n'est jouée qu'une seule fois : quand les anneaux sont sortis de l'écran, le rendu s'arrête.
  * « Réduire les animations » : une seule image fixe, anneaux au milieu de l'écran.
+ * Économie : au plus ~2,2 millions de pixels calculés par image (sur grand écran Retina, le rendu est un peu
+ * moins fin, invisible sur ce motif flou), et une fois l'onde finie, la dernière image devient une simple <img> :
+ * le contexte WebGL et sa mémoire sont libérés.
  */
 const VS = `attribute vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
 
@@ -24,6 +27,8 @@ void main(void) {
 
 /** Vitesse d'origine : time += 0.05 par image et t = time × 0.05, soit 0,15 par seconde à 60 images/s. */
 const VITESSE = 0.15;
+/** Pixels calculés au plus par image (le shader fait 15 tours de boucle par pixel). */
+const BUDGET = 2_200_000;
 
 function shader(gl: WebGLRenderingContext, type: number, src: string) {
   const s = gl.createShader(type)!;
@@ -58,7 +63,9 @@ export function lancerOnde(canvas: HTMLCanvasElement, fini?: () => void): () => 
 
   let fin = 0.5;
   const taille = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const aire = canvas.clientWidth * canvas.clientHeight;
+    if (aire * dpr * dpr > BUDGET) dpr = Math.max(0.5, Math.sqrt(BUDGET / Math.max(1, aire)));
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -74,7 +81,25 @@ export function lancerOnde(canvas: HTMLCanvasElement, fini?: () => void): () => 
   let id = 0;
   let tCourant = 0;
   let termine = false;
-  const terminer = () => { if (termine) return; termine = true; fini?.(); };
+  let arrete = false;
+  let lien = '';
+  const ro = new ResizeObserver(() => { taille(); dessiner(Math.min(tCourant, fin)); });
+  const liberer = () => { ro.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+  // Onde finie : la dernière image remplace le canvas (même place, étirée au besoin), WebGL est libéré
+  const figer = () => {
+    canvas.toBlob((b) => {
+      if (arrete || !b) return;
+      lien = URL.createObjectURL(b);
+      const img = new Image();
+      img.className = canvas.className;
+      img.alt = '';
+      img.setAttribute('aria-hidden', 'true');
+      img.decoding = 'async';
+      img.onload = () => { if (arrete) return; canvas.replaceWith(img); liberer(); };
+      img.src = lien;
+    }, 'image/jpeg', 0.92);
+  };
+  const terminer = () => { if (termine) return; termine = true; fini?.(); figer(); };
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     tCourant = 0.16;
@@ -91,13 +116,13 @@ export function lancerOnde(canvas: HTMLCanvasElement, fini?: () => void): () => 
     id = requestAnimationFrame(image);
   }
 
-  // Redimensionnement : on redessine l'image en cours (même après la fin de l'onde)
-  const ro = new ResizeObserver(() => { taille(); dessiner(Math.min(tCourant, fin)); });
+  // Redimensionnement pendant l'onde : on redessine l'image en cours
   ro.observe(canvas);
 
   return () => {
+    arrete = true;
     cancelAnimationFrame(id);
-    ro.disconnect();
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    liberer();
+    if (lien) URL.revokeObjectURL(lien);
   };
 }

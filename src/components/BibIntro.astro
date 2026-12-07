@@ -40,28 +40,37 @@ import '@fontsource-variable/source-serif-4/opsz.css';
     const barre = document.querySelector<HTMLElement>('.topbar');
     const ligne = () => `-35px 0px -${Math.max(0, window.innerHeight - 37)}px 0px`;
     let io: IntersectionObserver;
-    const observer = () => {
+    const creer = () => {
       io?.disconnect();
       io = new IntersectionObserver(([e]) => barre?.classList.toggle('sur-noir', e.isIntersecting), { rootMargin: ligne() });
       io.observe(intro);
     };
-    observer();
+    creer();
+    // Redimensionnement : on recrée l'observateur une fois la fenêtre stable (pas à chaque pixel)
+    let pause = 0;
+    const observer = () => { clearTimeout(pause); pause = window.setTimeout(creer, 150); };
     window.addEventListener('resize', observer);
     window.addEventListener('resize', largeur);
 
     // Flèche : 5 s sans bouger, en haut de la page → elle apparaît ; on descend → elle s'en va
     let minuteur = 0;
-    const enHaut = () => window.scrollY < intro.offsetHeight * 0.4;
+    // Hauteur de l'ouverture lue une fois (et au redimensionnement), pas à chaque mouvement de souris
+    let hautIntro = intro.offsetHeight;
+    const enHaut = () => window.scrollY < hautIntro * 0.4;
     const montrer = (oui: boolean) => {
+      visibleF = oui;
       fleche.classList.toggle('visible', oui);
       fleche.tabIndex = oui ? 0 : -1;
     };
+    let visibleF = false;
     const relancer = () => {
       clearTimeout(minuteur);
-      if (!enHaut()) { montrer(false); return; }
-      if (fleche.classList.contains('visible')) return;
+      if (!enHaut()) { if (visibleF) montrer(false); return; }
+      if (visibleF) return;
       minuteur = window.setTimeout(() => { if (enHaut()) montrer(true); }, ATTENTE);
     };
+    const mesurerIntro = () => { hautIntro = intro.offsetHeight; };
+    window.addEventListener('resize', mesurerIntro);
     const evts = ['scroll', 'pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     evts.forEach((t) => window.addEventListener(t, relancer, { passive: true }));
     relancer();
@@ -79,6 +88,8 @@ import '@fontsource-variable/source-serif-4/opsz.css';
       window.removeEventListener('resize', observer);
       window.removeEventListener('resize', largeur);
       clearTimeout(minuteur);
+      clearTimeout(pause);
+      window.removeEventListener('resize', mesurerIntro);
       evts.forEach((t) => window.removeEventListener(t, relancer));
       barre?.classList.remove('sur-noir');
       racine.style.removeProperty('--plein');
