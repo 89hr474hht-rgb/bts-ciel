@@ -9,7 +9,7 @@ Motif : demande de la classe ; les contrôles du 7 décembre sont passés.
 - **Révisions retirées** : la page de révision du contrôle de maths (nombres complexes) et ses liens sur l'accueil et dans l'agenda sont supprimés. Rien n'est perdu : le chapitre complet « Nombres complexes » (cours, exercices, quiz, fiche du prof) reste en place.
 - **Physique (E. De Cecco)** : la révision « signaux alternatifs » était la seule page de ce chapitre ; elle devient un chapitre normal, « Les signaux alternatifs » (chapitre 3), visible dans Cours et dans Apprendre › Physique, avec ses exercices, son quiz, son test blanc, la fiche, le cours en PDF et les photos des notes prises en classe. PDF du cours et de la fiche refaits avec le nouveau titre. Le contrôle possible du 14 décembre renvoie vers ce chapitre.
 - Les anciennes adresses des pages de révision renvoient vers les chapitres.
-- **Accueil** : une lueur orange fait le tour du bloc « Aujourd'hui / Prochain oral / D'ici 7 jours », en boucle, à vitesse constante (coupée avec « Réduire les animations »).
+- **Accueil** : une lumière blanche douce fait le tour du bloc « Aujourd'hui / Prochain oral / D'ici 7 jours », en boucle (9 s), à vitesse constante : elle s'allume et s'éteint progressivement de chaque côté et passe les coins sans à-coup (coupée avec « Réduire les animations »). Première version orange remplacée le même soir, jugée trop lumineuse.
 - **En-tête** : effet « jelly » de la bulle un peu plus marqué.
 - Vérification : compilation et `npm test` ; anciennes adresses redirigées ; chapitre, entraînement et PDF relus ; lueur contrôlée image par image en thème clair et sombre, à 375 et 1180 px.
 

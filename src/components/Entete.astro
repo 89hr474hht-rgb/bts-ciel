@@ -33,9 +33,8 @@ const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
     </nav>
   </div>
 
-  <!-- Cadre lumineux : un point de lumière fait le tour du bloc en boucle (CSS seul, .acc-lueur) -->
+  <!-- Cadre lumineux : une lumière blanche douce fait le tour du bloc en boucle (CSS seul, .acc-lueur) -->
   <div class="acc-faits-cadre">
-    <span class="acc-halo" aria-hidden="true"><span></span></span>
     <dl class="acc-faits tile" data-faits>
       {depart.map((f) => (
         <div class:list={['fait', f.ton]}>
