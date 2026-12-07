@@ -1209,17 +1209,17 @@ summary.av-tete:hover { background: var(--hover); }
 .acc-dl-nom { display: grid; gap: 2px; min-width: 0; }
 .acc-dl-nom b { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
 .acc-dl-nom span { font-size: 12.5px; color: var(--muted); }
-.acc-dl-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: -24px 0 -20px; }
-.acc-dl-cta .ub { margin-left: -36px; }
+.acc-dl-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: -16px 0 -14px; }
+.acc-dl-cta .ub { margin-left: -24px; }
 .acc-dl-cta-txt { font-size: 14px; color: var(--muted); }
 .acc-dl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
-.ub { position: relative; display: flex; justify-content: center; align-items: center; padding: 36px; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; text-decoration: none; }
+.ub { position: relative; display: flex; justify-content: center; align-items: center; padding: 24px; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; text-decoration: none; }
 .ub:focus-visible .ub-body { box-shadow: 0 20px 40px rgba(0, 0, 0, .08), 0 0 0 3px var(--fg); }
 .ub-q { position: absolute; width: 50%; height: 50%; z-index: 50; }
 .ub-q-tl { top: 0; left: 0; } .ub-q-tr { top: 0; right: 0; } .ub-q-bl { bottom: 0; left: 0; } .ub-q-br { bottom: 0; right: 0; }
 .ub-body {
   position: relative; display: flex; align-items: center; justify-content: space-between;
-  padding: 18px 20px 18px 40px; border-radius: 24px; background: #fff;
+  padding: 10px 12px 10px 24px; border-radius: 18px; background: #fff;
   box-shadow: 0 20px 40px rgba(0, 0, 0, .08), 0 0 0 1px rgba(0, 0, 0, .03);
   transition: transform .3s cubic-bezier(.2, .8, .2, 1), box-shadow .3s ease; z-index: 10;
 }
@@ -1227,37 +1227,37 @@ summary.av-tete:hover { background: var(--hover); }
 .ub:has(.ub-q-tr:hover) .ub-body { transform: translate(6px, -6px); }
 .ub:has(.ub-q-bl:hover) .ub-body { transform: translate(-6px, 6px); }
 .ub:has(.ub-q-br:hover) .ub-body { transform: translate(6px, 6px); }
-.ub-label { display: flex; overflow: hidden; height: 40px; align-items: center; font-family: var(--font); font-size: 34px; font-weight: 700; color: #1e293b; letter-spacing: -0.02em; }
+.ub-label { display: flex; overflow: hidden; height: 30px; align-items: center; font-family: var(--font); font-size: 22px; font-weight: 700; color: #1e293b; letter-spacing: -0.02em; }
 .ub:has(.ub-q-tl:hover) .ub-label { transform: translate(-2px, -2px); }
 .ub:has(.ub-q-tr:hover) .ub-label { transform: translate(2px, -2px); }
 .ub:has(.ub-q-bl:hover) .ub-label { transform: translate(-2px, 2px); }
 .ub:has(.ub-q-br:hover) .ub-label { transform: translate(2px, 2px); }
 .ub-l { display: inline-block; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), color .3s; transform-origin: center center; }
 .ub:hover .ub-l { transform: rotateX(360deg); color: #353535; transition-delay: calc(var(--i) * .03s); }
-.ub-l.ub-sp { width: 10px; }
-.ub-chip-box { margin-left: 32px; position: relative; }
-.ub-chip { width: 62px; height: 60px; position: relative; display: flex; align-items: center; justify-content: center; border-radius: 16px; overflow: hidden; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); isolation: isolate; }
+.ub-l.ub-sp { width: 6px; }
+.ub-chip-box { margin-left: 20px; position: relative; }
+.ub-chip { width: 44px; height: 42px; position: relative; display: flex; align-items: center; justify-content: center; border-radius: 12px; overflow: hidden; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); isolation: isolate; }
 .ub-chip::before {
   content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
   background: conic-gradient(from 0deg, #ff000090, #ff8a0090, #ffff0090, #00ff0090, #0099ff90, #0000ff90, #8b00ff90, #ff000090);
   animation: ub-spin 4s linear infinite; z-index: 1;
 }
 .ub-chip-in {
-  position: absolute; inset: 3px; border-radius: 14px; z-index: 2; display: flex; align-items: center; justify-content: center;
+  position: absolute; inset: 3px; border-radius: 10px; z-index: 2; display: flex; align-items: center; justify-content: center;
   background: conic-gradient(from 0deg, #ff5d5d, #ffb663, #ffff67, #66ff66, #64c1ff, #6767ff, #b964ff, #ff6666);
 }
-.ub-ico { width: 28px; height: 28px; stroke: #fff; z-index: 3; transform: translateX(-4px); animation: ub-fleche 2s ease-in-out infinite; transition: stroke .3s; }
+.ub-ico { width: 20px; height: 20px; stroke: #fff; z-index: 3; transform: translateX(-4px); animation: ub-fleche 2s ease-in-out infinite; transition: stroke .3s; }
 .ub:hover .ub-chip { transform: scale(1.1); }
 .ub:hover .ub-chip::before { background: conic-gradient(from 0deg, #ff0000, #ff8a00, #ffff00, #00ff00, #0099ff, #0000ff, #8b00ff, #ff0000); animation: ub-spin 1.5s linear infinite; }
 .ub:hover .ub-chip-in { background: conic-gradient(from 0deg, #ff4646, #ffaa49, #ffff44, #54ff54, #54bbff, #4d4dff, #af4eff, #ff4848); }
 .ub:hover .ub-ico { animation: none; transform: translateX(1px); }
 .ub-aura {
-  position: absolute; right: -25px; top: 50%; width: 110px; height: 110px; border-radius: 50%;
+  position: absolute; right: -18px; top: 50%; width: 80px; height: 80px; border-radius: 50%;
   background: conic-gradient(from 0deg, #ff0000, #ff8a00, #ffff00, #00ff00, #0099ff, #0000ff, #8b00ff, #ff0000);
-  filter: blur(30px); opacity: .6; transform: translateY(-50%) translateZ(-10px); z-index: -1;
+  filter: blur(24px); opacity: .6; transform: translateY(-50%) translateZ(-10px); z-index: -1;
   transition: all .5s cubic-bezier(.2, .8, .2, 1); animation: ub-aura 4s linear infinite;
 }
-.ub:hover .ub-aura { opacity: .8; width: 130px; height: 130px; right: -35px; filter: blur(35px); }
+.ub:hover .ub-aura { opacity: .8; width: 96px; height: 96px; right: -26px; filter: blur(28px); }
 .ub:active .ub-body { transform: scale(.96) !important; }
 @keyframes ub-spin { to { transform: rotate(360deg); } }
 @keyframes ub-fleche { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(5px); } }
@@ -1604,14 +1604,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Accueil, documents de A. Salamat : téléphone */
 @media (max-width: 760px) {
   .acc-dl-liste { grid-template-columns: 1fr; }
-  .acc-dl-cta { margin: -18px 0 -6px; }
-  .acc-dl-cta .ub { margin-left: -24px; }
-  .acc-dl-cta-txt { flex-basis: 100%; margin-top: -16px; }
-  .ub { padding: 24px; }
-  .ub-body { padding: 14px 14px 14px 26px; border-radius: 20px; }
-  .ub-label { font-size: 26px; height: 32px; }
-  .ub-chip-box { margin-left: 20px; }
-  .ub-chip { width: 52px; height: 50px; }
+  .acc-dl-cta { margin: -12px 0 -6px; }
+  .acc-dl-cta .ub { margin-left: -18px; }
+  .acc-dl-cta-txt { flex-basis: 100%; margin-top: -10px; }
+  .ub { padding: 18px; }
   .acc-dl-actions .btn { flex: 1 1 0; }
 }
 @media (pointer: coarse) { .acc-dl-actions .btn { min-height: 44px; } }
