@@ -51,6 +51,8 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   mettre `version:` (ex. `"v2 — corrigée"`). Ne pas supprimer l'original.
 - Matières : la liste (nom affiché, couleur Radix, alias Pronote) est dans `MATIERES` de
   `src/site.config.ts`. Utiliser un de ces noms dans `matiere:` ; ajouter un alias si besoin.
+- En-tête et barre d'onglets du téléphone en verre (`--verre*`, `backdrop-filter`, reflets en `box-shadow` inset, pas de dégradé) avec une bulle sous l'onglet actif (`src/lib/bulle.ts`, attribut `data-bulle`).
+  Écrire seulement `backdrop-filter` (le préfixe `-webkit-` est dans un `@supports` à part, sinon le minifieur supprime la version standard).
 - Design : Geist / Geist Mono (Fontsource), couleurs Radix (`sand` + une couleur par matière),
   icônes Lucide (`@lucide/astro`). Pas de dégradés (exceptions voulues par la classe, sur l'accueil seulement : le bouton « C'est parti ! » du bloc `DocsSalamat` et le motif de fond `.acc-fond` en haut de page, tous deux repris de uiverse.io, licence MIT), pas d'emoji, tuiles `.tile`. Les scripts
   des pages s'exécutent sur `astro:page-load` (transitions de page activées).

@@ -105,25 +105,57 @@ html[data-vt='theme']::view-transition-new(root) { animation: vtFonduEntree .35s
 /* ==========================================================================
    En-tête & navigation
    ========================================================================== */
-.topbar {
-  position: sticky; top: 0; z-index: 50;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  border-bottom: 1px solid var(--line);
+/* En-tête en bulle de verre flottante (inspiré du « Liquid Glass » d'iOS 26-27) :
+   fond translucide + flou, reflet sur le bord haut (ombres internes, pas de dégradé), ombre douce.
+   Réglages du verre par thème : --verre, --verre-fort, --verre-bord, --verre-reflet, --verre-ombre, --bulle. */
+:root {
+  --verre: color-mix(in srgb, #fff 64%, transparent);
+  --verre-fort: color-mix(in srgb, #fff 80%, transparent);
+  --verre-bord: rgba(40, 32, 16, .08);
+  --verre-reflet: rgba(255, 255, 255, .95);
+  --verre-ombre: 0 12px 32px -14px rgba(40, 32, 16, .30), 0 2px 6px -2px rgba(40, 32, 16, .10);
+  --bulle: rgba(40, 32, 16, .075);
+  --bulle-ombre: inset 0 0 0 .5px rgba(40, 32, 16, .07), inset 0 1px 0 rgba(255, 255, 255, .7);
 }
-.topbar-inner { height: var(--nav-h); display: flex; align-items: center; gap: 28px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; font-size: 16px; }
+:root.dark {
+  --verre: color-mix(in srgb, var(--sand-2) 60%, transparent);
+  --verre-fort: color-mix(in srgb, var(--sand-2) 80%, transparent);
+  --verre-bord: rgba(255, 255, 255, .09);
+  --verre-reflet: rgba(255, 255, 255, .16);
+  --verre-ombre: 0 14px 36px -14px rgba(0, 0, 0, .75), 0 2px 8px -2px rgba(0, 0, 0, .45);
+  --bulle: rgba(255, 255, 255, .11);
+  --bulle-ombre: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 0 .5px rgba(255, 255, 255, .07);
+}
+.topbar { position: sticky; top: 0; z-index: 50; height: var(--nav-h); padding: 8px 12px 0; pointer-events: none; }
+.topbar-inner {
+  position: relative; pointer-events: auto; height: 54px; max-width: 1160px; padding: 0 8px 0 14px;
+  display: flex; align-items: center; gap: 24px; border-radius: 999px;
+  background: var(--verre);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: inset 0 1px 0 var(--verre-reflet), inset 0 0 0 1px var(--verre-bord), var(--verre-ombre);
+  transition: height .35s var(--ease), background-color .3s, box-shadow .3s;
+}
+.topbar.defile .topbar-inner { height: 50px; background: var(--verre-fort); }
+/* Bulle qui glisse sous l'onglet actif (src/lib/bulle.ts) */
+.bulle {
+  position: absolute; left: 0; top: 0; z-index: 0; width: var(--w, 0); height: var(--h, 0); border-radius: 999px;
+  transform: translate(var(--x, 0), var(--y, 0)); background: var(--bulle); box-shadow: var(--bulle-ombre); pointer-events: none;
+  transition: transform .5s cubic-bezier(.3, 1.35, .45, 1), width .5s cubic-bezier(.3, 1.35, .45, 1), height .3s, opacity .2s;
+}
+.bulle.sans-anim { transition: none; }
+.brand { white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.02em; font-size: 16px; }
 .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--ink); color: var(--ink-fg); display: grid; place-items: center; font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: -0.04em; }
 .brand-sub { color: var(--faint); font-weight: 500; }
 
-.nav { display: flex; gap: 2px; }
-.nav a { position: relative; padding: 7px 12px; border-radius: 9px; color: var(--muted); font-size: 14px; font-weight: 500; transition: color .15s, background-color .15s; }
+.nav { position: relative; display: flex; gap: 2px; }
+.nav a { position: relative; z-index: 1; white-space: nowrap; padding: 7px 13px; border-radius: 999px; color: var(--muted); font-size: 14px; font-weight: 500; transition: color .2s, background-color .15s; }
 .nav a:hover { color: var(--fg); background: var(--hover); }
 .nav a[aria-current='page'] { color: var(--fg); background: var(--tile); box-shadow: var(--shadow); }
-
+/* Avec la bulle (JavaScript actif) : plus de fond par lien, c'est la bulle qui le dessine */
+.nav.a-bulle a, .nav.a-bulle a:hover, .nav.a-bulle a[aria-current='page'] { background: transparent; box-shadow: none; }
+.nav.a-bulle a:hover { color: var(--fg); }
 .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-.icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 0; background: transparent; color: var(--muted); cursor: pointer; transition: background-color .15s, color .15s; }
+.icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 999px; border: 0; background: transparent; color: var(--muted); cursor: pointer; transition: background-color .15s, color .15s; }
 .icon-btn:hover { background: var(--hover); color: var(--fg); }
 .aller-contenu { position: fixed; left: 12px; top: -80px; z-index: 200; padding: 10px 16px; border-radius: 10px; background: var(--ink); color: var(--ink-fg); font-weight: 600; transition: top .15s; }
 .aller-contenu:focus { top: 12px; }
@@ -144,6 +176,26 @@ main:focus { outline: none; }
 .btn-ghost:hover { box-shadow: var(--shadow-lift); }
 .btn-sm { height: 30px; padding: 0 10px; font-size: 13px; border-radius: 8px; gap: 6px; }
 
+/* Verre : replis */
+/* Le minifieur ne garde que -webkit- quand les deux sont écrits ensemble (et Chrome l'ignore) :
+   on n'écrit que backdrop-filter, et le préfixe à part, pour les vieux Safari (iOS 16-17) seulement. */
+@supports (-webkit-backdrop-filter: blur(1px)) and (not (backdrop-filter: blur(1px))) {
+  .topbar-inner, .tabbar { -webkit-backdrop-filter: blur(22px) saturate(1.8); }
+  .toolbar, .view-switch { -webkit-backdrop-filter: blur(12px); }
+  .q-actions { -webkit-backdrop-filter: blur(10px); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar-inner, .tabbar { background: var(--tile) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar-inner, .tabbar { background: var(--tile) !important; backdrop-filter: none !important; }
+}
+@media (forced-colors: active) {
+  .topbar-inner, .tabbar { border: 1px solid CanvasText; }
+  .bulle { display: none; }
+  .nav a[aria-current='page'], .tabbar a[aria-current='page'] { outline: 2px solid CanvasText; }
+}
+
 /* Barre d'onglets mobile */
 .tabbar { display: none; }
 @media (max-width: 760px) {
@@ -151,13 +203,15 @@ main:focus { outline: none; }
   .tabbar {
     display: grid; grid-template-columns: repeat(var(--n, 5), 1fr);
     position: fixed; z-index: 60; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom));
-    padding: 6px; border-radius: 20px;
-    background: color-mix(in srgb, var(--tile) 86%, transparent);
-    backdrop-filter: saturate(1.4) blur(16px); -webkit-backdrop-filter: saturate(1.4) blur(16px);
-    box-shadow: var(--shadow-lift);
+    padding: 6px; border-radius: 28px;
+    background: var(--verre-fort);
+    backdrop-filter: blur(22px) saturate(1.8);
+    box-shadow: inset 0 1px 0 var(--verre-reflet), inset 0 0 0 1px var(--verre-bord), var(--verre-ombre);
   }
-  .tabbar a { display: grid; justify-items: center; gap: 2px; padding: 7px 0 5px; border-radius: 14px; font-size: 10.5px; font-weight: 500; color: var(--muted); transition: color .15s, background-color .15s; }
+  .tabbar a { position: relative; z-index: 1; display: grid; justify-items: center; gap: 2px; padding: 7px 0 5px; border-radius: 22px; font-size: 10.5px; font-weight: 500; color: var(--muted); transition: color .2s, background-color .15s; }
   .tabbar a[aria-current='page'] { color: var(--fg); background: var(--hover); }
+  .tabbar.a-bulle a[aria-current='page'] { background: transparent; }
+  .tabbar .bulle { border-radius: 22px; }
   main { padding-bottom: 120px; }
   .footer { padding-bottom: 110px !important; }
 }
@@ -319,7 +373,7 @@ a.row:hover { background: var(--hover); }
 .page-head h1 { font-size: clamp(34px, 5.4vw, 56px); letter-spacing: -0.05em; line-height: 1; margin-top: 12px; }
 .page-head p { color: var(--muted); margin-top: 14px; max-width: 52ch; font-size: 15.5px; }
 
-.toolbar { position: sticky; top: calc(var(--nav-h) + 10px); z-index: 20; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 6px; margin-bottom: 28px; border-radius: 14px; background: color-mix(in srgb, var(--tile) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow); }
+.toolbar { position: sticky; top: calc(var(--nav-h) + 10px); z-index: 20; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 6px; margin-bottom: 28px; border-radius: 14px; background: color-mix(in srgb, var(--tile) 88%, transparent); backdrop-filter: blur(12px); box-shadow: var(--shadow); }
 .search { flex: 1 1 220px; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 10px; background: var(--tile-2); color: var(--muted); }
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--fg); font: inherit; font-size: 14px; }
 .search kbd { font-family: var(--mono); font-size: 11px; padding: 1px 6px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--faint); }
@@ -438,7 +492,7 @@ dl.facts dd { margin: 0; text-align: right; font-weight: 500; }
 .goals li { counter-increment: g; display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; padding: 11px 12px; border-radius: 12px; background: var(--tile-2); font-size: 14px; line-height: 1.4; }
 .goals li::before { content: counter(g, decimal-leading-zero); font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--m11); padding-top: 2px; }
 
-.view-switch { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; position: sticky; top: calc(var(--nav-h) + 10px); z-index: 15; padding: 6px; border-radius: 14px; background: color-mix(in srgb, var(--tile) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: var(--shadow); }
+.view-switch { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; position: sticky; top: calc(var(--nav-h) + 10px); z-index: 15; padding: 6px; border-radius: 14px; background: color-mix(in srgb, var(--tile) 88%, transparent); backdrop-filter: blur(12px); box-shadow: var(--shadow); }
 .seg-lg button { height: 34px; padding: 0 14px; font-size: 13.5px; display: inline-flex; align-items: center; gap: 7px; }
 @keyframes vueIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .vue > * + * { margin-top: 1em; }
@@ -673,7 +727,7 @@ details[open] > summary .chev { transform: rotate(90deg); }
     position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 5;
     margin: 0 -10px -10px; padding: 10px; border-radius: 14px;
     background: color-mix(in srgb, var(--tile) 92%, transparent);
-    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
   .q-actions .btn { flex: 1; height: 46px; font-size: 15px; }
   .run-bar .btn .muted { display: none; }
@@ -1613,3 +1667,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (pointer: coarse) { .acc-dl-actions .btn { min-height: 44px; } }
 /* Figures (images) dans une page de TP : diagrammes de Bode de la correction */
 .prose img.tp-fig { display: block; width: 100%; height: auto; margin: 14px 0; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+/* En-tête en verre sur tablette (761–1020 px) : tout tient sur une ligne, la bulle garde sa hauteur */
+@media (min-width: 761px) and (max-width: 1020px) {
+  .topbar-inner { gap: 14px; }
+  .brand-sub { display: none; }
+  .nav a { padding-inline: 10px; }
+}

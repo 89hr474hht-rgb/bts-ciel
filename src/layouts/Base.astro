@@ -88,7 +88,7 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'sho
           <span class="brand-mark" aria-hidden="true">BC</span>
           <span>BTS <span class="brand-sub">CIEL</span></span>
         </a>
-        <nav class="nav" aria-label="Rubriques">
+        <nav class="nav" aria-label="Rubriques" data-bulle="haut">
           {menu.map((m) => <a href={m.href} aria-current={m.on ? 'page' : undefined}>{m.long}</a>)}
         </nav>
         <div class="top-actions">
@@ -113,7 +113,7 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'sho
       </div>
     </footer>
 
-    <nav class="tabbar" aria-label="Navigation" style={`--n:${menuMobile.length}`}>
+    <nav class="tabbar" aria-label="Navigation" style={`--n:${menuMobile.length}`} data-bulle="bas">
       {menuMobile.map((m) => <a href={m.href} aria-current={m.on ? 'page' : undefined}><m.I size={21} stroke-width={1.8} />{m.court}</a>)}
     </nav>
   </body>
@@ -121,7 +121,10 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'sho
 
 <script>
   import { transition } from '../lib/anim';
+  import { initBulles, initDefilement } from '../lib/bulle';
   document.addEventListener('astro:page-load', () => {
+    initBulles();
+    initDefilement();
     document.querySelector('.theme-toggle')?.addEventListener('click', () => {
       const sombre = !document.documentElement.classList.contains('dark');
       transition(() => {
