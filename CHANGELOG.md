@@ -2,6 +2,16 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 7 décembre 2026 (soir) — Bibliothèque : contenu refait
+
+Motif : demande de la classe (même style que l'ouverture, plus simple et plus rapide à lire).
+
+- **Bibliothèque** : une seule barre de recherche en verre, qui reste en haut quand on descend : recherche, type (Tout, Cours, TP, Contrôles) et choix du prof.
+- Un rang par prof : son nom en serif à gauche (il reste visible pendant qu'on parcourt ses documents), ses cours, TP et contrôles à droite, une ligne par chapitre ou TP avec le nombre de fichiers. On déplie une ligne pour voir et télécharger les fichiers.
+- Chaque fichier garde son origine, plus discrète (point de couleur : original du prof, version du site, copie modifiée) et sa taille ; liens « Ouvrir la page du TP / le cours » et zip en dessous.
+- Retirés car superflus : compteurs en haut, puces de profs, légende, résumé de chaque ligne. Les anciens liens (`?prof=`, `?type=`, `#leroy`, lien direct vers une fiche) marchent toujours.
+- Vérification : recherche, filtres et adresses testés ; thème clair et sombre ; 375, 820 et 1180 px sans débordement ; aucune erreur.
+
 ## 7 décembre 2026 (soir) — Bulle de l'en-tête corrigée, titre de la Bibliothèque
 
 Motif : signalé par la classe (la bulle de l'en-tête tremblait sans arrêt) et demande de la classe.

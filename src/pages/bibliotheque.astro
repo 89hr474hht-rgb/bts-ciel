@@ -2,124 +2,103 @@
 // Bibliothèque : tous les documents téléchargeables, rangés par prof, puis par cours, TP et contrôle entiers.
 // Une ligne = une page du site (chapitre, TP, contrôle) ; on la déplie pour voir et télécharger ses fichiers.
 // Un original du prof n'est jamais présenté comme une version du site, et inversement.
-import { Search, Download, Library, Flag, ChevronRight, ArrowUpRight, FileSpreadsheet } from '@lucide/astro';
+import { Search, Download, ChevronDown, ArrowUpRight } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
-import ProfIcone from '../components/ProfIcone.astro';
 import BibIntro from '../components/BibIntro.astro';
-import { bibliotheque, ORIGINES, RUBRIQUES, type Unite } from '../lib/documents';
+import { bibliotheque, ORIGINES } from '../lib/documents';
 import { disciplineParCle, fichierUrl, styleCouleur, url } from '../lib/utils';
 
 const rayons = await bibliotheque();
 const unites = rayons.flatMap((r) => r.unites);
-const nbFichiers = new Set(unites.flatMap((u) => [...u.fichiers, ...(u.zip ? [u.zip] : [])].map((d) => d.cle))).size;
 const types = (['cours', 'tp', 'controle'] as const).filter((t) => unites.some((u) => u.type === t));
-const nbType = (t: string) => unites.filter((u) => u.type === t).length;
 const PLURIEL: Record<string, string> = { cours: 'Cours', tp: 'TP', controle: 'Contrôles', ressource: 'Ressources' };
-// Même prof dans deux matières (Salamat) : on précise la matière sur la puce
+// Même prof dans deux matières (Salamat, De Cecco) : on précise la matière dans le choix du prof
 const homonyme = (cle: string, nom: string) => rayons.filter((r) => r.prof.nom === nom).length > 1;
 const libelleProf = (r: (typeof rayons)[number]) => {
   const nom = r.prof.nom.replace(/^[A-Z]\.\s*/, '');
   return homonyme(r.prof.cle, r.prof.nom) ? `${nom} · ${disciplineParCle(r.discipline)?.court ?? ''}` : nom;
-};
-const original = (o: string) => o === 'prof' || o === 'copie';
-const resume = (u: Unite) => {
-  const n = u.fichiers.length;
-  const o = u.fichiers.filter((d) => original(d.origine)).length;
-  return `${n} fichier${n > 1 ? 's' : ''}${o ? ` · ${o} ${o > 1 ? 'originaux' : 'original'} du prof` : ''}`;
 };
 ---
 
 <Base titre="Bibliothèque" description="Tous les documents de la classe, rangés par prof : cours, TP et contrôles, avec les originaux des profs et les versions du site.">
   <BibIntro />
 
-  <header class="page-head bib-tete" id="bib-contenu">
-    <div>
-      <p class="eyebrow">{rayons.length} profs · {unites.filter((u) => u.type !== 'ressource').length} cours, TP et contrôles · {nbFichiers} fichiers</p>
-      <h2>Tous les documents</h2>
-      <p>Rangés par prof. Déplie un cours ou un TP pour télécharger ses fichiers.</p>
-    </div>
-  </header>
-
-  <div class="toolbar bib-outils reveal" style="--i:1" data-bib-outils>
-    <label class="search">
-      <Search size={16} stroke-width={2} />
-      <input type="search" aria-label="Rechercher dans la bibliothèque" placeholder="Rechercher : redirections, TP4, sujet, .cpp…" data-q />
+  <!-- Barre de recherche en verre (collante) : un seul rang, recherche + type + prof -->
+  <div class="bib-barre" id="bib-contenu" data-bib-outils>
+    <label class="bib-q">
+      <Search size={17} stroke-width={2} />
+      <input type="search" aria-label="Rechercher dans la bibliothèque" placeholder="Rechercher un document" data-q />
     </label>
-    <div class="chips" role="group" aria-label="Type" data-filtre="type">
+    <div class="bib-seg" role="group" aria-label="Type de document" data-filtre="type">
       <button type="button" aria-pressed="true" data-v="">Tout</button>
-      {types.map((t) => <button type="button" aria-pressed="false" data-v={t}>{PLURIEL[t]}<span class="mono bib-n">{nbType(t)}</span></button>)}
+      {types.map((t) => <button type="button" aria-pressed="false" data-v={t}>{PLURIEL[t]}</button>)}
     </div>
-    <div class="chips bib-profs" role="group" aria-label="Prof" data-filtre="prof">
-      <button type="button" aria-pressed="true" data-v="">Tous les profs</button>
-      {rayons.map((r) => (
-        <button type="button" aria-pressed="false" data-v={r.prof.cle} style={styleCouleur(r.prof.couleur)}><span class="dot" />{libelleProf(r)}</button>
-      ))}
-    </div>
+    <label class="bib-sel">
+      <span class="sr-only">Prof</span>
+      <select data-prof>
+        <option value="">Tous les profs</option>
+        {rayons.map((r) => <option value={r.prof.cle}>{libelleProf(r)}</option>)}
+      </select>
+      <ChevronDown size={15} stroke-width={2} />
+    </label>
   </div>
+  <p class="bib-compte" aria-live="polite" data-compte></p>
 
-  <p class="bib-legende muted">
-    <span><span class="statut-doc prof">Original du prof</span> distribué en classe, tel quel</span>
-    <span><span class="statut-doc refait">Version du site</span> refaite pour réviser, pas un document du prof</span>
-  </p>
-
-  <p class="muted bib-compte" aria-live="polite" data-compte></p>
-
-  {rayons.map((r, i) => (
-    <section class="bib-rayon reveal" style={`--i:${Math.min(i + 2, 6)};${styleCouleur(r.prof.couleur)}`} id={r.prof.cle} data-rayon={r.prof.cle}>
-      <h2 class="bib-prof">
-        <span class="bib-prof-ic"><ProfIcone icone={r.prof.icone} size={17} /></span>
-        <span>{r.prof.nom}<small>{r.prof.matiere}</small></span>
-      </h2>
-      {(['cours', 'tp', 'controle', 'ressource'] as const).filter((t) => r.unites.some((u) => u.type === t)).map((t) => (
-        <div class="bib-groupe" data-groupe={t}>
-          <h3 class="bib-type">{PLURIEL[t]}</h3>
-          <div class="tile bib-liste">
+  {rayons.map((r) => (
+    <section class="bib-rayon" id={r.prof.cle} data-rayon={r.prof.cle} style={styleCouleur(r.prof.couleur)}>
+      <header class="bib-prof">
+        <h2>{r.prof.nom}</h2>
+        <p>{r.prof.matiere}</p>
+      </header>
+      <div class="bib-col">
+        {(['cours', 'tp', 'controle', 'ressource'] as const).filter((t) => r.unites.some((u) => u.type === t)).map((t) => (
+          <div class="bib-groupe" data-groupe={t}>
+            <h3 class="bib-type">{PLURIEL[t]}</h3>
             {r.unites.filter((u) => u.type === t).map((u) => (
               <details class="bib-u" id={u.id} data-unite data-type={u.type} data-texte={u.texte}>
                 <summary>
-                  <span class="bib-et mono">{u.etiquette}</span>
+                  <span class="bib-et">{u.etiquette}</span>
                   <span class="bib-titre">{u.titre}</span>
-                  <span class="bib-resume">{resume(u)}</span>
-                  <ChevronRight class="chev" size={16} stroke-width={2} />
+                  <span class="bib-n">{u.fichiers.length}<span class="sr-only"> fichier{u.fichiers.length > 1 ? 's' : ''}</span></span>
+                  <ChevronDown class="bib-chev" size={16} stroke-width={2} />
                 </summary>
                 <div class="bib-corps">
-                  {(u.lien || u.zip) && (
-                    <p class="bib-actions">
-                      {u.zip && <a class="btn btn-sm" href={fichierUrl(u.zip.chemin)} download data-astro-reload><Download size={14} stroke-width={2} />Tout le TP (zip{u.zip.taille ? `, ${u.zip.taille}` : ''})</a>}
-                      {u.lien && <a class="btn btn-ghost btn-sm" href={u.lien}>{u.type === 'tp' ? 'Page du TP' : u.type === 'controle' ? 'Se corriger en ligne' : 'Page du cours'}<ArrowUpRight size={14} stroke-width={2} /></a>}
-                    </p>
-                  )}
-                  <ul class="files bib-fichiers">
+                  <ul class="bib-fichiers">
                     {u.fichiers.map((d) => (
                       <li data-fichier data-texte={`${d.nom} ${d.chemin}`.toLowerCase()}>
-                        <a class="file" href={fichierUrl(d.chemin)} download data-astro-reload aria-label={`Télécharger ${d.nom}`}>
-                          <span class:list={['ft', d.format]}>{d.format.slice(0, 4)}</span>
-                          <span>
-                            <span class="fn">{d.nom}</span>
-                            <span class="fs"><span class:list={['statut-doc', d.origine]}>{ORIGINES[d.origine].court}</span>{d.taille && <span>{d.taille}</span>}</span>
-                            {d.note && <span class="fnote">{d.note}</span>}
+                        <a class="bib-f" href={fichierUrl(d.chemin)} download data-astro-reload aria-label={`Télécharger ${d.nom}`}>
+                          <span class="bib-f-fmt">{d.format.slice(0, 4)}</span>
+                          <span class="bib-f-nom">
+                            {d.nom}
+                            <span class="bib-f-meta"><span class:list={['bib-o', d.origine]}>{ORIGINES[d.origine].court}</span>{d.taille && <span>{d.taille}</span>}</span>
+                            {d.note && <span class="bib-f-note">{d.note}</span>}
                           </span>
-                          <Download size={16} stroke-width={2} class="bib-dl" />
+                          <Download size={16} stroke-width={1.8} class="bib-dl" />
                         </a>
                       </li>
                     ))}
                   </ul>
+                  {(u.lien || u.zip) && (
+                    <p class="bib-actions">
+                      {u.lien && <a href={u.lien}>{u.type === 'tp' ? 'Ouvrir la page du TP' : u.type === 'controle' ? 'Se corriger en ligne' : 'Ouvrir le cours'}<ArrowUpRight size={14} stroke-width={2} /></a>}
+                      {u.zip && <a href={fichierUrl(u.zip.chemin)} download data-astro-reload>Tout télécharger (zip{u.zip.taille ? `, ${u.zip.taille}` : ''})<Download size={14} stroke-width={2} /></a>}
+                    </p>
+                  )}
                 </div>
               </details>
             ))}
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </section>
   ))}
 
-  <div class="tile empty" data-aucun hidden><Library size={28} stroke-width={1.4} />Rien ne correspond. Essaie un autre mot ou retire un filtre.</div>
+  <p class="bib-vide" data-aucun hidden>Aucun document ne correspond.</p>
 
-  <p class="muted bib-pied">
-    Un fichier manque ou doit être retiré ? <a class="lien" href={url('signaler/?type=document')}><Flag size={12} stroke-width={2.2} /> Signale-le</a>.
-    Les droits de diffusion des documents des profs restent à confirmer avec eux.
-    Liste complète au format tableur : <a class="lien" href={url('bibliotheque/inventaire.csv')} download data-astro-reload><FileSpreadsheet size={12} stroke-width={2.2} /> inventaire.csv</a>.
-  </p>
+  <footer class="bib-pied">
+    <p><a href={url('signaler/?type=document')}>Signaler un fichier manquant</a><span aria-hidden="true">·</span><a href={url('bibliotheque/inventaire.csv')} download data-astro-reload>Inventaire complet (CSV)</a></p>
+    <p>Les droits de diffusion des documents des profs restent à confirmer avec eux.</p>
+  </footer>
 </Base>
 
 <script>
@@ -137,6 +116,11 @@ const resume = (u: Unite) => {
       prof: (params.get('prof') ?? '').split(',').filter(Boolean),
     };
     const groupes = [...zone.querySelectorAll<HTMLElement>('[data-filtre]')];
+    const choixProf = zone.querySelector<HTMLSelectElement>('[data-prof]')!;
+    const profsValides = [...choixProf.options].map((o) => o.value);
+    filtres.prof = filtres.prof.filter((v) => profsValides.includes(v)).slice(0, 1);
+    choixProf.value = filtres.prof[0] ?? '';
+    choixProf.addEventListener('change', () => { filtres.prof = choixProf.value ? [choixProf.value] : []; filtrer(); });
     for (const g of groupes) {
       const nom = g.dataset.filtre!;
       const valides = [...g.querySelectorAll<HTMLButtonElement>('[data-v]')].map((b) => b.dataset.v!);
