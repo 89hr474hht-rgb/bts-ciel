@@ -2,6 +2,14 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 7 décembre 2026 (soir) — Bibliothèque : accès direct à un prof
+
+Motif : demande de la classe.
+
+- **Bibliothèque** : sur ordinateur, une colonne « Profs » à droite reste visible pendant qu'on descend ; un clic amène directement au prof choisi, et le prof qu'on est en train de parcourir y est marqué (trait de la couleur de sa matière). Elle suit les filtres (un prof sans résultat disparaît de la liste). Sur tablette et téléphone, le choix du prof dans la barre de recherche fait la même chose.
+- **Bibliothèque** : « Contrôle 4 » ne touche plus le titre du contrôle ; noms des profs un peu plus petits pour tenir sur une ligne.
+- Vérification : clic vers chaque prof, prof marqué en descendant, filtres ; Safari (iPhone, version ordinateur) et Chrome ; 375, 820, 1024 et 1180 px, thème clair et sombre.
+
 ## 7 décembre 2026 (soir) — Bibliothèque : l'en-tête reste en haut
 
 Motif : signalé par la classe (sur la Bibliothèque, l'en-tête partait vers le haut en descendant et ne revenait qu'en remontant).

@@ -44,6 +44,17 @@ const libelleProf = (r: (typeof rayons)[number]) => {
   </div>
   <p class="bib-compte" aria-live="polite" data-compte></p>
 
+  <div class="bib-plan">
+  <!-- Accès direct à un prof (colonne de droite, collante ; masquée sur tablette et téléphone, où le choix du prof suffit) -->
+  <nav class="bib-index" aria-label="Aller directement à un prof" data-index>
+    <p class="bib-index-t">Profs</p>
+    <ol>
+      {rayons.map((r) => (
+        <li><a href={`#${r.prof.cle}`} data-aller={r.prof.cle} style={styleCouleur(r.prof.couleur)}>{libelleProf(r)}</a></li>
+      ))}
+    </ol>
+  </nav>
+  <div class="bib-rayons">
   {rayons.map((r) => (
     <section class="bib-rayon" id={r.prof.cle} data-rayon={r.prof.cle} style={styleCouleur(r.prof.couleur)}>
       <header class="bib-prof">
@@ -94,6 +105,8 @@ const libelleProf = (r: (typeof rayons)[number]) => {
   ))}
 
   <p class="bib-vide" data-aucun hidden>Aucun document ne correspond.</p>
+  </div>
+  </div>
 
   <footer class="bib-pied">
     <p><a href={url('signaler/?type=document')}>Signaler un fichier manquant</a><span aria-hidden="true">·</span><a href={url('bibliotheque/inventaire.csv')} download data-astro-reload>Inventaire complet (CSV)</a></p>
@@ -109,6 +122,8 @@ const libelleProf = (r: (typeof rayons)[number]) => {
     const rayons = [...document.querySelectorAll<HTMLElement>('[data-rayon]')];
     const compte = document.querySelector<HTMLElement>('[data-compte]')!;
     const aucun = document.querySelector<HTMLElement>('[data-aucun]')!;
+    const index = document.querySelector<HTMLElement>('[data-index]')!;
+    suivreIndex(index, rayons);
     const params = new URLSearchParams(location.search);
     // Anciennes adresses : ?rubrique=controle (type), ?discipline=… n'existe plus
     const filtres: Record<string, string[]> = {
@@ -163,10 +178,12 @@ const libelleProf = (r: (typeof rayons)[number]) => {
           nr += ng;
         }
         r.hidden = nr === 0;
+        index.querySelector<HTMLElement>(`[data-aller="${r.dataset.rayon}"]`)?.parentElement?.toggleAttribute('hidden', nr === 0);
         n += nr;
       }
       compte.textContent = cherche || filtres.type.length || filtres.prof.length ? `${n} résultat${n > 1 ? 's' : ''}` : '';
       aucun.hidden = n > 0;
+      window.dispatchEvent(new Event('scroll'));
       const p = new URLSearchParams();
       if (filtres.type.length) p.set('type', filtres.type.join(','));
       if (filtres.prof.length) p.set('prof', filtres.prof.join(','));
@@ -176,6 +193,35 @@ const libelleProf = (r: (typeof rayons)[number]) => {
     q.addEventListener('input', filtrer);
     filtrer();
     ouvrirCible();
+  }
+  // Index des profs : un clic descend jusqu'au prof ; le prof qu'on parcourt est marqué
+  function suivreIndex(index: HTMLElement, rayons: HTMLElement[]) {
+    const liens = [...index.querySelectorAll<HTMLAnchorElement>('[data-aller]')];
+    index.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-aller]');
+      if (!a) return;
+      e.preventDefault();
+      const doux = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById(a.dataset.aller!)?.scrollIntoView({ behavior: doux ? 'smooth' : 'auto', block: 'start' });
+      history.replaceState(history.state, '', `${location.pathname}${location.search}#${a.dataset.aller}`);
+    });
+    // Le prof actif = le dernier rayon dont le haut est passé sous la barre de recherche
+    const marquer = () => {
+      const ligne = (document.querySelector('.bib-barre')?.getBoundingClientRect().bottom ?? 120) + 40;
+      let actif = '';
+      for (const r of rayons) if (!r.hidden && r.getBoundingClientRect().top <= ligne) actif = r.dataset.rayon!;
+      if (!actif) actif = rayons.find((r) => !r.hidden)?.dataset.rayon ?? '';
+      liens.forEach((l) => (l.dataset.aller === actif ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+    };
+    let attente = 0;
+    const auDefilement = () => { if (!attente) attente = requestAnimationFrame(() => { attente = 0; marquer(); }); };
+    window.addEventListener('scroll', auDefilement, { passive: true });
+    window.addEventListener('resize', auDefilement);
+    marquer();
+    document.addEventListener('astro:before-swap', () => {
+      window.removeEventListener('scroll', auDefilement);
+      window.removeEventListener('resize', auDefilement);
+    }, { once: true });
   }
   // Lien direct vers un prof (#leroy) ou une fiche (#leroy-tp4-entrees-sorties) : on l'ouvre et on la montre
   function ouvrirCible() {
