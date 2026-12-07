@@ -2,6 +2,14 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 7 décembre 2026 (soir) — Accueil : fond plus calme, contenu plus lisible
+
+Motif : demande de la classe.
+
+- **Accueil** : les particules du fond bougent environ 2,5 fois plus lentement, et le fond change de forme plus doucement.
+- **Accueil** : le contenu est maintenant posé sur un fond presque plein. Les particules ne passent plus derrière le texte ; elles restent visibles sur les côtés et entre les sections. Le bloc du point du jour et le message de bienvenue sont aussi presque pleins.
+- Vérification : Chrome (clair et sombre, 375 et 1440 px, aucun débordement) et Safari (iPhone).
+
 ## 7 décembre 2026 (soir) — Accueil refait, icônes dans le menu
 
 Motif : demande de la classe.

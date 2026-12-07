@@ -6,7 +6,7 @@
  * - un seul tracé par niveau d'opacité (6 remplissages par image au lieu d'un par particule) ;
  * - 60 images/s au plus (écrans 120 Hz compris), vitesse indépendante de la fréquence ;
  * - arrêt quand l'onglet est caché ; « Réduire les animations » : une image fixe, aucune animation.
- * Le canevas est repeint chaque image avec la couleur de fond du site (à 12 %) : c'est ce qui crée la traînée.
+ * Le canevas est repeint chaque image avec la couleur de fond du site (à 9 %) : c'est ce qui crée la traînée.
  */
 const PERM = [
   151, 160, 137, 91, 90, 15, 131, 13, 201, 95, 96, 53, 194, 233, 7, 225, 140, 36, 103, 30, 69, 142, 8, 99, 37, 240, 21, 10, 23, 190, 6, 148,
@@ -43,7 +43,9 @@ function bruit(x: number, y: number, z: number) {
 const ECHELLE = 0.003; // finesse du champ de bruit
 const OPACITE = { sombre: 0.15, clair: 0.11 }; // opacité maximale d'une particule (un peu moins sur fond clair)
 const NIVEAUX = 6; // niveaux d'opacité (un tracé par niveau)
-const TRAINE = 0.12; // part de fond repeinte à chaque image (60 i/s)
+const TRAINE = 0.09; // part de fond repeinte à chaque image (60 i/s)
+const VITESSE = 0.8; // pixels par image à 60 i/s (2,5 fois plus lent que l'original)
+const DERIVE = 0.00004; // vitesse à laquelle le champ de bruit change de forme
 const PAS = 1000 / 60;
 
 type Part = { x: number; y: number; r: number; vie: number; max: number };
@@ -61,7 +63,7 @@ export function lancerParticules(canvas: HTMLCanvasElement): () => void {
   const nouvelle = (p?: Part): Part => {
     const q = p ?? ({} as Part);
     q.x = Math.random() * w; q.y = Math.random() * h;
-    if (!p) { q.r = 0.5 + Math.random() * 1.5; q.vie = Math.random() * 100; q.max = 100 + Math.random() * 50; }
+    if (!p) { q.r = 0.5 + Math.random() * 1.5; q.max = 220 + Math.random() * 110; q.vie = Math.random() * q.max; }
     return q;
   };
 
@@ -88,9 +90,9 @@ export function lancerParticules(canvas: HTMLCanvasElement): () => void {
   const etape = (k: number) => {
     // k = durée de l'image en « images à 60 i/s » (1 à 60 i/s, 0,5 à 120 i/s…)
     peindreFond(1 - Math.pow(1 - TRAINE, k));
-    t += k * PAS * 0.0001;
+    t += k * PAS * DERIVE;
     for (const n of niveaux) n.length = 0;
-    const v = 2 * k;
+    const v = VITESSE * k;
     for (const p of parts) {
       p.vie += k;
       if (p.vie > p.max) { p.vie = 0; nouvelle(p); }
