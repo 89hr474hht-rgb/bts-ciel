@@ -5,8 +5,8 @@
  * - nombre de particules selon la surface de l'écran (au plus 1 500), un pixel CSS par pixel de dessin ;
  * - un seul tracé par niveau d'opacité (6 remplissages par image au lieu d'un par particule) ;
  * - 60 images/s au plus (écrans 120 Hz compris), vitesse indépendante de la fréquence ;
- * - arrêt quand l'onglet est caché ; « Réduire les animations » : une image fixe, aucune animation.
- * Le canevas est repeint chaque image avec la couleur de fond du site (à 9 %) : c'est ce qui crée la traînée.
+ * - arrêt quand l'onglet est caché ou que le canevas sort de l'écran ; « Réduire les animations » : une image fixe.
+ * Le canevas est repeint chaque image avec la couleur de fond de son bloc (à 9 %) : c'est ce qui crée la traînée.
  */
 const PERM = [
   151, 160, 137, 91, 90, 15, 131, 13, 201, 95, 96, 53, 194, 233, 7, 225, 140, 36, 103, 30, 69, 142, 8, 99, 37, 240, 21, 10, 23, 190, 6, 148,
@@ -68,7 +68,9 @@ export function lancerParticules(canvas: HTMLCanvasElement): () => void {
   };
 
   const couleurs = () => {
-    fond = getComputedStyle(racine).backgroundColor || '#fff';
+    // Couleur du bloc qui contient le canevas (sinon celle de la page)
+    const c = canvas.parentElement ? getComputedStyle(canvas.parentElement).backgroundColor : '';
+    fond = c && c !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(c) ? c : getComputedStyle(racine).backgroundColor || '#fff';
     const nuit = racine.classList.contains('dark');
     encre = nuit ? '255,255,255' : '0,0,0';
     opacite = nuit ? OPACITE.sombre : OPACITE.clair;
@@ -124,7 +126,8 @@ export function lancerParticules(canvas: HTMLCanvasElement): () => void {
     avant = now;
     etape(Math.min(dt, 50) / PAS);
   };
-  const demarrer = () => { if (arrete || calme || rAF || document.hidden) return; avant = performance.now(); rAF = requestAnimationFrame(boucle); };
+  let vu = true;
+  const demarrer = () => { if (arrete || calme || rAF || document.hidden || !vu) return; avant = performance.now(); rAF = requestAnimationFrame(boucle); };
   const pause = () => { cancelAnimationFrame(rAF); rAF = 0; };
 
   if (calme) for (let i = 0; i < 40; i++) etape(1); // image fixe : quelques pas, puis rien ne bouge
@@ -144,6 +147,9 @@ export function lancerParticules(canvas: HTMLCanvasElement): () => void {
   let attente = 0;
   const ro = new ResizeObserver(() => { clearTimeout(attente); attente = window.setTimeout(() => { dimensionner(); if (calme) for (let i = 0; i < 40; i++) etape(1); }, 120); });
   ro.observe(canvas);
+  // Canevas hors de l'écran (on a descendu la page) : plus aucun calcul
+  const io = new IntersectionObserver(([e]) => { vu = e.isIntersecting; vu ? demarrer() : pause(); });
+  io.observe(canvas);
   const visibilite = () => (document.hidden ? pause() : demarrer());
   document.addEventListener('visibilitychange', visibilite);
 
@@ -153,6 +159,7 @@ export function lancerParticules(canvas: HTMLCanvasElement): () => void {
     clearTimeout(attente);
     mo.disconnect();
     ro.disconnect();
+    io.disconnect();
     document.removeEventListener('visibilitychange', visibilite);
   };
 }

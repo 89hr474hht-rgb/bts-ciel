@@ -2,6 +2,15 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 7 décembre 2026 (soir) — Accueil : nouvelle disposition, fond enfermé en haut
+
+Motif : demande de la classe (le fond de particules se voyait trop partout).
+
+- **Accueil** : les particules ne couvrent plus toute la page. Elles coulent seulement dans une fenêtre arrondie en haut, qui contient la date, les chiffres et le point du jour. Tout le reste est sur le fond uni du site.
+- **Accueil** : chaque bloc retrouve son cadre : documents de A. Salamat, Réviser (trois chiffres séparés par un trait), Derniers ajouts et Les profs. À venir et Emploi du temps gardent leurs cartes.
+- **Accueil** : les particules s'arrêtent quand la fenêtre du haut n'est plus à l'écran (aucun calcul en bas de page).
+- Vérification : Chrome (clair et sombre ; 320, 375, 820, 1180 et 1440 px, aucun débordement) et Safari (iPhone).
+
 ## 7 décembre 2026 (soir) — Accueil : fond plus calme, contenu plus lisible
 
 Motif : demande de la classe.

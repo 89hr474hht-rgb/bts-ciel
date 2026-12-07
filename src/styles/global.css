@@ -1225,10 +1225,10 @@ details[open] > summary .chev { transform: rotate(90deg); }
    Peu de cadres : des titres de section, des filets, et des surfaces
    seulement là où l'on clique.
    ========================================================================== */
-.acc { display: grid; gap: clamp(48px, 6vw, 80px); }
+.acc { display: grid; gap: clamp(36px, 4.5vw, 56px); }
 /* Une section = un filet en haut, un titre, son contenu (comme les rangs de la Bibliothèque) */
-.acc > :is(.acc-sec, .acc-dl, .acc-duo) { border-top: 1px solid var(--line); padding-top: clamp(22px, 3vw, 34px); }
-.acc-duo > .acc-sec { border-top: 0; padding-top: 0; }
+/* Le reste de l'accueil sur fond uni : chaque bloc dans son cadre (.tile, ou les cartes de l'agenda et de l'emploi du temps) */
+.acc :is(.acc-dl, .acc-acces, .acc-liste) { background: var(--tile); border-radius: var(--r); box-shadow: var(--shadow); }
 .acc-sec { min-width: 0; scroll-margin-top: calc(var(--nav-h) + 16px); }
 .acc-sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 16px; }
 .acc-sec-head h2 { display: inline-flex; align-items: baseline; gap: 10px; font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; letter-spacing: -0.04em; }
@@ -1238,7 +1238,13 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .acc-vide { padding: 22px; border-radius: var(--r); background: var(--tile-2); color: var(--muted); font-size: 14px; text-align: center; }
 
 /* En-tête : la date, trois chiffres, le point du jour */
-.acc-tete { display: grid; gap: 22px; padding-block: clamp(20px, 7vw, 96px) 0; }
+.acc-tete { display: grid; gap: 22px; }
+/* Haut de l'accueil : une fenêtre arrondie, un peu plus claire que la page, où coulent les particules */
+.acc-scene {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: calc(var(--r) + 10px);
+  padding: clamp(36px, 7vw, 88px) clamp(20px, 4.5vw, 56px) clamp(20px, 3.5vw, 40px);
+  background: var(--tile); box-shadow: var(--shadow);
+}
 .acc-haut { display: grid; justify-items: start; gap: 12px; }
 .acc-date { font-size: clamp(44px, 7.4vw, 96px); font-weight: 600; letter-spacing: -0.055em; line-height: .98; }
 .acc-date-n { color: var(--faint); }
@@ -1340,7 +1346,9 @@ summary.av-tete:hover { background: var(--hover); }
 .edt-corps { padding: 18px 18px 20px; }
 
 /* Réviser : trois accès */
-.acc-acces { list-style: none; margin: 0 -16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.acc-acces { list-style: none; margin: 0; padding: 6px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.acc-acces li { position: relative; }
+.acc-acces li + li::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 1px; background: var(--line); }
 /* Trois accès sans cadre : un grand chiffre, le nom, une ligne d'aide */
 .acc-acces .acc-lien { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 14px 16px 16px; border-radius: 14px; transition: background-color .15s; }
 .acc-acces .acc-lien:hover { background: var(--hover); }
@@ -1370,7 +1378,7 @@ summary.av-tete:hover { background: var(--hover); }
 
 /* Derniers ajouts et profs : des listes */
 .acc-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 36px); align-items: start; }
-.acc-liste { list-style: none; margin: 0 -12px; padding: 0; }
+.acc-liste { list-style: none; margin: 0; padding: 6px; }
 .acc-liste li { position: relative; }
 .acc-liste li + li::before { content: ''; position: absolute; left: 12px; right: 12px; top: 0; height: 1px; background: var(--line); }
 .acc-liste li > :is(a, div) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; transition: background-color .15s; }
@@ -1384,19 +1392,15 @@ summary.av-tete:hover { background: var(--hover); }
 .acc-go { color: var(--faint); transition: transform .2s var(--ease), color .15s; }
 .acc-liste a:hover .acc-go { color: var(--fg); transform: translateX(2px); }
 
-/* Accueil : chaque section posée sur les particules a un fond de la couleur de la page, presque plein,
-   sans bord ni ombre, aligné sur son trait du haut. Les particules restent visibles sur les côtés et entre
-   les sections, mais ne passent plus derrière le texte. */
-.acc > :is(.acc-sec, .acc-dl), .acc-duo > .acc-sec { background: color-mix(in srgb, var(--bg) 93%, transparent); padding-bottom: 14px; }
 /* Accueil : fond de particules (src/lib/particules.ts), fixe derrière toute la page.
    100lvh : couvre aussi l'écran quand la barre d'adresse du téléphone se replie (pas de redimensionnement). */
-.acc-particules { position: fixed; top: 0; left: 0; z-index: -1; display: block; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+.acc-particules { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; }
 @media print { .acc-particules { display: none; } }
 
 /* Accueil : documents de A. Salamat (TP oscilloscope) et bouton « Voir la correction ».
    Exception voulue par la classe à la règle « pas de dégradés » : bouton « C'est parti ! » repris de
    uiverse.io/chandrasek_6406/honest-emu-76 (licence MIT), classes préfixées ub-. */
-.acc-dl { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px clamp(32px, 5vw, 72px); align-items: start; }
+.acc-dl { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px clamp(32px, 5vw, 72px); align-items: start; padding: clamp(18px, 2.6vw, 32px); }
 .acc-dl-g { display: grid; gap: 16px; align-content: start; }
 .acc-dl-head h2 { margin: 4px 0 8px; font-size: clamp(22px, 2.4vw, 28px); font-weight: 600; letter-spacing: -0.04em; line-height: 1.15; }
 .acc-dl-txt { margin: 0; max-width: 62ch; color: var(--muted); font-size: 14.5px; }
@@ -1632,8 +1636,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* --- Téléphone ----------------------------------------------------------------- */
 @media (max-width: 760px) {
   /* Accueil : une seule colonne, tout se lit au pouce */
-  .acc { gap: 40px; }
-  .acc-tete { gap: 16px; padding-top: 18px; }
+  .acc { gap: 32px; }
+  .acc-tete { gap: 16px; }
+  .acc-scene { padding: 30px 16px 16px; border-radius: calc(var(--r) + 4px); }
   .acc-haut { gap: 6px; }
   .acc-date { font-size: clamp(38px, 12vw, 52px); }
   .acc-faits { grid-template-columns: minmax(0, 1fr); }
@@ -1651,7 +1656,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .plan-n { font-size: 26px; }
   .acc-suite { width: 100%; height: 46px; }
   .edt-corps { padding: 14px; }
-  .acc-acces { margin-inline: -10px; }
+  .acc-acces { padding: 4px; }
   .acc-acces .acc-lien { padding: 12px 10px 14px; gap: 6px; }
   .acc-acces .acc-lien-n { font-size: 32px; }
   .acc-acces .acc-lien-txt b { font-size: 13.5px; line-height: 1.25; }

@@ -42,10 +42,12 @@ const lienProf = (cle: string) => {
 ---
 
 <Base>
-  <!-- Fond : particules qui coulent doucement (src/lib/particules.ts), derrière toute la page -->
-  <canvas class="acc-particules" aria-hidden="true" data-particules></canvas>
   <div class="acc">
-    <Entete nbTp={parSection.tp.length} nbCours={parSection.cours.length} />
+    <!-- Haut de page : une « fenêtre » arrondie où coulent les particules (src/lib/particules.ts), le reste sur fond uni -->
+    <div class="acc-scene">
+      <canvas class="acc-particules" aria-hidden="true" data-particules></canvas>
+      <Entete nbTp={parSection.tp.length} nbCours={parSection.cours.length} />
+    </div>
     {revisions.map((r: any) => (
       <a class="tile acc-lien acc-revision reveal" href={url(`cours/${r.id}/`)} data-jusqua={r.data.jusqua.toISOString()} style={styleCouleur(prof(r.data.prof)?.couleur ?? matiere(r.data.matiere).couleur)}>
         <span class="acc-ico"><Target size={18} stroke-width={1.8} /></span>
