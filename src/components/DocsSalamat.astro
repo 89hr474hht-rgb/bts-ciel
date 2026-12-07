@@ -1,0 +1,56 @@
+---
+/**
+ * Accueil : grand bloc « Télécharger les documents de A. Salamat » (TP1 et TP2 de physique)
+ * + bouton « Voir la correction » du TP2 (dégradé arc-en-ciel animé, demandé par la classe).
+ * Les fichiers viennent du champ `fichiers` des deux TP : rien à recopier ici.
+ */
+import { getCollection } from 'astro:content';
+import { Download, Sparkles, ArrowUpRight } from '@lucide/astro';
+import { fichierUrl, tailleFichier, extension, url } from '../lib/utils';
+
+const ids = ['salamat-tp1-oscilloscope', 'salamat-tp2-dipoles-rc'];
+const tps = (await getCollection('tp', (e: any) => ids.includes(e.id))).sort((a: any, b: any) => a.data.numero - b.data.numero);
+// Documents du prof (sans les zip) puis le PDF de la correction
+const docs = tps.flatMap((tp: any) =>
+  tp.data.fichiers
+    .filter((f: any) => !f.chemin.endsWith('.zip') && (f.origine === 'prof' || f.nature === 'corrige'))
+    .map((f: any) => ({ ...f, tp: tp.data.numero })),
+);
+const zips = tps.map((tp: any) => ({ tp: tp.data.numero, f: tp.data.fichiers.find((f: any) => f.chemin.endsWith('.zip')) })).filter((z: any) => z.f);
+const tp2 = tps.find((tp: any) => tp.id === 'salamat-tp2-dipoles-rc');
+---
+{tps.length > 0 && (
+  <section class="acc-dl reveal" style="--i:2" aria-labelledby="t-docs-salamat">
+    <header class="acc-dl-head">
+      <p class="eyebrow">Physique · A. Salamat · TP oscilloscope</p>
+      <h2 id="t-docs-salamat">Télécharger les documents de A. Salamat</h2>
+      <p class="acc-dl-txt">Les sujets du TP1 et du TP2, le papier semi-logarithmique et le classeur Bode.xls, tels que le prof les a donnés. Avec la correction du TP2 proposée par le site.</p>
+    </header>
+    {tp2 && (
+      <div class="acc-dl-cta">
+        <a class="btn-arc" href={url(`tp/${tp2.id}/#correction`)}>
+          <Sparkles size={19} stroke-width={2.2} />Voir la correction du TP2<ArrowUpRight size={18} stroke-width={2.4} />
+        </a>
+      </div>
+    )}
+    <ul class="acc-dl-liste">
+      {docs.map((f: any) => {
+        const ext = extension(f.chemin);
+        return (
+          <li>
+            <a class="tile acc-dl-f" href={fichierUrl(f.chemin)} download>
+              <span class:list={['ft', ext]}>{ext.slice(0, 4)}</span>
+              <span class="acc-dl-nom"><b>{f.nom}</b><span>TP{f.tp} · {f.origine === 'prof' ? 'document du prof' : 'écrit par le site'} · {tailleFichier(f.chemin)}</span></span>
+              <Download size={17} stroke-width={2} />
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <div class="acc-dl-actions">
+      {zips.map((z: any) => (
+        <a class="btn btn-ghost" href={fichierUrl(z.f.chemin)} download><Download size={15} stroke-width={2} />Tout le TP{z.tp} (zip)</a>
+      ))}
+    </div>
+  </section>
+)}

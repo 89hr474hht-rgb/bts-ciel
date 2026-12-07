@@ -52,7 +52,7 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - Matières : la liste (nom affiché, couleur Radix, alias Pronote) est dans `MATIERES` de
   `src/site.config.ts`. Utiliser un de ces noms dans `matiere:` ; ajouter un alias si besoin.
 - Design : Geist / Geist Mono (Fontsource), couleurs Radix (`sand` + une couleur par matière),
-  icônes Lucide (`@lucide/astro`). Pas de dégradés, pas d'emoji, tuiles `.tile`. Les scripts
+  icônes Lucide (`@lucide/astro`). Pas de dégradés (seule exception voulue : le bouton arc-en-ciel « Voir la correction » du bloc `DocsSalamat` de l'accueil), pas d'emoji, tuiles `.tile`. Les scripts
   des pages s'exécutent sur `astro:page-load` (transitions de page activées).
 - Accueil (`src/pages/index.astro`) : `Entete` (date, chiffres, point du jour calculé par `src/lib/briefing.ts`), `AFaire` (agenda
   « À venir » par jour, détail dépliable), `Edt`, puis Réviser, Derniers ajouts et Profs. Peu de cadres : titres de section + tuiles cliquables.
@@ -102,6 +102,7 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
 - Ne jamais publier les réponses d'un TP noté ou d'un DM à rendre **chez le prof qui le note** (ex. TP C++ de Salamat).
   NEOU (`neou`, C++, mêmes sujets que Salamat + TP6) : rien n'est à rendre, tout est publié (sujets refaits, corrigés, programmes corrigés).
   Exception décidée le 6 décembre 2026 : le corrigé du DM de maths (nombres complexes, El Handouz, exercices 2 et 3 de la fiche) est publié.
+  Exception décidée le 7 décembre 2026 : la correction du TP2 de physique de Salamat (dipôles RC, Bode) est publiée sur la page du TP2 (`#correction`) et en PDF (`tp/salamat/TP2/corrige/`).
 - Quiz `src/content/quiz/<id-du-cours>.yaml` : `themes` (titre + ancre = slug d'un `##` du complet),
   `quiz` (8–10 QCM rapides, l'essentiel) et `test` (10–15 questions plus dures, dont des `saisie`
   à taper : commandes, balises, adresses…). Questions utiles et ciblées uniquement, chaque question

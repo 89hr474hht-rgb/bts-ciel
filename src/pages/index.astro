@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import Entete from '../components/Entete.astro';
 import Edt from '../components/Edt.astro';
 import AFaire from '../components/AFaire.astro';
+import DocsSalamat from '../components/DocsSalamat.astro';
 import ProfIcone from '../components/ProfIcone.astro';
 import { SECTIONS, SECTION_KEYS, PROFS } from '../site.config';
 import { entrees, lienEntree, matiere, styleMatiere, styleCouleur, fmt, url, prof, revisionsActives } from '../lib/utils';
@@ -53,6 +54,7 @@ const lienProf = (cle: string) => {
         <ArrowUpRight size={16} stroke-width={2} />
       </a>
     ))}
+    <DocsSalamat />
     <AFaire />
     <Edt />
 

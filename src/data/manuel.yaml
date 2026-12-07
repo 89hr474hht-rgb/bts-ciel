@@ -88,6 +88,15 @@
 
 # --- Plus tard ----------------------------------------------------------------
 
+- id: 2026-12-14-controle-physique-de-cecco
+  type: controle
+  date: 2026-12-14
+  matiere: Physique-chimie
+  prof: de-cecco
+  titre: "Contrôle possible : le chapitre 3 (signaux alternatifs)"
+  details: "Contrôle annoncé comme possible, pas confirmé. Il porterait peut-être sur tout le chapitre 3, à confirmer. Bien s'entraîner avec la fiche d'exercices faite en classe."
+  apreciser: true
+
 - id: 2026-12-15-oral-leroy-transmission
   type: oral
   date: 2026-12-15

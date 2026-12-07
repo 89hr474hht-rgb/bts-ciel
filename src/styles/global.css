@@ -1175,6 +1175,47 @@ summary.av-tete:hover { background: var(--hover); }
 .acc-l-date { font-family: var(--mono); font-size: 12px; color: var(--faint); white-space: nowrap; }
 .acc-go { color: var(--faint); transition: transform .2s var(--ease), color .15s; }
 .acc-liste a:hover .acc-go { color: var(--fg); transform: translateX(2px); }
+
+/* Accueil : documents de A. Salamat (TP oscilloscope) et bouton « Voir la correction ».
+   Exception voulue par la classe à la règle « pas de dégradés » : bouton arc-en-ciel animé. */
+.acc-dl { display: grid; gap: 16px; }
+.acc-dl-head h2 { margin: 4px 0 6px; font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
+.acc-dl-txt { margin: 0; max-width: 62ch; color: var(--muted); font-size: 15px; }
+.acc-dl-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.acc-dl-f { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 14px 16px; height: 100%; }
+.acc-dl-f > svg { color: var(--muted); transition: transform .2s var(--ease), color .15s; }
+.acc-dl-f:hover > svg { color: var(--fg); transform: translateY(2px); }
+.acc-dl-nom { display: grid; gap: 2px; min-width: 0; }
+.acc-dl-nom b { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+.acc-dl-nom span { font-size: 12.5px; color: var(--muted); }
+.acc-dl-cta { display: flex; }
+.acc-dl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
+.btn-arc {
+  position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: 10px;
+  min-height: 54px; padding: 0 28px; border-radius: 999px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em;
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+  background: linear-gradient(90deg, #ff3b3b, #ff9f1c, #ffd60a, #2ecc71, #1fb6ff, #6c5cff, #ff4fd8, #ff3b3b);
+  background-size: 300% 100%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .5) inset, 0 6px 22px rgba(255, 79, 216, .35), 0 0 34px rgba(31, 182, 255, .35);
+  animation: arc-defile 5s linear infinite, arc-halo 3s ease-in-out infinite;
+  transition: transform .18s var(--ease);
+}
+.btn-arc::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .7) 50%, transparent 65%);
+  background-size: 260% 100%; animation: arc-reflet 2.6s ease-in-out infinite;
+}
+.btn-arc:hover { transform: translateY(-2px) scale(1.03); }
+.btn-arc:active { transform: scale(.98); }
+.btn-arc:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+@keyframes arc-defile { to { background-position: 300% 0; } }
+@keyframes arc-reflet { 0% { background-position: 160% 0; } 60%, 100% { background-position: -60% 0; } }
+@keyframes arc-halo {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 255, 255, .5) inset, 0 6px 22px rgba(255, 79, 216, .35), 0 0 34px rgba(31, 182, 255, .35); }
+  50% { box-shadow: 0 0 0 2px rgba(255, 255, 255, .5) inset, 0 6px 26px rgba(255, 214, 10, .45), 0 0 44px rgba(46, 204, 113, .4); }
+}
+@media (prefers-reduced-motion: reduce) { .btn-arc, .btn-arc::after { animation: none; } }
+@media print { .acc-dl { display: none; } }
 .acc-profs .vide .prof-ico { filter: grayscale(1); opacity: .6; }
 .acc-profs .vide b { color: var(--muted); }
 
@@ -1511,3 +1552,13 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 @media (pointer: coarse) {
   .ctrl-auto button { min-height: 44px; }
 }
+
+/* Accueil, documents de A. Salamat : téléphone */
+@media (max-width: 760px) {
+  .acc-dl-liste { grid-template-columns: 1fr; }
+  .btn-arc { width: 100%; justify-content: center; }
+  .acc-dl-actions .btn { flex: 1 1 0; }
+}
+@media (pointer: coarse) { .acc-dl-actions .btn { min-height: 44px; } }
+/* Figures (images) dans une page de TP : diagrammes de Bode de la correction */
+.prose img.tp-fig { display: block; width: 100%; height: auto; margin: 14px 0; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }

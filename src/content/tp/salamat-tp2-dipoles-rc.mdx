@@ -16,11 +16,12 @@ preparation:
   - "Le classeur Bode.xls (Excel) pour la question B-3, et une calculatrice (touche log, arc tangente)."
 securite:
   - "Les masses du GBF et des deux voies de l'oscilloscope sont reliées entre elles par la terre du secteur (rappel du sujet du TP1) : les deux pinces noires vont au même point, la masse du montage."
-sources: "Page rédigée par le site à partir du sujet PDF du TP2 (4 pages) et du classeur Bode.xls fourni. Aucun cours du prof n'était disponible. Non relue par le prof."
-verification: "Valeurs des composants relues sur le PDF du sujet. Ordres de grandeur calculés avec Python (formules du filtre RC du chapitre 2). Figure de la page 4 mesurée par ajustement de sinusoïdes sur l'image extraite du PDF. Formules et graphiques de Bode.xls lus avec xlrd (Python), sans Excel. Aucune mesure faite sur le matériel de la salle."
+sources: "Page et correction rédigées par le site à partir du sujet PDF du TP2 (4 pages) et du classeur Bode.xls fourni. Aucun cours ni corrigé du prof n'était disponible. Non relues par le prof : la correction n'est pas un corrigé officiel."
+verification: "Valeurs des composants relues sur le PDF du sujet. Ordres de grandeur calculés avec Python (formules du filtre RC du chapitre 2). Figure de la page 4 mesurée par ajustement de sinusoïdes sur l'image extraite du PDF. Formules et graphiques de Bode.xls lus avec xlrd (Python), sans Excel. Aucune mesure faite sur le matériel de la salle. Correction : valeurs attendues des deux tableaux, τ, ω₀ et diagrammes de Bode calculés avec Python (formules H(p) du sujet). Pas de mesure en salle."
 aVerifier:
   - "Numérotation du TP : le titre enregistré dans le PDF est « TP 24 : dipôles RLC » (3 h), la page 1 annonce « TP2 » (4 heures)."
   - "Modèle du GBF et de l'oscilloscope de la salle : non précisé par le sujet."
+  - "Correction : valeurs théoriques, pas des mesures ; « amplitude 5 V » lue comme 5 V crête ; affichage de la phase de Bode.xls pour le passe-haut non vérifié dans Excel (détail dans « Ce qui n'est pas sûr », en bas de la page)."
 fichiers:
   - nom: "Sujet : dipôles RC (PDF)"
     chemin: tp/salamat/TP2/TP2-dipole-rc.pdf
@@ -36,14 +37,19 @@ fichiers:
     origine: prof
     nature: depart
     note: "Classeur de Fabrice Sincère (mention dans le fichier). Il arrive avec un exemple déjà rempli (K = 100) : à effacer avant usage."
+  - nom: "Correction proposée par le site (PDF)"
+    chemin: tp/salamat/TP2/corrige/TP2-correction.pdf
+    origine: refait
+    nature: corrige
+    note: "Valeurs attendues (théoriques), τ, ω₀, diagrammes de Bode, réglages de Bode.xls et conclusions. Écrite par le site, pas un corrigé du prof."
   - nom: TP2 complet (zip)
     chemin: tp/salamat/TP2.zip
     origine: prof
     nature: sujet
-    note: "Sujet, papier semi-log et Bode.xls."
+    note: "Sujet, papier semi-log, Bode.xls et le dossier corrige (correction du site)."
 ---
 
-**But** : voir comment un montage RC traite chaque fréquence, le résumer dans un diagramme de Bode, puis vérifier avec la théorie. Ce TP est **noté** (date de rendu : voir « À faire » sur l'accueil) : cette page explique la démarche, les mesures et les conclusions sont à faire toi-même.
+**But** : voir comment un montage RC traite chaque fréquence, le résumer dans un diagramme de Bode, puis vérifier avec la théorie. Ce TP est **noté** (date de rendu : voir « À faire » sur l'accueil). Une **correction proposée par le site** est [en bas de la page](#correction) : fais d'abord tes mesures, puis compare.
 
 **Matériel** : GBF, oscilloscope à deux voies, résistances et condensateurs du sujet, papier semi-logarithmique, un tableur.
 
@@ -62,7 +68,7 @@ La dernière page du sujet rappelle la méthode pour le déphasage, aussi expliq
 
 <Retenir type="astuce" titre="Ordres de grandeur attendus">
 
-Ces repères servent à détecter une erreur de montage ou de calcul pendant la séance. Le compte rendu de ce TP est noté : les fréquences de coupure et les résultats attendus ne sont volontairement pas donnés ici.
+Ces repères servent à détecter une erreur de montage ou de calcul pendant la séance. Les valeurs attendues ligne par ligne sont dans la [correction](#correction).
 
 - **Près de la coupure** : rapport proche de **0,7**, gain proche de **−3 dB**, déphasage proche de **45°** en valeur absolue (environ **0,79 rad**).
 - Le rapport ne dépasse **jamais 1** (0 dB), et le déphasage ne dépasse **jamais 90°** (1,57 rad) en valeur absolue.
@@ -112,3 +118,153 @@ C'est le titre que peut afficher l'onglet du navigateur à l'ouverture du PDF. L
 Les amplitudes doivent évoluer **dans un seul sens** quand la fréquence monte, le rapport ne dépasse jamais 1, et le signe du déphasage ne change pas. Un point qui s'écarte des autres est à refaire tout de suite.
 
 </Verifie>
+
+<h2 id="correction">Correction proposée par le site</h2>
+
+<Retenir type="attention" titre="À lire avant">
+
+- Correction **écrite par le site**, pas par le prof, et non relue par lui.
+- Les tableaux donnent les **valeurs attendues**, calculées avec les formules du sujet et les valeurs des composants. Ce ne sont **pas des mesures** : personne n'a refait le TP en salle. Tes mesures seront proches, mais pas identiques (tolérance des composants de 5 à 10 %, lecture à l'oscilloscope).
+- Dans un compte rendu, on écrit **ses propres mesures**, puis on les compare à la théorie. Ces valeurs servent à vérifier les tiennes.
+- Les points dont le site n'est **pas sûr** sont listés à la fin, dans « Ce qui n'est pas sûr ».
+
+</Retenir>
+
+### Partie A : mesures sur le montage RC (sortie sur C)
+
+R = 10 kΩ, C = 100 nF, Ve d'amplitude 5 V. Le condensateur freine de plus en plus quand la fréquence monte : **Vs diminue** et prend **du retard** sur Ve (φ négatif).
+
+| Fréquence (Hz) | Amplitude Ve | Amplitude Vs | Rapport Vs/Ve | 20 log(Vs/Ve) | Déphasage φ (rad) | φ en degrés | Décalage Δt à l'écran |
+|---|---|---|---|---|---|---|---|
+| **10** | 5 V | 4,99 V | 0,998 | −0,02 dB | −0,063 | −3,6° | 999 µs |
+| **100** | 5 V | 4,23 V | 0,847 | −1,4 dB | −0,56 | −32,1° | 893 µs |
+| **130** | 5 V | 3,87 V | 0,774 | −2,2 dB | −0,68 | −39,2° | 839 µs |
+| **160** | 5 V | 3,53 V | 0,705 | −3,0 dB | −0,79 | −45,2° | 784 µs |
+| **200** | 5 V | 3,11 V | 0,623 | −4,1 dB | −0,90 | −51,5° | 715 µs |
+| **1000** | 5 V | 0,786 V | 0,157 | −16,1 dB | −1,41 | −81,0° | 225 µs |
+| **10000** | 5 V | 0,0796 V | 0,0159 | −36,0 dB | −1,55 | −89,1° | 24,7 µs |
+| **100000** | 5 V | 0,00796 V | 0,00159 | −56,0 dB | −1,57 | −89,9° | 2,50 µs |
+
+**Comment on obtient une ligne** (exemple : f = 1000 Hz) :
+
+1. Pulsation : ω = 2π × 1000 ≈ 6283 rad/s.
+2. Avec τ = R·C = 10⁻³ s (question B-2) : ωτ = 6283 × 10⁻³ ≈ 6,28.
+3. Rapport : Vs/Ve = 1 / √(1 + (ωτ)²) = 1 / √(1 + 6,28²) ≈ 0,157, donc Vs ≈ 5 × 0,157 ≈ 0,786 V.
+4. Gain : 20 log(0,157) ≈ −16,1 dB (touche **log**, pas ln).
+5. Déphasage : φ = −arctan(ωτ) = −arctan(6,28) ≈ −1,41 rad, soit −81°.
+
+**À l'oscilloscope**, on mesure le décalage Δt entre les deux courbes, puis φ = 2π × Δt / T = 2π × f × Δt (méthode de la page 4 du sujet), avec un signe **négatif** car Vs est en retard. La dernière colonne donne le Δt attendu, pour vérifier ta lecture.
+
+### B-1 : le diagramme de Bode
+
+En abscisse, le sujet demande la **pulsation ω en rad/s**, sur l'axe logarithmique. On convertit chaque fréquence avec ω = 2πf : 62,8 ; 628 ; 817 ; 1005 ; 1257 ; 6283 ; 62 832 et 628 319 rad/s. Un papier à 5 modules va de 10 à 10⁶ rad/s.
+
+<img class="tp-fig" src="../../fichiers/tp/salamat/TP2/corrige/A-gain.svg" alt="Diagramme de Bode du montage A : gain en fonction de ω" width="760" height="380" loading="lazy" />
+
+<img class="tp-fig" src="../../fichiers/tp/salamat/TP2/corrige/A-phase.svg" alt="Diagramme de Bode du montage A : phase en fonction de ω" width="760" height="380" loading="lazy" />
+
+- **Gain** : à peu près 0 dB pour les petites pulsations, puis une droite qui descend de **20 dB par décade** (de 6283 à 62 832 rad/s, on passe de −16 à −36 dB). Les deux asymptotes se croisent à ω₀ = 1000 rad/s, où la vraie courbe passe à **−3 dB**.
+- **Phase** : de 0 à −90°, en passant par **−45° (−π/4 rad) à ω₀**.
+- Trace une **courbe lisse** qui passe au mieux par tes points, sans les relier à la règle.
+
+### B-2 : calcul de τ et de ω₀
+
+- τ = R·C = 10 × 10³ × 100 × 10⁻⁹ = **10⁻³ s = 1 ms**.
+- ω₀ = 1 / (R·C) = 1 / 10⁻³ = **1000 rad/s**.
+- Fréquence de coupure : f₀ = ω₀ / 2π = 1000 / 2π ≈ **159 Hz**. C'est pour ça que le tableau du sujet contient 160 Hz : à cette fréquence, on lit environ −3 dB et −45°.
+
+### B-3 : vérification avec Bode.xls
+
+Le classeur calcule H(p) = K × N(p) / D(p), avec les coefficients rangés par puissance de p. Pour H(p) = 1 / (1 + τp) :
+
+| Case | Ce qu'elle contient | Valeur à entrer |
+|---|---|---|
+| I3 | Amplification K | **1** (l'exemple met 100) |
+| I5 | Mise en cascade n | **1** |
+| B23 (n0) | Numérateur, terme constant | **1** |
+| C23 à I23 | Numérateur, autres termes | **0** |
+| B26 (d0) | Dénominateur, terme constant | **1** |
+| C26 (d1) | Dénominateur, coefficient de p | **0,001** (τ en secondes) |
+| D26 à I26 | Dénominateur, autres termes | **0** (l'exemple met 1E-10 en D26 : à effacer) |
+| I11 | Fréquence testée (Hz) | **159,15** (ou une fréquence du tableau) |
+
+Avec I11 = 159,15 Hz, le classeur doit afficher : pulsation (I12) ≈ 1000 rad/s, amplification (I13) ≈ 0,707, gain (I14) ≈ −3,01 dB, déphasage (I15) ≈ −45°. En mettant une à une les fréquences du tableau en I11, on retrouve les valeurs de la partie A.
+
+Attention : les graphiques du classeur sont tracés en fonction de la **fréquence en Hz** (la coupure y est à 159 Hz), alors que ton papier est en **rad/s** (coupure à 1000 rad/s). Ce n'est pas une erreur : c'est la même coupure, dans deux unités.
+
+### B-4 : conclusion sur le montage RC
+
+- Le montage laisse passer les **basses fréquences** (Vs ≈ Ve, gain ≈ 0 dB) et **atténue les hautes fréquences** (−20 dB par décade). C'est un **filtre passe-bas du premier ordre**.
+- **Pulsation de coupure : ω₀ = 1/(RC) = 1000 rad/s**, soit f₀ ≈ 159 Hz. À ω₀ : gain de −3 dB (Vs/Ve ≈ 0,707) et déphasage de −45° (−π/4 rad).
+- **Bande passante** : de 0 à 1000 rad/s (0 à 159 Hz).
+- La sortie est toujours **en retard** sur l'entrée (φ entre 0 et −90°).
+
+### Partie C : mesures sur le montage CR (sortie sur R)
+
+C = 470 nF en série, R = 1 kΩ, sortie aux bornes de R, Ve d'amplitude 5 V. Cette fois, c'est l'inverse : le condensateur bloque les basses fréquences, **Vs augmente** avec la fréquence et elle est **en avance** sur Ve (φ positif).
+
+| Fréquence (Hz) | Amplitude Ve | Amplitude Vs | Rapport Vs/Ve | 20 log(Vs/Ve) | Déphasage φ (rad) | φ en degrés | Décalage Δt à l'écran |
+|---|---|---|---|---|---|---|---|
+| **10** | 5 V | 0,148 V | 0,0295 | −30,6 dB | +1,54 | +88,3° | 24,5 ms |
+| **100** | 5 V | 1,42 V | 0,283 | −11,0 dB | +1,28 | +73,5° | 2,04 ms |
+| **200** | 5 V | 2,54 V | 0,509 | −5,9 dB | +1,04 | +59,4° | 825 µs |
+| **338** | 5 V | 3,53 V | 0,706 | −3,0 dB | +0,79 | +45,1° | 370 µs |
+| **400** | 5 V | 3,82 V | 0,763 | −2,3 dB | +0,70 | +40,3° | 280 µs |
+| **500** | 5 V | 4,14 V | 0,828 | −1,6 dB | +0,60 | +34,1° | 189 µs |
+| **1000** | 5 V | 4,74 V | 0,947 | −0,5 dB | +0,33 | +18,7° | 52,0 µs |
+| **10000** | 5 V | 5,00 V | 0,999 | ≈ 0 dB | +0,034 | +1,9° | 0,539 µs |
+| **100000** | 5 V | 5,00 V | 1,000 | ≈ 0 dB | +0,003 | +0,2° | ≈ 5 ns (trop petit pour être lu) |
+
+**Exemple de calcul** (f = 100 Hz) : ω = 2π × 100 ≈ 628 rad/s, ωτ = 628 × 4,7 × 10⁻⁴ ≈ 0,295. Rapport : ωτ / √(1 + (ωτ)²) = 0,295 / 1,043 ≈ 0,283, donc Vs ≈ 1,42 V et G ≈ −11,0 dB. Déphasage : φ = π/2 − arctan(ωτ) = 1,571 − 0,287 ≈ **+1,28 rad** (+73,5°).
+
+**Pulsations à placer sur le papier** : 62,8 ; 628 ; 1257 ; 2124 ; 2513 ; 3142 ; 6283 ; 62 832 et 628 319 rad/s.
+
+### Partie C : la question B refaite pour le montage CR
+
+**B-1, les diagrammes :**
+
+<img class="tp-fig" src="../../fichiers/tp/salamat/TP2/corrige/C-gain.svg" alt="Diagramme de Bode du montage C : gain en fonction de ω" width="760" height="380" loading="lazy" />
+
+<img class="tp-fig" src="../../fichiers/tp/salamat/TP2/corrige/C-phase.svg" alt="Diagramme de Bode du montage C : phase en fonction de ω" width="760" height="380" loading="lazy" />
+
+- **Gain** : une droite qui **monte de 20 dB par décade** pour les petites pulsations, puis à peu près 0 dB. Les asymptotes se croisent à ω₀ ≈ 2128 rad/s, où la courbe passe à **−3 dB**.
+- **Phase** : de +90° à 0°, en passant par **+45° (+π/4 rad) à ω₀**.
+
+**B-2, τ et ω₀ :**
+
+- τ = R·C = 1 × 10³ × 470 × 10⁻⁹ = **4,7 × 10⁻⁴ s = 0,47 ms**.
+- ω₀ = 1 / (R·C) = 1 / (4,7 × 10⁻⁴) ≈ **2128 rad/s**.
+- f₀ = ω₀ / 2π ≈ **339 Hz**. C'est la fréquence « 338 » du tableau du sujet.
+
+**B-3, Bode.xls** pour H(p) = τp / (1 + τp) : I3 (K) = **1** ; numérateur B23 (n0) = **0** et C23 (n1) = **0,00047** ; dénominateur B26 (d0) = **1**, C26 (d1) = **0,00047**, tout le reste à **0**. Avec I11 = 338,63 Hz, on doit lire : I13 ≈ 0,707, I14 ≈ −3,01 dB, et une phase de **+45°**. Le classeur range la phase entre −360° et 0° : il peut afficher **−315°** dans une case et **45°** dans la case « ou : » (I16). C'est le même angle.
+
+**B-4, conclusion :**
+
+- Le montage **bloque les basses fréquences** (+20 dB par décade en dessous de la coupure) et **laisse passer les hautes fréquences** (Vs ≈ Ve, gain ≈ 0 dB). C'est un **filtre passe-haut du premier ordre**.
+- **Pulsation de coupure : ω₀ = 1/(RC) ≈ 2128 rad/s**, soit f₀ ≈ 339 Hz. À ω₀ : gain de −3 dB et déphasage de +45° (+π/4 rad).
+- **Bande passante** : au-dessus de 2128 rad/s (339 Hz).
+- La sortie est toujours **en avance** sur l'entrée (φ entre +90° et 0).
+
+### Comparaison des deux montages
+
+| | Montage A (RC, sortie sur C) | Montage C (CR, sortie sur R) |
+|---|---|---|
+| Fonction de transfert | H(p) = 1 / (1 + τp) | H(p) = τp / (1 + τp) |
+| Type de filtre | passe-bas, 1er ordre | passe-haut, 1er ordre |
+| τ = RC | 1 ms | 0,47 ms |
+| ω₀ = 1/(RC) | 1000 rad/s | ≈ 2128 rad/s |
+| f₀ = ω₀/2π | ≈ 159 Hz | ≈ 339 Hz |
+| Pente hors bande passante | −20 dB/décade (hautes fréquences) | +20 dB/décade (basses fréquences) |
+| Déphasage | de 0 à −90° (retard) | de +90° à 0 (avance) |
+| À ω₀ | −3 dB et −45° | −3 dB et +45° |
+
+<h3 id="pas-sur">Ce qui n'est pas sûr</h3>
+
+- **Les valeurs sont théoriques.** Elles supposent des composants exactement à 10 kΩ, 100 nF, 1 kΩ et 470 nF. En salle, un écart de quelques pour cent est normal.
+- **« Amplitude 5 V »** : le site la lit comme une valeur maximale (5 V crête). Si le GBF a été réglé à 5 V crête à crête, toutes les amplitudes de la colonne Vs sont **divisées par 2**, mais le rapport, les décibels et le déphasage ne changent pas.
+- **Ve peut baisser un peu** : le GBF a une résistance interne (souvent 50 Ω). Sur le montage C, aux hautes fréquences, l'entrée du montage vaut environ 1 kΩ, donc Ve peut descendre vers 4,8 V. Il faut mesurer Ve à chaque fréquence, et le rapport Vs/Ve reste juste.
+- **Les petites tensions sont difficiles à lire** : 8 mV pour le montage A à 100 kHz, 0,15 V pour le montage C à 10 Hz. Le déphasage proche de ±90° ou de 0° est aussi difficile à mesurer. Tes valeurs mesurées peuvent s'écarter davantage sur ces lignes.
+- **Bode.xls** : les cases à remplir ont été lues dans le fichier, mais le site n'a pas pu ouvrir les graphiques dans Excel. L'affichage exact de la phase pour le montage C (−315° ou +45°) n'a pas été vérifié.
+- **Le papier logarithmique** : le site suppose l'axe gradué de 10 à 10⁶ rad/s (5 modules), comme sur la grille du sujet qui indique ω (rad/s). Si le prof a demandé la fréquence en abscisse, les mêmes courbes se tracent de 1 Hz à 100 kHz, avec la coupure à 159 Hz et 339 Hz.
+- **Le déphasage en radians ou en degrés** : le tableau du sujet demande des radians, le diagramme de phase accepte les deux (« en degrés ou radians »). Les deux sont donnés ici.
+- **La façon de rédiger** (nombre de chiffres, ce que le prof attend dans la conclusion) n'est pas connue du site.
