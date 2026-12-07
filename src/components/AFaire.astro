@@ -1,133 +1,246 @@
 ---
 /**
- * « À venir » : un agenda par jour (colonnes sur ordinateur, liste sur téléphone).
- * Chaque élément se lit d'un coup d'œil ; le détail (consignes, documents) se déplie.
- * Les liens vers le site (cours, TP, entraînement) restent toujours visibles.
+ * « À venir » : un agenda en une seule liste, rangée par semaine puis par jour.
+ * - En haut, des filtres (Tout, Contrôles, Devoirs, Oraux) avec le nombre de chaque.
+ * - Un jour = sa date à gauche (« Aujourd'hui », « Demain », « Dans 3 j »), ses éléments à droite.
+ * - Un élément = une ligne : le type (couleur et icône), le titre, la matière et le prof.
+ *   Les liens vers le site (cours, TP, entraînement) restent visibles sous le titre ;
+ *   le détail (consignes, documents joints) se déplie en touchant la ligne.
+ * - Les deux premières semaines s'affichent, la suite sur demande.
+ * Rendu au build, puis recalé dans le navigateur sur la vraie date du jour (jours passés retirés).
  */
-import { ChevronDown, Paperclip, Link2, FileDown, BookOpenText, FlaskConical, Target } from '@lucide/astro';
-import { aFaire, LIBELLES, type Item } from '../lib/afaire';
+import { ChevronDown, Paperclip, Link2, FileDown, BookOpenText, FlaskConical, Target, ClipboardPenLine, NotebookPen, Mic, Bell, Info } from '@lucide/astro';
+import { aFaire, LIBELLES, type Item, type TypeItem } from '../lib/afaire';
 import { isoJour, libelleJour, matiere, styleMatiere, fichierUrl } from '../lib/utils';
 
 const items = await aFaire();
 const jours = [...new Set(items.map((i) => i.jour))];
-const groupes = jours.map((jour) => ({ jour, items: items.filter((i) => i.jour === jour) }));
 const aujBuild = isoJour(new Date());
+// Lundi de la semaine d'un jour (AAAA-MM-JJ)
+const lundi = (j: string) => {
+  const d = new Date(j + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+};
+const semaines = [...new Set(jours.map(lundi))].map((l) => ({
+  lundi: l,
+  jours: jours.filter((j) => lundi(j) === l).map((jour) => ({ jour, items: items.filter((i) => i.jour === jour) })),
+}));
 const icones = { cours: BookOpenText, tp: FlaskConical, quiz: Target };
+const iconesType: Record<TypeItem, any> = { controle: ClipboardPenLine, devoir: NotebookPen, oral: Mic, rappel: Bell, info: Info };
 const nbPj = (i: Item) => (i.liens?.length ?? 0) + (i.fichiers?.length ?? 0);
 const aPlus = (i: Item) => !!i.details || i.points.length > 0 || nbPj(i) > 0;
-const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+// Filtres : un type par bouton (les rappels et infos ne sont visibles que dans « Tout »)
+const FILTRES: { v: string; nom: string }[] = [
+  { v: '', nom: 'Tout' },
+  { v: 'controle', nom: 'Contrôles' },
+  { v: 'devoir', nom: 'Devoirs' },
+  { v: 'oral', nom: 'Oraux' },
+];
 ---
 
 <section class="acc-sec reveal" style="--i:1" id="a-faire" data-afaire>
-  <header class="acc-sec-head">
+  <header class="acc-sec-head av-head">
     <h2>À venir<span class="acc-n" data-compte></span></h2>
-    <p class="acc-sec-aide"><span class="si-tactile">Touche</span><span class="si-souris">Clique sur</span> un élément pour voir le détail.</p>
+    <div class="av-filtres" role="group" aria-label="Afficher" data-filtres>
+      {FILTRES.map((f) => (
+        <button type="button" data-f={f.v} aria-pressed={f.v === '' ? 'true' : 'false'}>{f.nom}<span class="av-fn" data-fn></span></button>
+      ))}
+    </div>
   </header>
 
-  <div class="plan" data-plan>
-    {groupes.map((g) => (
-      <div class="plan-jour" data-jour={g.jour} hidden={g.jour < aujBuild}>
-        <h3 class="plan-date" aria-label={libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}>
-          <span class="plan-n">{libelleJour(g.jour, { day: 'numeric' })}</span>
-          <span class="plan-jm">
-            <span class="plan-j">{maj(libelleJour(g.jour, { weekday: 'long' }))}</span>
-            <span class="plan-m">{libelleJour(g.jour, { month: 'long' })}</span>
-          </span>
-          <span class="plan-rel" data-rel></span>
-        </h3>
-        <ul class="plan-items">
-          {g.items.map((i) => {
-            const tete = (
-              <>
-                <span class="av-l1">
-                  <span class="av-type">{LIBELLES[i.type]}</span>
-                  {i.apreciser && <span class="av-flag">À préciser</span>}
-                  {nbPj(i) > 0 && <Paperclip class="av-pj" size={13} stroke-width={2} aria-label="Document joint" />}
-                </span>
-                <span class="av-titre">{i.titre}</span>
-                <span class="av-qui">{i.matiere ? matiere(i.matiere).court : 'Vie de classe'}{i.prof && <span> · {i.prof}</span>}</span>
-              </>
-            );
-            return (
-              <li class:list={['av', i.type]} style={i.matiere ? styleMatiere(i.matiere) : undefined} data-cle={`${g.jour}|${i.titre}`}>
-                {aPlus(i) ? (
-                  <details class="av-d">
-                    <summary class="av-tete">{tete}<ChevronDown class="av-chev" size={16} stroke-width={2} /></summary>
-                    <div class="av-plus">
-                      {i.details && <p class="av-details">{i.details}</p>}
-                      {i.points.length > 0 && <ul class="av-points">{i.points.map((p) => <li>{p}</li>)}</ul>}
-                      {nbPj(i) > 0 && (
-                        <ul class="av-pjs">
-                          {i.fichiers?.map((f) =>
-                            f.chemin ? (
-                              <li><a href={fichierUrl(f.chemin)} target="_blank" rel="noopener" data-astro-reload><FileDown size={14} stroke-width={2} /><span>{f.nom}</span></a></li>
-                            ) : (
-                              <li><a href={i.pronote ?? '#'} target="_blank" rel="noopener noreferrer" title="Fichier joint par le prof, à ouvrir dans Pronote ou Papillon"><FileDown size={14} stroke-width={2} /><span>{f.nom}</span><em>Pronote</em></a></li>
-                            ),
+  <div class="av-liste" data-liste>
+    {semaines.map((s) => (
+      <div class="av-sem" data-semaine={s.lundi}>
+        <h3 class="av-sem-t" data-sem-t>Semaine du {libelleJour(s.lundi, { day: 'numeric', month: 'long' })}</h3>
+        {s.jours.map((g) => (
+          <div class="av-jour" data-jour={g.jour} hidden={g.jour < aujBuild}>
+            <p class="av-date" aria-label={libelleJour(g.jour, { weekday: 'long', day: 'numeric', month: 'long' })}>
+              <span class="av-date-n">{libelleJour(g.jour, { day: 'numeric' })}</span>
+              <span class="av-date-j">
+                <span>{libelleJour(g.jour, { weekday: 'short' }).replace('.', '')}</span>
+                <span class="av-rel" data-rel></span>
+              </span>
+            </p>
+            <ul class="av-items">
+              {g.items.map((i) => {
+                const I = iconesType[i.type];
+                const ligne = (
+                  <>
+                    <span class="av-type"><I size={14} stroke-width={2} aria-hidden="true" />{LIBELLES[i.type]}</span>
+                    <span class="av-corps">
+                      <span class="av-titre">{i.titre}</span>
+                      <span class="av-qui"><i class="av-pt" aria-hidden="true" />{i.matiere ? matiere(i.matiere).court : 'Vie de classe'}{i.prof && <span> · {i.prof}</span>}</span>
+                    </span>
+                    <span class="av-fin">
+                      {i.apreciser && <span class="av-flag">À préciser</span>}
+                      {nbPj(i) > 0 && <Paperclip class="av-pj" size={14} stroke-width={2} aria-label="Document joint" />}
+                      {aPlus(i) && <ChevronDown class="av-chev" size={16} stroke-width={2} aria-hidden="true" />}
+                    </span>
+                  </>
+                );
+                return (
+                  <li class:list={['av', i.type]} data-type={i.type} style={i.matiere ? styleMatiere(i.matiere) : undefined}>
+                    {aPlus(i) ? (
+                      <details class="av-d">
+                        <summary class="av-ligne">{ligne}</summary>
+                        <div class="av-plus" data-plus>
+                          {i.details && <p class="av-details">{i.details}</p>}
+                          {i.points.length > 0 && <ul class="av-points">{i.points.map((p) => <li>{p}</li>)}</ul>}
+                          {nbPj(i) > 0 && (
+                            <ul class="av-pjs">
+                              {i.fichiers?.map((f) =>
+                                f.chemin ? (
+                                  <li><a href={fichierUrl(f.chemin)} target="_blank" rel="noopener" data-astro-reload><FileDown size={14} stroke-width={2} /><span>{f.nom}</span></a></li>
+                                ) : (
+                                  <li><a href={i.pronote ?? '#'} target="_blank" rel="noopener noreferrer" title="Fichier joint par le prof, à ouvrir dans Pronote ou Papillon"><FileDown size={14} stroke-width={2} /><span>{f.nom}</span><em>Pronote</em></a></li>
+                                ),
+                              )}
+                              {i.liens?.map((l) => (
+                                <li><a href={l.url} target="_blank" rel="noopener noreferrer"><Link2 size={14} stroke-width={2} /><span>{l.nom}</span></a></li>
+                              ))}
+                            </ul>
                           )}
-                          {i.liens?.map((l) => (
-                            <li><a href={l.url} target="_blank" rel="noopener noreferrer"><Link2 size={14} stroke-width={2} /><span>{l.nom}</span></a></li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </details>
-                ) : (
-                  <div class="av-tete">{tete}</div>
-                )}
-                {i.voir.length > 0 && (
-                  <p class="av-voir">
-                    {i.voir.map((v) => { const I = icones[v.type]; return <a href={v.href}><I size={13} stroke-width={2} />{v.nom}</a>; })}
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                        </div>
+                      </details>
+                    ) : (
+                      <div class="av-ligne">{ligne}</div>
+                    )}
+                    {i.voir.length > 0 && (
+                      <p class="av-voir">
+                        {i.voir.map((v) => { const V = icones[v.type]; return <a href={v.href}><V size={13} stroke-width={2} />{v.nom}</a>; })}
+                      </p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </div>
     ))}
+    <p class="av-vide" data-vide hidden>Rien de ce type pour l'instant.</p>
   </div>
 
   <button type="button" class="acc-suite" data-suite hidden></button>
-  <p class="acc-vide" data-vide hidden={groupes.some((g) => g.jour >= aujBuild)}>Rien à faire pour l'instant.</p>
+  <p class="acc-vide" data-rien hidden={jours.some((j) => j >= aujBuild)}>Rien à faire pour l'instant.</p>
 </section>
 
 <script>
-  import { transition } from '../lib/anim';
+  import { basculer } from '../lib/repli';
+
+  const PARIS = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d);
+  const jourJ = (j: string) => Date.parse(j + 'T12:00:00Z');
+  const lundiDe = (j: string) => {
+    const d = new Date(j + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    return d.toISOString().slice(0, 10);
+  };
+  const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /** Détail qui se déplie et se replie en douceur (au lieu d'apparaître d'un coup). */
+  function deplier(d: HTMLDetailsElement) {
+    const sum = d.querySelector('summary')!;
+    const plus = d.querySelector<HTMLElement>('[data-plus]')!;
+    sum.addEventListener('click', (e) => {
+      if (calme() || !plus.animate) return; // comportement normal
+      e.preventDefault();
+      plus.getAnimations().forEach((a) => a.cancel());
+      if (!d.open) {
+        d.open = true;
+        const h = plus.offsetHeight;
+        plus.animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.3,.7,.2,1)' });
+      } else {
+        const h = plus.offsetHeight;
+        d.classList.add('ferme');
+        const a = plus.animate([{ height: `${h}px`, opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 200, easing: 'cubic-bezier(.4,0,.6,1)' });
+        a.onfinish = () => { d.open = false; d.classList.remove('ferme'); };
+      }
+    });
+  }
 
   function init() {
     const root = document.querySelector<HTMLElement>('[data-afaire]');
     if (!root) return;
-    const f = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(d);
-    const auj = f(new Date());
-    const ecart = (j: string) => Math.round((Date.parse(j + 'T12:00:00Z') - Date.parse(auj + 'T12:00:00Z')) / 864e5);
-    let n = 0;
-    const visibles: HTMLElement[] = [];
-    root.querySelectorAll<HTMLElement>('.plan-jour').forEach((g) => {
-      const e = ecart(g.dataset.jour!);
-      g.hidden = e < 0;
-      if (g.hidden) return;
-      visibles.push(g);
-      n += g.querySelectorAll('.av:not(.info)').length;
-      g.classList.toggle('auj', e === 0);
-      g.classList.toggle('proche', e === 1);
-      g.querySelector('[data-rel]')!.textContent = e === 0 ? "Aujourd'hui" : e === 1 ? 'Demain' : `Dans ${e} j`;
-    });
-    root.querySelector<HTMLElement>('[data-vide]')!.hidden = visibles.length > 0;
-    root.querySelector('[data-compte]')!.textContent = n ? String(n) : '';
+    const auj = PARIS(new Date());
+    const ecart = (j: string) => Math.round((jourJ(j) - jourJ(auj)) / 864e5);
+    const lundiAuj = lundiDe(auj);
+    const semaineProchaine = lundiDe(new Date(jourJ(auj) + 7 * 864e5).toISOString().slice(0, 10));
 
-    // Les premiers jours d'abord, la suite sur demande
-    const max = matchMedia('(max-width: 760px)').matches ? 3 : 4;
-    const plusTard = visibles.slice(max);
-    plusTard.forEach((g) => g.classList.add('plus-tard'));
+    // Jours passés retirés, libellés relatifs
+    const jours = [...root.querySelectorAll<HTMLElement>('.av-jour')];
+    for (const g of jours) {
+      const e = ecart(g.dataset.jour!);
+      g.dataset.passe = e < 0 ? '1' : '';
+      g.classList.toggle('auj', e === 0);
+      g.classList.toggle('demain', e === 1);
+      g.querySelector('[data-rel]')!.textContent = e === 0 ? "Aujourd'hui" : e === 1 ? 'Demain' : e > 1 ? `Dans ${e} j` : '';
+      // Au-delà de deux semaines : sur demande
+      g.dataset.loin = e > 13 ? '1' : '';
+    }
+    root.querySelectorAll<HTMLElement>('.av-sem').forEach((s) => {
+      const l = s.dataset.semaine!;
+      if (l === lundiAuj) s.querySelector('[data-sem-t]')!.textContent = 'Cette semaine';
+      else if (l === semaineProchaine) s.querySelector('[data-sem-t]')!.textContent = 'Semaine prochaine';
+    });
+    const actifs = jours.filter((g) => !g.dataset.passe);
+    // Si rien dans les deux semaines, on montre tout de suite la suite
+    if (!actifs.some((g) => !g.dataset.loin)) root.classList.add('tout');
+
+    const filtres = [...root.querySelectorAll<HTMLButtonElement>('[data-filtres] button')];
+    const items = actifs.flatMap((g) => [...g.querySelectorAll<HTMLElement>('.av')]);
+    // Nombre par filtre ; un filtre vide est masqué
+    for (const b of filtres) {
+      const n = b.dataset.f ? items.filter((i) => i.dataset.type === b.dataset.f).length : items.filter((i) => i.dataset.type !== 'info').length;
+      b.querySelector('[data-fn]')!.textContent = String(n);
+      b.hidden = !!b.dataset.f && n === 0;
+    }
+    root.querySelector('[data-compte]')!.textContent = items.length ? String(items.filter((i) => i.dataset.type !== 'info').length) : '';
+    root.querySelector<HTMLElement>('[data-rien]')!.hidden = items.length > 0;
+    root.querySelector<HTMLElement>('[data-liste]')!.hidden = items.length === 0;
+    root.querySelector<HTMLElement>('[data-filtres]')!.hidden = items.length === 0;
+
+    let filtre = '';
     const suite = root.querySelector<HTMLButtonElement>('[data-suite]')!;
-    const reste = plusTard.reduce((s, g) => s + g.querySelectorAll('.av').length, 0);
-    suite.hidden = reste === 0 || root.classList.contains('tout');
-    suite.textContent = `Afficher la suite · ${reste} de plus`;
-    suite.onclick = () => transition(() => { root.classList.add('tout'); suite.hidden = true; }, 'filtre');
+    const appliquer = (anim: boolean) => {
+      const tout = root.classList.contains('tout');
+      const voitItem = (i: HTMLElement) => !filtre || i.dataset.type === filtre;
+      const voitJour = (g: HTMLElement) => !g.dataset.passe && (tout || !g.dataset.loin) && [...g.querySelectorAll<HTMLElement>('.av')].some(voitItem);
+      let reste = 0;
+      for (const s of root.querySelectorAll<HTMLElement>('.av-sem')) {
+        const js = [...s.querySelectorAll<HTMLElement>('.av-jour')];
+        const voitSem = js.some(voitJour);
+        const avant = !s.hidden && s.dataset.repli !== 'sortie';
+        // Le bloc qui change le plus haut est animé ; ce qu'il contient est réglé sans animation
+        const animer = anim && avant === voitSem;
+        for (const g of js) {
+          const vj = voitJour(g);
+          const ga = animer && (!g.hidden && g.dataset.repli !== 'sortie') === vj;
+          for (const i of g.querySelectorAll<HTMLElement>('.av')) basculer(i, voitItem(i), ga);
+          basculer(g, vj, animer);
+          if (!g.dataset.passe && g.dataset.loin && !tout) reste += [...g.querySelectorAll<HTMLElement>('.av')].filter(voitItem).length;
+        }
+        basculer(s, voitSem, anim);
+      }
+      const visibles = items.filter((i) => voitItem(i) && !(i.closest<HTMLElement>('.av-jour')!.dataset.loin && !tout)).length;
+      basculer(root.querySelector<HTMLElement>('[data-vide]')!, visibles === 0 && reste === 0, anim);
+      suite.hidden = reste === 0;
+      suite.textContent = `Afficher la suite · ${reste} de plus`;
+    };
+    appliquer(false);
+
+    for (const b of filtres) {
+      b.addEventListener('click', () => {
+        filtre = b.dataset.f ?? '';
+        filtres.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        appliquer(true);
+      });
+    }
+    suite.onclick = () => { root.classList.add('tout'); appliquer(true); };
+    root.querySelectorAll<HTMLDetailsElement>('details.av-d').forEach(deplier);
 
     // Arrivée par un lien « #a-faire » : on amène à la liste et on la met en lumière
-    const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduit = calme();
     let eteindre: number | undefined;
     const eclairer = () => {
       clearTimeout(eteindre);

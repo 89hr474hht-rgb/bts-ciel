@@ -2,6 +2,16 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 7 décembre 2026 (nuit) — Accueil : fond en haut qui se fond dans la page, « À venir » refait
+
+Motif : demande de la classe.
+
+- **Accueil** : retour en arrière sur la fenêtre arrondie. Les particules couvrent toute la largeur du haut de la page (date, chiffres, point du jour), puis s'effacent doucement dans un dégradé vers le fond du site (presque noir en sombre, clair en clair). Le reste de la page garde ses cadres sur fond uni.
+- **Accueil** : le bloc « Documents de A. Salamat » est temporaire. Il disparaît seul le 8 décembre 2026 à 12 h, même sans mise à jour du site (vérifié au chargement de la page). Les pages des TP1 et TP2 restent en ligne.
+- **À venir** (accueil et Vie de classe) : nouvelle présentation, rangée par semaine (« Cette semaine », « Semaine prochaine », puis « Semaine du … ») puis par jour. Chaque jour affiche sa date en grand et son repère (« Aujourd'hui », « Demain », « Dans 3 j ») ; aujourd'hui est marqué d'un trait de couleur. Chaque élément montre une étiquette de couleur avec son icône (Contrôle en rouge, Devoir en bleu, Oral en violet, Rappel en ambre), le titre, la matière et le prof, et les liens vers le cours, le TP ou l'entraînement.
+- **À venir** : filtres Tout / Contrôles / Devoirs / Oraux, avec le nombre de chaque ; un filtre sans élément est masqué. Les éléments apparaissent et disparaissent en douceur. Le détail (consignes, fichiers joints) se déplie en douceur au clic. Au-delà de deux semaines, « Afficher la suite » montre le reste.
+- Vérification : Chrome (clair et sombre ; 320, 375, 820, 1180 et 1440 px, aucun débordement ; filtres, dépliage et « Afficher la suite » testés), date simulée au 8 décembre 11 h 59 puis 12 h 01 pour le bloc Salamat, et Safari (iPhone).
+
 ## 7 décembre 2026 (soir) — Accueil : nouvelle disposition, fond enfermé en haut
 
 Motif : demande de la classe (le fond de particules se voyait trop partout).

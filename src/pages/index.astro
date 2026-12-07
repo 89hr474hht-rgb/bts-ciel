@@ -43,9 +43,9 @@ const lienProf = (cle: string) => {
 
 <Base>
   <div class="acc">
-    <!-- Haut de page : une « fenêtre » arrondie où coulent les particules (src/lib/particules.ts), le reste sur fond uni -->
-    <div class="acc-scene">
-      <canvas class="acc-particules" aria-hidden="true" data-particules></canvas>
+    <!-- Haut de page sur les particules (src/lib/particules.ts), qui s'effacent ensuite en fondu vers le fond du site -->
+    <canvas class="acc-particules" aria-hidden="true" data-particules></canvas>
+    <div class="acc-scene" data-scene>
       <Entete nbTp={parSection.tp.length} nbCours={parSection.cours.length} />
     </div>
     {revisions.map((r: any) => (
@@ -132,8 +132,14 @@ const lienProf = (cle: string) => {
   document.addEventListener('astro:page-load', () => {
     expirer();
     const fond = document.querySelector<HTMLCanvasElement>('[data-particules]');
-    if (!fond) return;
+    const scene = document.querySelector<HTMLElement>('[data-scene]');
+    if (!fond || !scene) return;
+    // Le fond descend jusqu'à 240 px sous le haut de page, puis s'efface (masque en dégradé, CSS)
+    const hauteur = () => { fond.style.height = `${Math.round(scene.getBoundingClientRect().bottom + window.scrollY + 240)}px`; };
+    hauteur();
+    const ro = new ResizeObserver(hauteur);
+    ro.observe(scene);
     const arreter = lancerParticules(fond);
-    document.addEventListener('astro:before-swap', arreter, { once: true });
+    document.addEventListener('astro:before-swap', () => { arreter(); ro.disconnect(); }, { once: true });
   });
 </script>

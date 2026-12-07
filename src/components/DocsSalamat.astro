@@ -3,6 +3,11 @@
  * Accueil : grand bloc « Télécharger les documents de A. Salamat » (TP1 et TP2 de physique)
  * + bouton « C'est parti ! » vers la correction du TP2 (bouton de uiverse.io choisi par la classe, licence MIT).
  * Les fichiers viennent du champ `fichiers` des deux TP : rien à recopier ici.
+ * Bloc temporaire : retiré de l'accueil le mardi 8 décembre 2026 à 12 h (heure de Paris), tout seul.
+ * - à la compilation : plus rendu du tout passé cette heure ;
+ * - dans le navigateur : masqué à l'heure dite par `expirer()` (src/lib/temporaire.ts, attribut data-jusqua),
+ *   même si le site n'a pas été recompilé entre-temps.
+ * Les pages des TP1 et TP2 restent en ligne. Ce fichier peut être supprimé après cette date.
  */
 import { getCollection } from 'astro:content';
 import { Download } from '@lucide/astro';
@@ -18,9 +23,11 @@ const docs = tps.flatMap((tp: any) =>
 );
 const zips = tps.map((tp: any) => ({ tp: tp.data.numero, f: tp.data.fichiers.find((f: any) => f.chemin.endsWith('.zip')) })).filter((z: any) => z.f);
 const tp2 = tps.find((tp: any) => tp.id === 'salamat-tp2-dipoles-rc');
+const JUSQUA = '2026-12-08T12:00:00+01:00';
+const actif = Date.now() < Date.parse(JUSQUA);
 ---
-{tps.length > 0 && (
-  <section class="acc-dl reveal" style="--i:2" aria-labelledby="t-docs-salamat">
+{actif && tps.length > 0 && (
+  <section class="acc-dl reveal" style="--i:2" aria-labelledby="t-docs-salamat" data-jusqua={JUSQUA}>
     <div class="acc-dl-g">
     <header class="acc-dl-head">
       <p class="eyebrow">Physique · A. Salamat · TP oscilloscope</p>

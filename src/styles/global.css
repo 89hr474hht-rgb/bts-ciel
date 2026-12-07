@@ -1100,7 +1100,7 @@ details[open] > summary .chev { transform: rotate(90deg); }
 
 /* Mise en lumière (« Tout voir », résumés) : halo doux, deux respirations */
 @keyframes lumiereLigne { 0%, 100% { box-shadow: none; } 15%, 75% { box-shadow: inset 0 0 0 2px var(--now); background-color: var(--orange-a3); } }
-[data-afaire].lumiere .plan-jour:not(.plus-tard) .av { animation: lumiereLigne 2.4s var(--ease) both; }
+[data-afaire].lumiere .av-ligne { animation: lumiereLigne 2.4s var(--ease) both; }
 
 /* Emploi du temps : cours d'environ une heure, rien n'est coupé */
 @media (min-width: 761px) {
@@ -1239,12 +1239,8 @@ details[open] > summary .chev { transform: rotate(90deg); }
 
 /* En-tête : la date, trois chiffres, le point du jour */
 .acc-tete { display: grid; gap: 22px; }
-/* Haut de l'accueil : une fenêtre arrondie, un peu plus claire que la page, où coulent les particules */
-.acc-scene {
-  position: relative; isolation: isolate; overflow: hidden; border-radius: calc(var(--r) + 10px);
-  padding: clamp(36px, 7vw, 88px) clamp(20px, 4.5vw, 56px) clamp(20px, 3.5vw, 40px);
-  background: var(--tile); box-shadow: var(--shadow);
-}
+/* Haut de l'accueil : posé directement sur les particules (pas de cadre) */
+.acc-scene { padding-top: clamp(20px, 6vw, 80px); }
 .acc-haut { display: grid; justify-items: start; gap: 12px; }
 .acc-date { font-size: clamp(44px, 7.4vw, 96px); font-weight: 600; letter-spacing: -0.055em; line-height: .98; }
 .acc-date-n { color: var(--faint); }
@@ -1292,37 +1288,55 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .acc-fermer { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
 .acc-fermer:hover { background: var(--hover); color: var(--fg); }
 
-/* À venir : un agenda, une colonne par jour */
-.plan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; align-items: start; }
-[data-afaire]:not(.tout) .plus-tard { display: none; }
-.plan-date { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 0 2px 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line-2); font-weight: 400; letter-spacing: 0; }
-.plan-n { font-size: 30px; font-weight: 600; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
-.plan-jm { display: grid; line-height: 1.25; }
-.plan-j { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; }
-.plan-m { font-size: 12px; color: var(--muted); }
-.plan-rel { font-family: var(--mono); font-size: 11.5px; color: var(--faint); white-space: nowrap; }
-.plan-jour.auj .plan-n, .plan-jour.auj .plan-rel, .plan-jour.proche .plan-rel { color: var(--now-fg); }
-.plan-jour.auj .plan-date { border-bottom: 2px solid var(--now); padding-bottom: 9px; }
-.plan-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.av { position: relative; min-width: 0; border-radius: 12px; background: var(--tile); box-shadow: var(--shadow); overflow: hidden; }
-.av::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 3px; background: var(--m9, var(--sand-8)); }
-.av:is(.controle, .oral) { box-shadow: 0 1px 2px var(--sand-a3), 0 0 0 1px var(--red-a5); }
-.av-tete { position: relative; display: grid; gap: 2px; padding: 11px 14px 12px 16px; list-style: none; }
-summary.av-tete { cursor: pointer; padding-right: 38px; transition: background-color .15s; }
-summary.av-tete::-webkit-details-marker { display: none; }
-summary.av-tete:hover { background: var(--hover); }
-.av-chev { position: absolute; right: 12px; top: 12px; color: var(--faint); transition: transform .25s var(--ease); }
-.av-d[open] .av-chev { transform: rotate(180deg); }
-.av-l1 { display: flex; align-items: center; gap: 8px; min-height: 18px; }
-.av-type { font-size: 12px; font-weight: 600; color: var(--muted); }
-.av:is(.controle, .oral) .av-type { color: var(--danger); }
-.av.rappel .av-type { color: var(--now-fg); }
-.av-flag { font-size: 11px; font-weight: 500; line-height: 1.5; padding: 0 6px; border-radius: 5px; background: var(--amber-a3); color: var(--amber-11); }
-.av-pj { color: var(--faint); }
+/* À venir : une seule liste, rangée par semaine puis par jour, avec des filtres par type.
+   Un jour = sa date à gauche, ses éléments à droite ; un élément = une ligne (type, titre, matière · prof). */
+.av-head { align-items: center; }
+.av-filtres { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--tile-2); box-shadow: inset 0 0 0 1px var(--line); }
+.av-filtres button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s, box-shadow .15s; }
+.av-filtres button:hover { color: var(--fg); }
+.av-filtres button[aria-pressed='true'] { background: var(--tile); color: var(--fg); box-shadow: var(--shadow); }
+.av-fn { font-family: var(--mono); font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.av-liste { background: var(--tile); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.av-sem + .av-sem { border-top: 1px solid var(--line); }
+.av-sem-t { margin: 0; padding: 9px 20px; font-family: var(--mono); font-size: 11.5px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--tile-2); border-bottom: 1px solid var(--line); }
+.av-jour { position: relative; display: grid; grid-template-columns: 140px minmax(0, 1fr); }
+.av-jour + .av-jour { border-top: 1px solid var(--line); }
+/* Aujourd'hui : un trait de couleur à gauche, la date en couleur */
+.av-jour.auj::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--now); }
+.av-date { margin: 0; padding: 15px 0 14px 20px; display: flex; align-items: flex-start; gap: 9px; }
+.av-date-n { min-width: 1.15em; font-size: 26px; font-weight: 600; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.av-date-j { display: grid; gap: 2px; padding-top: 1px; font-size: 12.5px; line-height: 1.2; }
+.av-date-j > span:first-child { font-weight: 600; text-transform: capitalize; }
+.av-rel { font-family: var(--mono); font-size: 11px; color: var(--faint); white-space: nowrap; }
+.av-jour:is(.auj, .demain) .av-rel, .av-jour.auj .av-date-n { color: var(--now-fg); }
+.av-items { list-style: none; margin: 0; padding: 6px 10px 6px 0; display: grid; }
+.av { min-width: 0; }
+.av + .av { border-top: 1px solid var(--line); }
+.av-ligne { display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; align-items: start; gap: 4px 14px; padding: 10px 12px; border-radius: 10px; list-style: none; }
+summary.av-ligne { cursor: pointer; transition: background-color .15s; }
+summary.av-ligne::-webkit-details-marker { display: none; }
+summary.av-ligne:hover { background: var(--hover); }
+/* Type : une étiquette de couleur avec son icône (contrôle en rouge, oral en violet, devoir en bleu) */
+.av-type { display: inline-flex; align-items: center; gap: 6px; justify-self: start; height: 24px; padding: 0 9px 0 7px; border-radius: 7px; background: var(--tile-2); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.av.controle .av-type { background: var(--red-a3); color: var(--red-11); }
+.av.oral .av-type { background: var(--violet-a3); color: var(--violet-11); }
+.av.devoir .av-type { background: var(--blue-a3); color: var(--blue-11); }
+.av.rappel .av-type { background: var(--amber-a3); color: var(--amber-11); }
+.av-corps { display: grid; gap: 2px; min-width: 0; padding-top: 1px; }
 .av-titre { font-size: 14.5px; font-weight: 600; letter-spacing: -0.012em; line-height: 1.35; text-wrap: pretty; overflow-wrap: anywhere; }
-.av-qui { font-size: 12.5px; color: var(--m11, var(--muted)); font-weight: 500; }
-.av-qui > span { color: var(--muted); font-weight: 400; }
-.av-plus { display: grid; gap: 8px; padding: 0 14px 13px 16px; font-size: 13.5px; line-height: 1.5; color: var(--muted); animation: vueIn .25s var(--ease); }
+.av-qui { font-size: 12.5px; color: var(--muted); }
+.av-pt { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 2px; background: var(--m9, var(--sand-8)); vertical-align: 1px; }
+.av-fin { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; color: var(--faint); }
+.av-chev { transition: transform .25s var(--ease), color .15s; }
+summary.av-ligne:hover .av-chev { color: var(--fg); }
+.av-d[open]:not(.ferme) .av-chev { transform: rotate(180deg); }
+.av-plus { display: grid; gap: 8px; overflow: hidden; margin: 0 12px 0 134px; padding-bottom: 12px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.av-voir { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: -6px 12px 0 134px; padding-bottom: 10px; }
+.av-voir a { display: inline-flex; align-items: center; gap: 5px; padding: 2px 0; font-size: 12.5px; font-weight: 500; color: var(--m11, var(--fg)); }
+.av-voir a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.av-voir svg { flex: none; }
+.av-vide { margin: 0; padding: 22px; color: var(--muted); font-size: 14px; text-align: center; }
+.av-flag { font-size: 11px; font-weight: 500; line-height: 1.5; padding: 0 6px; border-radius: 5px; background: var(--amber-a3); color: var(--amber-11); }
 .av-details { white-space: pre-line; overflow-wrap: anywhere; }
 .av-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .av-points li { position: relative; padding-left: 13px; overflow-wrap: anywhere; }
@@ -1333,13 +1347,9 @@ summary.av-tete:hover { background: var(--hover); }
 .av-pjs svg { flex: none; color: var(--m11, var(--muted)); }
 .av-pjs span { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
 .av-pjs em { flex: none; font-style: normal; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
-.av-voir { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 8px 14px 10px 16px; border-top: 1px solid var(--line); }
-.av-voir a { display: inline-flex; align-items: center; gap: 5px; padding: 2px 0; font-size: 12.5px; font-weight: 500; color: var(--m11, var(--fg)); }
-.av-voir a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.av-voir svg { flex: none; }
 .acc-suite { display: flex; align-items: center; justify-content: center; margin: 16px auto 0; height: 40px; padding: 0 18px; border: 0; border-radius: 11px; background: var(--tile); box-shadow: var(--shadow); font-size: 13.5px; font-weight: 500; color: var(--fg); cursor: pointer; transition: box-shadow .2s var(--ease); }
 .acc-suite:hover { box-shadow: var(--shadow-lift); }
-@media (prefers-reduced-motion: reduce) { [data-afaire].lumiere .plan-jour:not(.plus-tard) .av { animation: none; background: var(--orange-a3); } }
+@media (prefers-reduced-motion: reduce) { [data-afaire].lumiere .av-ligne { animation: none; background: var(--orange-a3); } }
 
 /* Emploi du temps : titre et semaine au-dessus, la grille dans sa tuile */
 .edt-head .edt-note { flex-basis: 100%; margin: -6px 0 0; }
@@ -1394,7 +1404,14 @@ summary.av-tete:hover { background: var(--hover); }
 
 /* Accueil : fond de particules (src/lib/particules.ts), fixe derrière toute la page.
    100lvh : couvre aussi l'écran quand la barre d'adresse du téléphone se replie (pas de redimensionnement). */
-.acc-particules { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; }
+.acc-particules {
+  /* Aucun parent positionné : le canevas se place par rapport à la page entière, donc toute la largeur
+     de la fenêtre (sans la barre de défilement) sans rien faire dépasser. Hauteur posée par le script
+     (bas du haut de page + 240 px), puis long fondu vers le fond du site. */
+  position: absolute; top: 0; left: 0; z-index: -1; display: block; width: 100%; height: 760px; pointer-events: none;
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 440px), rgba(0, 0, 0, .55) calc(100% - 220px), transparent 100%);
+}
+@supports not (mask-image: none) { .acc-particules { -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 440px), rgba(0, 0, 0, .55) calc(100% - 220px), transparent 100%); } }
 @media print { .acc-particules { display: none; } }
 
 /* Accueil : documents de A. Salamat (TP oscilloscope) et bouton « Voir la correction ».
@@ -1603,7 +1620,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* --- Tablette et téléphone ---------------------------------------------------- */
 @media (max-width: 1020px) {
   /* Accueil : deux jours par ligne, accès plus compacts */
-  .plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .acc-dl { grid-template-columns: minmax(0, 1fr); }
   /* Accueil : jour → emploi du temps → à faire → le reste */
 
@@ -1638,7 +1654,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   /* Accueil : une seule colonne, tout se lit au pouce */
   .acc { gap: 32px; }
   .acc-tete { gap: 16px; }
-  .acc-scene { padding: 30px 16px 16px; border-radius: calc(var(--r) + 4px); }
+  .acc-scene { padding-top: 18px; }
   .acc-haut { gap: 6px; }
   .acc-date { font-size: clamp(38px, 12vw, 52px); }
   .acc-faits { grid-template-columns: minmax(0, 1fr); }
@@ -1651,9 +1667,20 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .acc-bienvenue { align-items: flex-start; font-size: 13px; padding-left: 14px; }
   .acc-sec-head { margin-bottom: 12px; }
   .acc-sec-head h2 { font-size: 22px; }
-  [data-afaire] .acc-sec-aide { display: none; }
-  .plan { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .plan-n { font-size: 26px; }
+  /* À venir : filtres sur toute la largeur, la date au-dessus des éléments, l'étiquette au-dessus du titre */
+  .av-filtres { display: flex; width: 100%; }
+  .av-filtres button { flex: 1 1 auto; padding-inline: 8px; }
+  .av-sem-t { padding-inline: 14px; }
+  .av-jour { grid-template-columns: minmax(0, 1fr); }
+  .av-date { padding: 12px 14px 2px; align-items: baseline; }
+  .av-date-n { font-size: 22px; }
+  .av-date-j { display: flex; align-items: baseline; gap: 8px; }
+  .av-items { padding: 2px 4px 6px; }
+  .av-ligne { grid-template-columns: minmax(0, 1fr) auto; padding: 10px; gap: 6px 10px; }
+  .av-type { grid-row: 1; grid-column: 1; }
+  .av-fin { grid-row: 1; grid-column: 2; }
+  .av-corps { grid-column: 1 / -1; }
+  .av-plus, .av-voir { margin-left: 10px; margin-right: 10px; }
   .acc-suite { width: 100%; height: 46px; }
   .edt-corps { padding: 14px; }
   .acc-acces { padding: 4px; }
@@ -1734,8 +1761,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 /* --- Écrans tactiles (iPhone, iPad) : zones de toucher et pas de zoom iOS --------- */
 @media (pointer: coarse) {
-  summary.av-tete { min-height: 60px; }
-  .av-voir a { min-height: 44px; }
+  summary.av-ligne { min-height: 52px; }
+  .av-voir { gap: 0 14px; margin-top: -10px; }
+  .av-voir a { min-height: 32px; }
   .acc-stats a { min-height: 44px; align-items: center; }
   .acc-faits dd a { display: inline-flex; align-items: center; min-height: 44px; }
   .acc-fermer { width: 44px; height: 44px; }
