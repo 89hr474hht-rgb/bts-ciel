@@ -1,0 +1,29 @@
+---
+/**
+ * Barre collante des pages « rubrique » : recherche (« / » pour y aller) + un filtre par matière avec compteur.
+ * Les lignes filtrées sont les `.rub-ligne[data-g][data-texte]` (voir `src/lib/rubrique.ts`).
+ */
+import { Search } from '@lucide/astro';
+import { styleCouleur } from '../../lib/utils';
+
+interface Props { placeholder: string; groupes: { cle: string; nom: string; couleur: string; n: number }[]; total: number }
+const { placeholder, groupes, total } = Astro.props;
+---
+
+<div class="toolbar reveal" style="--i:2" data-rub-filtres>
+  <label class="search">
+    <Search size={16} stroke-width={2} />
+    <input type="search" aria-label="Rechercher" placeholder={placeholder} data-q />
+    <kbd>/</kbd>
+  </label>
+  {groupes.length > 1 && (
+    <div class="chips" role="group" aria-label="Matière">
+      <button type="button" aria-pressed="true" data-g="">Tout <span class="rub-chip-n">{total}</span></button>
+      {groupes.map((g) => (
+        <button type="button" aria-pressed="false" data-g={g.cle} style={styleCouleur(g.couleur)}>
+          <span class="dot" />{g.nom} <span class="rub-chip-n">{g.n}</span>
+        </button>
+      ))}
+    </div>
+  )}
+</div>

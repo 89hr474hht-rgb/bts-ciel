@@ -1,0 +1,39 @@
+---
+/**
+ * Une matière dans une page « rubrique » (Cours, TP, Contrôles) : à gauche, la fiche de la matière
+ * (icône, nom, profs, nombre, liens), collante en large écran ; à droite, la liste (`<slot />`,
+ * des `<ol class="rub-liste">` de `li.rub-ligne`). Slot `cote` : ajouts sous la fiche (ressources…).
+ * Props : `id`, `couleur` (Radix), `icone`, `titre`, `sous`, `n` + `unite`, `lien` { href, nom }, `attrs` (data-*).
+ */
+import { ArrowRight } from '@lucide/astro';
+import ProfIcone from '../ProfIcone.astro';
+import { styleCouleur } from '../../lib/utils';
+
+interface Props {
+  id: string;
+  couleur: string;
+  icone?: string;
+  titre: string;
+  sous?: string;
+  n: number;
+  unite: string;
+  lien?: { href: string; nom: string };
+  attrs?: Record<string, string>;
+  i?: number;
+}
+const { id, couleur, icone, titre, sous, n, unite, lien, attrs = {}, i = 0 } = Astro.props;
+---
+
+<section class="rub-groupe" id={id} style={styleCouleur(couleur)} {...attrs}>
+  <div class="rub-cote reveal" style={`--i:${i}`}>
+    <span class="prof-ico"><ProfIcone icone={icone} size={20} /></span>
+    <h2>{titre}</h2>
+    {sous && <p class="rub-sous">{sous}</p>}
+    <p class="rub-compte"><span class="mono">{String(n).padStart(2, '0')}</span> {unite}</p>
+    {lien && <a class="rub-ouvrir" href={lien.href}>{lien.nom}<ArrowRight size={14} stroke-width={2.2} /></a>}
+    <slot name="cote" />
+  </div>
+  <div class="rub-contenu reveal" style={`--i:${i + 1}`}>
+    <slot />
+  </div>
+</section>

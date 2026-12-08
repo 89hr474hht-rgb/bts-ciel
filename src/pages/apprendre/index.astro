@@ -1,61 +1,103 @@
 ---
-// Apprendre : les matières, puis les chapitres. Le prof est une information, pas l'entrée principale.
-import { ArrowUpRight, Route } from '@lucide/astro';
+// Cours : toutes les matières et leurs chapitres sur une page (gabarit « rubrique », commun avec TP et Contrôles).
+import { BookOpenText, Target, Clock, FlaskConical, PenLine } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
-import ProfIcone from '../../components/ProfIcone.astro';
 import RevisionJour from '../../components/RevisionJour.astro';
+import RubTete from '../../components/rubrique/RubTete.astro';
+import RubFiltres from '../../components/rubrique/RubFiltres.astro';
+import RubGroupe from '../../components/rubrique/RubGroupe.astro';
+import RubEtapes from '../../components/rubrique/RubEtapes.astro';
+import Anneau from '../../components/rubrique/Anneau.astro';
 import { parDiscipline } from '../../lib/apprendre';
-import { styleCouleur, url } from '../../lib/utils';
+import { url } from '../../lib/utils';
 
 const matieres = await parDiscipline();
 const pleines = matieres.filter((m) => !m.vide);
 const vides = matieres.filter((m) => m.vide);
+const nbChap = pleines.reduce((n, m) => n + m.nbChapitres, 0);
+const nbQuiz = pleines.reduce((n, m) => n + m.nbQuiz, 0);
+const nbExos = pleines.reduce((n, m) => n + m.nbExercices, 0);
+const profsDe = (m: any) => `${m.profsInfos.length > 1 ? 'Profs' : 'Prof'} : ${m.profsInfos.map((p: any) => p.nom).join(', ')}`;
 ---
 
 <Base titre="Cours" description="Les matières de la classe : chapitres, exercices, quiz et TP.">
-  <header class="page-head reveal">
-    <div>
-      <p class="eyebrow">{pleines.length} matières · {pleines.reduce((n, m) => n + m.nbChapitres, 0)} chapitres · {pleines.reduce((n, m) => n + m.nbTp, 0)} TP</p>
-      <h1>Cours</h1>
-      <p>Choisis une matière. Chaque chapitre suit le même parcours : objectifs, cours avec exemples, exercices, quiz, puis révision quelques jours plus tard.</p>
-    </div>
-  </header>
+  <RubTete
+    actif="cours"
+    surtitre={`${pleines.length} matières`}
+    titre="Cours"
+    description="Chaque chapitre suit le même parcours : objectifs, cours avec exemples, exercices corrigés, quiz, puis révision quelques jours plus tard."
+    chiffres={[{ n: nbChap, l: 'Chapitres' }, { n: nbExos, l: 'Avec exercices' }, { n: nbQuiz, l: 'Avec quiz' }]}
+  />
 
-  <RevisionJour style="--i:1" />
+  <RevisionJour style="--i:2" />
 
-  <div class="matieres">
-    {pleines.map((m, i) => (
-      <a class="tile tile-link matiere-carte reveal" href={url(`apprendre/${m.cle}/`)} style={`${styleCouleur(m.couleur)};--i:${2 + i}`}>
-        <span class="prof-ico"><ProfIcone icone={m.icone} size={20} /></span>
-        <div>
-          <h2>{m.nom}</h2>
-          <p class="desc">{m.description}</p>
-          <p class="matiere-chiffres mono">
-            {m.nbChapitres} chapitre{m.nbChapitres > 1 ? 's' : ''} · {m.nbTp} TP{m.nbExercices ? ` · exercices corrigés` : ''}
-          </p>
-          <p class="matiere-profs">{m.profsInfos.length > 1 ? 'Profs' : 'Prof'} : {m.profsInfos.map((p) => p.nom).join(', ')}</p>
-        </div>
-        <ArrowUpRight class="prof-go" size={18} stroke-width={2} />
-      </a>
-    ))}
-  </div>
+  <RubFiltres
+    placeholder="Rechercher un chapitre, une notion…"
+    total={nbChap}
+    groupes={pleines.map((m) => ({ cle: m.cle, nom: m.court ?? m.nom, couleur: m.couleur, n: m.nbChapitres }))}
+  />
+
+  {pleines.map((m, mi) => {
+    const series = m.series.filter((s: any) => s.chapitres.length);
+    return (
+      <RubGroupe
+        id={m.cle} couleur={m.couleur} icone={m.icone} titre={m.nom} sous={profsDe(m)}
+        n={m.nbChapitres} unite={m.nbChapitres > 1 ? 'chapitres' : 'chapitre'}
+        lien={{ href: url(`apprendre/${m.cle}/`), nom: m.nbTp ? `Chapitres, ${m.nbTp} TP et contrôles` : 'Page de la matière' }}
+        attrs={{ 'data-groupe': m.cle, 'data-profs': m.profsInfos.map((p: any) => p.cle).join(' ') }}
+        i={3 + mi}
+      >
+        {series.map((s: any) => (
+          <div class="rub-bloc" id={series.length > 1 ? s.prof.cle : undefined}>
+            {series.length > 1 && <h3 class="rub-st">Chez {s.prof.nom}<span class="mono">{s.chapitres.length}</span></h3>}
+            <ol class="rub-liste tile">
+              {s.chapitres.map((c: any) => (
+                <li class="rub-ligne" data-g={m.cle} data-texte={[c.data.titre, m.nom, s.prof.nom, c.data.resume, ...c.data.objectifs, ...c.data.tags, `chapitre ${c.data.chapitre}`].filter(Boolean).join(' ').toLowerCase()}>
+                  <span class="rub-n mono">{String(c.data.chapitre).padStart(2, '0')}</span>
+                  <div class="rub-corps">
+                    <h3><a class="stretch" href={url(`cours/${c.id}/`)}>{c.data.titre}</a></h3>
+                    {(c.data.resume ?? c.data.objectifs[0]) && <p class="rub-desc">{c.data.resume ?? c.data.objectifs[0]}</p>}
+                    <p class="rub-meta">
+                      {c.data.duree && <span><Clock size={13} stroke-width={2} />{c.data.duree}</span>}
+                      {c.data.tp.length > 0 && <span><FlaskConical size={13} stroke-width={2} />TP {c.data.tp.join(', ')}</span>}
+                      {m.exos.has(c.id) && <span><PenLine size={13} stroke-width={2} />Exercices</span>}
+                      {m.quiz.has(c.id) && <span><Target size={13} stroke-width={2} />Quiz + test</span>}
+                    </p>
+                  </div>
+                  <div class="rub-actions">
+                    <Anneau id={c.id} />
+                    <a class="btn btn-ghost btn-sm" href={url(`cours/${c.id}/`)}><BookOpenText size={14} stroke-width={2} />Lire</a>
+                    {m.quiz.has(c.id) && <a class="btn btn-ink btn-sm" href={url(`cours/${c.id}/entrainement/`)}><Target size={14} stroke-width={2} />S'entraîner</a>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </RubGroupe>
+    );
+  })}
+  <div class="tile rub-vide" data-aucun hidden>Aucun chapitre ne correspond.</div>
 
   {vides.length > 0 && (
-    <section class="matieres-vides reveal" style="--i:9">
-      <h2 class="h-section">Pas encore de contenu</h2>
-      <ul>{vides.map((m) => <li><b>{m.nom}</b> · contenu non disponible pour le moment.</li>)}</ul>
-    </section>
+    <p class="rub-vides reveal">Pas encore de contenu : {vides.map((m, i) => <><b>{m.nom}</b>{i < vides.length - 1 ? ', ' : '.'}</>)}</p>
   )}
 
-  <section class="tile parcours-methode reveal" style="--i:10">
-    <div class="tile-head"><h2 class="tile-title"><Route size={17} stroke-width={1.9} />Comment travailler un chapitre</h2></div>
-    <ol class="goals">
-      <li><b>Lis les objectifs</b> et vérifie les prérequis : tu sais ce que tu dois savoir faire à la fin.</li>
-      <li><b>Lis le cours</b> et réponds à chaque « Vérifie-toi » avant d'ouvrir la réponse. Refais les exemples résolus sans regarder.</li>
-      <li><b>Fais les exercices</b> : d'abord les guidés (avec indices), puis les autres, sans ouvrir le corrigé trop tôt.</li>
-      <li><b>Fais le quiz</b> sans le cours. Chaque erreur renvoie vers la partie à relire.</li>
-      <li><b>Reviens les jours suivants</b> : la « révision du jour » te repose les questions au bon moment.</li>
-      <li><b>Avant un contrôle</b> : le test blanc, puis la fiche résumé.</li>
-    </ol>
-  </section>
+  <RubEtapes
+    titre="Comment travailler un chapitre"
+    etapes={[
+      { t: 'Les objectifs', d: 'Vérifie les prérequis : tu sais ce que tu dois savoir faire à la fin.' },
+      { t: 'Le cours', d: "Réponds à chaque « Vérifie-toi » avant d'ouvrir la réponse ; refais les exemples sans regarder." },
+      { t: 'Les exercices', d: "D'abord les guidés (avec indices), puis les autres, sans ouvrir le corrigé trop tôt." },
+      { t: 'Le quiz', d: 'Sans le cours. Chaque erreur renvoie vers la partie à relire.' },
+      { t: 'Quelques jours après', d: 'La « révision du jour » te repose les questions au bon moment.' },
+      { t: 'Avant un contrôle', d: 'Le test blanc, puis la fiche résumé.' },
+    ]}
+    note="L'anneau à côté d'un chapitre donne ton dernier score (test blanc, sinon quiz), enregistré sur cet appareil seulement."
+  />
 </Base>
+
+<script>
+  import { initRubrique } from '../../lib/rubrique';
+  document.addEventListener('astro:page-load', initRubrique);
+</script>

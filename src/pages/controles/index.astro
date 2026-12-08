@@ -1,93 +1,93 @@
 ---
-// Contrôles des profs, déjà rendus : sujet retranscrit (questions seules) et correction pour se corriger.
+// Contrôles déjà rendus (gabarit « rubrique ») : sujet retranscrit (questions seules) et correction pour se corriger.
 import { getCollection } from 'astro:content';
-import { ClipboardCheck, FileText, Inbox, ListChecks, ChevronDown, Flag } from '@lucide/astro';
+import { ClipboardCheck, FileText, Inbox, Clock, CalendarDays, FlaskConical, Flag, Scale, CircleCheck } from '@lucide/astro';
 import Base from '../../layouts/Base.astro';
-import ProfIcone from '../../components/ProfIcone.astro';
+import RubTete from '../../components/rubrique/RubTete.astro';
+import RubGroupe from '../../components/rubrique/RubGroupe.astro';
+import RubEtapes from '../../components/rubrique/RubEtapes.astro';
 import { DISCIPLINES } from '../../site.config';
-import { discipline, fichierUrl, prof, styleCouleur, url } from '../../lib/utils';
+import { discipline, fichierUrl, fmt, prof, url } from '../../lib/utils';
 
 const liste = (await getCollection('controles', (e: any) => !e.data.brouillon)).sort((a: any, b: any) => a.data.numero - b.data.numero);
 const groupes = DISCIPLINES.map((d) => ({ d, items: liste.filter((e: any) => discipline(e.data.prof)?.cle === d.cle) })).filter((g) => g.items.length);
 const sujet = (e: any) => e.data.fichiers.find((f: any) => f.nature === 'sujet');
 const corrige = (e: any) => e.data.fichiers.find((f: any) => f.nature === 'corrige');
+const points = liste.reduce((n: number, e: any) => n + e.data.bareme, 0);
 ---
 
 <Base titre="Contrôles" description="Les contrôles déjà rendus : sujet retranscrit et correction détaillée pour comprendre et te corriger.">
-  <header class="page-head reveal">
-    <div>
-      <p class="eyebrow">{liste.length} contrôle{liste.length > 1 ? 's' : ''} corrigé{liste.length > 1 ? 's' : ''}</p>
-      <h1>Contrôles</h1>
-      <p>Les contrôles déjà rendus, refaits proprement : les questions seules, puis une correction expliquée, question par question. Refais-les, corrige-toi, et vois ce qu'il faut revoir.</p>
-    </div>
-  </header>
-
-  <details class="tile methode reveal" style="--i:1">
-    <summary>
-      <span class="sect-ico"><ListChecks size={18} stroke-width={1.8} /></span>
-      <h2>Comment ça marche</h2>
-      <ChevronDown class="chev-m" size={18} stroke-width={2} />
-    </summary>
-    <ol>
-      <li><b>Le sujet est retranscrit</b> par le site : jamais la copie d'un élève, ni ses réponses, ni sa note.</li>
-      <li><b>Chaque question a sa correction</b>, cachée jusqu'à ce que tu l'ouvres, avec le pourquoi, les pièges et un terminal pour vérifier.</li>
-      <li><b>Tu te notes</b> (juste, en partie, fausse) : le score suit le barème du sujet. Tout reste sur ton appareil.</li>
-      <li>La correction est celle du site, pas celle du prof : en cas de doute, le prof fait foi.</li>
-    </ol>
-  </details>
+  <RubTete
+    actif="controles"
+    surtitre="Sujets retranscrits et corrigés"
+    titre="Contrôles"
+    description="Les contrôles déjà rendus, refaits proprement : les questions seules, puis une correction expliquée question par question. Refais-les, corrige-toi, et vois ce qu'il faut revoir."
+    chiffres={[{ n: liste.length, l: liste.length > 1 ? 'Contrôles' : 'Contrôle' }, { n: groupes.length, l: groupes.length > 1 ? 'Matières' : 'Matière' }, { n: points, l: 'Points à refaire' }]}
+  />
 
   {groupes.length === 0 ? (
-    <div class="tile empty reveal" style="--i:2;padding:64px 16px"><Inbox size={32} stroke-width={1.4} />Aucun contrôle corrigé pour le moment.</div>
+    <div class="tile rub-vide reveal" style="--i:3"><Inbox size={32} stroke-width={1.4} /><br />Aucun contrôle corrigé pour le moment.</div>
   ) : groupes.map(({ d, items }, gi) => (
-    <section class="group" id={d.cle} style={styleCouleur(d.couleur)}>
-      <div class="prof-head reveal" style={`--i:${2 + gi}`}>
-        <span class="prof-ico"><ProfIcone icone={d.icone} size={20} /></span>
-        <div>
-          <h2>{d.nom}</h2>
-          <p>{[...new Set(items.map((e: any) => prof(e.data.prof)?.nom))].join(', ')}</p>
-        </div>
-        <span class="mono prof-count">{String(items.length).padStart(2, '0')}</span>
-      </div>
-      <div class="cards">
-        {items.map((e: any, i: number) => (
-          <article class="tile card tile-link reveal" style={`--i:${3 + gi + i}`} data-controle-carte={e.id} data-bareme={e.data.bareme}>
-            <div class="tp-top">
-              <span class="tp-num">{String(e.data.numero).padStart(2, '0')}</span>
-              <span class="tags">
-                {e.data.duree && <span class="tag mono">{e.data.duree}</span>}
-                <span class="tag mono">/{e.data.bareme}</span>
-              </span>
+    <RubGroupe
+      id={d.cle} couleur={d.couleur} icone={d.icone} titre={d.nom}
+      sous={[...new Set(items.map((e: any) => prof(e.data.prof)?.nom))].join(', ')}
+      n={items.length} unite={items.length > 1 ? 'contrôles' : 'contrôle'}
+      lien={{ href: url(`apprendre/${d.cle}/`), nom: 'Voir les chapitres' }}
+      i={3 + gi}
+    >
+      <ol class="rub-liste tile">
+        {items.map((e: any) => (
+          <li class="rub-ligne" data-controle-carte={e.id}>
+            <span class="rub-n mono">{String(e.data.numero).padStart(2, '0')}</span>
+            <div class="rub-corps">
+              <h3><a class="stretch" href={url(`controles/${e.id}/`)}>{e.data.titre.replace(/^Contrôle\s*\d+\s*[—–-]\s*/, '')}</a></h3>
+              {e.data.resume && <p class="rub-desc">{e.data.resume}</p>}
+              <p class="rub-meta">
+                {e.data.passe && <span><CalendarDays size={13} stroke-width={2} />{fmt(e.data.passe, { day: 'numeric', month: 'short', year: 'numeric' })}</span>}
+                {e.data.duree && <span><Clock size={13} stroke-width={2} />{e.data.duree}</span>}
+                <span><Scale size={13} stroke-width={2} />sur {e.data.bareme}</span>
+                {e.data.tp.length > 0 && <span><FlaskConical size={13} stroke-width={2} />TP {e.data.tp.join(', ')}</span>}
+                <span class="rub-fait" data-controle-score hidden><CircleCheck size={13} stroke-width={2} /><span></span></span>
+              </p>
             </div>
-            <h3><a class="stretch" href={url(`controles/${e.id}/`)}>{e.data.titre.replace(/^Contrôle\s*\d+\s*[—–-]\s*/, '')}</a></h3>
-            {e.data.resume && <p class="desc">{e.data.resume}</p>}
-            <div class="card-foot">
-              <span class="mono" data-controle-score></span>
-              <div class="actions">
-                {sujet(e) && <a class="btn btn-ghost btn-sm" href={fichierUrl(sujet(e).chemin)} download data-astro-reload><FileText size={14} stroke-width={2} />Sujet</a>}
-                {corrige(e) && <a class="btn btn-ghost btn-sm" href={fichierUrl(corrige(e).chemin)} download data-astro-reload><FileText size={14} stroke-width={2} />Corrigé</a>}
-                <a class="btn btn-ink btn-sm" href={url(`controles/${e.id}/`)}><ClipboardCheck size={14} stroke-width={2} />Se corriger</a>
-              </div>
+            <div class="rub-actions">
+              {sujet(e) && <a class="btn btn-ghost btn-sm" href={fichierUrl(sujet(e).chemin)} download data-astro-reload><FileText size={14} stroke-width={2} />Sujet</a>}
+              {corrige(e) && <a class="btn btn-ghost btn-sm" href={fichierUrl(corrige(e).chemin)} download data-astro-reload><FileText size={14} stroke-width={2} />Corrigé</a>}
+              <a class="btn btn-ink btn-sm" href={url(`controles/${e.id}/`)}><ClipboardCheck size={14} stroke-width={2} />Se corriger</a>
             </div>
-          </article>
+          </li>
         ))}
-      </div>
-    </section>
+      </ol>
+    </RubGroupe>
   ))}
 
-  <p class="muted biblio-pied">
-    Un contrôle rendu à ajouter ? Seul le sujet est utile (pas ta copie) : <a class="lien" href={url('signaler/?type=document')}><Flag size={12} stroke-width={2.2} /> propose-le</a>.
+  <RubEtapes
+    titre="Comment ça marche"
+    etapes={[
+      { t: 'Le sujet retranscrit', d: "Les questions seules : jamais la copie d'un élève, ni ses réponses, ni sa note." },
+      { t: 'Refais-le', d: 'Au brouillon, sans le cours, dans le temps du contrôle.' },
+      { t: 'Corrige-toi', d: "Chaque correction est cachée jusqu'à ce que tu l'ouvres, avec le pourquoi, les pièges et un terminal pour vérifier." },
+      { t: 'Note-toi', d: 'Juste, en partie, fausse : le score suit le barème du sujet. Tout reste sur ton appareil.' },
+    ]}
+    note="La correction est celle du site, pas celle du prof : en cas de doute, le prof fait foi."
+  />
+
+  <p class="rub-pied">
+    <Flag size={13} stroke-width={2} /> Un contrôle rendu à ajouter ? Seul le sujet est utile (pas ta copie) : <a class="lien" href={url('signaler/?type=document')}>propose-le</a>.
     Tous les sujets et corrigés sont aussi dans la <a class="lien" href={url('bibliotheque/?type=controle')}>Bibliothèque</a>.
   </p>
 </Base>
 
 <script>
-  // Score enregistré sur l'appareil (page du contrôle), affiché sur la carte
+  // Questions déjà notées sur l'appareil (page du contrôle), affichées sur la ligne
   function init() {
     document.querySelectorAll<HTMLElement>('[data-controle-carte]').forEach((c) => {
       try {
         const e = JSON.parse(localStorage.getItem(`bts-ciel:controle:${c.dataset.controleCarte}`) ?? 'null');
         const n = e?.n ? Object.keys(e.n).length : 0;
-        if (n) c.querySelector('[data-controle-score]')!.textContent = `${n} question${n > 1 ? 's' : ''} notée${n > 1 ? 's' : ''}`;
+        const el = c.querySelector<HTMLElement>('[data-controle-score]')!;
+        el.hidden = !n;
+        if (n) el.querySelector('span')!.textContent = `${n} question${n > 1 ? 's' : ''} notée${n > 1 ? 's' : ''}`;
       } catch { /* rien */ }
     });
   }

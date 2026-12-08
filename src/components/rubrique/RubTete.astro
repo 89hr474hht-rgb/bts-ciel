@@ -1,0 +1,58 @@
+---
+/**
+ * En-tête commun des pages Cours, TP et Contrôles (gabarit « rubrique ») :
+ * - à gauche : petit sur-titre, grand titre, phrase d'accroche ;
+ * - à droite : chiffres clés (`chiffres`) ;
+ * - dessous : onglets entre les trois pages. La pastille de l'onglet actif porte un `transition:name` :
+ *   en passant d'une page à l'autre, elle glisse jusqu'au nouvel onglet (transitions de page Astro).
+ * Props : `actif` (cours | tp | controles | rien), `titre`, `description`, `surtitre`, `chiffres` [{ n, l }].
+ */
+import { getCollection } from 'astro:content';
+import { GraduationCap, FlaskConical, ClipboardPenLine } from '@lucide/astro';
+import { url } from '../../lib/utils';
+
+interface Props {
+  actif?: 'cours' | 'tp' | 'controles';
+  titre: string;
+  description: string;
+  surtitre?: string;
+  chiffres?: { n: number | string; l: string }[];
+}
+const { actif, titre, description, surtitre, chiffres = [] } = Astro.props;
+
+const nbCours = (await getCollection('cours', (e: any) => !e.data.brouillon)).length;
+const nbTp = (await getCollection('tp', (e: any) => !e.data.brouillon && !e.data.absent)).length;
+const nbCtrl = (await getCollection('controles', (e: any) => !e.data.brouillon)).length;
+const onglets = [
+  { cle: 'cours', nom: 'Cours', I: GraduationCap, href: url('apprendre/'), n: nbCours },
+  { cle: 'tp', nom: 'TP', I: FlaskConical, href: url('tp/'), n: nbTp },
+  { cle: 'controles', nom: 'Contrôles', I: ClipboardPenLine, href: url('controles/'), n: nbCtrl },
+];
+---
+
+<header class="rub-tete">
+  <div class="rub-intro reveal">
+    {surtitre && <p class="eyebrow">{surtitre}</p>}
+    <h1>{titre}</h1>
+    <p class="rub-accroche">{description}</p>
+  </div>
+  {chiffres.some((c) => c.n !== 0) && (
+    <dl class="rub-chiffres reveal" style="--i:1">
+      {chiffres.filter((c) => c.n !== 0).map((c) => (
+        <div><dt>{c.l}</dt><dd class="mono">{typeof c.n === 'number' ? String(c.n).padStart(2, '0') : c.n}</dd></div>
+      ))}
+    </dl>
+  )}
+  {actif && (
+    <nav class="rub-onglets reveal" style="--i:2" aria-label="Apprendre">
+      {onglets.map((o) => (
+        <a href={o.href} aria-current={o.cle === actif ? 'page' : undefined}>
+          {o.cle === actif && <span class="rub-pastille" transition:name="rub-pastille" aria-hidden="true" />}
+          <o.I size={16} stroke-width={2} />
+          <span>{o.nom}</span>
+          <span class="rub-onglet-n mono">{o.n}</span>
+        </a>
+      ))}
+    </nav>
+  )}
+</header>

@@ -60,6 +60,9 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   apparition par `basculer()`, détail `[data-plus]` déplié en douceur, survol de tout l'`li.av` avec trait `--av-c` de la couleur du type, au-delà de 13 jours derrière « Afficher la suite » (pilule qui rebondit, `suite-jelly`) ; aussi sur Vie de classe), `Edt` (grille fixe ; toutes les semaines dans la page, `data-s` = semaine, `data-cle` = cours : au changement de semaine, fondu flou des seuls cours qui changent ; téléphone : un jour en liste avec pauses, glisser pour changer de jour ; en direct : cours en cours / prochain, ligne « maintenant » ; contrôles et oraux d'« À venir » marqués ; aussi sur Vie de classe), puis Réviser, Derniers ajouts et Profs. Peu de cadres : titres de section + tuiles cliquables.
 - Menu : Accueil, Cours (nom affiché ; adresse `/apprendre/` puis `/apprendre/<matière>/`, matières = `DISCIPLINES` de `site.config.ts`), TP,
   Contrôles (`/controles/`), Bibliothèque (`/bibliotheque/`), Vie de classe (`/vie-de-classe/`), Aide (`/aide/`, `/signaler/`) ; CR et Notes seulement s'ils ont du contenu.
+  Pages Cours (`/apprendre/` et `/apprendre/<matière>/`), TP (`[section]/index.astro`) et Contrôles : même gabarit « rubrique » (`src/components/rubrique/` :
+  `RubTete` = titre, chiffres clés, onglets Cours/TP/Contrôles dont la pastille glisse d'une page à l'autre par `transition:name` ; `RubFiltres` ; `RubGroupe` = fiche de la matière
+  collante à gauche + `ol.rub-liste` de `li.rub-ligne` ; `RubEtapes` = méthode en étapes ; `Anneau` = dernier score). Filtres en fondu flou + `basculer()`, anneaux : `src/lib/rubrique.ts`.
   Recherche globale : `/recherche/`. `/cours/` et `/tp/` sont rangés par matière (ancien lien `#<prof>` accepté).
   Scores des quiz : `src/lib/scores.ts` ; révisions espacées : `src/lib/revisions.ts`. Page 404 : `404.astro`.
 - Historique : toute modification visible s'ajoute à `CHANGELOG.md` (date, ressource, correction, motif, vérification) ;

@@ -1,24 +1,27 @@
 ---
-// Page d'une matière : chapitres (par prof quand il y en a plusieurs), TP, documents originaux, progression.
-import { ChevronRight, BookOpenText, Target, FileText, Archive, Library, Users, Info, ClipboardCheck } from '@lucide/astro';
+// Page d'une matière (gabarit « rubrique ») : un bloc par prof, avec ses chapitres, ses TP et ses contrôles corrigés.
+import { ChevronRight, BookOpenText, Target, FileText, Archive, Library, ClipboardCheck, Clock, FlaskConical, PenLine, FileX, CalendarDays, Download } from '@lucide/astro';
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import ProfIcone from '../../components/ProfIcone.astro';
+import RubTete from '../../components/rubrique/RubTete.astro';
+import RubGroupe from '../../components/rubrique/RubGroupe.astro';
+import Anneau from '../../components/rubrique/Anneau.astro';
 import { DISCIPLINES } from '../../site.config';
 import { parDiscipline } from '../../lib/apprendre';
-import { styleCouleur, url, fichierUrl, extension } from '../../lib/utils';
+import { styleCouleur, url, fichierUrl, extension, fmt } from '../../lib/utils';
 
 export function getStaticPaths() {
   return DISCIPLINES.map((d) => ({ params: { matiere: d.cle } }));
 }
 const cle = Astro.params.matiere;
 const m = (await parDiscipline()).find((x) => x.cle === cle)!;
-const plusieurs = m.series.filter((s) => s.chapitres.length || s.tps.length).length > 1;
+const series = m.series.filter((s: any) => s.chapitres.length || s.tps.length);
 const sujet = (t: any) => t.data.fichiers.filter((f: any) => f.origine !== 'refait' && f.origine !== 'copie' && extension(f.chemin) === 'pdf');
 const zip = (t: any) => t.data.fichiers.find((f: any) => extension(f.chemin) === 'zip');
 const titreTp = (t: any) => t.data.titre.replace(/^TP\s*\d+\s*[—–-]\s*/, '');
 const controles = (await getCollection('controles', (e: any) => !e.data.brouillon)).sort((a: any, b: any) => a.data.numero - b.data.numero);
 const controlesDe = (cleProf: string) => controles.filter((e: any) => e.data.prof === cleProf);
+const nbCtrl = series.reduce((n: number, s: any) => n + controlesDe(s.prof.cle).length, 0);
 ---
 
 <Base titre={m.nom} description={m.description}>
@@ -31,125 +34,117 @@ const controlesDe = (cleProf: string) => controles.filter((e: any) => e.data.pro
       <span>{m.nom}</span>
     </nav>
 
-    <header class="page-head matiere-tete reveal">
-      <span class="prof-ico lg"><ProfIcone icone={m.icone} size={24} /></span>
-      <div>
-        <p class="eyebrow">{m.vide ? 'Matière' : `${m.nbChapitres} chapitre${m.nbChapitres > 1 ? 's' : ''} · ${m.nbTp} TP`}</p>
-        <h1>{m.nom}</h1>
-        <p>{m.description}</p>
-        <p class="matiere-profs">{m.profsInfos.length > 1 ? 'Profs' : 'Prof'} : {m.profsInfos.map((p) => p.nom).join(', ')}</p>
-      </div>
-    </header>
+    <RubTete
+      actif="cours"
+      surtitre={`${m.profsInfos.length > 1 ? 'Profs' : 'Prof'} : ${m.profsInfos.map((p: any) => p.nom).join(', ')}`}
+      titre={m.nom}
+      description={m.description}
+      chiffres={m.vide ? [] : [{ n: m.nbChapitres, l: 'Chapitres' }, { n: m.nbTp, l: 'TP' }, ...(nbCtrl ? [{ n: nbCtrl, l: nbCtrl > 1 ? 'Contrôles' : 'Contrôle' }] : [])]}
+    />
 
     {m.vide ? (
-      <div class="tile empty reveal" style="--i:1;padding:48px 16px">Contenu non disponible pour le moment : aucun document n'a encore été fourni pour cette matière.</div>
+      <div class="tile rub-vide reveal" style="--i:3">Contenu non disponible pour le moment : aucun document n'a encore été fourni pour cette matière.</div>
     ) : (
       <>
-        <div class="matiere-raccourcis reveal" style="--i:1">
-          <a class="btn btn-ghost" href={url(`bibliotheque/?prof=${m.profsInfos.map((p: any) => p.cle).join(',')}`)}><Library size={15} stroke-width={2} />Tous les documents</a>
-        </div>
-
-        {plusieurs && (
-          <aside class="callout reveal" style="--i:2">
-            <p class="callout-title"><Users size={13} stroke-width={2.2} /> Plusieurs profs</p>
-            <div class="callout-body"><p>{m.profsInfos.map((p) => p.nom).join(' et ')} enseignent cette matière : chacun a sa série de chapitres et de TP. Suis celle de ton prof. Quand un sujet de TP est le même chez les deux, sa page l'indique et renvoie vers l'autre.</p></div>
-          </aside>
-        )}
-
-        {m.series.filter((s) => s.chapitres.length || s.tps.length).map((s, si) => (
-          <section class="group" id={s.prof.cle} style={styleCouleur(s.prof.couleur)}>
-            {plusieurs && (
-              <div class="prof-head reveal" style={`--i:${3 + si}`}>
-                <span class="prof-ico"><ProfIcone icone={s.prof.icone} size={20} /></span>
-                <div><h2>Cours de {s.prof.nom}</h2><p>{s.chapitres.length} chapitre{s.chapitres.length > 1 ? 's' : ''} · {s.tps.filter((t: any) => !t.data.absent).length} TP</p></div>
+        {series.map((s: any, si: number) => (
+          <RubGroupe
+            id={s.prof.cle} couleur={s.prof.couleur} icone={s.prof.icone}
+            titre={series.length > 1 ? `Chez ${s.prof.nom}` : s.prof.nom}
+            sous={series.length > 1 ? 'Chaque prof a sa série : suis celle de ton prof.' : s.prof.matiere}
+            n={s.chapitres.length} unite={s.chapitres.length > 1 ? 'chapitres' : 'chapitre'}
+            lien={{ href: url(`bibliotheque/?prof=${s.prof.cle}`), nom: 'Tous ses documents' }}
+            i={3 + si * 2}
+          >
+            {s.prof.ressources?.length > 0 && (
+              <div class="rub-dl" slot="cote">
+                {s.prof.ressources.map((r: any) => (
+                  <a class="btn btn-ghost btn-sm" href={fichierUrl(r.chemin)} download data-astro-reload><Download size={14} stroke-width={2} />{r.nom}</a>
+                ))}
               </div>
             )}
             {s.chapitres.length > 0 && (
-              <>
-                <h2 class="h-section">Chapitres</h2>
-                <div class="cards">
-                  {s.chapitres.map((c: any, i: number) => (
-                    <article class="tile card tile-link reveal" style={`--i:${4 + i}`} data-train={c.id} data-n-quiz={m.quiz.get(c.id)?.quiz?.length} data-n-test={m.quiz.get(c.id)?.test?.length}>
-                      <div class="tp-top">
-                        <span class="tp-num">{String(c.data.chapitre).padStart(2, '0')}</span>
-                        <span class="tags">
-                          {c.data.duree && <span class="tag mono">{c.data.duree}</span>}
-                          {m.exos.has(c.id) && <span class="tag">Exercices</span>}
-                        </span>
+              <div class="rub-bloc">
+                <h3 class="rub-st">Chapitres<span class="mono">{s.chapitres.length}</span></h3>
+                <ol class="rub-liste tile">
+                  {s.chapitres.map((c: any) => (
+                    <li class="rub-ligne">
+                      <span class="rub-n mono">{String(c.data.chapitre).padStart(2, '0')}</span>
+                      <div class="rub-corps">
+                        <h3><a class="stretch" href={url(`cours/${c.id}/`)}>{c.data.titre}</a></h3>
+                        {(c.data.resume ?? c.data.objectifs[0]) && <p class="rub-desc">{c.data.resume ?? c.data.objectifs[0]}</p>}
+                        <p class="rub-meta">
+                          {c.data.duree && <span><Clock size={13} stroke-width={2} />{c.data.duree}</span>}
+                          {c.data.tp.length > 0 && <span><FlaskConical size={13} stroke-width={2} />TP {c.data.tp.join(', ')}</span>}
+                          {m.exos.has(c.id) && <span><PenLine size={13} stroke-width={2} />Exercices</span>}
+                          {m.quiz.has(c.id) && <span><Target size={13} stroke-width={2} />Quiz + test</span>}
+                        </p>
                       </div>
-                      <h3><a class="stretch" href={url(`cours/${c.id}/`)}>{c.data.titre}</a></h3>
-                      {c.data.objectifs.length > 0 && (
-                        <ul class="card-obj">{c.data.objectifs.slice(0, 3).map((o: string) => <li>{o}</li>)}</ul>
-                      )}
-                      <div class="card-foot">
-                        <span class="muted card-prog" data-score="test"></span>
-                        <div class="actions">
-                          <a class="btn btn-ghost btn-sm" href={url(`cours/${c.id}/`)}><BookOpenText size={14} stroke-width={2} />Lire</a>
-                          {m.quiz.has(c.id) && <a class="btn btn-ink btn-sm" href={url(`cours/${c.id}/entrainement/`)}><Target size={14} stroke-width={2} />S'entraîner</a>}
-                        </div>
+                      <div class="rub-actions">
+                        <Anneau id={c.id} />
+                        <a class="btn btn-ghost btn-sm" href={url(`cours/${c.id}/`)}><BookOpenText size={14} stroke-width={2} />Lire</a>
+                        {m.quiz.has(c.id) && <a class="btn btn-ink btn-sm" href={url(`cours/${c.id}/entrainement/`)}><Target size={14} stroke-width={2} />S'entraîner</a>}
                       </div>
-                    </article>
+                    </li>
                   ))}
-                </div>
-              </>
+                </ol>
+              </div>
             )}
             {s.tps.length > 0 && (
-              <>
-                <h2 class="h-section">TP</h2>
-                <ul class="tp-liste">
+              <div class="rub-bloc">
+                <h3 class="rub-st">TP<span class="mono">{s.tps.filter((t: any) => !t.data.absent).length}</span></h3>
+                <ol class="rub-liste tile">
                   {s.tps.map((t: any) => (
-                    <li class="tile tp-ligne">
-                      <span class="tp-num sm">{String(t.data.numero ?? '–').padStart(2, '0')}</span>
-                      <div>
-                        {t.data.absent ? <b>{titreTp(t)}</b> : <a class="tp-ligne-titre" href={url(`tp/${t.id}/`)}>{titreTp(t)}</a>}
-                        <p class="muted">{t.data.absent ? 'Document non fourni' : (t.data.resume ?? '')}</p>
+                    <li class:list={['rub-ligne', { absent: t.data.absent }]}>
+                      <span class="rub-n mono">{String(t.data.numero ?? '–').padStart(2, '0')}</span>
+                      <div class="rub-corps">
+                        <h3>{t.data.absent ? titreTp(t) : <a class="stretch" href={url(`tp/${t.id}/`)}>{titreTp(t)}</a>}</h3>
+                        {t.data.absent
+                          ? <p class="rub-meta"><span><FileX size={13} stroke-width={2} />Document non fourni</span></p>
+                          : t.data.resume && <p class="rub-desc">{t.data.resume}</p>}
                       </div>
                       {!t.data.absent && (
-                        <div class="actions">
+                        <div class="rub-actions">
                           {sujet(t).length === 1 && <a class="btn btn-ghost btn-sm" href={fichierUrl(sujet(t)[0].chemin)} download data-astro-reload><FileText size={14} stroke-width={2} />Sujet</a>}
-                          {zip(t) && <a class="btn btn-ghost btn-sm" href={fichierUrl(zip(t).chemin)} download data-astro-reload><Archive size={14} stroke-width={2} />Tout</a>}
+                          {zip(t) && <a class="btn btn-ghost btn-sm" href={fichierUrl(zip(t).chemin)} download data-astro-reload><Archive size={14} stroke-width={2} />Fichiers</a>}
                         </div>
                       )}
                     </li>
                   ))}
-                </ul>
-              </>
+                </ol>
+              </div>
             )}
             {controlesDe(s.prof.cle).length > 0 && (
-              <>
-                <h2 class="h-section">Contrôles corrigés</h2>
-                <ul class="tp-liste">
+              <div class="rub-bloc">
+                <h3 class="rub-st">Contrôles corrigés<span class="mono">{controlesDe(s.prof.cle).length}</span></h3>
+                <ol class="rub-liste tile">
                   {controlesDe(s.prof.cle).map((c: any) => (
-                    <li class="tile tp-ligne">
-                      <span class="tp-num sm">{String(c.data.numero).padStart(2, '0')}</span>
-                      <div>
-                        <a class="tp-ligne-titre" href={url(`controles/${c.id}/`)}>{c.data.titre.replace(/^Contrôle\s*\d+\s*[—–-]\s*/, '')}</a>
-                        <p class="muted">Sujet retranscrit et correction détaillée{c.data.duree ? ` · ${c.data.duree}` : ''}</p>
+                    <li class="rub-ligne">
+                      <span class="rub-n mono">{String(c.data.numero).padStart(2, '0')}</span>
+                      <div class="rub-corps">
+                        <h3><a class="stretch" href={url(`controles/${c.id}/`)}>{c.data.titre.replace(/^Contrôle\s*\d+\s*[—–-]\s*/, '')}</a></h3>
+                        <p class="rub-meta">
+                          {c.data.duree && <span><Clock size={13} stroke-width={2} />{c.data.duree}</span>}
+                          <span>/{c.data.bareme}</span>
+                          {c.data.passe && <span><CalendarDays size={13} stroke-width={2} />{fmt(c.data.passe, { day: "numeric", month: "short" })}</span>}
+                        </p>
                       </div>
-                      <div class="actions">
+                      <div class="rub-actions">
                         <a class="btn btn-ink btn-sm" href={url(`controles/${c.id}/`)}><ClipboardCheck size={14} stroke-width={2} />Se corriger</a>
                       </div>
                     </li>
                   ))}
-                </ul>
-              </>
+                </ol>
+              </div>
             )}
-          </section>
+          </RubGroupe>
         ))}
-
-        <p class="muted matiere-pied"><Info size={13} stroke-width={2} /> La progression (« dernier test : 80 % ») est enregistrée sur cet appareil seulement. Un score ne prouve pas que c'est retenu durablement : refais le quiz quelques jours plus tard.</p>
+        <p class="rub-pied"><Library size={13} stroke-width={2} /> Tous les originaux et versions refaites sont aussi dans la <a class="lien" href={url(`bibliotheque/?prof=${m.profsInfos.map((p: any) => p.cle).join(',')}`)}>Bibliothèque</a>. L'anneau d'un chapitre donne ton dernier score, enregistré sur cet appareil seulement.</p>
       </>
     )}
   </div>
 </Base>
 
 <script>
-  import { afficherScores } from '../../lib/scores';
-  document.addEventListener('astro:page-load', () => {
-    afficherScores();
-    // « 80 % » → « Dernier test blanc : 80 % »
-    document.querySelectorAll<HTMLElement>('.card-prog').forEach((el) => {
-      if (/^\d+ %$/.test(el.textContent || '')) el.textContent = `Dernier test blanc : ${el.textContent}`;
-    });
-  });
+  import { anneaux } from '../../lib/rubrique';
+  document.addEventListener('astro:page-load', anneaux);
 </script>

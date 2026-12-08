@@ -1,0 +1,9 @@
+---
+/** Anneau de score d'un chapitre (rempli par `anneaux()` de `src/lib/rubrique.ts` si un quiz a été fait sur l'appareil). */
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<span class="rub-anneau" data-anneau={id} hidden>
+  <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="fond" cx="18" cy="18" r="15.5" pathLength="100" /><circle class="val" cx="18" cy="18" r="15.5" pathLength="100" /></svg>
+  <b></b>
+</span>

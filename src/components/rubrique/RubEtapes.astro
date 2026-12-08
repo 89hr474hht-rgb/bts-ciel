@@ -1,0 +1,23 @@
+---
+/**
+ * Méthode en étapes (gabarit « rubrique ») : une frise numérotée reliée par un trait.
+ * Large écran : étapes côte à côte ; téléphone : les unes sous les autres, trait vertical.
+ * Props : `titre`, `etapes` [{ t: titre court, d: explication }], `note` (petite phrase sous la frise).
+ */
+interface Props { titre: string; etapes: { t: string; d: string }[]; note?: string; style?: string }
+const { titre, etapes, note, style } = Astro.props;
+---
+
+<section class="rub-etapes reveal" style={style}>
+  <h2 class="rub-h">{titre}</h2>
+  <ol style={`--n:${etapes.length}`}>
+    {etapes.map((e, i) => (
+      <li>
+        <span class="rub-etape-n mono" aria-hidden="true">{i + 1}</span>
+        <b>{e.t}</b>
+        <p>{e.d}</p>
+      </li>
+    ))}
+  </ol>
+  {note && <p class="rub-etapes-note">{note}</p>}
+</section>

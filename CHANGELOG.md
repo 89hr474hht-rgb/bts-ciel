@@ -2,6 +2,20 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 8 décembre 2026 (soir) — Pages Cours, TP et Contrôles refaites
+
+Motif : demande de la classe (une présentation commune, plus claire, pour les trois pages où l'on apprend).
+
+- **Cours, TP, Contrôles et pages des matières** : même présentation partout.
+  - En-tête : grand titre, chiffres clés à droite (chapitres, TP, fichiers, contrôles…) et onglets Cours / TP / Contrôles. En changeant de page, la pastille de l'onglet actif glisse vers le nouvel onglet.
+  - Une matière par bloc : à gauche sa fiche (prof, nombre, lien vers la page de la matière), qui reste visible en descendant ; à droite une liste numérotée, une ligne par chapitre, TP ou contrôle, avec un résumé, les infos utiles (durée, TP liés, exercices, quiz, date, nombre de fichiers) et les boutons.
+  - Survol d'une ligne : fond léger et trait de la couleur de la matière.
+- **Cours** : tous les chapitres de toutes les matières sur une seule page, avec recherche et filtres par matière (avec compteurs). Un anneau donne le dernier score au test blanc (sinon au quiz), enregistré sur l'appareil seulement.
+- **Filtres** (Cours et TP) : les lignes qui disparaissent ou apparaissent le font en fondu flou, le reste glisse à sa place.
+- **Méthodes** (« Comment travailler un chapitre », « Pour bien faire un TP », « Comment ça marche » des contrôles) : en étapes numérotées. Correction : sur la page Cours, le texte de la méthode s'affichait un mot par ligne.
+- **Contrôles** : correction de l'icône du drapeau qui passait seule sur une ligne en bas de page.
+- Vérification : filtres, recherche, compteurs, ancres (`/tp/#neou`), anneaux de score, passage d'un onglet à l'autre ; aucun débordement à 320, 375, 820, 1180 et 1280 px ; thèmes clair et sombre ; Safari sur iPhone.
+
 ## 8 décembre 2026 (soir) — Emploi du temps refait, « Apprendre » devient « Cours »
 
 Motif : demande de la classe.
