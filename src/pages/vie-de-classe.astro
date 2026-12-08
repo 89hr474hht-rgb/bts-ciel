@@ -1,8 +1,13 @@
 ---
-// Vie de classe : emploi du temps et « À venir » (synchro Pronote + ajouts à la main).
-// Les mêmes blocs restent sur l'accueil ; cette page les regroupe avec leur origine.
-import { RefreshCw, Eye } from '@lucide/astro';
+// Mon espace (adresse /vie-de-classe/) : tableau de bord de la classe.
+// « Se connecter » : bouton inactif, « Prochainement disponible » (aucune connexion, aucun formulaire pour l'instant).
+// En haut, le cadran de la journée et les chiffres du moment ; puis le relief des semaines (charge jour par jour),
+// « À venir », les heures par matière et l'emploi du temps. Source : Pronote (synchro) + ajouts à la main.
+import { RefreshCw, Eye, LogIn } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
+import Cadran from '../components/vdc/Cadran.astro';
+import Relief from '../components/vdc/Relief.astro';
+import Matieres from '../components/vdc/Matieres.astro';
 import Edt from '../components/Edt.astro';
 import AFaire from '../components/AFaire.astro';
 import edt from '../data/edt.json';
@@ -11,22 +16,23 @@ import { fmt } from '../lib/utils';
 const majLe = edt.majLe ? fmt(new Date(edt.majLe), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : null;
 ---
 
-<Base titre="Vie de classe" description="Emploi du temps, devoirs et contrôles de la classe.">
-  <header class="page-head reveal">
-    <div>
-      <p class="eyebrow">Classe</p>
-      <h1>Vie de classe</h1>
-      <p>Emploi du temps, devoirs et contrôles annoncés. En cas de doute, Pronote fait foi.</p>
-    </div>
-  </header>
+<Base titre="Mon espace" description="Emploi du temps, devoirs et contrôles de la classe.">
+  <div class="vdc-connexion reveal">
+    <button type="button" class="vdc-connecter" disabled aria-describedby="vdc-bientot"><LogIn size={16} stroke-width={2} />Se connecter</button>
+    <span class="vdc-bientot" id="vdc-bientot">Prochainement disponible</span>
+  </div>
 
-  <section class="tile vdc-note reveal" style="--i:1" aria-label="Origine des informations">
-    <p><RefreshCw size={13} stroke-width={2} /> <b>Source :</b> Pronote, récupéré automatiquement plusieurs fois par jour{majLe && <> (dernière mise à jour : {majLe})</>}. Les contrôles, oraux et rappels annoncés en classe sont ajoutés à la main.</p>
-    <p><Eye size={13} stroke-width={2} /> <b>Accès :</b> comme tout le site, cette page est visible par toute personne qui a l'adresse. Elle ne contient ni note, ni absence d'élève, ni donnée personnelle.</p>
-  </section>
+  <Cadran />
 
-  <div class="acc">
+  <div class="acc vdc">
+    <Relief />
     <AFaire />
+    <Matieres />
     <Edt />
   </div>
+
+  <footer class="vdc-source">
+    <p><RefreshCw size={13} stroke-width={2} /> <b>Source :</b> Pronote, récupéré automatiquement plusieurs fois par jour{majLe && <> (dernière mise à jour : {majLe})</>}. Les contrôles, oraux et rappels annoncés en classe sont ajoutés à la main. En cas de doute, Pronote fait foi.</p>
+    <p><Eye size={13} stroke-width={2} /> <b>Accès :</b> comme tout le site, cette page est visible par toute personne qui a l'adresse. Elle ne contient ni note, ni absence d'élève, ni donnée personnelle.</p>
+  </footer>
 </Base>

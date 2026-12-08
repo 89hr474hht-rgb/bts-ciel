@@ -1,0 +1,163 @@
+---
+/**
+ * Mon espace : le relief des semaines à venir. Une ligne par semaine, une case par jour ; plus la case est foncée,
+ * plus le jour est chargé (contrôle ou oral = 3, devoir = 1,5, rappel = 0,5 ; 5 niveaux). Petits points = types.
+ * Toucher une case affiche son détail à côté (en fondu flou) ; « Voir dans À venir » ouvre le jour dans la liste.
+ * Flèches du clavier pour se déplacer dans la grille. Jours passés estompés, aujourd'hui entouré (calculé dans le navigateur).
+ */
+import { ArrowDown } from '@lucide/astro';
+import { relief } from '../../lib/vdc';
+import { LIBELLES } from '../../lib/afaire';
+import { libelleJour, matiere, nomsProfs } from '../../lib/utils';
+
+const { semaines, samedi, horsRelief } = await relief();
+const jours = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', ...(samedi ? ['Sam'] : [])];
+const ordre = ['controle', 'oral', 'devoir', 'rappel', 'info'];
+const total = semaines.flatMap((s) => s.jours).reduce((n, j) => n + j.items.length, 0);
+---
+
+<section class="vdc-sec reveal" id="relief" data-relief>
+  <header class="vdc-sec-tete">
+    <h2>Le relief des semaines</h2>
+    <p>Plus une case est foncée, plus le jour est chargé. Touche un jour pour voir ce qui est prévu.</p>
+  </header>
+  <div class="vdc-relief tile">
+    <div class="vdc-grille" role="grid" aria-label="Charge des semaines à venir" style={`--cols:${jours.length}`}>
+      <div class="vdc-g-tete" role="row">
+        <span role="columnheader"></span>
+        {jours.map((j) => <span role="columnheader">{j}</span>)}
+      </div>
+      {semaines.map((s) => (
+        <div class="vdc-g-ligne" role="row" data-semaine={s.lundi}>
+          <span class="vdc-g-sem" role="rowheader">{libelleJour(s.lundi, { day: 'numeric', month: 'short' }).replace('.', '')}</span>
+          {s.jours.map((j) => (
+            <button
+              type="button" role="gridcell" class="vdc-case" data-j={j.j} data-n={j.niveau} tabindex="-1"
+              aria-label={`${libelleJour(j.j, { weekday: 'long', day: 'numeric', month: 'long' })} : ${j.items.length ? j.items.map((i) => `${LIBELLES[i.type]} ${i.titre}`).join(', ') : 'rien de prévu'}`}
+            >
+              <span class="vdc-case-n mono">{libelleJour(j.j, { day: 'numeric' })}</span>
+              {j.items.length > 0 && (
+                <span class="vdc-points" aria-hidden="true">
+                  {[...j.items].sort((a, b) => ordre.indexOf(a.type) - ordre.indexOf(b.type)).slice(0, 4).map((i) => <i class={i.type} />)}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      ))}
+      <div class="vdc-legende" aria-hidden="true">
+        <span>Calme</span>
+        {[0, 1, 2, 3, 4].map((n) => <i class="vdc-case-l" data-n={n} />)}
+        <span>Chargé</span>
+        <span class="vdc-types"><i class="controle" />Contrôle <i class="oral" />Oral <i class="devoir" />Devoir <i class="rappel" />Rappel</span>
+      </div>
+    </div>
+
+    <div class="vdc-detail" aria-live="polite" data-detail>
+      {semaines.flatMap((s) => s.jours).map((j) => (
+        <div class="vdc-detail-j" data-pour={j.j} hidden>
+          <p class="vdc-detail-date">{libelleJour(j.j, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          {j.items.length === 0 ? (
+            <p class="vdc-detail-vide">Rien d'annoncé ce jour-là.</p>
+          ) : (
+            <>
+              <ul>
+                {j.items.map((i) => (
+                  <li class={i.type}>
+                    <span class="vdc-type">{LIBELLES[i.type]}</span>
+                    <b>{i.titre}</b>
+                    <span class="vdc-qui">{[i.matiere && matiere(i.matiere).nom, nomsProfs(i.prof)].filter(Boolean).join(' · ')}</span>
+                  </li>
+                ))}
+              </ul>
+              <button type="button" class="btn btn-ghost btn-sm" data-aller={j.j}>Voir dans À venir<ArrowDown size={14} stroke-width={2} /></button>
+            </>
+          )}
+        </div>
+      ))}
+      <p class="vdc-detail-pied">{total} élément{total > 1 ? 's' : ''} sur {semaines.length} semaines{horsRelief ? ` · ${horsRelief} plus tard` : ''}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const paris = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+
+  function init() {
+    const zone = document.querySelector<HTMLElement>('[data-relief]');
+    if (!zone || zone.dataset.pret) return;
+    zone.dataset.pret = '1';
+    const cases = [...zone.querySelectorAll<HTMLButtonElement>('.vdc-case')];
+    const panneaux = new Map([...zone.querySelectorAll<HTMLElement>('[data-pour]')].map((p) => [p.dataset.pour!, p]));
+    const auj = paris();
+    // Semaines entièrement passées (page compilée il y a longtemps) : retirées ; jours passés estompés
+    zone.querySelectorAll<HTMLElement>('[data-semaine]').forEach((l) => {
+      const cs = [...l.querySelectorAll<HTMLElement>('.vdc-case')];
+      if (cs.every((c) => c.dataset.j! < auj)) l.hidden = true;
+    });
+    cases.forEach((c) => {
+      c.classList.toggle('passe', c.dataset.j! < auj);
+      c.classList.toggle('auj', c.dataset.j === auj);
+    });
+    const visibles = cases.filter((c) => !c.closest<HTMLElement>('[data-semaine]')!.hidden);
+    let actif: HTMLButtonElement | null = null;
+
+    function choisir(c: HTMLButtonElement, anime = true) {
+      if (c === actif) return;
+      const avant = actif && panneaux.get(actif.dataset.j!);
+      actif?.setAttribute('aria-selected', 'false');
+      actif?.setAttribute('tabindex', '-1');
+      actif = c;
+      c.setAttribute('aria-selected', 'true');
+      c.setAttribute('tabindex', '0');
+      const apres = panneaux.get(c.dataset.j!)!;
+      const k = [{ opacity: 0, filter: 'blur(8px)', transform: 'translateY(6px)' }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }];
+      if (!anime || calme() || !avant) {
+        if (avant) avant.hidden = true;
+        apres.hidden = false;
+        return;
+      }
+      avant.animate(k.slice().reverse(), { duration: 150, easing: 'ease-in' }).onfinish = () => {
+        if (actif !== c) return;
+        avant.hidden = true;
+        apres.hidden = false;
+        apres.animate(k, { duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)' });
+      };
+    }
+    visibles.forEach((c) => c.addEventListener('click', () => choisir(c)));
+
+    // Clavier : flèches dans la grille
+    const cols = Number(getComputedStyle(zone.querySelector('.vdc-grille')!).getPropertyValue('--cols')) || 5;
+    zone.querySelector('.vdc-grille')!.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      const pas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[k as string];
+      if (!pas || !actif) return;
+      const c = visibles[visibles.indexOf(actif) + pas];
+      if (c) { e.preventDefault(); choisir(c); c.focus(); }
+    });
+
+    // Par défaut : le premier jour (à partir d'aujourd'hui) où quelque chose est prévu
+    const depart = visibles.find((c) => c.dataset.j! >= auj && Number(c.dataset.n) > 0) ?? visibles.find((c) => c.dataset.j! >= auj) ?? visibles[0];
+    if (depart) choisir(depart, false);
+
+    // « Voir dans À venir » : filtre « Tout », suite dépliée si besoin, défilement et halo sur le jour
+    zone.querySelectorAll<HTMLElement>('[data-aller]').forEach((b) => b.addEventListener('click', () => {
+      const liste = document.querySelector<HTMLElement>('[data-afaire]');
+      if (!liste) return;
+      const tout = liste.querySelector<HTMLButtonElement>('[data-f=""]');
+      if (tout?.getAttribute('aria-pressed') !== 'true') tout?.click();
+      const jour = liste.querySelector<HTMLElement>(`.av-jour[data-jour="${b.dataset.aller}"]`);
+      if (!jour) return;
+      const suite = liste.querySelector<HTMLButtonElement>('[data-suite]');
+      if (jour.dataset.loin && suite && !suite.hidden) suite.click();
+      setTimeout(() => {
+        jour.scrollIntoView({ behavior: calme() ? 'auto' : 'smooth', block: 'center' });
+        jour.classList.remove('vdc-halo');
+        void jour.offsetWidth;
+        jour.classList.add('vdc-halo');
+      }, 320);
+    }));
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

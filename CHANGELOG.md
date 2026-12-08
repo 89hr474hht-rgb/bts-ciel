@@ -2,6 +2,19 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 8 décembre 2026 (soir) — « Vie de classe » devient « Mon espace », page refaite
+
+Motif : demande de la classe.
+
+- **Menu** : « Vie de classe » s'appelle maintenant « Mon espace » (« Espace » dans la barre d'onglets du téléphone), avec une nouvelle icône. L'adresse ne change pas.
+- **Se connecter** : bouton en haut au milieu de la page, pas encore actif (« Prochainement disponible »). Il n'y a aucune connexion ni aucun formulaire pour l'instant.
+- **Cadran de la journée** (nouveau) : la journée de cours en arc, un segment par cours à la couleur de la matière (annulé en pointillés, cours passés estompés), trait orange « maintenant ». Au centre : l'heure, le cours en cours et sa fin, ou le prochain cours. Survoler ou toucher un segment affiche ce cours. Boutons des jours de la semaine et des semaines voisines : les segments se redessinent en fondu flou.
+- **Chiffres du moment** : prochain contrôle ou oral (dans combien de jours), ce qu'il reste à rendre ou à passer d'ici dimanche, heures de cours de la semaine (annulations, remplacements).
+- **Relief des semaines** (nouveau) : un calendrier des semaines à venir où chaque jour est plus ou moins foncé selon sa charge (contrôles et oraux comptent plus que les devoirs), avec des points de couleur par type. Toucher un jour affiche son détail en fondu flou ; « Voir dans À venir » ouvre ce jour dans la liste. Flèches du clavier pour se déplacer.
+- **La semaine en matières** (nouveau) : une barre des heures de cours par matière ; en changeant de semaine, les morceaux glissent à leur nouvelle taille.
+- « À venir » et l'emploi du temps restent sur la page, sous ces blocs. Source et accès en bas de page.
+- Vérification : heure simulée (pendant un cours, le soir), changement de jour et de semaine, détail du relief, « Voir dans À venir » (suite dépliée, jour mis en évidence), changement de semaine des matières ; aucun débordement à 320, 375, 820, 1180 et 1280 px ; thèmes clair et sombre.
+
 ## 8 décembre 2026 (soir) — Pages Cours, TP et Contrôles refaites
 
 Motif : demande de la classe (une présentation commune, plus claire, pour les trois pages où l'on apprend).
