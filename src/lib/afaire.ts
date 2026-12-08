@@ -97,7 +97,7 @@ export async function aFaire(): Promise<Item[]> {
     const joint = !!(d.fichiers?.length || d.liens?.length);
     // Un doublon n'est masqué que si l'ajout manuel existe à la même date et qu'il n'y a rien de joint
     if (r?.couvertPar && !joint && manuel.some((m) => m.id === r.couvertPar && isoJour(m.data.date) === jour)) continue;
-    const texte = r ? { titre: r.titre, details: r.details, points: r.points } : decouper(d.description, d.matiere);
+    const texte = r ? { titre: r.titre, details: r.details, points: r.points, apreciser: r.apreciser } : decouper(d.description, d.matiere);
     const item: Item = { jour, type: r?.type ?? 'devoir', matiere: d.matiere, prof: profDuDevoir(d), ...texte, liens: liensWeb(d.liens), fichiers: d.fichiers, pronote: /^https:\/\//.test(d.pronote ?? '') ? d.pronote : undefined, voir: [] };
     items.push(item);
     cles.set(item, clesDe(d.profs));

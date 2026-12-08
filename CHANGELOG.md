@@ -2,6 +2,15 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 8 décembre 2026 — Synchro Pronote : évaluation de culture générale, bloc Salamat retiré
+
+Motif : nouveau devoir sur Pronote ; date de fin du bloc Salamat passée.
+
+- **À venir** : ajout de l'évaluation des connaissances en culture générale (A. Inocencio), le mardi 5 janvier 2027. Marquée « À préciser » : Pronote ne dit pas encore sur quoi elle porte.
+- **Accueil** : le bloc « Documents de A. Salamat » est supprimé (il était masqué depuis le 8 décembre à 12 h). Les pages des TP1 et TP2 de physique et la correction du TP2 restent en ligne.
+- Les autres devoirs Pronote n'ont pas changé (la révision de physique du 15 décembre était déjà reprise par l'évaluation de A. Salamat).
+- Vérification : synchro Pronote lancée sur GitHub, site compilé, élément contrôlé sur l'accueil et sur Vie de classe.
+
 ## 7 décembre 2026 (nuit) — Accueil : fond en haut qui se fond dans la page, « À venir » refait
 
 Motif : demande de la classe.

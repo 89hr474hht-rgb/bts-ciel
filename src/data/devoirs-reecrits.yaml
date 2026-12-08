@@ -9,6 +9,7 @@
 #   details    une ou deux phrases (optionnel)
 #   points     consignes, une par ligne (optionnel)
 #   type       devoir (défaut) | controle | oral
+#   apreciser  true si une info manque (contenu d'un contrôle…) → étiquette « À préciser »
 #   couvertPar id d'une entrée de manuel.yaml qui dit déjà tout : le doublon Pronote est masqué
 
 - id: 2026-12-07-dm-maths
@@ -44,3 +45,11 @@
   origine: "Révision Evaluation programme évaluation précédente + Bode"
   titre: "Réviser : programme de l'évaluation précédente et diagramme de Bode"
   couvertPar: 2026-12-15-controle-physique-salamat
+
+- id: 2027-01-05-evaluation-culture-generale
+  jour: "2027-01-05"
+  origine: "Evaluation des connaissances"
+  type: controle
+  titre: Évaluation des connaissances
+  details: "Contenu pas encore précisé sur Pronote."
+  apreciser: true

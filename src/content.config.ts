@@ -206,6 +206,8 @@ export const collections = {
       details: z.string().optional(),
       points: z.array(z.string()).default([]),
       type: z.enum(['devoir', 'controle', 'oral']).default('devoir'),
+      /** infos incomplètes → étiquette « À préciser » */
+      apreciser: z.boolean().optional(),
       /** id d'un ajout de manuel.yaml qui dit déjà tout */
       couvertPar: z.string().optional(),
     }),
