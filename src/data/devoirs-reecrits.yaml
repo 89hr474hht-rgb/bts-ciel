@@ -30,8 +30,9 @@
 - id: 2026-12-15-partage-fichiers
   jour: "2026-12-15"
   origine: "Power Point en binôme (au maximum) sur une technologie de paratage en fichier déployable rapidement en salle de cours par exemple.\n\n- Décrire la technologie (points clefs)\n\n- Ce que la personne qui dépose doit faire (quel logiciel, etc).\n\n- Ce qu'un utiilsateur doit faire (etc).\n\n- Aborder le point de vue de la sécurité (gestion des accès -> qui y a accès et des droits -> qu'est ce que la personne peut faire).\n\n- Un exemple d'outils (nom, configuration, comment on gère les points demandés).\n\n-- Avantages et inconvénients de cette solution.\n\nEn anglais, bien sûr !"
-  titre: "PowerPoint : une technologie de partage de fichiers"
-  details: "En anglais, en binôme au maximum. Choisir une technologie rapide à déployer, par exemple en salle de cours."
+  type: oral
+  titre: "Exposé en anglais : une technologie de partage de fichiers"
+  details: "PowerPoint présenté à l'oral, en anglais, en binôme au maximum, sur une technologie de partage de fichiers (transmission de données sur un réseau) rapide à déployer, par exemple en salle de cours. Passage le mardi 15 décembre ou le mardi 5 janvier, selon l'ordre de passage."
   points:
     - "La technologie : ses points clés"
     - "Pour déposer un fichier : ce qu'il faut faire, avec quel logiciel, etc."
@@ -51,5 +52,5 @@
   origine: "Evaluation des connaissances"
   type: controle
   titre: Évaluation des connaissances
-  details: "Contenu pas encore précisé sur Pronote."
+  details: "Contrôle de connaissances, a priori sur tout le chapitre en cours (à confirmer)."
   apreciser: true

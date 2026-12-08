@@ -1310,30 +1310,45 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .av-rel { font-family: var(--mono); font-size: 11px; color: var(--faint); white-space: nowrap; }
 .av-jour:is(.auj, .demain) .av-rel, .av-jour.auj .av-date-n { color: var(--now-fg); }
 .av-items { list-style: none; margin: 0; padding: 6px 10px 6px 0; display: grid; }
-.av { min-width: 0; }
-.av + .av { border-top: 1px solid var(--line); }
+.av { position: relative; min-width: 0; border-radius: 12px; transition: background-color .2s var(--ease); }
+/* Couleur du type : trait, étiquette (controle rouge, oral violet, devoir bleu, rappel ambre) */
+.av.controle { --av-c: var(--red-9); --av-t: var(--red-a3); --av-t2: var(--red-a4); --av-tf: var(--red-11); }
+.av.oral { --av-c: var(--violet-9); --av-t: var(--violet-a3); --av-t2: var(--violet-a4); --av-tf: var(--violet-11); }
+.av.devoir { --av-c: var(--blue-9); --av-t: var(--blue-a3); --av-t2: var(--blue-a4); --av-tf: var(--blue-11); }
+.av.rappel { --av-c: var(--amber-9); --av-t: var(--amber-a3); --av-t2: var(--amber-a4); --av-tf: var(--amber-11); }
+/* Séparateur en retrait, qui s'efface autour de l'élément survolé ou ouvert */
+.av + .av::before { content: ''; position: absolute; left: 12px; right: 12px; top: 0; height: 1px; background: var(--line); transition: opacity .2s; }
+/* Trait de la couleur du type, qui se dessine au survol et reste quand l'élément est ouvert */
+.av::after { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 3px; background: var(--av-c, var(--sand-9)); opacity: 0; transform: scaleY(.3); transition: transform .3s var(--ease), opacity .2s; pointer-events: none; }
+.av:has(.av-d[open]) { background: var(--tile-2); }
+.av:has(.av-d[open])::after { opacity: 1; transform: none; }
+.av:has(.av-d[open])::before, .av:has(.av-d[open]) + .av::before { opacity: 0; }
+@media (hover: hover) {
+  .av:hover { background: var(--hover); }
+  .av:hover::after { opacity: 1; transform: none; }
+  .av:hover::before, .av:hover + .av::before { opacity: 0; }
+  .av:hover .av-type { background: var(--av-t2, var(--hover)); }
+  .av:hover .av-qui { color: var(--fg); }
+}
 .av-ligne { display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; align-items: start; gap: 4px 14px; padding: 10px 12px; border-radius: 10px; list-style: none; }
-summary.av-ligne { cursor: pointer; transition: background-color .15s; }
+summary.av-ligne { cursor: pointer; border-radius: 12px; }
+summary.av-ligne:focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
 summary.av-ligne::-webkit-details-marker { display: none; }
-summary.av-ligne:hover { background: var(--hover); }
 /* Type : une étiquette de couleur avec son icône (contrôle en rouge, oral en violet, devoir en bleu) */
-.av-type { display: inline-flex; align-items: center; gap: 6px; justify-self: start; height: 24px; padding: 0 9px 0 7px; border-radius: 7px; background: var(--tile-2); color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
-.av.controle .av-type { background: var(--red-a3); color: var(--red-11); }
-.av.oral .av-type { background: var(--violet-a3); color: var(--violet-11); }
-.av.devoir .av-type { background: var(--blue-a3); color: var(--blue-11); }
-.av.rappel .av-type { background: var(--amber-a3); color: var(--amber-11); }
+.av-type { display: inline-flex; align-items: center; gap: 6px; justify-self: start; height: 24px; padding: 0 9px 0 7px; border-radius: 7px; background: var(--av-t, var(--tile-2)); color: var(--av-tf, var(--muted)); font-size: 12px; font-weight: 600; white-space: nowrap; transition: background-color .2s; }
 .av-corps { display: grid; gap: 2px; min-width: 0; padding-top: 1px; }
 .av-titre { font-size: 14.5px; font-weight: 600; letter-spacing: -0.012em; line-height: 1.35; text-wrap: pretty; overflow-wrap: anywhere; }
 .av-qui { font-size: 12.5px; color: var(--muted); }
 .av-pt { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 2px; background: var(--m9, var(--sand-8)); vertical-align: 1px; }
 .av-fin { display: inline-flex; align-items: center; gap: 8px; min-height: 24px; color: var(--faint); }
-.av-chev { transition: transform .25s var(--ease), color .15s; }
-summary.av-ligne:hover .av-chev { color: var(--fg); }
+.av-chev { box-sizing: content-box; padding: 4px; margin: -4px; border-radius: 8px; transition: transform .25s var(--ease), color .15s, background-color .15s; }
+summary.av-ligne:hover .av-chev { color: var(--fg); background: var(--hover); }
 .av-d[open]:not(.ferme) .av-chev { transform: rotate(180deg); }
 .av-plus { display: grid; gap: 8px; overflow: hidden; margin: 0 12px 0 134px; padding-bottom: 12px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 .av-voir { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: -6px 12px 0 134px; padding-bottom: 10px; }
-.av-voir a { display: inline-flex; align-items: center; gap: 5px; padding: 2px 0; font-size: 12.5px; font-weight: 500; color: var(--m11, var(--fg)); }
-.av-voir a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.av-voir a { display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; margin: 0 -7px; border-radius: 7px; font-size: 12.5px; font-weight: 500; color: var(--m11, var(--fg)); transition: background-color .15s; }
+.av-voir a:hover { background: color-mix(in oklab, currentColor 13%, transparent); }
+.av-voir a:focus-visible { outline: 2px solid currentColor; outline-offset: 0; }
 .av-voir svg { flex: none; }
 .av-vide { margin: 0; padding: 22px; color: var(--muted); font-size: 14px; text-align: center; }
 .av-flag { font-size: 11px; font-weight: 500; line-height: 1.5; padding: 0 6px; border-radius: 5px; background: var(--amber-a3); color: var(--amber-11); }
@@ -1347,8 +1362,21 @@ summary.av-ligne:hover .av-chev { color: var(--fg); }
 .av-pjs svg { flex: none; color: var(--m11, var(--muted)); }
 .av-pjs span { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
 .av-pjs em { flex: none; font-style: normal; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
-.acc-suite { display: flex; align-items: center; justify-content: center; margin: 16px auto 0; height: 40px; padding: 0 18px; border: 0; border-radius: 11px; background: var(--tile); box-shadow: var(--shadow); font-size: 13.5px; font-weight: 500; color: var(--fg); cursor: pointer; transition: box-shadow .2s var(--ease); }
-.acc-suite:hover { box-shadow: var(--shadow-lift); }
+/* « Afficher la suite » : pilule contrastée qui rebondit (effet « jelly », comme la flèche de la Bibliothèque)
+   pour qu'on ne passe pas à côté des éléments plus lointains ; s'arrête au survol */
+.acc-suite { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 18px auto 0; height: 44px; padding: 0 18px 0 22px; border: 0; border-radius: 999px; background: var(--fg); color: var(--bg); box-shadow: var(--shadow-lift); font-size: 14px; font-weight: 600; letter-spacing: -0.01em; cursor: pointer; transform-origin: 50% 100%; animation: suite-jelly 2.8s ease-in-out 1.2s infinite; transition: box-shadow .2s var(--ease), translate .2s var(--ease); }
+.acc-suite svg { flex: none; }
+.acc-suite:hover { animation: none; translate: 0 -2px; }
+.acc-suite:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+@keyframes suite-jelly {
+  0%, 56%, 100% { transform: none; }
+  10% { transform: translateY(3px) scale(1.06, .9); }
+  20% { transform: translateY(-7px) scale(.95, 1.06); }
+  30% { transform: translateY(0) scale(1.05, .93); }
+  39% { transform: translateY(-2px) scale(.98, 1.02); }
+  48% { transform: translateY(0) scale(1.01, .99); }
+}
+@media (prefers-reduced-motion: reduce) { .acc-suite { animation: none; } }
 @media (prefers-reduced-motion: reduce) { [data-afaire].lumiere .av-ligne { animation: none; background: var(--orange-a3); } }
 
 /* Emploi du temps : titre et semaine au-dessus, la grille dans sa tuile */

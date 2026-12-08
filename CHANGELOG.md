@@ -2,6 +2,17 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 8 décembre 2026 (soir) — À venir : oraux et culture générale mis à jour, survol plus soigné
+
+Motif : informations données par la classe ; demande de la classe pour l'affichage.
+
+- **À venir** : l'oral d'anglais « Les appareils (devices) » (R. Kyte) passe au prochain cours d'anglais, le jeudi 10 décembre, pour ceux qui ne sont pas encore passés.
+- **À venir** : l'exposé sur la transmission de données et le PowerPoint sur le partage de fichiers ne font qu'un. Ils sont fusionnés en un seul oral d'enseignement en anglais (J. Leroy et R. Kyte), avec toutes les consignes, le mardi 15 décembre et le mardi 5 janvier selon l'ordre de passage.
+- **À venir** : l'évaluation de culture générale du 5 janvier est a priori un contrôle de connaissances sur tout le chapitre en cours (toujours à confirmer).
+- **À venir** : survol plus propre. Tout l'élément s'éclaire (liens compris), un trait de la couleur du type se dessine à gauche, les séparateurs voisins s'effacent et l'étiquette se renforce. Un élément ouvert garde son fond. Les liens deviennent de petites pastilles au survol.
+- **À venir** : le bouton « Afficher la suite » est plus visible (pilule contrastée, flèche) et rebondit doucement, comme la flèche de la Bibliothèque. Il s'arrête au survol et quand « Réduire les animations » est activé.
+- Vérification : site compilé ; Chrome en clair et en sombre (survol, dépliage, « Afficher la suite », aucun débordement).
+
 ## 8 décembre 2026 — Synchro Pronote : évaluation de culture générale, bloc Salamat retiré
 
 Motif : nouveau devoir sur Pronote ; date de fin du bloc Salamat passée.

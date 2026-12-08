@@ -9,7 +9,7 @@
  * - Les deux premières semaines s'affichent, la suite sur demande.
  * Rendu au build, puis recalé dans le navigateur sur la vraie date du jour (jours passés retirés).
  */
-import { ChevronDown, Paperclip, Link2, FileDown, BookOpenText, FlaskConical, Target, ClipboardPenLine, NotebookPen, Mic, Bell, Info } from '@lucide/astro';
+import { ChevronDown, ChevronsDown, Paperclip, Link2, FileDown, BookOpenText, FlaskConical, Target, ClipboardPenLine, NotebookPen, Mic, Bell, Info } from '@lucide/astro';
 import { aFaire, LIBELLES, type Item, type TypeItem } from '../lib/afaire';
 import { isoJour, libelleJour, matiere, styleMatiere, fichierUrl } from '../lib/utils';
 
@@ -122,7 +122,7 @@ const FILTRES: { v: string; nom: string }[] = [
     <p class="av-vide" data-vide hidden>Rien de ce type pour l'instant.</p>
   </div>
 
-  <button type="button" class="acc-suite" data-suite hidden></button>
+  <button type="button" class="acc-suite" data-suite hidden><span data-suite-txt></span><ChevronsDown size={17} stroke-width={2.2} aria-hidden="true" /></button>
   <p class="acc-vide" data-rien hidden={jours.some((j) => j >= aujBuild)}>Rien à faire pour l'instant.</p>
 </section>
 
@@ -225,7 +225,7 @@ const FILTRES: { v: string; nom: string }[] = [
       const visibles = items.filter((i) => voitItem(i) && !(i.closest<HTMLElement>('.av-jour')!.dataset.loin && !tout)).length;
       basculer(root.querySelector<HTMLElement>('[data-vide]')!, visibles === 0 && reste === 0, anim);
       suite.hidden = reste === 0;
-      suite.textContent = `Afficher la suite · ${reste} de plus`;
+      suite.querySelector<HTMLElement>('[data-suite-txt]')!.textContent = `Afficher la suite · ${reste} de plus`;
     };
     appliquer(false);
 
