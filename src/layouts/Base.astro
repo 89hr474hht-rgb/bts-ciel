@@ -24,13 +24,13 @@ const { titre, description = SITE.sousTitre } = Astro.props;
 const titreComplet = titre ? `${titre} · ${SITE.nom}` : SITE.nom;
 const chemin = Astro.url.pathname;
 const dans = (...prefixes: string[]) => prefixes.some((x) => chemin.startsWith(url(x)));
-// Menu : Accueil · Apprendre · TP · Contrôles · Bibliothèque · Vie de classe · Aide (CR et Notes seulement s'ils ont du contenu)
+// Menu : Accueil · Cours · TP · Contrôles · Bibliothèque · Vie de classe · Aide (CR et Notes seulement s'ils ont du contenu)
 const pleines = (await Promise.all(SECTION_KEYS.map(async (c) => ((await entrees(c)).length ? c : null)))).filter(Boolean) as (keyof typeof SECTIONS)[];
 // Icônes du menu (Lucide) : les mêmes en haut (ordinateur, tablette) et dans la barre d'onglets du téléphone
 const icones = { cours: GraduationCap, tp: FlaskConical, cr: FileText, notes: NotebookPen };
 const menu = [
   { href: url(), court: 'Accueil', long: 'Accueil', I: House, on: chemin === url(), mobile: true },
-  { href: url('apprendre/'), court: 'Apprendre', long: 'Apprendre', I: GraduationCap, on: dans('apprendre/', 'cours/', 'entrainement/'), mobile: true },
+  { href: url('apprendre/'), court: 'Cours', long: 'Cours', I: GraduationCap, on: dans('apprendre/', 'cours/', 'entrainement/'), mobile: true },
   { href: url('tp/'), court: 'TP', long: 'TP', I: FlaskConical, on: dans('tp/'), mobile: true },
   { href: url('controles/'), court: 'Contrôles', long: 'Contrôles', I: ClipboardPenLine, on: dans('controles/'), mobile: true },
   { href: url('bibliotheque/'), court: 'Biblio', long: 'Bibliothèque', I: LibraryBig, on: dans('bibliotheque/', 'documents/'), mobile: true },

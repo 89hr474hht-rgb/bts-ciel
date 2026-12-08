@@ -2,6 +2,20 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 8 décembre 2026 (soir) — Emploi du temps refait, « Apprendre » devient « Cours »
+
+Motif : demande de la classe.
+
+- **Menu** : la rubrique « Apprendre » s'appelle maintenant « Cours » (menu du haut, barre d'onglets du téléphone, fil d'Ariane, titre de la page). Les adresses ne changent pas.
+- **Emploi du temps** (accueil et Vie de classe) : nouvelle présentation.
+  - En-tête : le cours en cours (jusqu'à quelle heure, quelle salle) et le cours suivant, mis à jour toutes les 30 s ; dates de la semaine, numéro de semaine et nombre d'heures de cours.
+  - Grille : lignes des heures et des demi-heures, colonne du jour en couleur, ligne « maintenant », cours passés estompés, cours en cours entouré.
+  - Chaque cours : matière, horaires, salle, prof, demi-groupe. « Remplacement » est signalé ; un cours annulé ou un prof absent apparaît en pointillés et barré.
+  - Les contrôles et oraux annoncés dans « À venir » sont marqués sur le cours concerné ; un point rouge le signale aussi sur le jour.
+- **Emploi du temps** : changement de semaine en fondu flou, seulement pour les cours qui changent. Les cours identiques d'une semaine à l'autre ne bougent pas.
+- **Emploi du temps, téléphone** : un jour à la fois, en liste, avec les pauses entre les cours ; on change de jour en glissant le doigt, et de semaine au bout de la semaine.
+- Vérification : Chrome (clair et sombre ; 320, 375, 820, 1180 et 1280 px, aucun débordement ; heure simulée en plein cours pour l'en-tête, la ligne « maintenant » et le cours en cours), animations réduites, navigation entre pages, Safari (iPhone, glisser compris).
+
 ## 8 décembre 2026 (soir) — À venir : oraux et culture générale mis à jour, survol plus soigné
 
 Motif : informations données par la classe ; demande de la classe pour l'affichage.

@@ -1,21 +1,35 @@
 ---
+/**
+ * Emploi du temps (accueil et Vie de classe).
+ * - Une seule grille fixe (heures, colonnes des jours) : en changeant de semaine, seuls les cours qui changent
+ *   s'effacent ou apparaissent en fondu ; un cours identique (même jour, mêmes heures, même salle…) ne bouge pas.
+ * - Tous les cours de toutes les semaines sont dans la page (une cinquantaine) : chaque élément porte sa semaine
+ *   (`data-s`) et une clé (`data-cle`) qui sert à reconnaître les cours identiques d'une semaine à l'autre.
+ * - Téléphone : un jour à la fois, en liste, avec les pauses ; on change de jour au doigt (glisser) ou par les boutons.
+ * - En direct : cours en cours et prochain cours dans l'en-tête, cours passés estompés, ligne « maintenant »
+ *   (mise à jour toutes les 30 s, seulement quand la page est visible).
+ * - Contrôles et oraux de « À venir » marqués sur le cours de la même matière, le même jour.
+ * Animations : fondu avec flou (opacité, flou, léger déplacement ; Web Animations), rien si « Réduire les animations ».
+ */
 import { CalendarDays, ChevronLeft, ChevronRight } from '@lucide/astro';
 import edt from '../data/edt.json';
+import { aFaire } from '../lib/afaire';
 import {
   isoJour, lundiDe, ajouterJours, libelleJour, minutesParis, heure, matiere, styleCouleur, couleurCours, profDeListe,
 } from '../lib/utils';
 
 type Cours = {
   debut: string; fin: string; matiere: string; salle?: string; groupe?: string;
-  profs?: string; annule?: boolean; statut?: string; controle?: boolean;
+  profs?: string; annule?: boolean; statut?: string;
 };
 
 const cours = (edt.cours as Cours[]).map((c) => ({
   ...c, d: new Date(c.debut), f: new Date(c.fin), m: matiere(c.matiere),
   couleur: couleurCours(c.matiere, c.profs), prof: profDeListe(c.profs),
 }));
+type C = (typeof cours)[number];
 
-const semaines = new Map<string, typeof cours>();
+const semaines = new Map<string, C[]>();
 for (const c of cours) {
   const lundi = lundiDe(isoJour(c.d));
   if (!semaines.has(lundi)) semaines.set(lundi, []);
@@ -23,7 +37,7 @@ for (const c of cours) {
 }
 const lundis = [...semaines.keys()].sort();
 
-// Plage horaire : 8h → 18h minimum
+// Plage horaire : 8h → 18h au moins
 let hMin = 8 * 60, hMax = 18 * 60;
 for (const c of cours) {
   hMin = Math.min(hMin, Math.floor(minutesParis(c.d) / 60) * 60);
@@ -32,117 +46,192 @@ for (const c of cours) {
 const span = hMax - hMin;
 const heures = Array.from({ length: span / 60 + 1 }, (_, i) => hMin + i * 60);
 const pct = (min: number) => ((min - hMin) / span) * 100;
+
+// Samedi seulement si une semaine en a : la grille garde le même nombre de colonnes d'une semaine à l'autre
+const nbJours = cours.some((c) => new Date(isoJour(c.d) + 'T12:00:00Z').getUTCDay() === 6) ? 6 : 5;
+const nomsJours = Array.from({ length: nbJours }, (_, i) => libelleJour(ajouterJours(lundis[0] ?? '2026-11-30', i), { weekday: 'short' }).replace('.', ''));
+
 // L'EDT vient d'un seul compte : s'il ne contient qu'un demi-groupe, on le dit
 const demiGroupes = [...new Set(cours.map((c) => c.groupe?.match(/GR(\d)/)?.[1]).filter(Boolean))];
 const groupe = (g?: string) => g?.replace(/^\[|\]$/g, '').replace(/^CIEL1\s*/i, '');
-const nomProf = (c: (typeof cours)[number]) => c.prof?.nom ?? c.profs?.split(',')[0]?.trim();
+const nomProf = (c: C) => c.prof?.nom ?? c.profs?.split(',')[0]?.trim();
+
+// Contrôles et oraux annoncés (À venir) : marqués sur le premier cours de la même matière, le même jour
+const annonces = (await aFaire()).filter((i) => i.type === 'controle' || i.type === 'oral');
+const marque = new Map<C, { type: 'controle' | 'oral'; titre: string }>();
+for (const a of annonces) {
+  if (!a.matiere) continue;
+  const cle = matiere(a.matiere).cle;
+  const c = cours
+    .filter((x) => !x.annule && isoJour(x.d) === a.jour && x.m.cle === cle && (!a.prof || !nomProf(x) || a.prof.includes(nomProf(x)!)))
+    .sort((x, y) => x.d.valueOf() - y.d.valueOf())[0];
+  if (c && !marque.has(c)) marque.set(c, { type: a.type as 'controle' | 'oral', titre: a.titre });
+}
+
+// Statut Pronote → étiquette
+const etiquette = (c: C): { t: string; cls: string } | undefined => {
+  if (c.annule || /annul/i.test(c.statut ?? '')) return { t: /absence/i.test(c.statut ?? '') ? 'Prof absent' : 'Annulé', cls: 'off' };
+  if (/absence/i.test(c.statut ?? '')) return { t: 'Prof absent', cls: 'off' };
+  if (/rempla/i.test(c.statut ?? '')) return { t: 'Remplacement', cls: 'rempl' };
+  if (/d[ée]plac|modif|exceptionnel/i.test(c.statut ?? '')) return { t: c.statut!, cls: 'rempl' };
+};
+const duree = (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${String(min % 60).padStart(2, '0')}` : ''}`);
+
+// Numéro de semaine (ISO 8601)
+const numSemaine = (iso: string) => {
+  const d = new Date(iso + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + 3 - ((d.getUTCDay() + 6) % 7));
+  const j4 = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  return 1 + Math.round(((d.valueOf() - j4.valueOf()) / 864e5 - 3 + ((j4.getUTCDay() + 6) % 7)) / 7);
+};
 
 const vues = lundis.map((lundi) => {
   const liste = semaines.get(lundi)!;
-  const samedi = liste.some((c) => isoJour(c.d) === ajouterJours(lundi, 5));
-  const nb = samedi ? 6 : 5;
-  const jours = Array.from({ length: nb }, (_, i) => {
+  const jours = Array.from({ length: nbJours }, (_, i) => {
     const iso = ajouterJours(lundi, i);
-    return {
-      iso,
-      d: libelleJour(iso, { weekday: 'short' }).replace('.', ''),
-      n: libelleJour(iso, { day: 'numeric' }),
-      cours: liste.filter((c) => isoJour(c.d) === iso).sort((a, b) => a.d.valueOf() - b.d.valueOf()),
-    };
+    const cs = liste.filter((c) => isoJour(c.d) === iso).sort((a, b) => a.d.valueOf() - b.d.valueOf());
+    // Pauses entre deux cours (affichées sur téléphone)
+    const pauses: { de: Date; a: Date }[] = [];
+    const actifs = cs.filter((c) => !c.annule);
+    for (let k = 1; k < actifs.length; k++) {
+      const ecart = (actifs[k].d.valueOf() - actifs[k - 1].f.valueOf()) / 60000;
+      if (ecart >= 20) pauses.push({ de: actifs[k - 1].f, a: actifs[k].d });
+    }
+    return { iso, n: libelleJour(iso, { day: 'numeric' }), cours: cs, pauses, annonce: cs.some((c) => marque.has(c)) };
   });
-  const fin = ajouterJours(lundi, nb - 1);
-  return { lundi, jours, titre: `${libelleJour(lundi, { day: 'numeric', month: 'short' })} – ${libelleJour(fin, { day: 'numeric', month: 'short' })}` };
+  const fin = ajouterJours(lundi, nbJours - 1);
+  const minutes = liste.filter((c) => !c.annule).reduce((t, c) => t + (c.f.valueOf() - c.d.valueOf()) / 60000, 0);
+  const annules = liste.filter((c) => etiquette(c)?.cls === 'off').length;
+  const memeMois = lundi.slice(5, 7) === fin.slice(5, 7);
+  const titre = memeMois
+    ? `${libelleJour(lundi, { day: 'numeric' })} – ${libelleJour(fin, { day: 'numeric', month: 'long' })}`
+    : `${libelleJour(lundi, { day: 'numeric', month: 'short' })} – ${libelleJour(fin, { day: 'numeric', month: 'short' })}`;
+  const resume = [`Semaine ${numSemaine(lundi)}`, `${duree(Math.round(minutes))} de cours`, annules ? `${annules} annulé${annules > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+  return { lundi, jours, titre, resume };
 });
+
+// Semaine montrée avant le script : celle de la compilation (le script corrige ensuite selon la date du jour)
+const lundiAuj = lundiDe(isoJour(new Date()));
+let depart = vues.findIndex((v) => v.lundi >= lundiAuj);
+if (depart === -1) depart = vues.length - 1;
+const lundiDepart = vues[depart]?.lundi;
+const cle = (i: number, c: C) => [i, heure(c.d), heure(c.f), c.m.cle, c.salle, nomProf(c), c.groupe, etiquette(c)?.t, marque.get(c)?.type].join('|');
 ---
 
 <section class="acc-sec reveal" style="--i:2" id="edt" data-edt data-hmin={hMin} data-span={span}>
   <header class="acc-sec-head edt-head">
-    <h2>Emploi du temps</h2>
-    {
-      vues.length > 0 && (
-        <div class="weeknav">
-          <span class="week-label" data-label>{vues[0].titre}</span>
-          <div class="weeknav-btns">
-            <button type="button" class="icon-btn sq" data-prec aria-label="Semaine précédente" title="Semaine précédente">
-              <ChevronLeft size={18} stroke-width={2} />
-            </button>
-            <button type="button" class="btn btn-ghost btn-sm" data-auj>Aujourd'hui</button>
-            <button type="button" class="icon-btn sq" data-suiv aria-label="Semaine suivante" title="Semaine suivante">
-              <ChevronRight size={18} stroke-width={2} />
-            </button>
-          </div>
+    <div class="edt-titre">
+      <h2>Emploi du temps</h2>
+      <p class="edt-statut" data-statut aria-live="polite" hidden></p>
+    </div>
+    {vues.length > 0 && (
+      <div class="edt-nav">
+        <div class="edt-sem" aria-live="polite">
+          <span class="edt-pile edt-sem-t">
+            {vues.map((v) => <span data-s={v.lundi} data-cle={v.titre} hidden={v.lundi !== lundiDepart}>{v.titre}</span>)}
+          </span>
+          <span class="edt-pile edt-sem-r">
+            {vues.map((v) => <span data-s={v.lundi} data-cle={v.resume} hidden={v.lundi !== lundiDepart}>{v.resume}</span>)}
+          </span>
         </div>
-      )
-    }
+        <div class="edt-btns">
+          <button type="button" class="edt-fl" data-prec aria-label="Semaine précédente" title="Semaine précédente"><ChevronLeft size={18} stroke-width={2} /></button>
+          <button type="button" class="edt-auj" data-auj>Aujourd'hui</button>
+          <button type="button" class="edt-fl" data-suiv aria-label="Semaine suivante" title="Semaine suivante"><ChevronRight size={18} stroke-width={2} /></button>
+        </div>
+      </div>
+    )}
     {demiGroupes.length === 1 && (
       <p class="acc-sec-aide edt-note">Emploi du temps du <b>groupe {demiGroupes[0]}</b> : les cours en demi-groupe de l'autre groupe n'y sont pas.</p>
     )}
   </header>
 
-  <div class="tile edt-corps">
-  {
-    vues.length === 0 ? (
-      <div class="empty">
-        <CalendarDays size={28} stroke-width={1.5} />
-        L'emploi du temps n'est pas encore synchronisé avec Pronote.
+  <div class="tile edt-corps" style={`--jours:${nbJours};--slots:${span / 60}`}>
+  {vues.length === 0 ? (
+    <div class="empty">
+      <CalendarDays size={28} stroke-width={1.5} />
+      L'emploi du temps n'est pas encore synchronisé avec Pronote.
+    </div>
+  ) : (
+    <>
+      <div class="edt-jours" role="group" aria-label="Jour affiché">
+        <span class="edt-coin" aria-hidden="true"></span>
+        {nomsJours.map((nom, i) => (
+          <button type="button" class="edt-j" data-i={i} aria-pressed="false">
+            <span class="edt-j-d">{nom}</span>
+            <span class="edt-pile edt-j-n">
+              {vues.map((v) => (
+                <span data-s={v.lundi} data-iso={v.jours[i].iso} data-cle={v.jours[i].n} class:list={{ annonce: v.jours[i].annonce }} hidden={v.lundi !== lundiDepart}>{v.jours[i].n}</span>
+              ))}
+            </span>
+          </button>
+        ))}
       </div>
-    ) : (
-      vues.map((v, i) => (
-        <div class="week" data-semaine={v.lundi} data-titre={v.titre} hidden={i !== 0} style={`--jours:${v.jours.length}`}>
-          <div class="daypick" role="group" aria-label="Jour">
-            {v.jours.map((j) => (
-              <button type="button" data-jour={j.iso} aria-pressed="false">
-                <span class="d">{j.d}</span>
-                <span class="n">{j.n}</span>
-              </button>
-            ))}
-          </div>
-          <div class="cal" style={`--slots:${span / 60}`}>
-            <div class="cal-hours" aria-hidden="true">
-              {heures.map((h) => <span style={`top:${pct(h)}%`}>{`${h / 60}h`}</span>)}
-            </div>
-            {v.jours.map((j) => (
-              <div class="cal-day" data-jour={j.iso}>
-                <div class="cal-head">
-                  <span class="d">{j.d}</span>
-                  <span class="n">{j.n}</span>
-                </div>
-                <div class="cal-col">
-                  {j.cours.map((c) => {
-                    const top = pct(minutesParis(c.d));
-                    const haut = pct(minutesParis(c.f)) - top;
-                    const court = haut < 9;
-                    return (
+      <div class="edt-grille" data-grille>
+        <div class="edt-heures" aria-hidden="true">
+          {heures.map((h) => <span style={`top:${pct(h)}%`}>{`${h / 60}h`}</span>)}
+        </div>
+        {nomsJours.map((_, i) => (
+          <div class="edt-col" data-i={i}>
+            {vues.map((v) => {
+              const j = v.jours[i];
+              const cache = v.lundi !== lundiDepart;
+              if (!j.cours.length) return <p class="edt-vide" data-s={v.lundi} data-iso={j.iso} data-cle={`vide|${i}`} hidden={cache}>Pas de cours</p>;
+              const elems = [
+                ...j.cours.map((c) => {
+                  const top = pct(minutesParis(c.d));
+                  const haut = pct(minutesParis(c.f)) - top;
+                  const court = haut < 9;
+                  const et = etiquette(c);
+                  const mq = marque.get(c);
+                  return {
+                    t: c.d.valueOf(),
+                    el: (
                       <div
-                        class:list={['ev', { off: c.annule, court, moyen: !court && haut < 12.5 }]}
+                        class:list={['ev', { off: et?.cls === 'off', court, moyen: !court && haut < 12.5 }]}
                         style={`${styleCouleur(c.couleur)};top:${top}%;height:${haut}%`}
-                        title={[c.m.nom, `${heure(c.d)} – ${heure(c.f)}`, c.salle && `Salle ${c.salle}`, nomProf(c), groupe(c.groupe), c.statut].filter(Boolean).join('\n')}
+                        data-s={v.lundi} data-iso={j.iso} data-cle={cle(i, c)}
+                        data-debut={c.debut} data-fin={c.fin} data-nom={c.m.nom} data-salle={c.salle}
+                        hidden={cache}
+                        title={[c.m.nom, `${heure(c.d)} – ${heure(c.f)}`, c.salle && `Salle ${c.salle}`, c.profs && nomProf(c), groupe(c.groupe), c.statut, mq && `${mq.type === 'oral' ? 'Oral' : 'Contrôle'} : ${mq.titre}`].filter(Boolean).join('\n')}
                       >
-                        <b>{c.m.court}</b>
+                        <span class="ev-l1">
+                          <b>{c.m.court}</b>
+                          {mq && <span class:list={['ev-tag', mq.type]}>{mq.type === 'oral' ? 'Oral' : 'Contrôle'}</span>}
+                          {et?.cls === 'off' && <span class="ev-tag off">{et.t}</span>}
+                        </span>
                         <span class="ev-time">{heure(c.d)} – {heure(c.f)}</span>
                         <span class="ev-meta">
                           {c.salle && <span class="ev-room">{c.salle}</span>}
                           {nomProf(c) && <span class="ev-prof">{nomProf(c)}</span>}
+                          {groupe(c.groupe) && <span class="ev-gr">{groupe(c.groupe)}</span>}
+                          {et && et.cls !== 'off' && <span class="ev-rempl">{et.t}</span>}
                         </span>
-                        {(c.statut || c.groupe) && <span class="ev-note">{[c.statut, groupe(c.groupe)].filter(Boolean).join(' · ')}</span>}
-                        {c.controle && <span class="tag danger">Contrôle</span>}
                       </div>
-                    );
-                  })}
-                </div>
-                <p class="day-empty">Pas de cours ce jour-là.</p>
-              </div>
-            ))}
+                    ),
+                  };
+                }),
+                ...j.pauses.map((p) => ({
+                  t: p.de.valueOf() + 1,
+                  el: (
+                    <p class="ev-pause" data-s={v.lundi} data-iso={j.iso} data-cle={`pause|${i}|${heure(p.de)}|${heure(p.a)}`} hidden={cache}>
+                      <span>Pause</span> {duree(Math.round((p.a.valueOf() - p.de.valueOf()) / 60000))}
+                    </p>
+                  ),
+                })),
+              ];
+              return elems.sort((a, b) => a.t - b.t).map((e) => e.el);
+            })}
           </div>
-        </div>
-      ))
-    )
-  }
+        ))}
+        <div class="edt-now" data-now hidden aria-hidden="true"></div>
+      </div>
+    </>
+  )}
   </div>
 </section>
 
 <script>
-  import { transition } from '../lib/anim';
   const TZ = 'Europe/Paris';
   const isoJour = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d);
   const lundiDe = (iso: string) => {
@@ -150,70 +239,214 @@ const vues = lundis.map((lundi) => {
     d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
     return d.toISOString().slice(0, 10);
   };
+  const minutesParis = (d: Date) => {
+    const [h, m] = new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d).split(':').map(Number);
+    return h * 60 + m;
+  };
+  const heure = (d: Date) => new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d).replace(':', 'h');
+  const EASE = 'cubic-bezier(.2, .8, .2, 1)';
+  const esc = (t = '') => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
   function init() {
     const root = document.querySelector<HTMLElement>('[data-edt]');
-    if (!root) return;
-    const auj = isoJour(new Date());
-    const semaines = [...root.querySelectorAll<HTMLElement>('.week')];
-    if (!semaines.length) return;
+    const grille = root?.querySelector<HTMLElement>('[data-grille]');
+    if (!root || !grille) return;
     const prec = root.querySelector<HTMLButtonElement>('[data-prec]')!;
     const suiv = root.querySelector<HTMLButtonElement>('[data-suiv]')!;
-    const label = root.querySelector<HTMLElement>('[data-label]')!;
-    let index = 0;
+    const btnAuj = root.querySelector<HTMLButtonElement>('[data-auj]')!;
+    const statut = root.querySelector<HTMLElement>('[data-statut]')!;
+    const ligne = root.querySelector<HTMLElement>('[data-now]')!;
+    const cols = [...grille.querySelectorAll<HTMLElement>('.edt-col')];
+    const jours = [...root.querySelectorAll<HTMLButtonElement>('.edt-j')];
+    const lundis = [...new Set([...root.querySelectorAll<HTMLElement>('.edt-sem-t [data-s]')].map((e) => e.dataset.s!))];
+    const evs = [...grille.querySelectorAll<HTMLElement>('.ev')];
+    const calme = matchMedia('(prefers-reduced-motion: reduce)');
+    const tel = matchMedia('(max-width: 760px)');
+    const hMin = Number(root.dataset.hmin), span = Number(root.dataset.span);
 
-    function choisirJour(semaine: HTMLElement, iso: string) {
-      semaine.querySelectorAll<HTMLButtonElement>('.daypick button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.jour === iso)));
-      semaine.querySelectorAll<HTMLElement>('.cal-day').forEach((d) => {
-        const ok = d.dataset.jour === iso;
-        d.classList.toggle('shown', ok);
-        d.querySelector('.day-empty')?.classList.toggle('shown', ok && !d.querySelector('.ev'));
-      });
-    }
-    function montrer(i: number, sens = 0) {
-      index = Math.max(0, Math.min(semaines.length - 1, i));
-      semaines.forEach((s, k) => {
-        s.hidden = k !== index;
-        s.classList.remove('slide-l', 'slide-r');
-      });
-      const s = semaines[index];
-      if (sens) { void s.offsetWidth; s.classList.add(sens > 0 ? 'slide-l' : 'slide-r'); }
-      label.textContent = s.dataset.titre!;
-      prec.disabled = index === 0;
-      suiv.disabled = index === semaines.length - 1;
-      const jours = [...s.querySelectorAll<HTMLElement>('.cal-day')].map((d) => d.dataset.jour!);
-      choisirJour(s, jours.includes(auj) ? auj : jours.find((j) => j >= auj) ?? jours[0]);
-    }
-    const semaineDuJour = () => {
-      const lundi = lundiDe(auj);
-      const i = semaines.findIndex((s) => s.dataset.semaine! >= lundi);
-      return i === -1 ? semaines.length - 1 : i;
+    let auj = isoJour(new Date());
+    let sem = 0; // index de la semaine montrée
+    let jour = 0; // jour choisi (téléphone)
+    let jeton = 0; // annule une animation en cours si on clique vite
+
+    root.querySelectorAll<HTMLElement>(`.edt-j-n [data-iso="${auj}"]`).forEach((e) => e.classList.add('auj'));
+
+    // --- Fondu des éléments qui changent (grille fixe : ordinateur, en-têtes) -------------------------
+    // Les éléments identiques d'une semaine à l'autre (même clé) sont échangés sans animation.
+    const sortir = (e: HTMLElement, dx: number, anim: boolean) => {
+      if (!anim) { e.hidden = true; return; }
+      e.dataset.sortie = '1';
+      const a = e.animate([{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0, filter: 'blur(6px)', transform: `translateX(${dx}px)` }], { duration: 190, easing: 'ease-in', fill: 'forwards' });
+      a.onfinish = () => { e.hidden = true; delete e.dataset.sortie; a.cancel(); };
     };
-
-    prec.addEventListener('click', () => montrer(index - 1, -1));
-    suiv.addEventListener('click', () => montrer(index + 1, 1));
-    root.querySelector('[data-auj]')!.addEventListener('click', () => montrer(semaineDuJour()));
-    semaines.forEach((s) =>
-      s.querySelectorAll<HTMLButtonElement>('.daypick button').forEach((b) =>
-        b.addEventListener('click', () => transition(() => choisirJour(s, b.dataset.jour!), 'jour', s.querySelector('.cal'))),
-      ),
-    );
-
-    montrer(semaineDuJour());
-    root.querySelectorAll(`[data-jour="${auj}"]`).forEach((e) => e.classList.add('today'));
-
-    // Ligne « maintenant »
-    const col = root.querySelector<HTMLElement>(`.cal-day[data-jour="${auj}"] .cal-col`);
-    if (col) {
-      const [h, m] = new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':').map(Number);
-      const p = ((h * 60 + m - Number(root.dataset.hmin)) / Number(root.dataset.span)) * 100;
-      if (p >= 0 && p <= 100) {
-        const ligne = document.createElement('div');
-        ligne.className = 'now-line';
-        ligne.style.top = `${p}%`;
-        col.appendChild(ligne);
+    const entrer = (e: HTMLElement, dx: number, delai: number, anim: boolean) => {
+      e.hidden = false;
+      if (anim) e.animate([{ opacity: 0, filter: 'blur(8px)', transform: `translateX(${dx}px)` }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 340, delay: delai, easing: EASE, fill: 'backwards' });
+    };
+    const terminer = (zone: ParentNode) => zone.querySelectorAll<HTMLElement>('[data-s]').forEach((e) => {
+      e.getAnimations().forEach((a) => a.cancel());
+      if (e.dataset.sortie) { e.hidden = true; delete e.dataset.sortie; }
+    });
+    function remplacer(pile: HTMLElement, lundi: string, sens: number, anim: boolean, delai = 0) {
+      const enfants = [...pile.querySelectorAll<HTMLElement>(':scope > [data-s]')];
+      const avant = enfants.filter((e) => !e.hidden);
+      const apres = enfants.filter((e) => e.dataset.s === lundi);
+      const restent = new Map(avant.map((e) => [e.dataset.cle, e]));
+      let k = 0;
+      for (const n of apres) {
+        const ancien = restent.get(n.dataset.cle);
+        if (ancien) { restent.delete(n.dataset.cle); if (ancien !== n) { ancien.hidden = true; n.hidden = false; } continue; }
+        entrer(n, sens * 10, delai + 50 + k++ * 22, anim);
       }
+      for (const e of restent.values()) if (e.dataset.s !== lundi) sortir(e, sens * -8, anim);
     }
+
+    // --- Téléphone : liste du jour, l'ancienne s'efface puis la nouvelle arrive ---------------------------
+    async function liste(lundi: string, i: number, sens: number, anim: boolean) {
+      const n = ++jeton;
+      const sortants = [...grille.querySelectorAll<HTMLElement>('.edt-col.choisi > [data-s]:not([hidden])')];
+      const h0 = grille.offsetHeight;
+      if (anim && sortants.length) {
+        await Promise.all(sortants.map((e) => e.animate([{ opacity: 1, filter: 'blur(0)', transform: 'none' }, { opacity: 0, filter: 'blur(6px)', transform: `translateX(${sens * -14}px)` }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {})));
+        if (n !== jeton) return;
+      }
+      sortants.forEach((e) => e.getAnimations().forEach((a) => a.cancel()));
+      cols.forEach((c, k) => c.classList.toggle('choisi', k === i));
+      grille.querySelectorAll<HTMLElement>('.edt-col > [data-s]').forEach((e) => { e.hidden = e.dataset.s !== lundi; });
+      if (!anim) return;
+      const h1 = grille.offsetHeight;
+      if (h0 && h0 !== h1) grille.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: 280, easing: EASE });
+      [...cols[i].querySelectorAll<HTMLElement>(':scope > [data-s]:not([hidden])')].forEach((e, k) =>
+        e.animate([{ opacity: 0, filter: 'blur(8px)', transform: `translateX(${sens * 16}px)` }, { opacity: 1, filter: 'blur(0)', transform: 'none' }], { duration: 340, delay: k * 28, easing: EASE, fill: 'backwards' }));
+    }
+
+    // --- Affichage d'une semaine (et d'un jour sur téléphone) --------------------------------------------
+    function montrer(s: number, j: number, sensSem = 0, anim = true) {
+      s = Math.max(0, Math.min(lundis.length - 1, s));
+      j = Math.max(0, Math.min(cols.length - 1, j));
+      anim = anim && !calme.matches;
+      const lundi = lundis[s];
+      const changeSem = s !== sem;
+      const sens = sensSem || Math.sign(j - jour) || 1;
+      sem = s; jour = j;
+      // En-têtes : titre, résumé, numéros des jours
+      root.querySelectorAll<HTMLElement>('.edt-pile').forEach((p) => { terminer(p); remplacer(p, lundi, sens, anim && changeSem); });
+      if (tel.matches) liste(lundi, j, sens, anim);
+      else {
+        cols.forEach((c, k) => { c.classList.toggle('choisi', k === j); terminer(c); remplacer(c, lundi, sens, anim && changeSem, k * 18); });
+      }
+      jours.forEach((b, k) => b.setAttribute('aria-pressed', String(k === j)));
+      // Colonne du jour (aujourd'hui) mise en valeur
+      cols.forEach((c, k) => c.classList.toggle('auj', root.querySelector(`.edt-j[data-i="${k}"] [data-s="${lundi}"]`)?.getAttribute('data-iso') === auj));
+      jours.forEach((b, k) => b.classList.toggle('auj', cols[k].classList.contains('auj')));
+      prec.disabled = s === 0;
+      suiv.disabled = s === lundis.length - 1;
+      const [sa, ja] = cible();
+      btnAuj.disabled = s === sa && (!tel.matches || j === ja);
+      actualiser();
+    }
+    // Semaine et jour d'aujourd'hui (ou les plus proches à venir)
+    function cible(): [number, number] {
+      const lundi = lundiDe(auj);
+      let s = lundis.findIndex((l) => l >= lundi);
+      if (s === -1) s = lundis.length - 1;
+      const isos = jours.map((b) => b.querySelector<HTMLElement>(`[data-s="${lundis[s]}"]`)?.dataset.iso ?? '');
+      let j = isos.indexOf(auj);
+      if (j === -1) j = Math.max(0, isos.findIndex((x) => x > auj));
+      return [s, j];
+    }
+
+    // --- En direct : cours passés, cours en cours, prochain cours, ligne « maintenant » -------------------
+    function actualiser() {
+      const now = new Date();
+      auj = isoJour(now);
+      let enCours: HTMLElement | undefined, prochain: HTMLElement | undefined;
+      for (const e of evs) {
+        const d = new Date(e.dataset.debut!), f = new Date(e.dataset.fin!);
+        const off = e.classList.contains('off');
+        e.classList.toggle('passe', f <= now);
+        const maintenant = !off && d <= now && now < f;
+        e.classList.toggle('encours', maintenant);
+        if (maintenant) enCours = e;
+        if (!off && d > now && (!prochain || d < new Date(prochain.dataset.debut!))) prochain = e;
+      }
+      const salle = (e: HTMLElement) => (e.dataset.salle ? ` · <span class="nw">salle ${esc(e.dataset.salle)}</span>` : '');
+      let txt = '';
+      if (enCours) txt = `<i class="pt vif"></i>En cours : <b>${esc(enCours.dataset.nom)}</b> jusqu'à ${heure(new Date(enCours.dataset.fin!))}${salle(enCours)}`;
+      if (prochain) {
+        const d = new Date(prochain.dataset.debut!);
+        const min = Math.round((d.valueOf() - now.valueOf()) / 60000);
+        const quand = isoJour(d) === auj
+          ? (min < 60 ? `dans ${min} min` : `à ${heure(d)}`)
+          : `${isoJour(d) === isoJour(new Date(now.valueOf() + 864e5)) ? 'demain' : new Intl.DateTimeFormat('fr-FR', { timeZone: TZ, weekday: 'long', day: 'numeric' }).format(d)} à ${heure(d)}`;
+        const p = `Ensuite : <b>${esc(prochain.dataset.nom)}</b> ${quand}${salle(prochain)}`;
+        txt = txt ? `${txt}<span class="sep"></span>${p}` : `<i class="pt"></i>${p.replace('Ensuite', 'Prochain cours')}`;
+      }
+      statut.innerHTML = txt;
+      statut.hidden = !txt;
+      // Ligne « maintenant » dans la colonne d'aujourd'hui, si elle est affichée
+      const col = cols.find((c) => c.classList.contains('auj'));
+      const p = ((minutesParis(now) - hMin) / span) * 100;
+      if (col && p >= 0 && p <= 100) {
+        if (ligne.parentElement !== col) col.append(ligne);
+        ligne.style.top = `${p}%`;
+        ligne.hidden = false;
+      } else ligne.hidden = true;
+    }
+
+    // --- Commandes ---------------------------------------------------------------------------------------
+    prec.addEventListener('click', () => montrer(sem - 1, jour, -1));
+    suiv.addEventListener('click', () => montrer(sem + 1, jour, 1));
+    btnAuj.addEventListener('click', () => { const [s, j] = cible(); montrer(s, j, Math.sign(s - sem)); });
+    jours.forEach((b, k) => b.addEventListener('click', () => { if (tel.matches && k !== jour) montrer(sem, k); }));
+    // Clavier : flèches gauche / droite sur les commandes de l'emploi du temps
+    root.addEventListener('keydown', (e) => {
+      if (!(e.target as HTMLElement).closest('.edt-nav, .edt-jours') || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      if (tel.matches && (e.target as HTMLElement).closest('.edt-jours')) avancerJour(d);
+      else montrer(sem + d, jour, d);
+    });
+    // Téléphone : glisser vers la gauche ou la droite pour changer de jour (et de semaine aux extrémités)
+    const avancerJour = (d: number) => {
+      const j = jour + d;
+      if (j < 0 && sem > 0) montrer(sem - 1, cols.length - 1, -1);
+      else if (j >= cols.length && sem < lundis.length - 1) montrer(sem + 1, 0, 1);
+      else if (j >= 0 && j < cols.length) montrer(sem, j);
+    };
+    let x0 = 0, y0 = 0;
+    grille.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    grille.addEventListener('touchend', (e) => {
+      if (!tel.matches) return;
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) avancerJour(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    // Passage ordinateur ↔ téléphone : on remet l'affichage d'aplomb, sans animation
+    const bascule = () => montrer(sem, jour, 0, false);
+    tel.addEventListener('change', bascule);
+    // Les boutons des jours ne servent que sur téléphone
+    const focus = () => jours.forEach((b) => (b.tabIndex = tel.matches ? 0 : -1));
+    focus();
+    tel.addEventListener('change', focus);
+
+    const [s0, j0] = cible();
+    sem = s0;
+    montrer(s0, j0, 0, false);
+
+    // Mise à jour toutes les 30 s, seulement quand la page est visible
+    let minuteur = window.setInterval(actualiser, 30000);
+    const visibilite = () => {
+      clearInterval(minuteur);
+      if (!document.hidden) { actualiser(); minuteur = window.setInterval(actualiser, 30000); }
+    };
+    document.addEventListener('visibilitychange', visibilite);
+    document.addEventListener('astro:before-swap', () => {
+      clearInterval(minuteur);
+      document.removeEventListener('visibilitychange', visibilite);
+      tel.removeEventListener('change', bascule);
+      tel.removeEventListener('change', focus);
+    }, { once: true });
   }
   document.addEventListener('astro:page-load', init);
 </script>

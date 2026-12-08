@@ -12,11 +12,11 @@ const pleines = matieres.filter((m) => !m.vide);
 const vides = matieres.filter((m) => m.vide);
 ---
 
-<Base titre="Apprendre" description="Les matières de la classe : chapitres, exercices, quiz et TP.">
+<Base titre="Cours" description="Les matières de la classe : chapitres, exercices, quiz et TP.">
   <header class="page-head reveal">
     <div>
       <p class="eyebrow">{pleines.length} matières · {pleines.reduce((n, m) => n + m.nbChapitres, 0)} chapitres · {pleines.reduce((n, m) => n + m.nbTp, 0)} TP</p>
-      <h1>Apprendre</h1>
+      <h1>Cours</h1>
       <p>Choisis une matière. Chaque chapitre suit le même parcours : objectifs, cours avec exemples, exercices, quiz, puis révision quelques jours plus tard.</p>
     </div>
   </header>

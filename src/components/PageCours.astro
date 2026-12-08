@@ -106,7 +106,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
     <nav class="crumbs" aria-label="Fil d'Ariane">
       <a href={url()}>Accueil</a>
       <ChevronRight size={14} />
-      <a href={url('apprendre/')}>Apprendre</a>
+      <a href={url('apprendre/')}>Cours</a>
       <ChevronRight size={14} />
       {disc ? <a href={url(`apprendre/${disc.cle}/${p && disc.profs.length > 1 ? '#' + p.cle : ''}`)}>{disc.nom}</a> : <span>{m.nom}</span>}
       <ChevronRight size={14} />
@@ -131,7 +131,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
 
     {d.jusqua && (principal
       ? <Temporaire jusqua={d.jusqua} retour={`cours/${principal.id}/`} retourNom={`${principal.data.titre} (chapitre ${principal.data.chapitre})`} />
-      : <Temporaire jusqua={d.jusqua} complet={false} retour={`apprendre/${discipline(d.prof)?.cle ?? ''}/`} retourNom={discipline(d.prof)?.nom ?? 'Apprendre'} />)}
+      : <Temporaire jusqua={d.jusqua} complet={false} retour={`apprendre/${discipline(d.prof)?.cle ?? ''}/`} retourNom={discipline(d.prof)?.nom ?? 'Cours'} />)}
 
     {
       tpsLies.length > 0 && (
