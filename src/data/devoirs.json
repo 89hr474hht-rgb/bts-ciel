@@ -1,8 +1,8 @@
 {
-  "majLe": "2026-12-07T17:33:37.792Z",
+  "majLe": "2026-12-08T15:40:32.384Z",
   "devoirs": [
     {
-      "id": "147#HG_j4iLOE2qfgxt1Q40fzN3NB9crjGjCHqgyeZaQJ9Y",
+      "id": "147#gjk1dfZ65fgqKT2M1AN-_vL6Pgq0uBoVvEIYPT34bSA",
       "matiere": "MATHEMATIQUES",
       "profs": "M. EL HANDOUZ M.",
       "pour": "2026-12-06T23:00:00.000Z",
@@ -17,7 +17,7 @@
       "couleur": "#F2ED82"
     },
     {
-      "id": "147#inMb0QWIUFY6j1W7VPw15sEAPA32SNGRAnV5-cotCNQ",
+      "id": "147#qXDY7WXNsbtaqAapmQ4UKuDDv4ZyQb0NbZEwVlaXYnY",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-07T23:00:00.000Z",
@@ -26,7 +26,7 @@
       "couleur": "#7CB927"
     },
     {
-      "id": "147#3DOhHs0B0CT7rJNRy351vq2MFPTxlkdo7WPJkZI_3Gc",
+      "id": "147#iXnjYghk6txxdNfcUnl4dusMATpzeZqkzkmr8mactek",
       "matiere": "ENS.SPEC. EN ANGLAIS",
       "profs": "LEROY J., KYTE R.",
       "pour": "2026-12-14T23:00:00.000Z",
@@ -35,13 +35,22 @@
       "couleur": "#FFED00"
     },
     {
-      "id": "147#iXcuoBR_7ThD6RbAp2Ozxh8BmmXdguvmPu-F7Wv6bZo",
+      "id": "147#g3ZpORu_Sov7rG5ccQUuEXeHvE5ZoruuQP22T3_TlWY",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-14T23:00:00.000Z",
       "description": "Révision Evaluation programme évaluation précédente + Bode",
       "pronote": "https://0770922j.index-education.net/pronote",
       "couleur": "#7CB927"
+    },
+    {
+      "id": "147#CK8OrqW7vLtlKss-kYxTq-VB5LoF9pwBif4y8leCehM",
+      "matiere": "CULTURE GENE.ET EXPR",
+      "profs": "Mme INOCENCIO A.",
+      "pour": "2027-01-04T23:00:00.000Z",
+      "description": "Evaluation des connaissances",
+      "pronote": "https://0770922j.index-education.net/pronote",
+      "couleur": "#D7C4FD"
     }
   ]
 }
