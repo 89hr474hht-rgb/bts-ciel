@@ -76,11 +76,12 @@
   matiere: Informatique
   prof: neou
   titre: C++
-  details: "Annoncé seulement comme « contrôle sur le C++ » : contenu pas encore précisé. A priori tout ce qui a été vu en TP (TP01 à TP06) : compilation, variables et cin/cout, opérateurs, if/else et switch, boucles et menu, fonctions, tableaux. Pour réviser : la fiche de révision C++ (dans les ressources de B. Neou, rubrique Cours), puis les quiz et tests blancs des 4 chapitres."
+  details: "Annoncé seulement comme « contrôle sur le C++ » : contenu pas encore précisé. A priori tout ce qui a été vu en TP (TP01 à TP06) : compilation, variables et cin/cout, opérateurs, if/else et switch, boucles et menu, fonctions, tableaux. Pour réviser : la page « Révision du contrôle de C++ » (résumé, exercices à lancer, quiz et test blanc), en ligne jusqu'au vendredi 11 décembre."
   apreciser: true
   voir:
+    - { nom: "Révision du contrôle (résumé et exercices)", lien: "cours/neou-00-revision-cpp/", type: cours }
+    - { nom: "Quiz et test blanc", lien: "cours/neou-00-revision-cpp/entrainement/", type: quiz }
     - { nom: "Les 4 chapitres de C++", lien: "cours/#neou", type: cours }
-    - { nom: "S'entraîner", lien: "entrainement/", type: quiz }
 
 - id: 2026-12-08-tp-oscilloscope-salamat
   type: devoir

@@ -89,7 +89,7 @@ export const collections = {
   cours: dossier(
     'cours',
     commun.extend({
-      /** Numéro du chapitre chez ce prof (1, 2, 3…) */
+      /** Numéro du chapitre chez ce prof (1, 2, 3…) ; 0 = révision temporaire de plusieurs chapitres (affichée « Révision ») */
       chapitre: z.number(),
       /** « Ce que tu vas voir » : 3 à 6 points */
       objectifs: z.array(z.string()).default([]),

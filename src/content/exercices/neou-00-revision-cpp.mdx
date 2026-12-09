@@ -1,0 +1,1153 @@
+---
+titre: "Exercices pour le contrôle de C++"
+intro: "Comme en TP : on écrit, on lance, on teste, on corrige. Chaque programme se modifie et se lance ici même (« Pas à pas » montre les variables à chaque ligne). Le contrôle se fera sans doute sur papier : cherche d'abord sur papier ou dans ta tête, puis lance pour vérifier. Série 1 : prévoir l'affichage. Série 2 : trouver et corriger des bugs (les pièges du contrôle). Série 3 : compléter un programme de TP. Série 4 : écrire un programme entier et le tester avec un jeu d'essai. Chaque correction se lance aussi."
+---
+
+<Serie titre="1. Je prévois l'affichage, puis je vérifie" texte="Écris d'abord sur papier ce que le programme va afficher, ligne par ligne. Ensuite seulement, lance-le. Une différence = un point du cours à revoir." />
+
+<Exo n="1" titre="Calculs et types" niveau={1} duree="5 min">
+
+Prévois les six lignes affichées, puis lance.
+
+<Cpp
+  titre="calculs.cpp"
+  aide="Prévois d'abord sur papier, puis lance."
+  code={`#include <iostream>
+
+int main()
+{
+    int a = 17;
+    int b = 5;
+    float x = a / b;
+    int y = 7.9;
+    std::cout << a / b << std::endl;
+    std::cout << a % b << std::endl;
+    std::cout << x << std::endl;
+    std::cout << (float)a / b << std::endl;
+    std::cout << y << std::endl;
+    std::cout << 2 + a * 2 - b << std::endl;
+    return 0;
+}`}
+/>
+
+<Corrige>
+
+```text
+3
+2
+3
+3.4
+7
+31
+```
+
+- `a / b` : deux `int`, division entière, **3**.
+- `a % b` : le reste de 17 = 3 × 5 + 2, donc **2**.
+- `float x = a / b;` : la division (entière) est faite **avant** le rangement : x vaut 3, affiché `3`.
+- `(float)a / b` : a devient un `float` avant la division, donc **3.4**.
+- `int y = 7.9;` : un `int` garde la partie entière, sans arrondir : **7**.
+- `2 + a * 2 - b` : la multiplication d'abord, 2 + 34 − 5 = **31**.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="2" titre="Le premier vrai gagne, et le switch sans break" niveau={1} duree="6 min">
+
+Prévois l'affichage pour `n = 15` et `choix = '2'`. Ensuite, change les valeurs (`n = 3`, `choix = 'x'`) et prévois encore avant de relancer.
+
+<Cpp
+  titre="decisions.cpp"
+  aide="Change n et choix (ligne 5 et 6), prévois, relance."
+  code={`#include <iostream>
+
+int main()
+{
+    int n = 15;
+    char choix = '2';
+    if (n > 20) { std::cout << "grand" << std::endl; }
+    else if (n > 10) { std::cout << "moyen" << std::endl; }
+    else if (n > 5) { std::cout << "petit" << std::endl; }
+    else { std::cout << "minuscule" << std::endl; }
+
+    switch (choix)
+    {
+        case '1': std::cout << "un" << std::endl;
+        case '2': std::cout << "deux" << std::endl;
+        case '3': std::cout << "trois" << std::endl;
+            break;
+        default: std::cout << "autre" << std::endl;
+    }
+    return 0;
+}`}
+/>
+
+<Corrige>
+
+Pour `n = 15` et `choix = '2'` :
+
+```text
+moyen
+deux
+trois
+```
+
+- `15 > 20` est faux, `15 > 10` est vrai : **moyen**. Le `else if (n > 5)` n'est même pas testé : la première condition vraie gagne.
+- On entre au `case '2'`. Il n'a pas de `break` : on continue dans le `case '3'`, jusqu'au `break`.
+
+Pour `n = 3` et `choix = 'x'` : `minuscule`, puis `autre` (aucun `case` ne correspond, on va au `default`).
+
+</Corrige>
+
+</Exo>
+
+<Exo n="3" titre="Compter les tours" niveau={1} duree="8 min">
+
+Pour chaque boucle, prévois l'affichage. Fais un petit tableau tour par tour pour le `while`.
+
+<Cpp
+  titre="boucles.cpp"
+  aide="Utilise « Pas à pas » pour suivre i et n."
+  code={`#include <iostream>
+
+int main()
+{
+    for (int i = 0; i < 4; i++) { std::cout << i << " "; }
+    std::cout << std::endl;
+
+    for (int i = 10; i > 0; i -= 3) { std::cout << i << " "; }
+    std::cout << std::endl;
+
+    int n = 1;
+    int tours = 0;
+    while (n < 50)
+    {
+        n = n * 2;
+        tours++;
+    }
+    std::cout << n << " en " << tours << " tours" << std::endl;
+
+    int k = 100;
+    do
+    {
+        std::cout << "passage" << std::endl;
+    } while (k < 10);
+    return 0;
+}`}
+/>
+
+<Corrige>
+
+```text
+0 1 2 3
+10 7 4 1
+64 en 6 tours
+passage
+```
+
+- `i < 4` : 4 tours, de 0 à 3. Le 4 n'est pas affiché.
+- 10, 7, 4, 1, puis −2 n'est plus `> 0`.
+- `n` vaut 2, 4, 8, 16, 32, 64 : 6 tours. Le test n'a lieu qu'au **début** de chaque tour, donc n dépasse 50.
+- `do … while` fait **au moins un tour**, même si `k < 10` est faux dès le départ.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="4" titre="Fonctions : ce qui revient, ce qui ne revient pas" niveau={2} duree="6 min">
+
+Prévois les trois lignes affichées.
+
+<Cpp
+  titre="fonctions.cpp"
+  aide="« Pas à pas » montre la copie de x dans la fonction."
+  code={`#include <iostream>
+
+int tripler(int x)
+{
+    x = x * 3;
+    return x;
+}
+
+void essayer(int x)
+{
+    x = 0;
+}
+
+int main()
+{
+    int a = 4;
+    int b = tripler(a);
+    std::cout << a << " " << b << std::endl;
+    essayer(a);
+    std::cout << a << std::endl;
+    std::cout << tripler(tripler(2)) << std::endl;
+    return 0;
+}`}
+/>
+
+<Corrige>
+
+```text
+4 12
+4
+18
+```
+
+- `tripler(a)` reçoit une **copie** de a : dans la fonction, x devient 12 et il est **renvoyé** dans b. a vaut toujours 4.
+- `essayer(a)` met sa copie à 0, mais ne renvoie rien (`void`) : a ne change pas.
+- `tripler(2)` vaut 6, puis `tripler(6)` vaut 18.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="5" titre="Un tableau à la main" niveau={2} duree="8 min">
+
+Prévois l'affichage, en suivant les cases à la main.
+
+<Cpp
+  titre="tableau.cpp"
+  aide="« Pas à pas » affiche le tableau case par case."
+  code={`#include <iostream>
+#define TAILLE 5
+
+int main()
+{
+    int t[TAILLE] = {6, -2, 9, 4, 9};
+    int mini = t[0];
+    int position = 0;
+    int somme = 0;
+    for (int i = 0; i < TAILLE; i++)
+    {
+        if (t[i] < mini) { mini = t[i]; position = i; }
+        somme = somme + t[i];
+    }
+    std::cout << mini << " en case " << position << std::endl;
+    std::cout << somme << " " << somme / TAILLE << " " << (float)somme / TAILLE << std::endl;
+    std::cout << t[TAILLE - 1] << " " << t[1] + t[2] << std::endl;
+    return 0;
+}`}
+/>
+
+<Corrige>
+
+```text
+-2 en case 1
+26 5 5.2
+9 7
+```
+
+- Le minimum est −2, dans la case d'indice **1** (la deuxième case : on compte à partir de 0).
+- Somme : 6 − 2 + 9 + 4 + 9 = 26. `26 / 5` entre `int` vaut 5 ; avec `(float)`, 5.2.
+- `t[TAILLE - 1]` est la **dernière** case, `t[4]`, qui vaut 9. `t[1] + t[2]` = −2 + 9 = 7.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="2. Je trouve les bugs et je les corrige" texte="Les pièges du contrôle, dans de vrais programmes. Lance, lis le message d'erreur ou regarde ce qui cloche, corrige dans l'éditeur, relance avec le jeu d'essai. Le nombre de bugs est indiqué." />
+
+<Exo n="6" titre="Le cinéma (TP2) : 3 bugs" niveau={2} duree="10 min">
+
+Le programme doit afficher « Bienvenue » de 10 à 70 ans compris, et sinon « Trop jeune » ou « Trop age ». Il contient **3 bugs** : un qui empêche de compiler, deux qui donnent de mauvaises réponses.
+
+**Jeu d'essai** : 9 → Trop jeune ; 10 → Bienvenue ; 70 → Bienvenue ; 71 → Trop age.
+
+<Cpp
+  titre="cinema.cpp"
+  aide="Commence par l'erreur de compilation, puis essaie 9, 10, 70 et 71."
+  clavier={['9']}
+  code={`#include <iostream>
+#define AGE_MINI = 10;
+#define AGE_MAXI 70
+
+int main()
+{
+    int age = 0;
+    std::cout << "Votre age : ";
+    std::cin >> age;
+    if (AGE_MINI <= age <= AGE_MAXI)
+    {
+        std::cout << "Bienvenue" << std::endl;
+    }
+    else
+    {
+        if (age > AGE_MINI)
+        {
+            std::cout << "Trop jeune" << std::endl;
+        }
+        else
+        {
+            std::cout << "Trop age" << std::endl;
+        }
+    }
+    return 0;
+}`}
+/>
+
+<Indice>
+
+Une constante `#define` n'a ni `=` ni `;`. Ensuite, essaie 9 : pourquoi « Bienvenue » ? Que vaut `10 <= 9`, puis ce résultat `<= 70` ?
+
+</Indice>
+
+<Corrige>
+
+1. `#define AGE_MINI = 10;` : `#define` remplace le nom par **tout** ce qui suit. `AGE_MINI` devient `= 10;` dans le `if` : erreur de compilation. On écrit `#define AGE_MINI 10`.
+2. `AGE_MINI <= age <= AGE_MAXI` : le C++ calcule `10 <= 9`, qui vaut 0 (faux), puis `0 <= 70`, vrai. **Toujours vrai** : tout le monde entre. On écrit `age >= AGE_MINI && age <= AGE_MAXI`.
+3. Dans le `else`, `age > AGE_MINI` est vrai pour 71 : « Trop jeune » à 71 ans et « Trop age » à 9 ans. Les messages sont inversés : il faut `age < AGE_MINI`. Ce bug-là n'apparaît qu'une fois le bug 2 corrigé, et seulement en testant **les deux côtés** : d'où le jeu d'essai 9, 10, 70, 71.
+
+<Cpp
+  titre="cinema-corrige.cpp"
+  aide="Essaie 9, 10, 70, 71."
+  clavier={['70']}
+  code={`#include <iostream>
+#define AGE_MINI 10
+#define AGE_MAXI 70
+
+int main()
+{
+    int age = 0;
+    std::cout << "Votre age : ";
+    std::cin >> age;
+    if (age >= AGE_MINI && age <= AGE_MAXI)
+    {
+        std::cout << "Bienvenue" << std::endl;
+    }
+    else
+    {
+        if (age < AGE_MINI)
+        {
+            std::cout << "Trop jeune" << std::endl;
+        }
+        else
+        {
+            std::cout << "Trop age" << std::endl;
+        }
+    }
+    return 0;
+}`}
+/>
+
+Au contrôle, si on te demande un jeu d'essai, donne pour chaque limite une valeur **en dessous**, **la limite** et une valeur **au-dessus**.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="7" titre="Le menu qui ne s'arrête pas (TP3 et TP5) : 3 bugs" niveau={2} duree="12 min">
+
+Le menu doit convertir des °C en °F (choix 1), des °F en °C (choix 2), et s'arrêter sur `q` ou `Q`. Avec le clavier proposé, il devrait afficher 212 F, puis 100 C, puis « Au revoir ». Il contient **3 bugs**.
+
+<Cpp
+  titre="menu-bug.cpp"
+  aide="Lance : que fait le choix 1 ? Et le choix 2 ? Et q ?"
+  clavier={['1', '100', '2', '212', 'q']}
+  code={`#include <iostream>
+
+int main()
+{
+    char choix = ' ';
+    float t = 0.0;
+    do
+    {
+        std::cout << "1 - C vers F   2 - F vers C   q - Quitter" << std::endl;
+        std::cout << "Choix : ";
+        std::cin >> choix;
+        switch (choix)
+        {
+            case 1:
+                std::cout << "Temperature en C : ";
+                std::cin >> t;
+                std::cout << 1.8 * t + 32 << " F" << std::endl;
+                break;
+            case '2':
+                std::cout << "Temperature en F : ";
+                std::cin >> t;
+                std::cout << (t - 32) / 1.8 << " C" << std::endl;
+            case 'q':
+            case 'Q':
+                std::cout << "Au revoir" << std::endl;
+                break;
+            default:
+                std::cout << "Choix non valide" << std::endl;
+                break;
+        }
+    } while (choix != 'q' || choix != 'Q');
+    return 0;
+}`}
+/>
+
+<Indice>
+
+Le choix tapé est le **caractère** 1. Que se passe-t-il à la fin du `case '2'` ? Et `choix != 'q' || choix != 'Q'` peut-il être faux ?
+
+</Indice>
+
+<Corrige>
+
+1. `case 1:` compare `choix` à l'entier 1, alors que la touche 1 donne le caractère `'1'` (code 49) : « Choix non valide ». Il faut `case '1':`.
+2. Pas de `break` à la fin du `case '2'` : après la conversion, on tombe dans `case 'q'` et le programme affiche « Au revoir »… sans s'arrêter.
+3. `while (choix != 'q' || choix != 'Q')` est **toujours vrai** : si choix vaut `'q'`, il est différent de `'Q'`. Le menu ne s'arrête jamais (ici, il attend une saisie de plus). Il faut `&&` : « ni q, ni Q ».
+
+<Cpp
+  titre="menu-corrige.cpp"
+  aide="Essaie aussi x, puis Q majuscule."
+  clavier={['1', '100', '2', '212', 'q']}
+  code={`#include <iostream>
+
+int main()
+{
+    char choix = ' ';
+    float t = 0.0;
+    do
+    {
+        std::cout << "1 - C vers F   2 - F vers C   q - Quitter" << std::endl;
+        std::cout << "Choix : ";
+        std::cin >> choix;
+        switch (choix)
+        {
+            case '1':
+                std::cout << "Temperature en C : ";
+                std::cin >> t;
+                std::cout << 1.8 * t + 32 << " F" << std::endl;
+                break;
+            case '2':
+                std::cout << "Temperature en F : ";
+                std::cin >> t;
+                std::cout << (t - 32) / 1.8 << " C" << std::endl;
+                break;
+            case 'q':
+            case 'Q':
+                std::cout << "Au revoir" << std::endl;
+                break;
+            default:
+                std::cout << "Choix non valide" << std::endl;
+                break;
+        }
+    } while (choix != 'q' && choix != 'Q');
+    return 0;
+}`}
+/>
+
+</Corrige>
+
+</Exo>
+
+<Exo n="8" titre="Les relevés de l'hiver (TP6) : 4 bugs" niveau={2} duree="12 min">
+
+Le programme lit 4 températures (toutes négatives en hiver), puis affiche le maximum et la moyenne. Avec −3, −7, −1 et −5, il devrait afficher **Maximum : -1** et **Moyenne : -4**. Il contient **4 bugs**.
+
+<Cpp
+  titre="hiver-bug.cpp"
+  aide="Lance-le : commence par l’erreur de compilation, puis relance."
+  clavier={['-3 -7 -1 -5']}
+  code={`#include <iostream>
+#define NOMBRE 4
+
+int main()
+{
+    float t[NOMBRE] = {0};
+    for (int i = 0; i <= NOMBRE; i++)
+    {
+        std::cout << "Releve " << i + 1 << " : ";
+        std::cin >> t[i];
+    }
+    float maxi = 0;
+    for (int i = 0; i < NOMBRE; i++)
+    {
+        float somme = 0;
+        if (t[i] > maxi) { maxi = t[i]; }
+        somme = somme + t[i];
+    }
+    std::cout << std::endl << "Maximum : " << maxi << std::endl;
+    std::cout << "Moyenne : " << somme / NOMBRE << std::endl;
+    return 0;
+}`}
+/>
+
+<Indice>
+
+Combien de tours fait la première boucle ? D'où part `maxi` ? Où est créée `somme`, et existe-t-elle encore après la boucle ?
+
+</Indice>
+
+<Corrige>
+
+1. `i <= NOMBRE` : 5 tours, et `t[4]` n'existe pas (cases 0 à 3). Il faut `i < NOMBRE`.
+2. `float maxi = 0;` : aucune température n'est au-dessus de 0, le maximum resterait 0. On part de la **première case** : `float maxi = t[0];`.
+3. `somme` est créée **dans** la boucle : elle repart de 0 à chaque tour.
+4. … et elle n'existe plus **après** la boucle : `somme / NOMBRE` ne compile pas (`'somme' was not declared in this scope`). On la crée **avant** la boucle, à 0.
+
+<Cpp
+  titre="hiver-corrige.cpp"
+  aide="Mets d'autres valeurs : tout en positif, puis mélangé."
+  clavier={['-3 -7 -1 -5']}
+  code={`#include <iostream>
+#define NOMBRE 4
+
+int main()
+{
+    float t[NOMBRE] = {0};
+    for (int i = 0; i < NOMBRE; i++)
+    {
+        std::cout << "Releve " << i + 1 << " : ";
+        std::cin >> t[i];
+    }
+    float maxi = t[0];
+    float somme = 0;
+    for (int i = 0; i < NOMBRE; i++)
+    {
+        if (t[i] > maxi) { maxi = t[i]; }
+        somme = somme + t[i];
+    }
+    std::cout << std::endl << "Maximum : " << maxi << std::endl;
+    std::cout << "Moyenne : " << somme / NOMBRE << std::endl;
+    return 0;
+}`}
+/>
+
+</Corrige>
+
+</Exo>
+
+<Exo n="9" titre="Les conversions en fonctions (TP5) : 3 bugs" niveau={2} duree="10 min">
+
+Le programme doit afficher `37 C = 98.6 F` puis `212 F = 100 C`. Il contient **3 bugs** : un qui empêche de compiler et deux erreurs de formule.
+
+<Cpp
+  titre="fonctions-bug.cpp"
+  aide="Lis le message d'erreur : quelle ligne, quel nom ?"
+  code={`#include <iostream>
+
+int main()
+{
+    std::cout << "37 C = " << convertirCF(37) << " F" << std::endl;
+    std::cout << "212 F = " << convertirFC(212) << " C" << std::endl;
+    return 0;
+}
+
+float convertirCF(float tc)
+{
+    return 9 / 5 * tc + 32;
+}
+
+float convertirFC(float tf)
+{
+    return tf - 32 / 1.8;
+}`}
+/>
+
+<Corrige>
+
+1. Les fonctions sont écrites **après** `main` : au moment de l'appel, le compilateur ne les connaît pas (`'convertirCF' was not declared in this scope`). On place leurs **prototypes** avant `main` (ou les fonctions elles-mêmes).
+2. `9 / 5 * tc + 32` : `9 / 5` entre entiers vaut **1** ; le programme afficherait 69. On écrit `1.8 * tc + 32`.
+3. `tf - 32 / 1.8` : la division passe avant la soustraction (212 − 17.8 = 194.2). On écrit `(tf - 32) / 1.8`.
+
+<Cpp
+  titre="fonctions-corrige.cpp"
+  aide="Ajoute une fonction convertirCK (C vers K) et appelle-la avec 0."
+  code={`#include <iostream>
+
+float convertirCF(float tc);          // prototypes : avant main
+float convertirFC(float tf);
+
+int main()
+{
+    std::cout << "37 C = " << convertirCF(37) << " F" << std::endl;
+    std::cout << "212 F = " << convertirFC(212) << " C" << std::endl;
+    return 0;
+}
+
+float convertirCF(float tc)
+{
+    return 1.8 * tc + 32;
+}
+
+float convertirFC(float tf)
+{
+    return (tf - 32) / 1.8;
+}`}
+/>
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="3. Je complète un programme de TP" texte="Le programme compile déjà, mais il manque l'essentiel : complète aux endroits marqués « À COMPLÉTER », puis lance avec le jeu d'essai." />
+
+<Exo n="10" titre="La calculatrice (TP1)" niveau={2} duree="12 min">
+
+Complète le programme : il lit un calcul comme `7 / 2`, puis affiche le résultat avec un `switch` sur l'opérateur (`+`, `-`, `*`, `/`). La division par zéro et un opérateur inconnu affichent « Calcul impossible ».
+
+**Jeu d'essai** : `7 / 2` → 3.5 ; `4 * 2.5` → 10 ; `5 / 0` → Calcul impossible ; `3 ? 4` → Calcul impossible.
+
+<Cpp
+  titre="calculatrice.cpp"
+  aide="Complète le switch, puis teste les 4 calculs."
+  clavier={['7 / 2']}
+  code={`#include <iostream>
+
+int main()
+{
+    float a = 0.0;
+    float b = 0.0;
+    char op = ' ';
+    std::cout << "Calcul : ";
+    std::cin >> a >> op >> b;
+    switch (op)
+    {
+        // À COMPLÉTER : un case par opérateur, sans oublier les break
+        // et la division par zéro
+
+        default:
+            std::cout << "Calcul impossible" << std::endl;
+            break;
+    }
+    return 0;
+}`}
+/>
+
+<Corrige>
+
+<Cpp
+  titre="calculatrice-corrige.cpp"
+  aide="Essaie 7 / 2, 4 * 2.5, 5 / 0, 3 ? 4."
+  clavier={['5 / 0']}
+  code={`#include <iostream>
+
+int main()
+{
+    float a = 0.0;
+    float b = 0.0;
+    char op = ' ';
+    std::cout << "Calcul : ";
+    std::cin >> a >> op >> b;
+    switch (op)
+    {
+        case '+':
+            std::cout << a + b << std::endl;
+            break;
+        case '-':
+            std::cout << a - b << std::endl;
+            break;
+        case '*':
+            std::cout << a * b << std::endl;
+            break;
+        case '/':
+            if (b == 0)
+            {
+                std::cout << "Calcul impossible" << std::endl;
+            }
+            else
+            {
+                std::cout << a / b << std::endl;
+            }
+            break;
+        default:
+            std::cout << "Calcul impossible" << std::endl;
+            break;
+    }
+    return 0;
+}`}
+/>
+
+- L'opérateur est un `char` : `cin` lit un seul caractère, même collé (`7/2`), et le `switch` est permis.
+- `'+'` entre apostrophes : c'est un caractère.
+- La division par zéro se teste **dans** le `case '/'`, avec un `if`.
+- `a` et `b` sont des `float` : `7 / 2` donne bien 3.5.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="11" titre="Les fonctions de conversion (TP5)" niveau={2} duree="10 min">
+
+Écris le corps des trois fonctions (à la place des `return 0;`), puis vérifie avec les repères : le programme doit afficher 98.6, 100 et 273.15.
+
+<Cpp
+  titre="conversions.cpp"
+  aide="Remplace chaque return 0; par la bonne formule."
+  code={`#include <iostream>
+
+float convertirCF(float tc);
+float convertirFC(float tf);
+float convertirCK(float tc);
+
+int main()
+{
+    std::cout << convertirCF(37) << std::endl;     // attendu : 98.6
+    std::cout << convertirFC(212) << std::endl;    // attendu : 100
+    std::cout << convertirCK(0) << std::endl;      // attendu : 273.15
+    return 0;
+}
+
+float convertirCF(float tc)
+{
+    return 0;   // À COMPLÉTER
+}
+
+float convertirFC(float tf)
+{
+    return 0;   // À COMPLÉTER
+}
+
+float convertirCK(float tc)
+{
+    return 0;   // À COMPLÉTER
+}`}
+/>
+
+<Corrige>
+
+<Cpp
+  titre="conversions-corrige.cpp"
+  aide="Ajoute un appel avec -40 : en °F, on doit trouver -40."
+  code={`#include <iostream>
+
+float convertirCF(float tc);
+float convertirFC(float tf);
+float convertirCK(float tc);
+
+int main()
+{
+    std::cout << convertirCF(37) << std::endl;     // attendu : 98.6
+    std::cout << convertirFC(212) << std::endl;    // attendu : 100
+    std::cout << convertirCK(0) << std::endl;      // attendu : 273.15
+    return 0;
+}
+
+float convertirCF(float tc)
+{
+    return 1.8 * tc + 32;
+}
+
+float convertirFC(float tf)
+{
+    return (tf - 32) / 1.8;
+}
+
+float convertirCK(float tc)
+{
+    return tc + 273.15;
+}`}
+/>
+
+Une fonction de calcul **reçoit**, **calcule** et **renvoie** : pas de `cin`, pas de `cout` dedans. C'est `main` qui lit et qui affiche.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="12" titre="Le tableau des températures (TP6)" niveau={2} duree="15 min">
+
+La saisie est écrite. Complète : le minimum, le maximum, la moyenne, puis un **second tableau** `tabTf` avec chaque température en °F, et son affichage.
+
+**Jeu d'essai** (6 relevés) : `4.5 -2 9.5 12 0 -6.5` → minimum −6.5, maximum 12, moyenne 2.91667 ; en °F : 40.1, 28.4, 49.1, 53.6, 32, 20.3.
+
+<Cpp
+  titre="releves.cpp"
+  aide="Complète une partie à la fois, et lance entre chaque."
+  clavier={['4.5 -2 9.5 12 0 -6.5']}
+  code={`#include <iostream>
+#define NOMBRE_RELEVE 6
+
+int main()
+{
+    float tabTc[NOMBRE_RELEVE] = {0};
+    float tabTf[NOMBRE_RELEVE] = {0};
+    for (int i = 0; i < NOMBRE_RELEVE; i++)
+    {
+        std::cout << "Releve " << i + 1 << " (C) : ";
+        std::cin >> tabTc[i];
+    }
+    std::cout << std::endl;
+
+    // À COMPLÉTER : minimum et maximum (en partant de la première case)
+
+    // À COMPLÉTER : somme et moyenne
+
+    // À COMPLÉTER : remplir tabTf, puis l'afficher
+
+    return 0;
+}`}
+/>
+
+<Corrige>
+
+<Cpp
+  titre="releves-corrige.cpp"
+  aide="Change les relevés : tout en négatif, par exemple."
+  clavier={['4.5 -2 9.5 12 0 -6.5']}
+  code={`#include <iostream>
+#define NOMBRE_RELEVE 6
+
+int main()
+{
+    float tabTc[NOMBRE_RELEVE] = {0};
+    float tabTf[NOMBRE_RELEVE] = {0};
+    for (int i = 0; i < NOMBRE_RELEVE; i++)
+    {
+        std::cout << "Releve " << i + 1 << " (C) : ";
+        std::cin >> tabTc[i];
+    }
+    std::cout << std::endl;
+
+    float tmin = tabTc[0];
+    float tmax = tabTc[0];
+    for (int i = 1; i < NOMBRE_RELEVE; i++)
+    {
+        if (tabTc[i] < tmin) { tmin = tabTc[i]; }
+        if (tabTc[i] > tmax) { tmax = tabTc[i]; }
+    }
+    std::cout << "Minimum : " << tmin << std::endl;
+    std::cout << "Maximum : " << tmax << std::endl;
+
+    float somme = 0;
+    for (int i = 0; i < NOMBRE_RELEVE; i++)
+    {
+        somme = somme + tabTc[i];
+    }
+    std::cout << "Moyenne : " << somme / NOMBRE_RELEVE << std::endl;
+
+    for (int i = 0; i < NOMBRE_RELEVE; i++)
+    {
+        tabTf[i] = 1.8 * tabTc[i] + 32;
+        std::cout << "Releve " << i + 1 << " : " << tabTf[i] << " F" << std::endl;
+    }
+    return 0;
+}`}
+/>
+
+- Minimum et maximum partent de `tabTc[0]` : la boucle peut alors commencer à `i = 1`.
+- La somme est créée **avant** sa boucle, la moyenne calculée **après**.
+- Le second tableau se remplit avec le **même indice** `i` que le premier.
+
+</Corrige>
+
+</Exo>
+
+<Serie titre="4. J'écris le programme en entier" texte="Comme au contrôle : un énoncé, une feuille blanche. Écris tout (sur papier si tu veux t'entraîner pour de vrai), recopie dans l'éditeur, lance avec chaque ligne du jeu d'essai, corrige jusqu'à ce que tout passe. Ensuite seulement, compare avec la correction." />
+
+<Exo n="13" titre="La mention" niveau={2} duree="15 min">
+
+Écris un programme qui :
+
+1. demande une note sur 20 (un `float`) et **la redemande** tant qu'elle n'est pas entre 0 et 20 (message « Note invalide ») ;
+2. affiche la mention : moins de 10 « Ajourne » ; de 10 à moins de 12 « Passable » ; de 12 à moins de 14 « Assez bien » ; de 14 à moins de 16 « Bien » ; 16 et plus « Tres bien ».
+
+**Jeu d'essai** : `-2`, puis `25`, puis `9.5` → Note invalide, Note invalide, Ajourne ; `10` → Passable ; `12` → Assez bien ; `15.99` → Bien ; `16` → Tres bien ; `20` → Tres bien.
+
+<Cpp
+  titre="mention.cpp"
+  aide="Une boucle pour redemander, puis une chaîne if / else if."
+  clavier={['-2', '25', '9.5']}
+  code={`#include <iostream>
+
+int main()
+{
+    // À toi
+    return 0;
+}`}
+/>
+
+<Indice>
+
+Redemander = au moins une lecture, donc `do … while (note < 0 || note > 20);`. Pour les mentions, une chaîne `if / else if` qui teste du plus petit au plus grand avec `<` : la première vraie gagne.
+
+</Indice>
+
+<Corrige>
+
+<Cpp
+  titre="mention-corrige.cpp"
+  aide="Passe tout le jeu d'essai : 10, 12, 15.99, 16, 20."
+  clavier={['-2', '25', '9.5']}
+  code={`#include <iostream>
+
+int main()
+{
+    float note = 0.0;
+    do
+    {
+        std::cout << "Note sur 20 : ";
+        std::cin >> note;
+        if (note < 0 || note > 20)
+        {
+            std::cout << "Note invalide" << std::endl;
+        }
+    } while (note < 0 || note > 20);
+
+    if (note < 10) { std::cout << "Ajourne" << std::endl; }
+    else if (note < 12) { std::cout << "Passable" << std::endl; }
+    else if (note < 14) { std::cout << "Assez bien" << std::endl; }
+    else if (note < 16) { std::cout << "Bien" << std::endl; }
+    else { std::cout << "Tres bien" << std::endl; }
+    return 0;
+}`}
+/>
+
+- La boucle **continue** tant que la note est **en dehors** : `note < 0 || note > 20`.
+- Dans le `else if (note < 12)`, on sait déjà que la note est `>= 10` (sinon la première condition aurait gagné) : inutile de le retester.
+- Les limites 10, 12, 14 et 16 sont toujours dans la mention **du dessus** : c'est pour cela qu'on teste `< 10`, `< 12`…
+
+</Corrige>
+
+</Exo>
+
+<Exo n="14" titre="Table de multiplication et compteur" niveau={1} duree="10 min">
+
+Écris un programme qui lit un entier `n`, affiche sa table de multiplication de 1 à 10 sous la forme `7 x 3 = 21`, puis affiche combien de résultats de la table sont pairs.
+
+**Jeu d'essai** : `7` → 10 lignes de `7 x 1 = 7` à `7 x 10 = 70`, puis « 5 resultats pairs » ; `4` → « 10 resultats pairs ».
+
+<Cpp
+  titre="table.cpp"
+  aide="Un for de 1 à 10, un compteur créé avant la boucle."
+  clavier={['7']}
+  code={`#include <iostream>
+
+int main()
+{
+    // À toi
+    return 0;
+}`}
+/>
+
+<Corrige>
+
+<Cpp
+  titre="table-corrige.cpp"
+  aide="Essaie 4, puis 0."
+  clavier={['7']}
+  code={`#include <iostream>
+
+int main()
+{
+    int n = 0;
+    int pairs = 0;                       // compteur : AVANT la boucle
+    std::cout << "Nombre : ";
+    std::cin >> n;
+    for (int i = 1; i <= 10; i++)        // ici i va de 1 à 10 : <= voulu
+    {
+        std::cout << n << " x " << i << " = " << n * i << std::endl;
+        if ((n * i) % 2 == 0)
+        {
+            pairs++;
+        }
+    }
+    std::cout << pairs << " resultats pairs" << std::endl;
+    return 0;
+}`}
+/>
+
+- Ici, `i <= 10` est voulu : on compte de 1 à 10 compris, ce n'est pas un tableau.
+- Pair : le reste de la division par 2 est nul, `% 2 == 0`.
+- Le compteur commence à 0 **avant** la boucle et augmente de 1 (`pairs++`) à chaque résultat pair.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="15" titre="Le menu des températures complet (mini-TP5)" niveau={3} duree="25 min">
+
+Écris le programme complet :
+
+- trois fonctions `convertirCF`, `convertirFC` et `convertirCK`, écrites **après** `main`, avec leurs **prototypes** ;
+- une fonction `void afficherMenu()` qui affiche le menu ;
+- dans `main`, un menu `do … while` : 1 °C → °F, 2 °F → °C, 3 °C → K, `q` ou `Q` pour quitter, « Choix non valide » sinon.
+
+**Jeu d'essai** (une réponse par ligne) : `1` `37` → 98.6 F ; `2` `-40` → -40 C ; `3` `100` → 373.15 K ; `x` → Choix non valide ; `Q` → Au revoir, et le programme s'arrête.
+
+<Cpp
+  titre="temperatures.cpp"
+  aide="Commence par le squelette du menu, puis ajoute les fonctions."
+  clavier={['1', '37', '2', '-40', '3', '100', 'x', 'Q']}
+  code={`#include <iostream>
+
+int main()
+{
+    // À toi
+    return 0;
+}`}
+/>
+
+<Indice>
+
+Ordre conseillé : 1) le `do … while` avec un `switch` qui affiche seulement « choix 1 », « choix 2 »… et quitte sur q ou Q ; 2) les prototypes et les fonctions ; 3) les lectures et les appels dans chaque `case`. Lance après chaque étape.
+
+</Indice>
+
+<Corrige>
+
+<Cpp
+  titre="temperatures-corrige.cpp"
+  aide="Passe le jeu d'essai, puis ajoute un choix 4 : K vers °C."
+  clavier={['1', '37', '2', '-40', '3', '100', 'x', 'Q']}
+  code={`#include <iostream>
+
+float convertirCF(float tc);
+float convertirFC(float tf);
+float convertirCK(float tc);
+void afficherMenu();
+
+int main()
+{
+    char choix = ' ';
+    float t = 0.0;
+    do
+    {
+        afficherMenu();
+        std::cin >> choix;
+        switch (choix)
+        {
+            case '1':
+                std::cout << "Temperature en C : ";
+                std::cin >> t;
+                std::cout << convertirCF(t) << " F" << std::endl;
+                break;
+            case '2':
+                std::cout << "Temperature en F : ";
+                std::cin >> t;
+                std::cout << convertirFC(t) << " C" << std::endl;
+                break;
+            case '3':
+                std::cout << "Temperature en C : ";
+                std::cin >> t;
+                std::cout << convertirCK(t) << " K" << std::endl;
+                break;
+            case 'q':
+            case 'Q':
+                std::cout << "Au revoir" << std::endl;
+                break;
+            default:
+                std::cout << "Choix non valide" << std::endl;
+                break;
+        }
+    } while (choix != 'q' && choix != 'Q');
+    return 0;
+}
+
+float convertirCF(float tc)
+{
+    return 1.8 * tc + 32;
+}
+
+float convertirFC(float tf)
+{
+    return (tf - 32) / 1.8;
+}
+
+float convertirCK(float tc)
+{
+    return tc + 273.15;
+}
+
+void afficherMenu()
+{
+    std::cout << std::endl << "1 - Celsius vers Fahrenheit" << std::endl;
+    std::cout << "2 - Fahrenheit vers Celsius" << std::endl;
+    std::cout << "3 - Celsius vers Kelvin" << std::endl;
+    std::cout << "q - Quitter" << std::endl;
+    std::cout << "Votre choix : ";
+}`}
+/>
+
+Points à vérifier sur ta copie :
+
+- les **4 prototypes** avant `main`, chacun avec son `;` ;
+- `afficherMenu();` **avec** les parenthèses ;
+- `choix` et `t` déclarés **avant** le `do` ;
+- des **apostrophes** dans chaque `case`, un `break` à la fin de chaque `case`, `q` et `Q` réunis ;
+- `&&` dans la condition, et le `;` après `while (…)`.
+
+</Corrige>
+
+</Exo>
+
+<Exo n="16" titre="La semaine en chiffres (mini-TP6)" niveau={3} duree="25 min">
+
+Une station météo relève une température par jour pendant 7 jours. Écris un programme qui :
+
+1. lit les 7 températures dans un tableau ;
+2. affiche la température **la plus haute** et le **numéro du jour** (de 1 à 7) où elle a été relevée ;
+3. affiche la moyenne de la semaine ;
+4. affiche **combien de jours** ont été au-dessus de la moyenne.
+
+**Jeu d'essai** : `3 5.5 -1 8 8 2 4.5` → maximum 8, jour 4 (le premier des deux) ; moyenne 4.28571 ; 4 jours au-dessus de la moyenne.
+
+<Cpp
+  titre="semaine.cpp"
+  aide="Trois boucles : saisie, maximum et somme, puis comptage."
+  clavier={['3 5.5 -1 8 8 2 4.5']}
+  code={`#include <iostream>
+
+int main()
+{
+    // À toi
+    return 0;
+}`}
+/>
+
+<Indice>
+
+Pour le jour du maximum : une variable `position`, mise à jour **en même temps** que le maximum, et `position + 1` à l'affichage. Pour compter les jours au-dessus de la moyenne, il faut connaître la moyenne : c'est un **second parcours**, après le calcul.
+
+</Indice>
+
+<Corrige>
+
+<Cpp
+  titre="semaine-corrige.cpp"
+  aide="Essaie une semaine où le maximum est le premier jour."
+  clavier={['3 5.5 -1 8 8 2 4.5']}
+  code={`#include <iostream>
+#define NOMBRE_JOURS 7
+
+int main()
+{
+    float t[NOMBRE_JOURS] = {0};
+    for (int i = 0; i < NOMBRE_JOURS; i++)
+    {
+        std::cout << "Jour " << i + 1 << " : ";
+        std::cin >> t[i];
+    }
+    std::cout << std::endl;
+
+    float tmax = t[0];
+    int position = 0;
+    float somme = 0;
+    for (int i = 0; i < NOMBRE_JOURS; i++)
+    {
+        if (t[i] > tmax)
+        {
+            tmax = t[i];
+            position = i;
+        }
+        somme = somme + t[i];
+    }
+    float moyenne = somme / NOMBRE_JOURS;
+    std::cout << "Maximum : " << tmax << " (jour " << position + 1 << ")" << std::endl;
+    std::cout << "Moyenne : " << moyenne << std::endl;
+
+    int nbAuDessus = 0;
+    for (int i = 0; i < NOMBRE_JOURS; i++)
+    {
+        if (t[i] > moyenne)
+        {
+            nbAuDessus++;
+        }
+    }
+    std::cout << nbAuDessus << " jours au-dessus de la moyenne" << std::endl;
+    return 0;
+}`}
+/>
+
+- `t[i] > tmax`, strictement : en cas d'égalité, on garde le **premier** jour (le 4, pas le 5).
+- `position + 1` : l'indice 3 est le **jour 4** pour un humain.
+- Le comptage est une **seconde boucle** : pendant la première, la moyenne n'est pas encore connue.
+
+</Corrige>
+
+</Exo>

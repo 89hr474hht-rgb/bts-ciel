@@ -1,0 +1,411 @@
+# Quiz et test blanc de la révision du contrôle de C++ du 10 décembre (neou-00-revision-cpp, page temporaire)
+cours: neou-00-revision-cpp
+# Langage des réponses tapées (correction selon ses règles : voir src/lib/correcteur.ts)
+langage: cpp
+
+themes:
+  compiler: { titre: Compiler et lancer, ancre: compiler-et-lancer }
+  structure: { titre: La structure d'un programme, ancre: la-structure-dun-programme }
+  types: { titre: Variables, types et constantes, ancre: variables-types-et-constantes }
+  lire: { titre: Lire et afficher, ancre: lire-et-afficher }
+  calcul: { titre: Calculer sans se tromper, ancre: calculer-sans-se-tromper }
+  conditions: { titre: Comparer et combiner des conditions, ancre: comparer-et-combiner-des-conditions }
+  if: { titre: 'Choisir : if, else if, else', ancre: choisir--if-else-if-else }
+  switch: { titre: 'Plusieurs cas : switch', ancre: plusieurs-cas--switch }
+  boucles: { titre: 'Répéter : while, do while, for', ancre: répéter--while-do-while-for }
+  menu: { titre: Le menu qui revient, ancre: le-menu-qui-revient }
+  fonctions: { titre: Les fonctions, ancre: les-fonctions }
+  tableaux: { titre: Les tableaux, ancre: les-tableaux }
+  temperatures: { titre: Les températures, ancre: les-températures }
+
+# ---------------------------------------------------------------- Quiz : l'essentiel, en 10 questions
+quiz:
+  - id: q-recompiler
+    type: qcm
+    theme: compiler
+    question: 'Tu corriges prog.cpp, puis tu tapes ./prog : rien n''a changé. Que faut-il faire ?'
+    choix: ['Relancer ./prog une seconde fois', 'Recompiler avec g++ prog.cpp -o prog, puis ./prog', 'Taper prog sans ./', 'Sauvegarder le fichier .o']
+    reponse: 1
+    explication: './prog lance l''exécutable fabriqué la dernière fois. Après chaque modification du .cpp, il faut recompiler.'
+  - id: q-division
+    type: qcm
+    theme: calcul
+    question: 'Que vaut 7 / 2 en C++ ?'
+    choix: ['3.5', '3', '4', '1']
+    reponse: 1
+    explication: 'Deux entiers : la division est entière, la partie décimale est coupée. Pour 3.5, il faut au moins un nombre à virgule : 7.0 / 2.'
+  - id: q-modulo
+    type: qcm
+    theme: calcul
+    question: 'Quelle condition dit « n est pair » ?'
+    choix: ['n / 2 == 0', 'n % 2 == 0', 'n % 2 == 1', 'n == 2']
+    reponse: 1
+    explication: '% donne le reste de la division entière. Un nombre pair a un reste nul quand on le divise par 2.'
+  - id: q-egal
+    type: qcm
+    theme: conditions
+    question: 'age vaut 30. Que fait if (age = 10) { … } ?'
+    choix: ['Le bloc n''est pas exécuté, car 30 ≠ 10', 'Le compilateur refuse', 'age reçoit 10 et le bloc est exécuté', 'age reste à 30 et le bloc est exécuté']
+    reponse: 2
+    explication: 'Un seul = range la valeur : age devient 10, et 10 compte comme vrai. Pour comparer, il faut ==.'
+  - id: q-intervalle
+    type: qcm
+    theme: conditions
+    question: 'Quelle condition est vraie seulement pour un âge de 10 à 70 ans compris ?'
+    choix: ['10 <= age <= 70', 'age >= 10 || age <= 70', 'age >= 10 && age <= 70', 'age > 10 && age < 70']
+    reponse: 2
+    explication: 'Les deux limites doivent être vraies en même temps : &&. 10 <= age <= 70 est toujours vrai en C++, || aussi, et > / < excluent 10 et 70.'
+  - id: q-break
+    type: qcm
+    theme: switch
+    question: 'Dans un switch, que se passe-t-il si un case n''a pas de break ?'
+    choix: ['Le compilateur refuse', 'Le programme s''arrête', 'L''exécution continue dans le case suivant', 'On revient au début du switch']
+    reponse: 2
+    explication: 'Sans break, on « tombe » dans le case suivant et on exécute ses instructions, sans tester sa valeur.'
+  - id: q-dowhile
+    type: qcm
+    theme: boucles
+    question: 'Pourquoi écrit-on un menu avec do … while plutôt qu''avec while ?'
+    choix: ['Parce qu''il est plus rapide', 'Parce que le menu doit s''afficher au moins une fois', 'Parce que while ne peut pas tester un char', 'Parce que do … while n''a pas besoin de condition']
+    reponse: 1
+    explication: 'do … while teste après le tour : le bloc est exécuté au moins une fois. On ne connaît le choix qu''après avoir affiché le menu.'
+  - id: q-menu-condition
+    type: qcm
+    theme: menu
+    question: 'Quelle condition fait recommencer le menu tant que choix n''est ni q ni Q ?'
+    choix: ['while (choix != ''q'' || choix != ''Q'');', 'while (choix != ''q'' && choix != ''Q'');', 'while (choix == ''q'' && choix == ''Q'');', 'while (choix != "q" && choix != "Q");']
+    reponse: 1
+    explication: 'Ni q, ni Q : les deux doivent être vrais, donc &&. Avec ||, la condition est toujours vraie. choix est un char : des apostrophes.'
+  - id: q-prototype
+    type: qcm
+    theme: fonctions
+    question: 'Une fonction est écrite après main et appelée dans main. g++ affiche « was not declared in this scope ». Que faire ?'
+    choix: ['Ajouter un return 0; dans la fonction', 'Placer son prototype (première ligne + ;) avant main', 'Ajouter #include <iostream>', 'Renommer la fonction en main2']
+    reponse: 1
+    explication: 'Le compilateur lit de haut en bas : il doit connaître la fonction avant son appel. Le prototype l''annonce, ou on déplace la fonction avant main.'
+  - id: q-indices
+    type: qcm
+    theme: tableaux
+    question: 'float t[12] : quels sont le premier et le dernier indice ?'
+    choix: ['1 et 12', '0 et 12', '0 et 11', '1 et 11']
+    reponse: 2
+    explication: 'Les indices commencent à 0 : de 0 à TAILLE − 1, donc 0 à 11. t[12] n''existe pas.'
+
+# ---------------------------------------------------------------- Test blanc : tout le programme du contrôle
+test:
+  - id: t-commande-compiler
+    type: saisie
+    langage: bash
+    theme: compiler
+    question: 'Écris la commande qui compile meteo.cpp en un exécutable nommé meteo.'
+    placeholder: 'g++ …'
+    reponses: ['g++ meteo.cpp -o meteo', 'g++ -o meteo meteo.cpp']
+    solution: 'g++ meteo.cpp -o meteo'
+    explication: 'g++, le fichier source, puis -o suivi du nom de l''exécutable. On le lance ensuite avec ./meteo.'
+  - id: t-echo
+    type: qcm
+    theme: compiler
+    question: 'main se termine par return -1;. Qu''affiche echo $? après ./prog ?'
+    choix: ['-1', '0', '255', '1']
+    reponse: 2
+    explication: 'Le code de retour va de 0 à 255 : -1 est affiché 255. 0 veut dire que tout s''est bien passé.'
+  - id: t-c-option
+    type: qcm
+    theme: compiler
+    question: 'Que produit g++ -c prog.cpp ?'
+    choix: ['L''exécutable prog', 'Le code objet prog.o, sans édition des liens', 'Un fichier a.out', 'Rien : -c vérifie seulement la syntaxe']
+    reponse: 1
+    explication: '-c s''arrête après la compilation : on obtient le code objet prog.o. L''éditeur de liens n''est pas appelé.'
+  - id: t-define
+    type: saisie
+    theme: types
+    question: 'Écris la constante NOMBRE_RELEVE qui vaut 12, avec #define.'
+    placeholder: '#define …'
+    casse: true
+    reponses: ['#define NOMBRE_RELEVE 12']
+    solution: '#define NOMBRE_RELEVE 12'
+    explication: 'Ni = ni ; : #define remplace le nom par tout ce qui suit, avant la compilation. Avec = 12;, chaque NOMBRE_RELEVE deviendrait « = 12; ».'
+  - id: t-type-choix
+    type: qcm
+    theme: types
+    question: 'Quel type pour le choix d''un menu qui accepte 1, 2, 3 et q ?'
+    choix: ['int', 'float', 'char', 'bool']
+    reponse: 2
+    explication: 'Un seul caractère, et q n''est pas un nombre : char. Les cas s''écrivent case ''1'':, case ''q'':.'
+  - id: t-int-tronque
+    type: qcm
+    theme: types
+    question: 'Que contient x après int x = 18.9; ?'
+    choix: ['19', '18', '18.9', 'Le compilateur refuse']
+    reponse: 1
+    explication: 'Un int ne garde que la partie entière, sans arrondir : 18.'
+  - id: t-cin-string
+    type: qcm
+    theme: lire
+    question: 'On tape 2*3 puis Entrée pour std::cin >> a >> op >> b; avec a et b en float et op en std::string. Que contient op ?'
+    choix: ['"*"', '"*3"', '"2*3"', 'Rien : la lecture échoue']
+    reponse: 1
+    explication: 'Après le 2, un std::string lit tout jusqu''au prochain espace : "*3". Le programme attend encore b. Avec op en char, il ne lit que *.'
+  - id: t-calcul-1
+    type: saisie
+    langage: sortie
+    theme: calcul
+    question: 'Écris exactement ce qu''affiche ce code.'
+    code: 'std::cout << 17 / 5 << " " << 17 % 5 << " " << 17.0 / 5;'
+    placeholder: '… … …'
+    reponses: ['3 2 3.4']
+    solution: '3 2 3.4'
+    explication: '17 / 5 entre entiers vaut 3 ; le reste est 2 (17 = 3 × 5 + 2) ; avec 17.0, la division est décimale : 3.4.'
+  - id: t-calcul-2
+    type: saisie
+    langage: sortie
+    theme: calcul
+    question: 'Écris exactement ce qu''affiche ce code.'
+    code: |-
+      int a = 10;
+      int b = 4;
+      float m = a / b;
+      std::cout << m << " " << 2 + a * b << " " << (2 + a) * b;
+    placeholder: '… … …'
+    reponses: ['2 42 48']
+    solution: '2 42 48'
+    explication: 'a / b est calculé entre entiers (2) avant d''être rangé dans m. Puis la multiplication passe avant l''addition : 2 + 40 = 42 ; avec les parenthèses, 12 × 4 = 48.'
+  - id: t-formule-cf
+    type: saisie
+    theme: temperatures
+    question: 'Écris l''instruction qui range dans tf la conversion en °F de tc (en °C).'
+    placeholder: 'tf = …'
+    casse: true
+    reponses: ['tf = 1.8 * tc + 32;']
+    motifs: ['^(float\s+)?tf\s*=\s*(1\.8\s*\*\s*tc|tc\s*\*\s*1\.8|9\.0?\s*/\s*5\.0\s*\*\s*tc|9\.0\s*/\s*5\s*\*\s*tc|tc\s*\*\s*9\.0?\s*/\s*5\.0?)\s*\+\s*32(\.0)?\s*;$', '^(float\s+)?tf\s*=\s*32(\.0)?\s*\+\s*(1\.8\s*\*\s*tc|tc\s*\*\s*1\.8)\s*;$']
+    solution: 'tf = 1.8 * tc + 32;'
+    explication: 'F = 1.8 × C + 32. Attention : 9 / 5 * tc vaut 1 * tc (division entière). Vérification : 100 °C donne 212 °F.'
+  - id: t-formule-fc
+    type: qcm
+    theme: temperatures
+    question: 'Quelle instruction convertit tf (°F) en °C ?'
+    choix: ['tc = tf - 32 / 1.8;', 'tc = (tf - 32) / 1.8;', 'tc = (tf + 32) * 1.8;', 'tc = 1.8 * tf - 32;']
+    reponse: 1
+    explication: 'C = (F − 32) / 1.8, avec les parenthèses : sans elles, la division passe avant la soustraction. Vérification : 212 °F donne 100 °C.'
+  - id: t-condition-hors
+    type: saisie
+    theme: conditions
+    question: 'Écris la condition (sans if) vraie quand la note n''est PAS valide, c''est-à-dire en dehors de 0 à 20.'
+    placeholder: 'note …'
+    casse: true
+    reponses: ['note < 0 || note > 20']
+    motifs: ['^\(?\s*note\s*<\s*0\s*\|\|\s*note\s*>\s*20\s*\)?$', '^\(?\s*note\s*>\s*20\s*\|\|\s*note\s*<\s*0\s*\)?$', '^\(?\s*0\s*>\s*note\s*\|\|\s*20\s*<\s*note\s*\)?$', '^!\s*\(\s*note\s*>=\s*0\s*&&\s*note\s*<=\s*20\s*\)$']
+    solution: 'note < 0 || note > 20'
+    explication: 'En dehors : trop petite OU trop grande, donc ||. C''est le contraire de note >= 0 && note <= 20.'
+  - id: t-limite
+    type: qcm
+    theme: conditions
+    question: '« Interdit aux moins de 12 ans. » Quelle condition laisse entrer ?'
+    choix: ['age > 12', 'age >= 12', 'age < 12', 'age <= 12']
+    reponse: 1
+    explication: 'À 12 ans, on n''a pas « moins de 12 ans » : on entre. Il faut >=, et tester 11, 12 et 13.'
+  - id: t-elseif
+    type: saisie
+    langage: sortie
+    theme: if
+    question: 'n vaut 15. Écris exactement ce qu''affiche ce code.'
+    code: |-
+      if (n > 20) { std::cout << "A"; }
+      else if (n > 10) { std::cout << "B"; }
+      else if (n > 5) { std::cout << "C"; }
+      else { std::cout << "D"; }
+    placeholder: 'une lettre'
+    reponses: ['B']
+    solution: 'B'
+    explication: 'Les conditions sont testées dans l''ordre et la première vraie gagne : 15 > 20 est faux, 15 > 10 est vrai. Le C n''est pas regardé, même si 15 > 5.'
+  - id: t-if-pointvirgule
+    type: qcm
+    theme: if
+    question: 'x vaut 8. Qu''affiche if (x < 5); { std::cout << "petit"; } ?'
+    choix: ['Rien', 'petit', 'Une erreur de compilation', 'petit, puis le programme s''arrête']
+    reponse: 1
+    explication: 'Le ; juste après la parenthèse termine le if (il ne fait rien). Le bloc qui suit n''en dépend plus : il s''exécute toujours.'
+  - id: t-switch-sortie
+    type: saisie
+    langage: sortie
+    theme: switch
+    question: 'choix vaut ''2''. Écris exactement ce qu''affiche ce code.'
+    code: |-
+      switch (choix)
+      {
+          case '1': std::cout << "un ";
+          case '2': std::cout << "deux ";
+          case '3': std::cout << "trois "; break;
+          default: std::cout << "autre ";
+      }
+    placeholder: '…'
+    reponses: ['deux trois']
+    solution: 'deux trois'
+    explication: 'On entre au case ''2'', puis, sans break, on continue dans le case ''3'' jusqu''au break. Le default n''est pas atteint.'
+  - id: t-switch-cas
+    type: saisie
+    theme: switch
+    question: 'Écris la ligne case qui correspond au choix 3 d''un menu, choix étant un char.'
+    placeholder: 'case …'
+    casse: true
+    reponses: ['case ''3'':']
+    solution: 'case ''3'':'
+    explication: 'Des apostrophes : c''est le caractère 3 (code 51). case 3: ne correspondrait jamais à la touche 3.'
+  - id: t-switch-string
+    type: qcm
+    theme: switch
+    question: 'Sur quel type de variable un switch est-il refusé ?'
+    choix: ['int', 'char', 'std::string', 'short']
+    reponse: 2
+    explication: 'Un switch n''accepte que des entiers et des caractères. Pour un texte (ou un float), on écrit des if … else if.'
+  - id: t-for-sortie
+    type: saisie
+    langage: sortie
+    theme: boucles
+    question: 'Écris exactement ce qu''affiche ce code.'
+    code: 'for (int i = 1; i < 10; i += 3) { std::cout << i << " "; }'
+    placeholder: 'nombres'
+    reponses: ['1 4 7']
+    solution: '1 4 7'
+    explication: 'i vaut 1, 4, 7, puis 10, qui n''est plus < 10 : trois tours.'
+  - id: t-while-sortie
+    type: saisie
+    langage: sortie
+    theme: boucles
+    question: 'Écris exactement ce qu''affiche ce code.'
+    code: |-
+      int n = 3;
+      int total = 0;
+      while (n > 0)
+      {
+          total = total + n;
+          n--;
+      }
+      std::cout << total << " " << n;
+    placeholder: '… …'
+    reponses: ['6 0']
+    solution: '6 0'
+    explication: 'Trois tours : total vaut 3, puis 5, puis 6, et n descend jusqu''à 0, où la condition devient fausse.'
+  - id: t-for-entete
+    type: saisie
+    theme: boucles
+    question: 'Écris l''en-tête (sans le bloc) d''un for qui fait NOMBRE_RELEVE tours, avec int i de 0 à NOMBRE_RELEVE − 1.'
+    placeholder: 'for (…)'
+    casse: true
+    reponses: ['for (int i = 0; i < NOMBRE_RELEVE; i++)']
+    motifs: ['^for\s*\(\s*int\s+i\s*=\s*0\s*;\s*i\s*<\s*NOMBRE_RELEVE\s*;\s*(i\s*\+\+|\+\+\s*i|i\s*\+=\s*1|i\s*=\s*i\s*\+\s*1)\s*\)$']
+    solution: 'for (int i = 0; i < NOMBRE_RELEVE; i++)'
+    explication: 'Départ à 0, strictement moins que la taille, pas de 1. Sans point-virgule après la parenthèse.'
+  - id: t-somme-boucle
+    type: qcm
+    theme: boucles
+    question: 'Une moyenne de 5 notes affiche toujours la dernière note divisée par 5. Quelle est l''erreur la plus probable ?'
+    choix: ['La boucle fait un tour de trop', 'La variable somme est créée (à 0) dans la boucle', 'Les notes sont en float', 'Il manque un break']
+    reponse: 1
+    explication: 'Créée dans la boucle, la somme repart de 0 à chaque tour : à la fin, elle ne contient que la dernière note. On la crée avant la boucle.'
+  - id: t-fin-menu
+    type: saisie
+    theme: menu
+    question: 'Écris la ligne qui termine un do (après l''accolade) pour recommencer tant que le char choix n''est ni q ni Q.'
+    placeholder: '} while …'
+    casse: true
+    reponses: ['} while (choix != ''q'' && choix != ''Q'');']
+    motifs:
+      - '^\}?\s*while\s*\(\s*choix\s*!=\s*''q''\s*&&\s*choix\s*!=\s*''Q''\s*\)\s*;$'
+      - '^\}?\s*while\s*\(\s*choix\s*!=\s*''Q''\s*&&\s*choix\s*!=\s*''q''\s*\)\s*;$'
+    solution: '} while (choix != ''q'' && choix != ''Q'');'
+    explication: 'Continuer tant que ce n''est pas q ET pas Q. Des apostrophes pour un char, et le point-virgule final, obligatoire après un do … while.'
+  - id: t-getchar
+    type: qcm
+    theme: menu
+    question: 'Dans un menu lu avec getchar(), après une conversion, « Choix non valide » s''affiche tout seul et le menu apparaît deux fois. Pourquoi ?'
+    choix: ['getchar lit la touche Entrée laissée par le cin précédent', 'Le switch n''a pas de default', 'La boucle est un while au lieu d''un do', 'Le choix est un int']
+    reponse: 0
+    explication: 'getchar lit un caractère, y compris Entrée (\n). Remède : std::cin >> choix;, qui saute les espaces et les Entrée.'
+  - id: t-prototype
+    type: saisie
+    theme: fonctions
+    question: 'Écris le prototype de la fonction convertirFC, qui reçoit un float tf et renvoie un float.'
+    placeholder: 'float …'
+    casse: true
+    reponses: ['float convertirFC(float tf);']
+    motifs: ['^float\s+convertirFC\s*\(\s*float(\s+tf)?\s*\)\s*;$']
+    solution: 'float convertirFC(float tf);'
+    explication: 'La première ligne de la fonction, suivie d''un point-virgule, placée avant main. Le nom du paramètre est facultatif dans un prototype.'
+  - id: t-copie
+    type: saisie
+    langage: sortie
+    theme: fonctions
+    question: 'Écris exactement ce qu''affiche ce programme.'
+    code: |-
+      void doubler(int x)
+      {
+          x = x * 2;
+      }
+      int main()
+      {
+          int n = 5;
+          doubler(n);
+          std::cout << n;
+          return 0;
+      }
+    placeholder: 'un nombre'
+    reponses: ['5']
+    solution: '5'
+    explication: 'Le paramètre x reçoit une copie de n. Doubler x ne change pas n, qui vaut toujours 5. Pour récupérer le double, la fonction doit le renvoyer avec return.'
+  - id: t-return
+    type: qcm
+    theme: fonctions
+    question: 'Que veut dire void devant le nom d''une fonction ?'
+    choix: ['Elle ne reçoit aucun paramètre', 'Elle ne renvoie aucune valeur', 'Elle est vide', 'Elle ne peut pas être appelée depuis main']
+    reponse: 1
+    explication: 'void est le type de retour : la fonction ne renvoie rien (par exemple afficherMenu). Elle peut quand même recevoir des paramètres.'
+  - id: t-tableau-decl
+    type: saisie
+    theme: tableaux
+    question: 'Écris la déclaration d''un tableau de float nommé tabTc, de NOMBRE_RELEVE cases, toutes à 0.'
+    placeholder: 'float …'
+    casse: true
+    reponses: ['float tabTc[NOMBRE_RELEVE] = {0};']
+    motifs: ['^float\s+tabTc\s*\[\s*NOMBRE_RELEVE\s*\]\s*=\s*\{\s*(0|0\.0|0\.0f)?\s*\}\s*;$']
+    solution: 'float tabTc[NOMBRE_RELEVE] = {0};'
+    explication: 'Le type des cases, le nom, la taille entre crochets (une constante), et = {0} pour mettre toutes les cases à 0.'
+  - id: t-tableau-octets
+    type: qcm
+    theme: tableaux
+    question: 'Quelle place occupe float t[12] en mémoire ?'
+    choix: ['12 octets', '24 octets', '48 octets', '96 octets']
+    reponse: 2
+    explication: 'Nombre de cases × taille d''une case : 12 × 4 octets (un float) = 48 octets.'
+  - id: t-tableau-sortie
+    type: saisie
+    langage: sortie
+    theme: tableaux
+    question: 'Écris exactement ce qu''affiche ce code.'
+    code: |-
+      int t[5] = {4, 9, 2, 7, 5};
+      int maxi = t[0];
+      int position = 0;
+      for (int i = 1; i < 5; i++)
+      {
+          if (t[i] > maxi) { maxi = t[i]; position = i; }
+      }
+      std::cout << maxi << " " << position;
+    placeholder: '… …'
+    reponses: ['9 1']
+    solution: '9 1'
+    explication: 'Le maximum est 9, dans la case d''indice 1 (la deuxième case : on compte à partir de 0).'
+  - id: t-max-zero
+    type: qcm
+    theme: tableaux
+    question: 'Les 12 températures de janvier sont toutes négatives. Que donne un maximum initialisé à 0 ?'
+    choix: ['La bonne valeur', '0, une valeur qui n''est même pas dans le tableau', 'La plus petite température', 'Une erreur de compilation']
+    reponse: 1
+    explication: 'Aucune case n''est plus grande que 0 : le maximum reste à 0. On part toujours de la première case : maxi = t[0];.'
+  - id: t-tableau-depasse
+    type: qcm
+    theme: tableaux
+    question: 'Quel est le problème de for (int i = 0; i <= 12; i++) { std::cin >> t[i]; } avec float t[12] ?'
+    choix: ['Aucun', 'Il manque un tour', 'Il écrit dans t[12], qui n''existe pas', 'cin ne peut pas lire dans un tableau']
+    reponse: 2
+    explication: 'Avec <=, i va jusqu''à 12 : 13 tours, et t[12] est en dehors du tableau. Le C++ ne prévient pas. Il faut i < 12.'

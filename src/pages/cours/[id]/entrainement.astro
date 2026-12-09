@@ -72,7 +72,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
       <a href={url('apprendre/')}>Cours</a>
       <ChevronRight size={14} />
       {discipline(d.prof) ? <><a href={url(`apprendre/${discipline(d.prof)!.cle}/`)}>{discipline(d.prof)!.nom}</a><ChevronRight size={14} /></> : p && <><a href={url(`cours/#${p.cle}`)}>{p.nom}</a><ChevronRight size={14} /></>}
-      <a href={lienCours}>Chapitre {d.chapitre}</a>
+      <a href={lienCours}>{d.chapitre === 0 ? 'Révision' : `Chapitre ${d.chapitre}`}</a>
       <ChevronRight size={14} />
       <span>S'entraîner</span>
     </nav>
@@ -88,7 +88,7 @@ const saisies = quiz.data.test.filter((q: any) => q.type === 'saisie').length;
             p && (
               <span class="doc-prof">
                 <span class="prof-ico sm"><ProfIcone icone={p.icone} size={15} /></span>
-                <span><b>{p.nom}</b><span>Chapitre {d.chapitre}</span></span>
+                <span><b>{p.nom}</b><span>{d.chapitre === 0 ? 'Révision du contrôle' : `Chapitre ${d.chapitre}`}</span></span>
               </span>
             )
           }

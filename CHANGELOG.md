@@ -2,6 +2,18 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 9 décembre 2026 (après-midi) — Révision temporaire du contrôle de C++ (B. Neou)
+
+Motif : contrôle de C++ du jeudi 10 décembre, annoncé sans plus de précision ; demande de la classe.
+
+- **Accueil** : tuile « Révision du contrôle de C++ » en haut, jusqu'au vendredi 11 décembre à 16 h. La page disparaît ensuite.
+- **Page de révision** : tout ce qui a été vu en TP (TP01 à TP06) sur une page : compiler, structure, types, lecture, calculs, conditions, `if` et `switch`, boucles, menu, fonctions, tableaux, températures, tableau des pièges. Résumé d'une page pour la veille.
+- **Exercices** (16) : prévoir l'affichage, trouver et corriger des bugs, compléter un programme de TP, écrire un programme entier avec son jeu d'essai. Chaque programme et chaque correction se lancent dans l'éditeur du site.
+- **Quiz** (10 questions) et **test blanc** (32 questions, dont 17 à taper) sur tout le programme.
+- **À venir** : la carte du contrôle renvoie vers la révision.
+- Pages de révision sur plusieurs chapitres : affichées « Révision » et « Chapitres 1–4 » au lieu d'un numéro de chapitre.
+- Vérification : les 30 programmes (page, exercices et leurs corrections) lancés dans l'éditeur du site et compilés avec clang++ (macOS), mêmes affichages ; chaque jeu d'essai annoncé recalculé ; les affichages du test blanc vérifiés de la même façon ; `npm test` ; aucun débordement à 320, 375, 820 et 1280 px.
+
 ## 9 décembre 2026 — À venir : contrôle de C++ (B. Neou)
 
 Motif : contrôle annoncé en classe.

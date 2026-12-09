@@ -1,0 +1,489 @@
+---
+titre: "Révision du contrôle de C++ : tout ce qu'il faut savoir"
+matiere: Informatique
+prof: neou
+chapitre: 0
+date: 2026-12-09
+duree: 45 min
+# Page temporaire : absente des listes, en ligne jusqu'au vendredi 11 décembre 16 h (heure de Paris)
+brouillon: true
+jusqua: 2026-12-11T16:00:00+01:00
+resume: "Pour le contrôle du jeudi 10 décembre, annoncé « sur le C++ » sans plus de précision : tout ce qui a été vu en TP (TP01 à TP06) sur une seule page. Compiler, variables, cin et cout, opérateurs, if et switch, boucles et menu, fonctions, tableaux, températures, et les pièges qui coûtent des points."
+objectifs:
+  - Compiler, lancer un programme et lire une erreur de g++
+  - Prévoir le résultat d'un calcul (division entière, reste, priorités)
+  - Écrire une condition juste, une chaîne if / else if et un switch sur un char
+  - Écrire un menu do … while qui s'arrête sur q ou Q
+  - Écrire une fonction, son prototype et son appel
+  - Saisir un tableau, en tirer le minimum, le maximum et la moyenne
+tags: [c++, contrôle, révision]
+tp: [1, 2, 3, 5, 6]
+sources: "Rédigé par le site pour le contrôle du 10 décembre, à partir des sujets de TP du prof (TP01 à TP06) et des 4 chapitres de C++ du site. Le prof a seulement annoncé « contrôle sur le C++ » : le contenu exact n'est pas connu. Non relu par le prof."
+verification: "Chaque programme de la page et des exercices a été lancé dans l'éditeur du site et compilé avec clang++ (macOS) : mêmes affichages. Les réponses à taper du test blanc sont contrôlées par npm test."
+aVerifier:
+  - "Le prof n'a pas précisé ce que couvre le contrôle : la page reprend tout ce qui a été vu en TP, du TP01 au TP06."
+---
+
+<Complet>
+
+<Retenir titre="Comment réviser avec cette page">
+
+1. **Lis cette page** dans l'ordre : chaque partie s'appuie sur la précédente. Réponds aux petites questions « Vérifie-toi » avant d'ouvrir la réponse.
+2. **Onglet Exercices** : des programmes à prévoir, à corriger, à compléter et à écrire, directement dans l'éditeur. On lance, on teste, on corrige, comme en TP.
+3. **Bouton « S'entraîner »** : le quiz (l'essentiel), puis le test blanc (tout le programme).
+
+L'onglet **Résumé** est la fiche d'une page, à relire juste avant le contrôle.
+
+</Retenir>
+
+## Compiler et lancer
+
+Un programme C++ est d'abord un **texte**, le code source, dans un fichier `.cpp`. Le compilateur `g++` le traduit en **exécutable**, que l'on lance.
+
+```bash
+nano prog.cpp            # écrire (Ctrl+X, O, Entrée pour sauvegarder)
+g++ prog.cpp -o prog     # compiler : -o donne le nom de l'exécutable (sinon a.out)
+./prog                   # lancer : ./ = « dans le dossier où je suis »
+echo $?                  # afficher le code renvoyé par return dans main
+```
+
+En détail : source `.cpp` → **compilateur** → code objet `.o` → **éditeur de liens** → exécutable (sans extension sous Linux). `g++ -c prog.cpp` s'arrête au code objet `prog.o`.
+
+- Après **chaque** modification du `.cpp`, on **recompile**. Sinon, `./prog` relance l'ancienne version.
+- `prog.cpp:7:5: error: …` veut dire ligne 7, colonne 5. On corrige toujours la **première** erreur : les suivantes en découlent souvent. Pour un `;` oublié, l'erreur est souvent signalée à la ligne **du dessous**.
+- `return 0;` signale que tout s'est bien passé. `echo $?` montre ce code, entre 0 et 255 : `return -1;` affiche **255**.
+- Linux fait la différence entre majuscules et minuscules : `TP_C++` et `Tp_C++` sont deux dossiers différents.
+
+<Verifie question="Tu viens de corriger une erreur dans meteo.cpp et tu relances ./meteo : rien n'a changé. Pourquoi ?">
+
+Tu n'as pas recompilé. `./meteo` lance l'exécutable fabriqué la dernière fois, pas le `.cpp`. Il faut refaire `g++ meteo.cpp -o meteo`, puis `./meteo`.
+
+</Verifie>
+
+## La structure d'un programme
+
+```cpp
+#include <iostream>                  // pour std::cin, std::cout, std::endl
+#include <string>                    // pour std::string
+#define TAUX_TVA 1.2                 // constante : ni = ni ;
+
+int main()                           // type de retour, nom, (paramètres)
+{                                    // début du corps
+    float prixHT = 0.0;              // une variable = une valeur initiale
+    std::cout << "Prix HT : ";       // << : vers l'écran
+    std::cin >> prixHT;              // >> : du clavier vers la variable
+    std::cout << "TTC : " << prixHT * TAUX_TVA << std::endl;
+    return 0;                        // tout va bien
+}                                    // fin du corps
+```
+
+- `main` est l'endroit où le programme **commence**. Elle a quatre parties : type de retour (`int`), nom, paramètres entre parenthèses, corps entre accolades.
+- Chaque instruction finit par `;`. Jamais de `;` après `#include`, `#define`, `int main()` ni juste après la parenthèse d'un `if`, d'un `for` ou d'un `while`.
+- `std::` désigne la bibliothèque standard. Avec `using namespace std;` en haut, on peut écrire `cout` et `cin` tout court.
+- `//` : commentaire jusqu'à la fin de la ligne ; `/* … */` : commentaire sur plusieurs lignes.
+
+**Le diagramme d'activité** (TP1) dessine le programme avant de l'écrire : disque noir = début, rectangle arrondi = une action, losange = une décision avec deux sorties (Oui / Non, c'est un `if`), disque cerclé = fin. Une flèche `x <- 5` se lit « x reçoit 5 » et s'écrit `x = 5;`.
+
+## Variables, types et constantes
+
+Une variable est une case de la mémoire qui a un **nom** et un **type**. Le type est choisi une fois pour toutes, et c'est lui qui décide de ce que font `cin`, la division et `switch`.
+
+| Type | Pour | Exemple |
+|---|---|---|
+| `int` | un entier | `int age = 0;` |
+| `float` / `double` | un nombre à virgule (point décimal) | `float t = 18.5;` |
+| `char` | **un** caractère, entre apostrophes | `char choix = '1';` |
+| `std::string` | un texte, entre guillemets | `std::string nom = "Robert";` |
+| `bool` | vrai ou faux | `bool ok = false;` |
+
+- **Toujours une valeur initiale** : `float valeur;` seul contient n'importe quoi.
+- Le point décimal : `18.5`. Avec une virgule, `cin` lit `18,5` comme 18.
+- `int x = 18.9;` garde **18** : la partie décimale est perdue, sans arrondi.
+- `'1'` (un `char`, le caractère de code 49) n'est pas `1` (un `int`) ni `"1"` (un texte).
+- Noms : `nombreReleve` pour une variable (un nom commun), `afficherMenu` pour une fonction (un verbe), `NOMBRE_RELEVE` pour une constante.
+- Constantes : `#define NOMBRE_RELEVE 12` (ni `=` ni `;`) ou `const int NOMBRE_RELEVE = 12;`.
+- `x = 5;` se lit « x **reçoit** 5 ». À gauche du `=`, une case modifiable : `5 = x;` est refusé.
+
+<Verifie question="Quel type choisir pour : un âge, une température, le choix d'un menu (1, 2 ou q), un nom de ville ?">
+
+`int` pour l'âge ; `float` pour la température ; `char` pour le choix du menu (un seul caractère, et `q` n'est pas un nombre) ; `std::string` pour le nom de ville.
+
+</Verifie>
+
+## Lire et afficher
+
+`std::cin >> a >> op >> b;` lit plusieurs valeurs à la suite. `cin` saute les espaces et les Entrée, puis lit **selon le type** de la variable :
+
+- `int` : des chiffres ; `float` : des chiffres et un point ;
+- `char` : **un seul** caractère ;
+- `std::string` : tout, **jusqu'au prochain espace**.
+
+C'est pour cela que, dans la calculatrice du TP1, l'opérateur se range dans un `char` : avec un `std::string`, la saisie collée `2*3` met `"*3"` dans l'opérateur, et le programme attend encore `b`.
+
+Si l'on tape des lettres à la place d'un nombre, la lecture **échoue** : la variable vaut 0, et toutes les lectures suivantes échouent aussi. On répare avec `std::cin.clear();` puis `std::cin.ignore(1000, '\n');`.
+
+<Cpp
+  titre="calculatrice.cpp"
+  aide="Essaie 7 / 2, puis 7.5 * 2, puis 9 % 4."
+  clavier={['7 / 2']}
+  code={`#include <iostream>
+
+int main()
+{
+    float a = 0.0;
+    float b = 0.0;
+    char op = ' ';
+    std::cout << "Calcul (ex. 3 + 4) : ";
+    std::cin >> a >> op >> b;
+    if (op == '+')      { std::cout << a + b << std::endl; }
+    else if (op == '-') { std::cout << a - b << std::endl; }
+    else if (op == '*') { std::cout << a * b << std::endl; }
+    else if (op == '/' && b != 0) { std::cout << a / b << std::endl; }
+    else                { std::cout << "Calcul impossible" << std::endl; }
+    return 0;
+}`}
+/>
+
+## Calculer sans se tromper
+
+| Famille | Opérateurs |
+|---|---|
+| calcul | `+  -  *  /  %` |
+| comparaison | `<  <=  >  >=  ==  !=` (résultat `true` ou `false`) |
+| logique | `&&` (ET), `\|\|` (OU), `!` (NON) |
+
+- `*`, `/` et `%` passent **avant** `+` et `-`. Dans le doute, des parenthèses : `(tf - 32) / 1.8`.
+- **Division entière** : entre deux entiers, `/` coupe la partie décimale. `7 / 2` vaut **3**, `7.0 / 2` vaut 3.5.
+- `%` donne le **reste** de la division entière, entre entiers seulement : `7 % 2` vaut 1, `12 % 4` vaut 0. « n est pair » s'écrit `n % 2 == 0`.
+- La division est faite **avant** le rangement : `float m = 15 / 2;` range 7, pas 7.5.
+- Le piège du TP : `9 / 5 * tc + 32` vaut `1 * tc + 32`. Écrire `1.8 * tc + 32`.
+- `i++` ajoute 1 à `i` ; `somme += x;` veut dire `somme = somme + x;`.
+
+<Verifie question="Que valent 17 / 5, 17 % 5, 17.0 / 5 et 2 + 3 * 4 ?">
+
+`17 / 5` vaut **3** (deux entiers) ; `17 % 5` vaut **2** (17 = 3 × 5 + 2) ; `17.0 / 5` vaut **3.4** ; `2 + 3 * 4` vaut **14** (la multiplication d'abord).
+
+</Verifie>
+
+## Comparer et combiner des conditions
+
+- `=` **range**, `==` **compare**. `if (age = 10)` range 10 dans `age`, puis teste 10, qui compte comme vrai : le bloc s'exécute toujours.
+- Un intervalle s'écrit avec `&&` : `age >= 10 && age <= 70`. **Jamais** `10 <= age <= 70` : le C++ calcule `10 <= age` (0 ou 1), puis compare ce 0 ou 1 à 70, ce qui est toujours vrai.
+- En dehors de l'intervalle : `age < 10 || age > 70`.
+- `&&` : vrai si les **deux** sont vrais. `||` : vrai si **au moins un** est vrai. `!` inverse.
+- On compare un `char` avec des apostrophes : `choix == 'q'`.
+
+**Les mots de l'énoncé.** « Interdit aux moins de 10 ans » : à 10 ans, on entre, donc `age >= 10`. « Interdit aux plus de 70 ans » : à 70 ans, on entre, donc `age <= 70`. On teste toujours **trois valeurs** : en dessous, **la limite**, au-dessus (8, 10 et 12 ans pour une limite à 10).
+
+<Verifie question="Écris la condition « la note est valide » (entre 0 et 20 compris), puis son contraire.">
+
+Valide : `note >= 0 && note <= 20`. Invalide : `note < 0 || note > 20`. Le contraire d'un ET est un OU, et chaque comparaison s'inverse (`>=` devient `<`).
+
+</Verifie>
+
+## Choisir : if, else if, else
+
+```cpp
+if (batterie >= 20)              // pas de ; après la parenthèse
+{
+    std::cout << "OK" << std::endl;
+}
+else if (batterie >= 5)          // testé seulement si le premier est faux
+{
+    std::cout << "Faible" << std::endl;
+}
+else                             // tous les autres cas
+{
+    std::cout << "Critique" << std::endl;
+}
+```
+
+- Les conditions sont testées **dans l'ordre**, et **la première vraie gagne** : les suivantes ne sont pas regardées.
+- Toujours des accolades. `if (x < 5);` : le `;` termine le `if`, le bloc qui suit s'exécute toujours.
+- **If imbriqués** (TP2) : un `if … else` dans le bloc d'un autre. Utile pour donner la **raison** d'un refus (« trop jeune » ou « trop âgé »).
+
+<Verifie question="batterie vaut 20. Qu'affiche le programme ci-dessus ? Et si batterie vaut 4 ?">
+
+Pour 20 : `20 >= 20` est vrai, il affiche **OK**. Pour 4 : `4 >= 20` est faux, `4 >= 5` est faux, il affiche **Critique**.
+
+</Verifie>
+
+## Plusieurs cas : switch
+
+```cpp
+switch (choix)                   // un char ou un int, jamais string ni float
+{
+    case '1':                    // '1' le caractère, pas 1
+        std::cout << "Conversion C -> F" << std::endl;
+        break;                   // sans break, on continue dans le case suivant
+    case 'q':
+    case 'Q':                    // deux valeurs, une seule action
+        std::cout << "Au revoir" << std::endl;
+        break;
+    default:                     // aucune valeur ne correspond
+        std::cout << "Choix non valide" << std::endl;
+        break;
+}
+```
+
+- Un `switch` remplace une suite de `if … else if` qui testent **l'égalité** d'une même variable.
+- Sans `break`, l'exécution **continue** dans le `case` suivant, sans tester sa valeur.
+- Le `default` attrape tout le reste : mets-en toujours un.
+- On ne peut pas faire de `switch` sur un `std::string` (l'opérateur de la calculatrice en texte impose des `if`), ni sur un `float`.
+
+## Répéter : while, do while, for
+
+| Boucle | Test | Nombre de tours | Pour |
+|---|---|---|---|
+| `while (cond) { … }` | avant chaque tour | 0 ou plus | répéter tant qu'une condition est vraie |
+| `do { … } while (cond);` | après chaque tour | **au moins 1** | le menu, une saisie à redemander |
+| `for (int i = 0; i < N; i++) { … }` | avant chaque tour | **N**, connu d'avance | compter, parcourir un tableau |
+
+- Trois ingrédients : une **initialisation**, une **condition**, une **évolution**. Sans évolution, la boucle ne s'arrête jamais (`Ctrl+C` pour l'arrêter).
+- `for (int i = 0; i < N; i++)` fait N tours, `i` va de 0 à N − 1. On affiche `i + 1` pour un humain. Avec `i <= N`, il y a **un tour de trop**.
+- Un total se crée **avant** la boucle, à 0 : créé dans la boucle, il repart de 0 à chaque tour.
+- Le `;` est **obligatoire** après le `while (…)` final d'un `do`, et **interdit** juste après `for (…)` ou un `while (…)` qui ouvre un bloc.
+
+<Verifie question="Combien de tours fait for (int i = 2; i <= 10; i += 2), et quelles valeurs prend i ?">
+
+**5 tours** : `i` vaut 2, 4, 6, 8 et 10. Ensuite `i` vaut 12, et `12 <= 10` est faux.
+
+</Verifie>
+
+## Le menu qui revient
+
+C'est le programme type des TP3 et TP5 : un menu, un choix, un `switch`, et on recommence **jusqu'à `q`**.
+
+<Cpp
+  titre="menu.cpp"
+  aide="Change les réponses du clavier : un choix inconnu, puis Q majuscule."
+  clavier={['1', '100', '2', '212', 'x', 'q']}
+  code={`#include <iostream>
+
+int main()
+{
+    char choix = ' ';                 // déclarées AVANT le do
+    float t = 0.0;
+    do
+    {
+        std::cout << "1 - Celsius vers Fahrenheit" << std::endl;
+        std::cout << "2 - Fahrenheit vers Celsius" << std::endl;
+        std::cout << "q - Quitter" << std::endl;
+        std::cout << "Votre choix : ";
+        std::cin >> choix;            // cin saute la touche Entrée
+        switch (choix)
+        {
+            case '1':
+                std::cout << "Temperature en C : ";
+                std::cin >> t;
+                std::cout << 1.8 * t + 32 << " F" << std::endl;
+                break;
+            case '2':
+                std::cout << "Temperature en F : ";
+                std::cin >> t;
+                std::cout << (t - 32) / 1.8 << " C" << std::endl;
+                break;
+            case 'q':
+            case 'Q':
+                std::cout << "Au revoir" << std::endl;
+                break;
+            default:
+                std::cout << "Choix non valide" << std::endl;
+                break;
+        }
+    } while (choix != 'q' && choix != 'Q');   // ni q, ni Q : on continue
+    return 0;
+}`}
+/>
+
+- La condition de **continuation** est « ce n'est **ni** `q` **ni** `Q` » : `choix != 'q' && choix != 'Q'`. Avec `||`, elle est **toujours vraie** (une lettre ne peut pas être à la fois `q` et `Q`) : le menu ne s'arrête jamais.
+- `q` et `Q` ont leur `case` : sinon le `default` afficherait « Choix non valide » au moment de quitter.
+- `std::getchar()` lit **un** caractère, y compris la touche Entrée laissée par le `cin >> t` précédent : le menu s'affiche deux fois avec « Choix non valide ». Le remède : `std::cin >> choix;`, qui saute les Entrée.
+
+<Verifie question="Écris la dernière ligne d'un menu (après l'accolade fermante du do) qui recommence tant que choix n'est ni 'q' ni 'Q'.">
+
+`} while (choix != 'q' && choix != 'Q');` : avec `&&`, des apostrophes (ce sont des `char`) et le point-virgule final.
+
+</Verifie>
+
+## Les fonctions
+
+Une fonction donne un **nom** à un morceau de programme. On l'écrit une fois, on l'appelle autant de fois qu'on veut.
+
+```cpp
+float convertirCF(float tc);          // prototype : la première ligne + ;
+
+int main()
+{
+    float tf = convertirCF(37);       // appel : tf vaut 98.6
+    std::cout << tf << std::endl;
+    return 0;
+}
+
+float convertirCF(float tc)           // type renvoyé, nom (un verbe), paramètre
+{
+    return 1.8 * tc + 32;             // renvoie la valeur et quitte la fonction
+}
+```
+
+- Le **type de retour** est le type de la valeur renvoyée par `return`. `void` : la fonction ne renvoie rien (par exemple `void afficherMenu()`).
+- Le compilateur lit **de haut en bas** : une fonction s'écrit **avant** `main`, ou bien son **prototype** est placé avant `main`. Sinon : `'convertirCF' was not declared in this scope`.
+- Le paramètre reçoit une **copie** de la valeur : le modifier dans la fonction ne change pas la variable de `main`.
+- Les variables créées dans une fonction sont **locales** : elles n'existent que pendant l'appel.
+- L'appel demande toujours les parenthèses : `afficherMenu();`. `afficherMenu;` n'appelle rien.
+- Une fonction de calcul ne lit rien au clavier et n'affiche rien : elle reçoit, calcule et renvoie.
+
+<Verifie question="Écris le prototype d'une fonction convertirFC qui reçoit une température en °F (float tf) et renvoie des °C.">
+
+`float convertirFC(float tf);` et son corps : `return (tf - 32) / 1.8;`, avec les parenthèses.
+
+</Verifie>
+
+## Les tableaux
+
+Un tableau range **plusieurs valeurs du même type** sous un seul nom (TP6 : les 12 relevés de température).
+
+```cpp
+#define NOMBRE_RELEVE 12
+
+float tabTc[NOMBRE_RELEVE] = {0};     // 12 cases à 0, numérotées de 0 à 11
+tabTc[0] = 4.5;                       // la première case
+tabTc[11] = 3.2;                      // la dernière case
+```
+
+- Les cases sont numérotées **à partir de 0** : de `0` à `TAILLE - 1`. `tabTc[12]` n'existe pas, et le C++ ne prévient pas : valeur au hasard, autre variable abîmée ou plantage.
+- La taille est une **constante**, jamais une valeur lue au clavier.
+- Place en mémoire : nombre de cases × taille du type. `float t[12]` : 12 × 4 = **48 octets**.
+- On ne copie pas, on ne lit pas et on n'affiche pas un tableau d'un coup (`u = t;`, `cin >> t;`, `cout << t;`) : toujours une **boucle**, case par case.
+
+<Cpp
+  titre="releves.cpp"
+  aide="Change les valeurs du clavier, puis mets toutes les valeurs en négatif."
+  clavier={['4.5 6 9.5 12 15.5 19']}
+  code={`#include <iostream>
+#define NOMBRE_RELEVE 6
+
+int main()
+{
+    float t[NOMBRE_RELEVE] = {0};
+    for (int i = 0; i < NOMBRE_RELEVE; i++)       // saisie
+    {
+        std::cout << "Releve " << i + 1 << " : ";
+        std::cin >> t[i];
+    }
+    float mini = t[0];                             // partir de la 1re case
+    float maxi = t[0];                             // (jamais de 0)
+    float somme = 0.0;                             // AVANT la boucle
+    for (int i = 0; i < NOMBRE_RELEVE; i++)
+    {
+        if (t[i] < mini) { mini = t[i]; }
+        if (t[i] > maxi) { maxi = t[i]; }
+        somme = somme + t[i];
+    }
+    std::cout << std::endl << "Minimum : " << mini << std::endl;
+    std::cout << "Maximum : " << maxi << std::endl;
+    std::cout << "Moyenne : " << somme / NOMBRE_RELEVE << std::endl;
+    return 0;
+}`}
+/>
+
+- **Minimum et maximum** : on part de la **première case**, `t[0]`, jamais de 0. Si toutes les températures sont négatives, un maximum parti de 0 resterait à 0, une valeur qui n'est même pas dans le tableau.
+- **Moyenne** : une somme à 0 **avant** la boucle, `somme = somme + t[i]` dans la boucle, puis `somme / NOMBRE_RELEVE` **après**.
+- **Second tableau** (températures en °F) : une boucle, le **même indice** : `tabTf[i] = 1.8 * tabTc[i] + 32;`.
+- Pour garder **où** est le maximum : une variable `position`, mise à jour en même temps que `maxi` (`position = i;`).
+- Un tableau passé à une fonction : `float calculerMoyenne(float t[], int taille)`, appel avec le **nom seul** : `calculerMoyenne(t, NOMBRE_RELEVE)`.
+
+## Les températures
+
+Les TP3, TP5 et TP6 tournent autour des conversions. Les six formules :
+
+| Celsius ↔ Fahrenheit | Celsius ↔ kelvin | kelvin ↔ Fahrenheit |
+|---|---|---|
+| `F = 1.8 * C + 32` | `K = C + 273.15` | `F = 1.8 * (K - 273.15) + 32` |
+| `C = (F - 32) / 1.8` | `C = K - 273.15` | `K = (F - 32) / 1.8 + 273.15` |
+
+On vérifie une formule avec un **repère** : 0 °C = 32 °F = 273.15 K ; 100 °C = 212 °F ; 37 °C = 98.6 °F ; −40 °C = −40 °F. Le kelvin s'écrit **K**, sans °. Les sujets contiennent des coquilles (173.15 au lieu de 273.15, `K = C − 273.15`) : la bonne formule est dans le tableau.
+
+<Verifie question="Vérifie C = (F - 32) / 1.8 avec un repère. Que donnerait F - 32 / 1.8 pour F = 212 ?">
+
+Avec F = 212 : (212 − 32) / 1.8 = 180 / 1.8 = **100** °C, c'est juste. Sans parenthèses, la division passe d'abord : 212 − 17.78 = **194.2**, faux.
+
+</Verifie>
+
+## Les pièges qui coûtent des points
+
+| Écrit | Ce qui se passe | À écrire |
+|---|---|---|
+| `float x;` | contenu imprévisible | `float x = 0.0;` |
+| `7 / 2` | 3 (division entière) | `7.0 / 2` |
+| `9 / 5 * tc + 32` | `1 * tc + 32` | `1.8 * tc + 32` |
+| `if (age = 10)` | range 10 : toujours vrai | `if (age == 10)` |
+| `if (age < 10);` | le `;` vide le `if` | pas de `;` |
+| `10 <= age <= 70` | toujours vrai | `age >= 10 && age <= 70` |
+| `case 1:` pour un `char` | ne correspond jamais à `'1'` | `case '1':` |
+| `case` sans `break` | on tombe dans le suivant | `break;` |
+| `switch` sur un `std::string` | refusé | des `if … else if` |
+| `#define N = 12;` | `= 12;` remplace `N` partout | `#define N 12` |
+| `while (c != 'q' \|\| c != 'Q')` | toujours vrai | `&&` |
+| `do { … } while (…)` sans `;` | erreur de compilation | `while (…);` |
+| fonction après `main`, sans prototype | `was not declared in this scope` | prototype avant `main` |
+| `afficherMenu;` | rien n'est appelé | `afficherMenu();` |
+| somme créée dans la boucle | repart de 0 à chaque tour | avant la boucle |
+| `i <= 12` sur un tableau de 12 | une case de trop | `i < 12` |
+| maximum parti de 0 | faux si tout est négatif | `maxi = t[0];` |
+| `.cpp` modifié, pas recompilé | l'ancienne version tourne | `g++` à nouveau |
+
+</Complet>
+
+<Resume>
+
+La fiche d'une page, à relire juste avant le contrôle. Tout est expliqué dans l'onglet **Cours complet**.
+
+## Compiler
+
+`g++ prog.cpp -o prog` puis `./prog` ; `echo $?` = valeur du `return` (`return -1` → 255) ; `-c` : code objet `.o` seulement. Recompiler après chaque modification. Erreur `prog.cpp:7:5:` = ligne 7, colonne 5 : corriger la première.
+
+## Écrire
+
+| Notion | À savoir écrire |
+|---|---|
+| Squelette | `#include <iostream>` · `int main() { … return 0; }` |
+| Variable | `float t = 0.0;` · `char choix = ' ';` · `std::string nom = "";` |
+| Constante | `#define TAILLE 12` (ni `=` ni `;`) · `const int TAILLE = 12;` |
+| Lire, afficher | `std::cin >> a >> op >> b;` · `std::cout << x << std::endl;` |
+| Calcul | `7 / 2` = 3 · `7.0 / 2` = 3.5 · `7 % 2` = 1 · `*` `/` `%` avant `+` `-` |
+| Intervalle | `age >= 10 && age <= 70` · contraire : `age < 10 \|\| age > 70` |
+| Choisir | `if (…) { } else if (…) { } else { }` : le premier vrai gagne |
+| switch | `case '1': … break;` · `case 'q': case 'Q':` · `default:` · char ou int seulement |
+| Menu | `do { menu ; cin >> choix ; switch } while (choix != 'q' && choix != 'Q');` |
+| for | `for (int i = 0; i < N; i++)` : N tours, i de 0 à N − 1 |
+| Fonction | `float convertirCF(float tc) { return 1.8 * tc + 32; }` · prototype : `float convertirCF(float tc);` |
+| Tableau | `float t[TAILLE] = {0};` · indices 0 à TAILLE − 1 · 12 `float` = 48 octets |
+| Min / max | `mini = t[0];` puis `for (i = 1 …) if (t[i] < mini) mini = t[i];` |
+| Moyenne | `somme = 0` avant, `somme = somme + t[i]` dans, `somme / TAILLE` après |
+
+## Températures
+
+`F = 1.8 * C + 32` · `C = (F - 32) / 1.8` · `K = C + 273.15` · `C = K - 273.15`. Repères : 0 °C = 32 °F = 273.15 K ; 100 °C = 212 °F ; 37 °C = 98.6 °F ; −40 °C = −40 °F.
+
+## Les 10 pièges à repérer
+
+1. Variable sans valeur initiale.
+2. `7 / 2` vaut 3 ; `9 / 5` vaut 1.
+3. `=` au lieu de `==`.
+4. `;` juste après `if (…)`.
+5. `10 <= x <= 70` au lieu de `&&`.
+6. `case 1:` au lieu de `case '1':`, ou `break` oublié.
+7. `||` dans la condition du menu.
+8. Fonction après `main` sans prototype ; appel sans parenthèses.
+9. Somme créée dans la boucle ; maximum parti de 0.
+10. `i <= TAILLE` : une case de trop.
+
+## Le soir avant le contrôle
+
+1. Relire cette fiche (10 min).
+2. Onglet **Exercices** : la série 2 (corriger des bugs) et au moins un programme de la série 4, écrit sans regarder, lancé et testé.
+3. **S'entraîner** : le quiz, puis le test blanc. Refaire les questions ratées.
+4. Dormir : un programme se relit mieux reposé.
+
+</Resume>

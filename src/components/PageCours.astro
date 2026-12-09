@@ -76,7 +76,11 @@ const listeExos: LigneExo[] = exercices
 const disc = discipline(d.prof);
 const nbQuiz = quiz?.data.quiz.length ?? 0;
 const nbTest = quiz?.data.test.length ?? 0;
-const num = String(d.chapitre).padStart(2, '0');
+// chapitre: 0 = révision de plusieurs chapitres (page temporaire) : « Révision », chapitres du prof couverts (ex. 1–4)
+const revisionGlobale = d.chapitre === 0;
+const chapsProf = revisionGlobale ? (await getCollection('cours', (c: any) => !c.data.brouillon && c.data.prof === d.prof)).map((c: any) => c.data.chapitre).sort((a: number, b: number) => a - b) : [];
+const num = revisionGlobale ? (chapsProf.length ? `${chapsProf[0]}–${chapsProf[chapsProf.length - 1]}` : '') : String(d.chapitre).padStart(2, '0');
+const libChap = revisionGlobale ? 'Révision' : `Chapitre ${d.chapitre}`;
 
 // Sommaire : les titres du cours complet (placé en premier dans le fichier → pas de suffixe « -1 »)
 const vus = new Set<string>();
@@ -101,7 +105,7 @@ const principal = d.jusqua ? (await getCollection('cours', (c: any) => !c.data.b
 const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.origine !== 'refait' && f.chemin.toLowerCase().endsWith('.' + ext));
 ---
 
-<Base titre={`${d.titre} — chapitre ${d.chapitre}`} description={d.resume}>
+<Base titre={revisionGlobale ? d.titre : `${d.titre} — chapitre ${d.chapitre}`} description={d.resume}>
   <div style={styleCouleur(couleur)}>
     <nav class="crumbs" aria-label="Fil d'Ariane">
       <a href={url()}>Accueil</a>
@@ -110,7 +114,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
       <ChevronRight size={14} />
       {disc ? <a href={url(`apprendre/${disc.cle}/${p && disc.profs.length > 1 ? '#' + p.cle : ''}`)}>{disc.nom}</a> : <span>{m.nom}</span>}
       <ChevronRight size={14} />
-      <span>Chapitre {d.chapitre}</span>
+      <span>{libChap}</span>
     </nav>
 
     <header class="cours-head reveal">
@@ -126,7 +130,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
         <h1>{d.titre}</h1>
         {d.resume && <p class="lead">{d.resume}</p>}
       </div>
-      <span class="chap-num" aria-label={`Chapitre ${d.chapitre}`}><small>Chapitre</small>{num}</span>
+      <span class="chap-num" aria-label={revisionGlobale ? `Révision des chapitres ${num}` : libChap}><small>{revisionGlobale ? 'Chapitres' : 'Chapitre'}</small>{num}</span>
     </header>
 
     {d.jusqua && (principal
