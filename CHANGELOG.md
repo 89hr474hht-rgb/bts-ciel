@@ -2,6 +2,13 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 9 décembre 2026 — À venir : contrôle de C++ (B. Neou)
+
+Motif : contrôle annoncé en classe.
+
+- **À venir** : contrôle de C++ avec B. Neou le jeudi 10 décembre. Le prof a seulement dit « contrôle sur le C++ » : marqué « À préciser », avec ce qui a été vu en TP (TP01 à TP06) et des liens vers les 4 chapitres et l'entraînement.
+- Vérification : compilation, `npm test`, contrôle visible sur l'accueil et sur Mon espace.
+
 ## 8 décembre 2026 (soir) — « Vie de classe » devient « Mon espace », page refaite
 
 Motif : demande de la classe.

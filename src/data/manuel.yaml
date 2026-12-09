@@ -70,6 +70,18 @@
   titre: Les appareils (devices)
   details: "Pour ceux qui ne sont pas encore passés : au prochain cours d'anglais, le jeudi 10 décembre (14 h 15)."
 
+- id: 2026-12-10-controle-cpp-neou
+  type: controle
+  date: 2026-12-10
+  matiere: Informatique
+  prof: neou
+  titre: C++
+  details: "Annoncé seulement comme « contrôle sur le C++ » : contenu pas encore précisé. A priori tout ce qui a été vu en TP (TP01 à TP06) : compilation, variables et cin/cout, opérateurs, if/else et switch, boucles et menu, fonctions, tableaux. Pour réviser : la fiche de révision C++ (dans les ressources de B. Neou, rubrique Cours), puis les quiz et tests blancs des 4 chapitres."
+  apreciser: true
+  voir:
+    - { nom: "Les 4 chapitres de C++", lien: "cours/#neou", type: cours }
+    - { nom: "S'entraîner", lien: "entrainement/", type: quiz }
+
 - id: 2026-12-08-tp-oscilloscope-salamat
   type: devoir
   date: 2026-12-08
