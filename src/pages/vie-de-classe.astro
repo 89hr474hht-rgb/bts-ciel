@@ -1,11 +1,14 @@
 ---
 // Mon espace (adresse /vie-de-classe/) : tableau de bord de la classe.
-// « Se connecter » : bouton inactif, « Prochainement disponible » (aucune connexion, aucun formulaire pour l'instant).
-// En haut, le cadran de la journée et les chiffres du moment ; puis le relief des semaines (charge jour par jour),
-// « À venir », les heures par matière et l'emploi du temps. Source : Pronote (synchro) + ajouts à la main.
-import { RefreshCw, Eye, LogIn } from '@lucide/astro';
+// En haut, sur le fond animé (src/lib/degrade.ts, qui s'efface en fondu vers le fond du site) : « Se connecter »
+// (s'ouvre en fenêtre « En maintenance », aucune connexion pour l'instant), la carte « Maintenant », les chiffres
+// et la journée. Puis une barre de navigation collante (pastille qui suit la partie lue) et les parties :
+// À venir, les semaines (charge jour par jour), les heures par matière, l'emploi du temps.
+// Source : Pronote (synchro) + ajouts à la main.
+import { RefreshCw, Eye, CalendarClock, ListTodo, CalendarRange, ChartNoAxesColumn, Table2 } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
-import Cadran from '../components/vdc/Cadran.astro';
+import Connexion from '../components/vdc/Connexion.astro';
+import Tete from '../components/vdc/Tete.astro';
 import Relief from '../components/vdc/Relief.astro';
 import Matieres from '../components/vdc/Matieres.astro';
 import Edt from '../components/Edt.astro';
@@ -14,19 +17,36 @@ import edt from '../data/edt.json';
 import { fmt } from '../lib/utils';
 
 const majLe = edt.majLe ? fmt(new Date(edt.majLe), { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : null;
+const parties = [
+  { id: 'haut', nom: "Aujourd'hui", ico: CalendarClock },
+  { id: 'a-faire', nom: 'À venir', ico: ListTodo },
+  { id: 'relief', nom: 'Semaines', ico: CalendarRange },
+  { id: 'matieres', nom: 'Matières', ico: ChartNoAxesColumn },
+  { id: 'edt', nom: 'Emploi du temps', ico: Table2 },
+];
 ---
 
 <Base titre="Mon espace" description="Emploi du temps, devoirs et contrôles de la classe.">
-  <div class="vdc-connexion reveal">
-    <button type="button" class="vdc-connecter" disabled aria-describedby="vdc-bientot"><LogIn size={16} stroke-width={2} />Se connecter</button>
-    <span class="vdc-bientot" id="vdc-bientot">Prochainement disponible</span>
+  <!-- Fond animé du haut de page, sur toute la largeur, puis fondu vers le fond du site -->
+  <canvas class="vdc-fond" aria-hidden="true" data-vdc-fond></canvas>
+
+  <div class="vdc-scene" id="haut" data-vdc-scene>
+    <Connexion />
+    <Tete />
   </div>
 
-  <Cadran />
+  <nav class="vdc-nav" aria-label="Parties de la page" data-vdc-nav>
+    <div class="vdc-nav-l">
+      <span class="vdc-nav-pastille" aria-hidden="true" data-pastille></span>
+      {parties.map((p) => (
+        <a href={`#${p.id}`} data-cible={p.id}><p.ico size={15} stroke-width={2} /><span>{p.nom}</span></a>
+      ))}
+    </div>
+  </nav>
 
   <div class="acc vdc">
-    <Relief />
     <AFaire />
+    <Relief />
     <Matieres />
     <Edt />
   </div>
@@ -36,3 +56,65 @@ const majLe = edt.majLe ? fmt(new Date(edt.majLe), { weekday: 'long', day: 'nume
     <p><Eye size={13} stroke-width={2} /> <b>Accès :</b> comme tout le site, cette page est visible par toute personne qui a l'adresse. Elle ne contient ni note, ni absence d'élève, ni donnée personnelle.</p>
   </footer>
 </Base>
+
+<script>
+  import { lancerDegrade } from '../lib/degrade';
+  const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.addEventListener('astro:page-load', () => {
+    const fond = document.querySelector<HTMLCanvasElement>('[data-vdc-fond]');
+    const scene = document.querySelector<HTMLElement>('[data-vdc-scene]');
+    const nav = document.querySelector<HTMLElement>('[data-vdc-nav]');
+    if (!fond || !scene || !nav) return;
+
+    // Le fond descend jusqu'à 280 px sous le haut de page, puis s'efface (masque en dégradé, CSS) : pas de coupure nette
+    const hauteur = () => { fond.style.height = `${Math.round(scene.getBoundingClientRect().bottom + window.scrollY + 280)}px`; };
+    hauteur();
+    const ro = new ResizeObserver(hauteur);
+    ro.observe(scene);
+    const arreter = lancerDegrade(fond);
+
+    // Barre de navigation : la pastille suit la partie lue ; un clic fait défiler en douceur
+    const liens = [...nav.querySelectorAll<HTMLAnchorElement>('[data-cible]')];
+    const pastille = nav.querySelector<HTMLElement>('[data-pastille]')!;
+    const liste = nav.querySelector<HTMLElement>('.vdc-nav-l')!;
+    let actif: HTMLAnchorElement | null = null;
+    const placer = (a: HTMLAnchorElement, anime = true) => {
+      pastille.style.transition = anime && !calme() ? '' : 'none';
+      pastille.style.transform = `translateX(${a.offsetLeft}px)`;
+      pastille.style.width = `${a.offsetWidth}px`;
+    };
+    const activer = (a: HTMLAnchorElement, anime = true) => {
+      if (a === actif) return;
+      actif?.removeAttribute('aria-current');
+      actif = a;
+      a.setAttribute('aria-current', 'true');
+      placer(a, anime);
+      // Téléphone : la barre défile pour garder l'onglet actif visible
+      const g = a.offsetLeft - liste.scrollLeft, d = g + a.offsetWidth;
+      if (g < 0 || d > liste.clientWidth) liste.scrollTo({ left: a.offsetLeft - 16, behavior: calme() ? 'auto' : 'smooth' });
+    };
+    const cibles = liens.map((a) => document.getElementById(a.dataset.cible!)).filter(Boolean) as HTMLElement[];
+    const suivre = () => {
+      // Collée en haut : fond plus opaque et ombre
+      const r = nav.getBoundingClientRect();
+      nav.classList.toggle('colle', r.top <= parseFloat(getComputedStyle(nav).top) + 1);
+      const ligne = r.bottom + 40;
+      let i = 0;
+      cibles.forEach((c, k) => { if (c.getBoundingClientRect().top <= ligne) i = k; });
+      activer(liens[i]);
+    };
+    let attente = 0;
+    const defile = () => { if (!attente) attente = requestAnimationFrame(() => { attente = 0; suivre(); }); };
+    window.addEventListener('scroll', defile, { passive: true });
+    const roNav = new ResizeObserver(() => actif && placer(actif, false));
+    roNav.observe(liste);
+    activer(liens[0], false);
+    suivre();
+
+    document.addEventListener('astro:before-swap', () => {
+      arreter(); ro.disconnect(); roNav.disconnect();
+      window.removeEventListener('scroll', defile);
+    }, { once: true });
+  });
+</script>

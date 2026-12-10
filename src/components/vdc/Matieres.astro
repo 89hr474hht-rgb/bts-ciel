@@ -1,40 +1,38 @@
 ---
 /**
- * Mon espace : la semaine en matières. Une barre découpée en matières (largeur = heures de cours de la semaine,
- * cours annulés exclus) et la légende avec les heures. Changer de semaine : les morceaux glissent à leur nouvelle
- * largeur (transition de `flex-grow`), les chiffres changent en fondu flou. Semaine de départ = semaine en cours.
+ * Mon espace : heures de cours par matière, semaine par semaine (cours annulés exclus).
+ * Une ligne par matière (de la plus présente à la moins présente sur toutes les semaines) : nom, barre, heures.
+ * La barre la plus longue = la matière la plus présente de la semaine choisie. Changer de semaine : les barres
+ * glissent à leur nouvelle longueur, les heures changent en fondu flou. Semaine de départ = semaine en cours.
  */
 import { heuresParSemaine } from '../../lib/vdc';
 import { libelleJour, styleCouleur, jsonSur } from '../../lib/utils';
 
 const { matieres, semaines } = heuresParSemaine();
+const totaux = new Map(matieres.map((m) => [m.k, semaines.reduce((n, s) => n + (s.parMatiere[m.k] ?? 0), 0)]));
+const rangees = [...matieres].sort((a, b) => (totaux.get(b.k) ?? 0) - (totaux.get(a.k) ?? 0));
 ---
 
 {semaines.length > 0 && (
   <section class="vdc-sec reveal" id="matieres" data-matieres>
     <header class="vdc-sec-tete vdc-sec-tete-l">
       <div>
-        <h2>La semaine en matières</h2>
+        <h2>Les heures par matière</h2>
         <p><b data-m-total></b> de cours<span data-m-chg></span></p>
       </div>
       <div class="seg vdc-m-sems" role="group" aria-label="Semaine">
         {semaines.map((s) => <button type="button" data-lundi={s.lundi} aria-pressed="false">{libelleJour(s.lundi, { day: 'numeric', month: 'short' }).replace('.', '')}</button>)}
       </div>
     </header>
-    <div class="tile vdc-m">
-      <div class="vdc-barre" aria-hidden="true">
-        {matieres.map((m) => <span class="vdc-morceau" data-k={m.k} style={styleCouleur(m.c)}><span><b>{m.m}</b><i class="mono" data-h></i></span></span>)}
-      </div>
-      <ul class="vdc-m-leg">
-        {matieres.map((m) => (
-          <li data-k={m.k} style={styleCouleur(m.c)}>
-            <i />
-            <span>{m.m}</span>
-            <b class="mono" data-h></b>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ol class="tile vdc-m">
+      {rangees.map((m) => (
+        <li data-k={m.k} style={styleCouleur(m.c)}>
+          <span class="vdc-m-nom">{m.m}</span>
+          <span class="vdc-m-piste" aria-hidden="true"><span class="vdc-m-barre" data-b></span></span>
+          <b class="mono" data-h>—</b>
+        </li>
+      ))}
+    </ol>
     <script type="application/json" data-m-json set:html={jsonSur(semaines)} />
   </section>
 )}
@@ -51,38 +49,32 @@ const { matieres, semaines } = heuresParSemaine();
     zone.dataset.pret = '1';
     const semaines = JSON.parse(zone.querySelector('[data-m-json]')!.textContent!) as S[];
     const btns = [...zone.querySelectorAll<HTMLButtonElement>('[data-lundi]')];
-    const morceaux = [...zone.querySelectorAll<HTMLElement>('.vdc-morceau')];
-    const leg = [...zone.querySelectorAll<HTMLElement>('.vdc-m-leg li')];
-    const chiffres = () => [zone.querySelector<HTMLElement>('[data-m-total]')!, zone.querySelector<HTMLElement>('[data-m-chg]')!, ...leg.map((l) => l.querySelector<HTMLElement>('[data-h]')!)];
+    const lignes = [...zone.querySelectorAll<HTMLElement>('.vdc-m li')];
+    const total = zone.querySelector<HTMLElement>('[data-m-total]')!, chg = zone.querySelector<HTMLElement>('[data-m-chg]')!;
 
     function montrer(s: S, anime: boolean) {
       btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lundi === s.lundi)));
+      const max = Math.max(1, ...Object.values(s.parMatiere));
+      // Les barres glissent tout de suite (transition CSS)
+      lignes.forEach((l) => {
+        const v = s.parMatiere[l.dataset.k!] ?? 0;
+        l.querySelector<HTMLElement>('[data-b]')!.style.transform = `scaleX(${(v / max).toFixed(4)})`;
+        l.classList.toggle('vide', !v);
+      });
       const ecrire = () => {
-        zone.querySelector('[data-m-total]')!.textContent = h(s.total);
-        zone.querySelector('[data-m-chg]')!.textContent = [s.annules && ` · ${s.annules} annulé${s.annules > 1 ? 's' : ''}`, s.rempl && ` · ${s.rempl} remplacement${s.rempl > 1 ? 's' : ''}`].filter(Boolean).join('');
-        morceaux.forEach((m) => {
-          const v = s.parMatiere[m.dataset.k!] ?? 0;
-          m.style.flexGrow = String(v);
-          m.classList.toggle('vide', !v);
-          m.querySelector('[data-h]')!.textContent = h(v);
-        });
-        leg.forEach((l) => {
-          const v = s.parMatiere[l.dataset.k!] ?? 0;
-          l.classList.toggle('vide', !v);
-          l.querySelector('[data-h]')!.textContent = v ? h(v) : '—';
-        });
+        total.textContent = h(s.total);
+        chg.textContent = [s.annules && ` · ${s.annules} annulé${s.annules > 1 ? 's' : ''}`, s.rempl && ` · ${s.rempl} remplacement${s.rempl > 1 ? 's' : ''}`].filter(Boolean).join('');
+        lignes.forEach((l) => { const v = s.parMatiere[l.dataset.k!] ?? 0; l.querySelector('[data-h]')!.textContent = v ? h(v) : '—'; });
       };
       if (!anime || calme()) return ecrire();
+      const els = [total, ...lignes.map((l) => l.querySelector<HTMLElement>('[data-h]')!)];
       const k = [{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(5px)' }];
-      const els = chiffres();
       let fini = 0;
       els.forEach((el) => el.animate(k, { duration: 140, easing: 'ease-in' }).onfinish = () => {
         if (++fini < els.length) return;
         ecrire();
         els.forEach((e, i) => e.animate(k.slice().reverse(), { duration: 300, delay: i * 18, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'backwards' }));
       });
-      // La barre glisse tout de suite (transition CSS sur flex-grow)
-      morceaux.forEach((m) => { const v = s.parMatiere[m.dataset.k!] ?? 0; m.style.flexGrow = String(v); m.classList.toggle('vide', !v); });
     }
     btns.forEach((b, i) => b.addEventListener('click', () => montrer(semaines[i], true)));
     const auj = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());

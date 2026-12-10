@@ -1,6 +1,6 @@
 ---
 /**
- * Mon espace : le relief des semaines à venir. Une ligne par semaine, une case par jour ; plus la case est foncée,
+ * Mon espace : les semaines à venir (relief de la charge). Une ligne par semaine, une case par jour ; plus la case est foncée,
  * plus le jour est chargé (contrôle ou oral = 3, devoir = 1,5, rappel = 0,5 ; 5 niveaux). Petits points = types.
  * Toucher une case affiche son détail à côté (en fondu flou) ; « Voir dans À venir » ouvre le jour dans la liste.
  * Flèches du clavier pour se déplacer dans la grille. Jours passés estompés, aujourd'hui entouré (calculé dans le navigateur).
@@ -18,7 +18,7 @@ const total = semaines.flatMap((s) => s.jours).reduce((n, j) => n + j.items.leng
 
 <section class="vdc-sec reveal" id="relief" data-relief>
   <header class="vdc-sec-tete">
-    <h2>Le relief des semaines</h2>
+    <h2>Les semaines à venir</h2>
     <p>Plus une case est foncée, plus le jour est chargé. Touche un jour pour voir ce qui est prévu.</p>
   </header>
   <div class="vdc-relief tile">

@@ -1,0 +1,296 @@
+---
+/**
+ * Mon espace (page /vie-de-classe/), haut de page, posé sur le fond animé :
+ * - à gauche : la date, le titre, une phrase, la carte « Maintenant » (cours en cours avec sa barre d'avancement,
+ *   ou prochain cours) et trois chiffres cliquables (prochaine épreuve, ce qui reste cette semaine, heures de cours) ;
+ * - à droite : « La journée », les cours d'un jour en liste (heures, matière, salle, prof ; pauses ; annulés barrés ;
+ *   cours en cours rempli au fil du temps). Boutons des jours de la semaine, flèches pour changer de semaine,
+ *   flèches du clavier pour changer de jour ; la liste change en fondu flou.
+ * Tout ce qui dépend de l'heure est calculé dans le navigateur (heure de Paris), mis à jour toutes les 30 s quand la page est visible.
+ */
+import { ChevronLeft, ChevronRight } from '@lucide/astro';
+import { coursVdc } from '../../lib/vdc';
+import { aFaire } from '../../lib/afaire';
+import { matiere, jsonSur, fmt } from '../../lib/utils';
+import edt from '../../data/edt.json';
+
+const cours = coursVdc();
+const items = (await aFaire()).filter((i) => i.type !== 'info').map((i) => ({ j: i.jour, y: i.type, t: i.titre, m: i.matiere ? matiere(i.matiere).court : '' }));
+const majLe = edt.majLe ? fmt(new Date(edt.majLe), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null;
+---
+
+<section class="vdc-tete" data-tete>
+  <div class="vdc-intro">
+    <p class="eyebrow reveal" data-vdc-date>Classe</p>
+    <h1 class="reveal" style="--i:1">Mon espace</h1>
+    <p class="vdc-phrase reveal" style="--i:2" data-vdc-phrase>Emploi du temps, devoirs et contrôles annoncés. En cas de doute, Pronote fait foi.</p>
+
+    <div class="vdc-now vdc-verre reveal" style="--i:3" aria-live="polite" data-now>
+      <p class="vdc-now-l"><i data-now-pt></i><span data-now-l>Maintenant</span></p>
+      <p class="vdc-now-t" data-now-t>—</p>
+      <p class="vdc-now-s" data-now-s></p>
+      <div class="vdc-prog" data-now-prog hidden><span data-now-barre></span></div>
+      <p class="vdc-now-ensuite" data-now-e hidden></p>
+    </div>
+
+    <div class="vdc-chiffres reveal" style="--i:4">
+      <a href="#a-faire" class="vdc-verre" data-ch="controle"><span class="vdc-ch-l">Prochaine épreuve</span><b data-v>—</b><span class="vdc-ch-s" data-s>Aucune annoncée</span></a>
+      <a href="#a-faire" class="vdc-verre" data-ch="semaine"><span class="vdc-ch-l">D'ici dimanche</span><b data-v>—</b><span class="vdc-ch-s" data-s>à rendre ou à passer</span></a>
+      <a href="#edt" class="vdc-verre" data-ch="heures"><span class="vdc-ch-l">Cours cette semaine</span><b data-v>—</b><span class="vdc-ch-s" data-s></span></a>
+    </div>
+  </div>
+
+  <div class="vdc-jour vdc-verre reveal" style="--i:2" data-jour>
+    <header class="vdc-jour-tete">
+      <div>
+        <h2 data-j-titre>La journée</h2>
+        <p data-j-sous></p>
+      </div>
+      <div class="vdc-jour-sem">
+        <button type="button" class="vdc-rond" data-sem="-1" aria-label="Semaine précédente"><ChevronLeft size={16} stroke-width={2.2} /></button>
+        <button type="button" class="vdc-rond" data-sem="1" aria-label="Semaine suivante"><ChevronRight size={16} stroke-width={2.2} /></button>
+      </div>
+    </header>
+    <div class="vdc-jours" role="group" aria-label="Jour affiché" data-jours><span class="vdc-jours-pastille" data-pastille aria-hidden="true"></span></div>
+    <ol class="vdc-liste" data-liste></ol>
+    {majLe && <p class="vdc-maj">Pronote, mis à jour le {majLe}</p>}
+  </div>
+
+  <script type="application/json" data-tete-json set:html={jsonSur({ cours, items })} />
+</section>
+
+<script>
+  type C = { j: string; d: number; f: number; m: string; k: string; c: string; s?: string; p?: string; off?: 1; r?: 1 };
+  type I = { j: string; y: string; t: string; m: string };
+  const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const hm = (m: number) => `${Math.floor(m / 60)}h${pad(m % 60)}`;
+  const duree = (m: number) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + pad(m % 60) : ''}`);
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const paris = () => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+    return { j: `${p.year}-${p.month}-${p.day}`, m: Number(p.hour) * 60 + Number(p.minute) };
+  };
+  const ajout = (iso: string, n: number) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const lundi = (iso: string) => ajout(iso, -((new Date(iso + 'T12:00:00Z').getUTCDay() + 6) % 7));
+  const ecart = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  const jourTxt = (iso: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', ...o }).format(new Date(iso + 'T12:00:00Z'));
+  const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  const quand = (auj: string, j: string) => { const n = ecart(auj, j); return n === 0 ? "aujourd'hui" : n === 1 ? 'demain' : jourTxt(j, { weekday: 'long' }) + (n > 6 ? ' ' + jourTxt(j, { day: 'numeric', month: 'short' }).replace('.', '') : ''); };
+
+  function init() {
+    const zone = document.querySelector<HTMLElement>('[data-tete]');
+    if (!zone || zone.dataset.pret) return;
+    zone.dataset.pret = '1';
+    const { cours, items } = JSON.parse(zone.querySelector('[data-tete-json]')!.textContent!) as { cours: C[]; items: I[] };
+    const $ = <T extends HTMLElement>(s: string) => zone.querySelector<T>(s)!;
+    const liste = $('[data-liste]'), joursEl = $('[data-jours]'), pastille = $('[data-pastille]');
+    const jours = [...new Set(cours.map((c) => c.j))].sort();
+    const semaines = [...new Set(jours.map(lundi))];
+    const samedi = jours.some((j) => new Date(j + 'T12:00:00Z').getUTCDay() === 6);
+    const duJour = (j: string) => cours.filter((c) => c.j === j);
+    let choisi = '';
+
+    // ---- Carte « Maintenant » ----
+    function maintenant() {
+      const { j: auj, m } = paris();
+      const cs = duJour(auj).filter((c) => !c.off);
+      const en = cs.find((c) => c.d <= m && m < c.f);
+      const pro = cs.find((c) => c.d > m);
+      const carte = $('[data-now]');
+      let l = '', t = '', s = '', e = '', p = -1, etat = 'calme';
+      if (en) {
+        etat = 'direct'; l = 'En cours'; t = en.m;
+        s = [en.s && `salle ${en.s}`, en.p, `fin à ${hm(en.f)} · encore ${duree(en.f - m)}`].filter(Boolean).join(' · ');
+        p = (m - en.d) / (en.f - en.d);
+        if (pro) e = `Ensuite : <b>${esc(pro.m)}</b> à ${hm(pro.d)}${pro.s ? ` · ${esc(pro.s)}` : ''}`;
+      } else if (pro) {
+        etat = 'bientot'; l = cs[0].d > m ? 'Premier cours' : 'Pause'; t = pro.m;
+        s = [`à ${hm(pro.d)}, dans ${duree(pro.d - m)}`, pro.s && `salle ${pro.s}`, pro.p].filter(Boolean).join(' · ');
+      } else {
+        const suivant = cours.find((c) => c.j > auj && !c.off);
+        l = cs.length ? 'Journée terminée' : "Pas de cours aujourd'hui";
+        if (suivant) {
+          const premier = duJour(suivant.j).filter((c) => !c.off)[0];
+          t = premier.m;
+          s = `${maj(quand(auj, premier.j))} à ${hm(premier.d)}${premier.s ? ` · salle ${premier.s}` : ''}`;
+        } else { t = '—'; s = "Pas encore d'emploi du temps dans Pronote"; }
+      }
+      carte.dataset.etat = etat;
+      $('[data-now-l]').textContent = l;
+      $('[data-now-t]').textContent = t;
+      $('[data-now-s]').textContent = s;
+      const prog = $('[data-now-prog]');
+      prog.hidden = p < 0;
+      if (p >= 0) $('[data-now-barre]').style.transform = `scaleX(${Math.min(1, Math.max(0, p)).toFixed(4)})`;
+      const ens = $('[data-now-e]');
+      ens.hidden = !e;
+      ens.innerHTML = e;
+    }
+
+    // ---- Chiffres et phrase ----
+    function chiffres() {
+      const { j: auj } = paris();
+      const lun = lundi(auj), dim = ajout(lun, 6);
+      $('[data-vdc-date]').textContent = jourTxt(auj, { weekday: 'long', day: 'numeric', month: 'long' });
+      const ch = (k: string, v: string, s: string) => {
+        const el = zone.querySelector(`[data-ch="${k}"]`)!;
+        el.querySelector('[data-v]')!.textContent = v;
+        el.querySelector('[data-s]')!.textContent = s;
+      };
+      const pro = items.find((i) => (i.y === 'controle' || i.y === 'oral') && i.j >= auj);
+      if (pro) {
+        const n = ecart(auj, pro.j);
+        ch('controle', n === 0 ? "Aujourd'hui" : n === 1 ? 'Demain' : `Dans ${n} j`, `${pro.y === 'oral' ? 'Oral' : 'Contrôle'}${pro.m ? ` · ${pro.m}` : ''} : ${pro.t}`);
+      }
+      const sem = items.filter((i) => i.j >= auj && i.j <= dim && i.y !== 'rappel');
+      ch('semaine', String(sem.length), sem.length > 1 ? 'devoirs, contrôles ou oraux' : sem.length ? 'devoir, contrôle ou oral' : "rien d'annoncé");
+      const cs = cours.filter((c) => c.j >= lun && c.j <= dim);
+      const min = cs.filter((c) => !c.off).reduce((n, c) => n + c.f - c.d, 0);
+      const off = cs.filter((c) => c.off).length, r = cs.filter((c) => c.r).length;
+      ch('heures', cs.length ? duree(min) : '—', cs.length ? [off && `${off} annulé${off > 1 ? 's' : ''}`, r && `${r} remplacement${r > 1 ? 's' : ''}`].filter(Boolean).join(' · ') || 'aucun changement' : 'pas encore dans Pronote');
+      const n14 = items.filter((i) => (i.y === 'controle' || i.y === 'oral') && i.j >= auj && ecart(auj, i.j) <= 14).length;
+      $('[data-vdc-phrase]').textContent = n14
+        ? `${n14} contrôle${n14 > 1 ? 's ou oraux' : ' ou oral'} dans les deux semaines. En cas de doute, Pronote fait foi.`
+        : 'Aucun contrôle ni oral annoncé dans les deux semaines. En cas de doute, Pronote fait foi.';
+    }
+
+    // ---- Boutons des jours (pastille qui glisse sous le jour choisi) ----
+    function boutons() {
+      const lun = lundi(choisi);
+      const { j: auj } = paris();
+      const btns = Array.from({ length: samedi ? 6 : 5 }, (_, i) => {
+        const j = ajout(lun, i);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.j = j;
+        b.disabled = !jours.includes(j);
+        b.setAttribute('aria-pressed', String(j === choisi));
+        b.setAttribute('aria-label', jourTxt(j, { weekday: 'long', day: 'numeric', month: 'long' }));
+        if (j === auj) b.classList.add('auj');
+        b.innerHTML = `<span>${jourTxt(j, { weekday: 'short' }).replace('.', '')}</span><b class="mono">${jourTxt(j, { day: 'numeric' })}</b>`;
+        b.addEventListener('click', () => montrer(j));
+        return b;
+      });
+      joursEl.replaceChildren(pastille, ...btns);
+      const s = semaines.indexOf(lun);
+      zone.querySelector<HTMLButtonElement>('[data-sem="-1"]')!.disabled = s <= 0;
+      zone.querySelector<HTMLButtonElement>('[data-sem="1"]')!.disabled = s === -1 || s >= semaines.length - 1;
+    }
+    function placerPastille(anime: boolean) {
+      const b = joursEl.querySelector<HTMLElement>('[aria-pressed="true"]');
+      pastille.style.opacity = b ? '1' : '0';
+      if (!b) return;
+      pastille.style.transition = anime && !calme() ? '' : 'none';
+      pastille.style.transform = `translateX(${b.offsetLeft}px)`;
+      pastille.style.width = `${b.offsetWidth}px`;
+    }
+
+    // ---- Liste des cours du jour ----
+    function remplir() {
+      const cs = duJour(choisi);
+      const { j: auj } = paris();
+      const n = ecart(auj, choisi);
+      $('[data-j-titre]').textContent = n === 0 ? "Aujourd'hui" : n === 1 ? 'Demain' : n === -1 ? 'Hier' : maj(jourTxt(choisi, { weekday: 'long', day: 'numeric', month: 'long' }));
+      const vrais = cs.filter((c) => !c.off);
+      const min = vrais.reduce((t, c) => t + c.f - c.d, 0);
+      $('[data-j-sous]').textContent = vrais.length ? `${vrais.length} cours · ${duree(min)} · ${hm(vrais[0].d)} – ${hm(vrais[vrais.length - 1].f)}` : cs.length ? 'Tous les cours sont annulés' : 'Pas de cours';
+      const lignes: HTMLElement[] = [];
+      cs.forEach((c, i) => {
+        const avant = cs.slice(0, i).filter((x) => !x.off).at(-1);
+        if (avant && !c.off && c.d - avant.f >= 15) {
+          const p = document.createElement('li');
+          p.className = 'vdc-pause';
+          p.dataset.d = String(avant.f); p.dataset.f = String(c.d);
+          p.innerHTML = `<span>${c.d - avant.f >= 60 && avant.f <= 13 * 60 && c.d >= 12 * 60 ? 'Pause déjeuner' : 'Pause'} · ${duree(c.d - avant.f)}</span>`;
+          lignes.push(p);
+        }
+        const li = document.createElement('li');
+        li.className = 'vdc-c' + (c.off ? ' off' : '');
+        li.dataset.d = String(c.d); li.dataset.f = String(c.f);
+        li.style.setProperty('--x', `var(--${c.c}-9)`);
+        const etiquette = c.off ? '<em class="vdc-tag off">Annulé</em>' : c.r ? '<em class="vdc-tag r">Changement</em>' : '';
+        li.innerHTML = `<span class="vdc-c-h mono">${hm(c.d)}<i>${hm(c.f)}</i></span>`
+          + `<span class="vdc-c-t"><b>${esc(c.m)}</b><span>${[c.s && `Salle ${esc(c.s)}`, c.p && esc(c.p)].filter(Boolean).join(' · ') || '&nbsp;'}</span></span>`
+          + etiquette
+          + '<span class="vdc-c-fond" aria-hidden="true"></span>';
+        lignes.push(li);
+      });
+      if (!cs.length) {
+        const v = document.createElement('li');
+        v.className = 'vdc-vide';
+        v.textContent = jours.length ? 'Aucun cours ce jour-là.' : "Pas d'emploi du temps dans Pronote pour l'instant.";
+        lignes.push(v);
+      }
+      liste.replaceChildren(...lignes);
+      etats();
+    }
+    // Passé / en cours (barre de remplissage) sans reconstruire la liste
+    function etats() {
+      const { j: auj, m } = paris();
+      liste.querySelectorAll<HTMLElement>('.vdc-c, .vdc-pause').forEach((li) => {
+        const d = Number(li.dataset.d), f = Number(li.dataset.f);
+        const passe = choisi < auj || (choisi === auj && f <= m);
+        const en = choisi === auj && d <= m && m < f && !li.classList.contains('off');
+        li.classList.toggle('passe', passe);
+        li.classList.toggle('encours', en);
+        li.style.setProperty('--p', en ? ((m - d) / (f - d)).toFixed(4) : passe ? '1' : '0');
+      });
+    }
+
+    function montrer(j: string, anime = true) {
+      if (j === choisi) return;
+      const change = () => { choisi = j; boutons(); placerPastille(anime); remplir(); };
+      if (!anime || calme() || !liste.childElementCount) return change();
+      // La pastille glisse tout de suite ; la liste change en fondu flou
+      const ancienLundi = choisi && lundi(choisi);
+      if (ancienLundi === lundi(j)) {
+        joursEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.j === j)));
+        placerPastille(true);
+      }
+      const k = [{ opacity: 1, filter: 'blur(0px)', transform: 'none' }, { opacity: 0, filter: 'blur(6px)', transform: 'translateY(4px)' }];
+      liste.animate(k, { duration: 150, easing: 'ease-in' }).onfinish = () => {
+        choisi = j;
+        if (ancienLundi !== lundi(j)) { boutons(); placerPastille(false); }
+        remplir();
+        liste.animate(k.slice().reverse(), { duration: 320, easing: 'cubic-bezier(.3,.7,.2,1)' });
+      };
+    }
+    zone.querySelectorAll<HTMLButtonElement>('[data-sem]').forEach((b) => b.addEventListener('click', () => {
+      const s = semaines.indexOf(lundi(choisi)) + Number(b.dataset.sem);
+      const cible = jours.find((j) => lundi(j) === semaines[s]);
+      if (cible) montrer(cible);
+    }));
+    $('[data-jour]').addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const i = jours.indexOf(choisi) + (e.key === 'ArrowRight' ? 1 : -1);
+      if (jours[i]) { e.preventDefault(); montrer(jours[i]); }
+    });
+    // Glisser sur la liste (téléphone) : jour suivant / précédent
+    let x0 = 0, y0 = 0;
+    liste.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    liste.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx)) return;
+      const i = jours.indexOf(choisi) + (dx < 0 ? 1 : -1);
+      if (jours[i]) montrer(jours[i]);
+    }, { passive: true });
+
+    // Jour de départ : aujourd'hui s'il y a cours, sinon le prochain jour de cours, sinon le dernier
+    const { j: auj } = paris();
+    const depart = jours.includes(auj) ? auj : jours.find((j) => j > auj) ?? jours[jours.length - 1];
+    chiffres();
+    maintenant();
+    if (depart) { montrer(depart, false); requestAnimationFrame(() => placerPastille(false)); }
+    else remplir();
+    const ro = new ResizeObserver(() => placerPastille(false));
+    ro.observe(joursEl);
+
+    const tic = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      chiffres(); maintenant(); etats();
+    }, 30000);
+    document.addEventListener('astro:before-swap', () => { clearInterval(tic); ro.disconnect(); }, { once: true });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

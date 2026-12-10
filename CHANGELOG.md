@@ -2,6 +2,18 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 10 décembre 2026 (nuit) — Mon espace refait
+
+Motif : demande de la classe (page plus simple, plus lisible, plus fluide ; fond animé en haut ; bouton « Se connecter » qui s'ouvre).
+
+- **Fond animé** en haut de la page, sur toute la largeur, qui s'efface en douceur vers le fond du site (pas de coupure nette). Couleurs adaptées au thème clair et au thème sombre ; arrêté quand on descend dans la page ou que l'onglet est caché ; image fixe si « Réduire les animations » est activé.
+- **Se connecter** : au clic, le bouton s'agrandit en fenêtre au milieu de l'écran, qui affiche « En maintenance ». Aucune connexion pour l'instant. Fermeture par ×, Échap ou clic à côté.
+- **Haut de page** plus simple : la carte « Maintenant » (cours en cours avec sa barre d'avancement, ou prochain cours, avec la salle et le prof), trois chiffres cliquables, et « La journée » : les cours d'un jour en liste, avec les pauses et les cours annulés ou changés. Le cadran circulaire est retiré.
+- **Navigation** : barre collante en haut de l'écran (Aujourd'hui, À venir, Semaines, Matières, Emploi du temps), la pastille suit la partie lue.
+- **Heures par matière** : une barre par matière, de la plus présente à la moins présente, au lieu d'une seule barre découpée.
+
+Vérification : page compilée et parcourue à 320, 375, 820 et 1024 px, thèmes clair et sombre, sans débordement ni erreur dans la console ; fenêtre « En maintenance » centrée, fermée par Échap et par × ; changement de jour et de semaine vérifiés.
+
 ## 10 décembre 2026 (soir) — Correction du TP7 de C++ (A. Salamat)
 
 Motif : demande de la classe (exception à la règle des TP notés de A. Salamat, décidée le 10 décembre).

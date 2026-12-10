@@ -1,0 +1,82 @@
+---
+/**
+ * Mon espace : bouton « Se connecter ». Au clic, le bouton s'agrandit et devient une fenêtre au milieu de l'écran,
+ * qui affiche seulement « En maintenance » (aucune connexion, aucun formulaire pour l'instant).
+ * Fermeture : bouton ×, touche Échap ou clic à côté ; la fenêtre se referme en redevenant le bouton.
+ * « Réduire les animations » : ouverture et fermeture sans mouvement.
+ */
+import { LogIn, X, Wrench } from '@lucide/astro';
+---
+
+<div class="vdc-connexion" data-connexion>
+  <button type="button" class="vdc-connecter" data-connecter aria-haspopup="dialog"><LogIn size={16} stroke-width={2} />Se connecter</button>
+  <dialog class="vdc-dialogue" aria-labelledby="vdc-maint" data-dialogue>
+    <div class="vdc-d-corps" data-corps>
+      <button type="button" class="vdc-fermer" aria-label="Fermer" data-fermer><X size={18} stroke-width={2} /></button>
+      <span class="vdc-d-ico" aria-hidden="true"><Wrench size={22} stroke-width={1.8} /></span>
+      <p id="vdc-maint">En maintenance</p>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DUREE = 460;
+  const COURBE = 'cubic-bezier(.32,.72,0,1)';
+
+  function init() {
+    const zone = document.querySelector<HTMLElement>('[data-connexion]');
+    if (!zone || zone.dataset.pret) return;
+    zone.dataset.pret = '1';
+    const bouton = zone.querySelector<HTMLButtonElement>('[data-connecter]')!;
+    const dlg = zone.querySelector<HTMLDialogElement>('[data-dialogue]')!;
+    const corps = zone.querySelector<HTMLElement>('[data-corps]')!;
+    let enCours = false;
+
+    // Position et forme du bouton, puis de la fenêtre (px), pour passer de l'un à l'autre
+    const forme = (r: DOMRect, rayon: number, fond: string) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: `${rayon}px`, translate: '0 0', backgroundColor: fond });
+    const couleurs = () => ({ bouton: getComputedStyle(bouton).backgroundColor, fenetre: getComputedStyle(dlg).backgroundColor });
+
+    function ouvrir() {
+      if (enCours || dlg.open) return;
+      dlg.showModal();
+      if (calme()) return;
+      enCours = true;
+      const a = bouton.getBoundingClientRect(), b = dlg.getBoundingClientRect();
+      const c = couleurs();
+      bouton.style.visibility = 'hidden';
+      dlg.classList.add('anime');
+      dlg.animate([forme(a, a.height / 2, c.bouton), forme(b, 24, c.fenetre)], { duration: DUREE, easing: COURBE }).onfinish = () => { dlg.classList.remove('anime'); enCours = false; };
+      corps.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 260, delay: DUREE * 0.45, easing: 'ease-out', fill: 'backwards' });
+    }
+
+    function fermer() {
+      if (enCours || !dlg.open) return;
+      const fin = () => { dlg.close(); bouton.style.visibility = ''; dlg.classList.remove('anime', 'ferme'); enCours = false; };
+      if (calme()) return fin();
+      enCours = true;
+      bouton.style.visibility = '';
+      const a = bouton.getBoundingClientRect(), b = dlg.getBoundingClientRect();
+      const c = couleurs();
+      bouton.style.visibility = 'hidden';
+      dlg.classList.add('anime', 'ferme');
+      corps.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
+        dlg.animate([forme(b, 24, c.fenetre), forme(a, a.height / 2, c.bouton)], { duration: DUREE * 0.8, easing: COURBE, fill: 'forwards' }).onfinish = () => {
+          dlg.getAnimations().forEach((x) => x.cancel());
+          corps.getAnimations().forEach((x) => x.cancel());
+          fin();
+        };
+      };
+    }
+
+    bouton.addEventListener('click', ouvrir);
+    zone.querySelector('[data-fermer]')!.addEventListener('click', fermer);
+    // Échap : on referme avec l'animation (et non la fermeture brute du navigateur)
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); fermer(); });
+    // Clic sur le fond (en dehors de la fenêtre)
+    // (le contenu remplit toute la fenêtre : un clic qui vise la fenêtre elle-même vient du fond)
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) fermer(); });
+    document.addEventListener('astro:before-swap', () => { if (dlg.open) dlg.close(); }, { once: true });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

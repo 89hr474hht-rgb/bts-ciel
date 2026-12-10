@@ -1,6 +1,6 @@
 /**
- * Données de la page Mon espace (/vie-de-classe/) (compilation) : cours de l'EDT simplifiés pour le cadran et les heures par matière,
- * éléments de « À venir » rangés par jour pour le relief des semaines.
+ * Données de la page Mon espace (/vie-de-classe/) (compilation) : cours de l'EDT simplifiés pour la journée (haut de page) et les heures par matière,
+ * éléments de « À venir » rangés par jour pour « Les semaines à venir ».
  */
 import edt from '../data/edt.json';
 import { aFaire, type Item } from './afaire';
