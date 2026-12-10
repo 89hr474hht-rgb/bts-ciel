@@ -11,24 +11,35 @@ preparation:
   - "Un terminal Linux (les commandes du sujet : mkdir, cd, nano, g++, ./programme), l'éditeur nano et le compilateur g++."
   - "Le dossier Tp_C++/07-Temperatures_statistique ; dépôt sur le serveur du lycée (depose_travail/Ciel1/Tp_C++/07-Temperatures_statistique)."
   - "Une calculatrice en mode statistiques ou un tableur, pour vérifier la moyenne, la variance et l'écart-type calculés par le programme."
-sources: "Page rédigée par le site à partir du sujet du prof (PDF, 4 p.). Les exemples de cette page sont écrits par le site : ce ne sont pas des corrigés du prof. Non relu par le prof."
-verification: "Le sujet indique que le TP est évalué : aucun corrigé n'est publié. Les deux programmes de la page (point de départ et autre exemple) donnent la même sortie dans l'éditeur du site et compilés avec clang++ (macOS). L'exemple de calcul à la main est recalculé. Pas testé avec g++ sous Linux."
+sources: "Page et correction rédigées par le site à partir du sujet du prof (PDF, 4 p.). Les exemples, la correction, le programme .cpp et le PDF de correction sont écrits par le site : ce ne sont pas des corrigés du prof. Non relus par le prof."
+verification: "Programme corrigé compilé avec clang++ (macOS, avertissements -Wall -Wextra : aucun) et exécuté avec trois jeux d'essai (douze températures positives, douze négatives, douze égales) ; moyenne, variance et écart-type recalculés avec Python (module statistics) : identiques. Mêmes sorties dans l'éditeur du site. Tous les programmes de la page donnent la même sortie dans l'éditeur et avec clang++. Pas testé avec g++ sous Linux."
 aVerifier:
   - "Le nom du dossier : 07-Temperatures_statistique dans les questions, 08-Temperatures_statistique dans la table des matières. La page retient 07, comme le nom du fichier et le dossier de dépôt."
+  - "Correction : les messages d'erreur de g++ cités dans « Erreurs fréquentes » sont ceux de sa formulation habituelle ; le site a compilé avec clang++, pas avec g++."
   - "Le sujet utilise NOMBRE_RELEVE sans dire comment le créer : #define NOMBRE_RELEVE 12, comme au TP du tableau de températures, ou const int NOMBRE_RELEVE = 12;."
 fichiers:
   - nom: "Sujet du TP7 (PDF)"
     chemin: tp/salamat-info/TP7/07-tableau-temperatures-statistique.pdf
     origine: prof
     nature: sujet
-  - nom: "TP7 (zip)"
+  - nom: "Correction proposée par le site (PDF)"
+    chemin: tp/salamat-info/TP7/corrige/TP7-correction.pdf
+    origine: refait
+    nature: corrige
+    note: "Réponse à chaque question, programme complet commenté, jeux d'essai et consoles attendues. Écrite par le site, pas un corrigé du prof."
+  - nom: "Programme corrigé (.cpp)"
+    chemin: tp/salamat-info/TP7/corrige/07-Temperatures_statistique.cpp
+    origine: refait
+    nature: corrige
+    note: "Le programme final (Q2 à Q6), à compiler avec g++."
+  - nom: "TP7 complet (zip)"
     chemin: tp/salamat-info/TP7.zip
     origine: prof
     nature: sujet
-    note: "Le sujet du prof seul"
+    note: "Sujet du prof et dossier corrige (correction du site : PDF et .cpp)."
 ---
 
-**But :** garder les douze températures d'une année dans un tableau, puis écrire des **fonctions qui reçoivent ce tableau** et calculent des statistiques. Tout se fait dans un seul fichier, `07-Temperatures_statistique.cpp`, complété question par question. Le TP est évalué sur le fonctionnement **et** sur la qualité du code (indentation, commentaires). Le compte rendu contient les codes sources et les consoles.
+**But :** garder les douze températures d'une année dans un tableau, puis écrire des **fonctions qui reçoivent ce tableau** et calculent des statistiques. Tout se fait dans un seul fichier, `07-Temperatures_statistique.cpp`, complété question par question. Le TP est évalué sur le fonctionnement **et** sur la qualité du code (indentation, commentaires). Le compte rendu contient les codes sources et les consoles. Une **correction proposée par le site** est [en bas de la page](#correction) : cherche d'abord seul, question par question, puis compare.
 
 | Question | Ce qui est demandé, en clair |
 |---|---|
@@ -165,8 +176,271 @@ int main()
 - Teste aussi douze températures **négatives** et douze valeurs **égales** (variance 0).
 - Dans le compte rendu : le code de chaque question et la console de chaque essai.
 
-<Retenir type="astuce" titre="Le TP est évalué">
-Le sujet indique que le TP est noté : aucun corrigé n'est publié sur cette page. Les exemples ci-dessus montrent la méthode sur d'autres données.
+
+
+<h2 id="correction">Correction proposée par le site</h2>
+
+<Retenir type="attention" titre="À lire avant">
+
+- Correction **écrite par le site**, pas par le prof, et non relue par lui. D'autres écritures sont justes : ce qui compte, c'est que le programme compile, donne les bons résultats et soit lisible.
+- Le TP est **noté** : dans ton compte rendu, mets **ton** code et **tes** consoles. Cherche d'abord seul, puis compare.
+- Le programme complet se télécharge (fichier `.cpp`) et la correction existe en PDF : voir les fichiers en haut de la page.
+
 </Retenir>
+
+### Q1 : le dossier
+
+```bash
+cd
+mkdir Tp_C++
+cd Tp_C++
+mkdir 07-Temperatures_statistique
+cd 07-Temperatures_statistique
+nano 07-Temperatures_statistique.cpp
+```
+
+Si `Tp_C++` existe déjà (TP précédents), `mkdir` affiche « File exists » : ce n'est pas grave, passe à la ligne suivante.
+
+### Q2 : relever les températures
+
+On recopie la fonction du sujet, puis `main` crée le tableau et l'appelle. `NOMBRE_RELEVE` doit être défini **avant** d'être utilisé.
+
+```cpp
+#include <iostream>
+#include <math.h>
+
+#define NOMBRE_RELEVE 12
+
+void relever_temp(float *tab_temp, int n)
+{
+    // ... fonction du sujet, recopiée telle quelle ...
+}
+
+int main()
+{
+    float tab_tc[NOMBRE_RELEVE];            // les 12 températures en °C
+    relever_temp(tab_tc, NOMBRE_RELEVE);    // le tableau sans crochets
+    return 0;
+}
+```
+
+Compiler et lancer :
+
+```bash
+g++ 07-Temperatures_statistique.cpp -o 07-Temperatures_statistique
+./07-Temperatures_statistique
+```
+
+### Q3 : afficher_temp()
+
+```cpp
+void afficher_temp(float *tab_temp, int nb_releve)
+{
+    std::cout << std::endl << "Températures relevées :" << std::endl;
+    for (int i = 0; i < nb_releve; i++)
+    {
+        std::cout << "Mois " << i + 1 << " : " << tab_temp[i] << " °C" << std::endl;
+    }
+}
+```
+
+Dans `main`, juste après le relevé : `afficher_temp(tab_tc, NOMBRE_RELEVE);`. La fonction est `void` : elle affiche et ne renvoie rien.
+
+### Q4 : calculer_moy()
+
+```cpp
+float calculer_moy(float *tab_donnee, int n)
+{
+    float somme = 0.0;              // part de 0, déclarée avant la boucle
+    for (int i = 0; i < n; i++)
+    {
+        somme = somme + tab_donnee[i];
+    }
+    return somme / n;               // division après la boucle
+}
+```
+
+`somme` est un `float` : `somme / n` garde les décimales. Dans `main` : `moyenne = calculer_moy(tab_tc, NOMBRE_RELEVE);` puis on affiche `moyenne`.
+
+### Q5 : calculer_variance()
+
+```cpp
+float calculer_variance(float *tab_donnee, int nb)
+{
+    float moyenne = calculer_moy(tab_donnee, nb);   // calculée une seule fois
+    float somme = 0.0;                              // somme des carrés des écarts
+    for (int i = 0; i < nb; i++)
+    {
+        somme = somme + pow(tab_donnee[i] - moyenne, 2);
+    }
+    return somme / nb;
+}
+```
+
+C'est la formule du sujet lue de gauche à droite : l'écart `tab_donnee[i] - moyenne`, son carré avec `pow(…, 2)`, la somme dans la boucle, puis la division par le nombre de valeurs. `calculer_moy()` doit être écrite **au-dessus**.
+
+### Q6 : calculer_ecart_type()
+
+```cpp
+float calculer_ecart_type(float *tab_donnee, int n)
+{
+    return sqrt(calculer_variance(tab_donnee, n));
+}
+```
+
+Le sujet demande d'appeler `calculer_moy()` et `calculer_variance()`. Ici, `calculer_variance()` appelle déjà `calculer_moy()` : la moyenne est bien calculée, une seule fois. L'appeler une deuxième fois dans l'écart-type ne servirait à rien ; le commentaire dans le programme l'explique au correcteur.
+
+### Le programme complet
+
+Il se lance ici avec les douze températures du jeu d'essai (modifiables dans le cadre « Clavier »).
+
+<Cpp titre="07-Temperatures_statistique.cpp" aide="Lance-le, change les températures, relance." clavier={['4.2 5.1 8.6 11.3 15.0 18.4 20.7 20.3 16.8 12.6 7.9 4.8']} code={`// TP7 C++ : tableau de températures, statistiques (correction proposée par le site)
+// Relève une température par mois pendant un an, les affiche,
+// puis calcule la moyenne, la variance et l'écart-type.
+#include <iostream>
+#include <math.h>                   // pow() et sqrt()
+
+#define NOMBRE_RELEVE 12            // une température par mois pendant un an
+
+// Q2 : fonction donnée par le sujet.
+// Remplit tab_temp avec n températures (°C) saisies au clavier.
+void relever_temp(float *tab_temp, int n)
+{
+    std::cout << "Saisissez les températures relevées sur une année. \\n";
+    for (int i = 0; i < n; i++)
+    {
+        std::cout << "Relevez la température du mois " << i + 1 << " : ";
+        std::cin >> tab_temp[i];
+    }
+}
+
+// Q3 : affiche les nb_releve températures du tableau, une par ligne.
+void afficher_temp(float *tab_temp, int nb_releve)
+{
+    std::cout << std::endl << "Températures relevées :" << std::endl;
+    for (int i = 0; i < nb_releve; i++)
+    {
+        std::cout << "Mois " << i + 1 << " : " << tab_temp[i] << " °C" << std::endl;
+    }
+}
+
+// Q4 : renvoie la moyenne des n valeurs du tableau.
+float calculer_moy(float *tab_donnee, int n)
+{
+    float somme = 0.0;              // somme des valeurs, part de 0
+    for (int i = 0; i < n; i++)
+    {
+        somme = somme + tab_donnee[i];
+    }
+    return somme / n;
+}
+
+// Q5 : renvoie la variance des nb valeurs du tableau
+// (moyenne des carrés des écarts à la moyenne).
+float calculer_variance(float *tab_donnee, int nb)
+{
+    float moyenne = calculer_moy(tab_donnee, nb);   // calculée une seule fois
+    float somme = 0.0;                              // somme des carrés des écarts
+    for (int i = 0; i < nb; i++)
+    {
+        somme = somme + pow(tab_donnee[i] - moyenne, 2);
+    }
+    return somme / nb;
+}
+
+// Q6 : renvoie l'écart-type des n valeurs du tableau (racine de la variance).
+// calculer_variance() appelle elle-même calculer_moy() : la moyenne est donc
+// calculée sans la recalculer ici.
+float calculer_ecart_type(float *tab_donnee, int n)
+{
+    return sqrt(calculer_variance(tab_donnee, n));
+}
+
+int main()
+{
+    float tab_tc[NOMBRE_RELEVE];    // températures relevées en °C
+    float moyenne = 0.0;
+    float variance = 0.0;
+    float ecart_type = 0.0;
+
+    // Q2 : relevé des températures
+    relever_temp(tab_tc, NOMBRE_RELEVE);
+
+    // Q3 : affichage
+    afficher_temp(tab_tc, NOMBRE_RELEVE);
+
+    // Q4 à Q6 : statistiques
+    moyenne = calculer_moy(tab_tc, NOMBRE_RELEVE);
+    variance = calculer_variance(tab_tc, NOMBRE_RELEVE);
+    ecart_type = calculer_ecart_type(tab_tc, NOMBRE_RELEVE);
+
+    std::cout << "Température moyenne : " << moyenne << " °C" << std::endl;
+    std::cout << "Variance : " << variance << " °C²" << std::endl;
+    std::cout << "Écart-type : " << ecart_type << " °C" << std::endl;
+    return 0;
+}`} />
+
+### Jeux d'essai
+
+| Températures saisies | Moyenne | Variance | Écart-type |
+|---|---|---|---|
+| 4.2 5.1 8.6 11.3 15.0 18.4 20.7 20.3 16.8 12.6 7.9 4.8 | 12.1417 °C | 33.9041 °C² | 5.82272 °C |
+| −5.2 −3.1 −0.4 2.6 7.5 11.8 14.2 13.6 9.1 3.4 −1.7 −4.3 | 3.95833 °C | 46.1158 °C² | 6.79086 °C |
+| douze fois 10 | 10 °C | 0 °C² | 0 °C |
+| 2 4 4 4 5 5 7 9 (avec `NOMBRE_RELEVE` à 8) | 5 | 4 | 2 |
+
+Si tu trouves **6.08164** au lieu de 5.82272 pour le premier jeu, tu as divisé par n − 1 au lieu de n.
+
+### Console attendue (premier jeu d'essai)
+
+```text
+Saisissez les températures relevées sur une année. 
+Relevez la température du mois 1 : 4.2
+Relevez la température du mois 2 : 5.1
+Relevez la température du mois 3 : 8.6
+Relevez la température du mois 4 : 11.3
+Relevez la température du mois 5 : 15.0
+Relevez la température du mois 6 : 18.4
+Relevez la température du mois 7 : 20.7
+Relevez la température du mois 8 : 20.3
+Relevez la température du mois 9 : 16.8
+Relevez la température du mois 10 : 12.6
+Relevez la température du mois 11 : 7.9
+Relevez la température du mois 12 : 4.8
+
+Températures relevées :
+Mois 1 : 4.2 °C
+Mois 2 : 5.1 °C
+Mois 3 : 8.6 °C
+Mois 4 : 11.3 °C
+Mois 5 : 15 °C
+Mois 6 : 18.4 °C
+Mois 7 : 20.7 °C
+Mois 8 : 20.3 °C
+Mois 9 : 16.8 °C
+Mois 10 : 12.6 °C
+Mois 11 : 7.9 °C
+Mois 12 : 4.8 °C
+Température moyenne : 12.1417 °C
+Variance : 33.9041 °C²
+Écart-type : 5.82272 °C
+```
+
+`cout` affiche 6 chiffres significatifs par défaut, et `15.0` s'affiche `15`. Avec `echo … | ./07-Temperatures_statistique`, les valeurs tapées n'apparaissent pas : les douze questions s'affichent à la suite sur une ligne.
+
+### Erreurs fréquentes
+
+Les messages sont ceux de g++ (Linux), en anglais ; ils peuvent varier un peu d'une version à l'autre.
+
+| Ce que tu vois | La cause |
+|---|---|
+| `no matching function for call to 'relever_temp'` | l'appel est écrit avec crochets, `tab_tc[NOMBRE_RELEVE]` : écris `tab_tc` |
+| `'calculer_moy' was not declared in this scope` | `calculer_moy()` est écrite sous `calculer_variance()` ou sous `main` : remonte-la, ou ajoute son prototype en haut |
+| `'NOMBRE_RELEVE' was not declared in this scope` | le `#define` manque ou est placé sous son utilisation |
+| `'pow' was not declared` ou `'sqrt' was not declared` | `#include <math.h>` manque (selon la version de g++, ça peut compiler sans : mets-le quand même) |
+| une moyenne ou une variance absurde | `somme` n'est pas mise à 0 avant la boucle |
+| une moyenne sans décimales | `somme` déclarée en `int` |
+| un « mois 13 » ou une valeur bizarre à la fin | `i <= n` au lieu de `i < n` |
+| écart-type un peu trop grand (6.08 au lieu de 5.82) | division par `n - 1` au lieu de `n` |
 
 **À relire :** les fonctions dans le [chapitre 3](../../cours/neou-03-boucles-fonctions/) et les tableaux dans le [chapitre 4](../../cours/neou-04-tableaux/) du groupe de B. Neou (même C++).

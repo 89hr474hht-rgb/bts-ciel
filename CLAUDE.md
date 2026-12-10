@@ -112,6 +112,7 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   NEOU (`neou`, C++, mêmes sujets que Salamat + TP6) : rien n'est à rendre, tout est publié (sujets refaits, corrigés, programmes corrigés).
   Exception décidée le 6 décembre 2026 : le corrigé du DM de maths (nombres complexes, El Handouz, exercices 2 et 3 de la fiche) est publié.
   Exception décidée le 7 décembre 2026 : la correction du TP2 de physique de Salamat (dipôles RC, Bode) est publiée sur la page du TP2 (`#correction`) et en PDF (`tp/salamat/TP2/corrige/`).
+  Exception décidée le 10 décembre 2026 : la correction complète du TP7 de C++ de Salamat (statistiques de températures) est publiée sur la page du TP7 (`#correction`), en PDF et en `.cpp` (`tp/salamat-info/TP7/corrige/`).
 - Quiz `src/content/quiz/<id-du-cours>.yaml` : `themes` (titre + ancre = slug d'un `##` du complet),
   `quiz` (8–10 QCM rapides, l'essentiel) et `test` (10–15 questions plus dures, dont des `saisie`
   à taper : commandes, balises, adresses…). Questions utiles et ciblées uniquement, chaque question

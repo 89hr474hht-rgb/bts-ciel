@@ -2,6 +2,15 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 10 décembre 2026 (soir) — Correction du TP7 de C++ (A. Salamat)
+
+Motif : demande de la classe (exception à la règle des TP notés de A. Salamat, décidée le 10 décembre).
+
+- **Page du TP7**, section « Correction proposée par le site » : réponse à chaque question (Q1 à Q6) avec le code et ses explications, programme complet à lancer sur la page, quatre jeux d'essai avec les résultats attendus, console attendue, tableau des erreurs fréquentes. Lien vers la correction en haut de la page.
+- **Fichiers** : correction en PDF et programme corrigé `07-Temperatures_statistique.cpp` (dossier `corrige`, aussi dans le zip du TP). Écrits par le site, pas des corrigés du prof.
+
+Vérification : programme compilé avec clang++ (`-Wall -Wextra`, aucun avertissement) et exécuté avec trois jeux d'essai ; moyenne, variance et écart-type recalculés avec Python : identiques ; mêmes sorties dans l'éditeur du site ; `npm test` réussi ; PDF relu page par page. Pas testé avec g++ sous Linux.
+
 ## 10 décembre 2026 — TP7 de C++ (A. Salamat) : statistiques de températures
 
 Motif : nouveau sujet distribué par le prof.
