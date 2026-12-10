@@ -1,23 +1,8 @@
 {
-  "majLe": "2026-12-09T19:27:18.590Z",
+  "majLe": "2026-12-10T21:22:09.028Z",
   "devoirs": [
     {
-      "id": "147#DBYXeBmdfzK6mbp-_z7BFaNDD28DjTdvwZ6oNHIXZVw",
-      "matiere": "MATHEMATIQUES",
-      "profs": "M. EL HANDOUZ M.",
-      "pour": "2026-12-06T23:00:00.000Z",
-      "description": "DEVOIR MAISON : Les questions 3; 5 et 6 de l'exercice 3 puis les questions 4;5 et 6 de l'exercice 2",
-      "fichiers": [
-        {
-          "nom": "EXO DIVERS NOMBRE COMPLEXES.pdf",
-          "pronote": true
-        }
-      ],
-      "pronote": "https://0770922j.index-education.net/pronote",
-      "couleur": "#F2ED82"
-    },
-    {
-      "id": "147#FWv9BBC-ULuxtlTgIE-aj0xVSwKkZmt73KLn7gem5PA",
+      "id": "147#fYDSbVg5xWmeksyc_CaJlOGy5n1xmFXCXBch6qZBBaE",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-07T23:00:00.000Z",
@@ -26,7 +11,7 @@
       "couleur": "#7CB927"
     },
     {
-      "id": "147#MWrTjmMv__9oAMrecQx-y1vtjQ0OvZxiRsa3s_eRR3Q",
+      "id": "147#t3GrzbBYoVkJoXrFA46g41jthO6DVNf6lM3I7gqOGFc",
       "matiere": "ENS.SPEC. EN ANGLAIS",
       "profs": "LEROY J., KYTE R.",
       "pour": "2026-12-14T23:00:00.000Z",
@@ -35,7 +20,7 @@
       "couleur": "#FFED00"
     },
     {
-      "id": "147#xkzriPUeUEcwbZUo-DI0J9_ccKPysRoKA5N3dvL2340",
+      "id": "147#M54RSj1bA1zVzlQMqrUJkPR-ZuqgMWITgYDp1JN6rTY",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-14T23:00:00.000Z",
@@ -44,7 +29,7 @@
       "couleur": "#7CB927"
     },
     {
-      "id": "147#FOcBJe6lb2pa0RJx1pNkFy2-OjincnIOjzVFHeCwka8",
+      "id": "147#ct43oDt2E-8bx_suXzQVtCps1pX7RrEty5AQW3slE3A",
       "matiere": "CULTURE GENE.ET EXPR",
       "profs": "Mme INOCENCIO A.",
       "pour": "2027-01-04T23:00:00.000Z",

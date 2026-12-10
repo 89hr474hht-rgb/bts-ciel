@@ -1,5 +1,5 @@
 {
-  "majLe": "2026-12-07T15:41:34.188Z",
+  "majLe": "2026-12-10T19:52:49.339Z",
   "cours": [
     {
       "debut": "2026-11-30T07:15:00.000Z",
@@ -221,6 +221,7 @@
       "matiere": "PHYSIQUE-CHIMIE",
       "salle": "C030",
       "profs": "NEOU B.",
+      "controle": true,
       "couleur": "#7CB927"
     },
     {
@@ -245,6 +246,8 @@
       "matiere": "ANGLAIS LV1",
       "salle": "D210",
       "profs": "KYTE R.",
+      "annule": true,
+      "statut": "Prof. absent",
       "couleur": "#FFED00"
     },
     {
