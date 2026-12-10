@@ -72,7 +72,7 @@ Astro 7, contenu en Markdown, déployé sur GitHub Pages.
   Recherche globale : `/recherche/`. `/cours/` et `/tp/` sont rangés par matière (ancien lien `#<prof>` accepté).
   Scores des quiz : `src/lib/scores.ts` ; révisions espacées : `src/lib/revisions.ts`. Page 404 : `404.astro`.
 - Historique : toute modification visible s'ajoute à `CHANGELOG.md` (date, ressource, correction, motif, vérification) ;
-  il est affiché dans l'Aide (`#versions`). Sécurité et accès : `docs/SECURITE.md`.
+  il est affiché dans l'Aide (`#versions`). Sécurité et accès : `docs/SECURITE.md`. Projet de connexion avec son compte Pronote (rien en place, décisions à prendre) : `docs/CONNEXION.md`.
 - Responsive : tout est regroupé **en fin** de `global.css` (téléphone ≤ 760, tablette ≤ 1020,
   tactile `pointer: coarse`, paysage `max-height: 500px`). Vérifier 320, 375, 820 et 1180 px.
 - Scripts `is:inline` dans une page : ajouter `data-astro-rerun` (sinon pas relancés en navigation).
