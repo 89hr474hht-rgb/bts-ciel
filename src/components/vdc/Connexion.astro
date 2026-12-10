@@ -3,6 +3,11 @@
  * Mon espace : bouton « Se connecter ». Au clic, le bouton s'agrandit et devient une fenêtre au milieu de l'écran,
  * qui affiche seulement « En maintenance » (aucune connexion, aucun formulaire pour l'instant).
  * Fermeture : bouton ×, touche Échap ou clic à côté ; la fenêtre se referme en redevenant le bouton.
+ *
+ * Animation : la fenêtre garde sa taille finale du début à la fin (aucun calcul de mise en page à chaque image) ;
+ * on la déplace (`transform`) et on la découpe (`clip-path`) à la forme du bouton, puis on agrandit la découpe.
+ * Un « fantôme » du bouton (icône + texte) s'efface pendant que le contenu apparaît.
+ * Un clic pendant le mouvement le fait repartir dans l'autre sens, sans saut.
  * « Réduire les animations » : ouverture et fermeture sans mouvement.
  */
 import { LogIn, X, Wrench } from '@lucide/astro';
@@ -11,18 +16,24 @@ import { LogIn, X, Wrench } from '@lucide/astro';
 <div class="vdc-connexion" data-connexion>
   <button type="button" class="vdc-connecter" data-connecter aria-haspopup="dialog"><LogIn size={16} stroke-width={2} />Se connecter</button>
   <dialog class="vdc-dialogue" aria-labelledby="vdc-maint" data-dialogue>
-    <div class="vdc-d-corps" data-corps>
-      <button type="button" class="vdc-fermer" aria-label="Fermer" data-fermer><X size={18} stroke-width={2} /></button>
-      <span class="vdc-d-ico" aria-hidden="true"><Wrench size={22} stroke-width={1.8} /></span>
-      <p id="vdc-maint">En maintenance</p>
+    <div class="vdc-d-boite" data-boite>
+      <span class="vdc-d-fantome" aria-hidden="true" data-fantome><LogIn size={16} stroke-width={2} />Se connecter</span>
+      <div class="vdc-d-corps" data-corps>
+        <button type="button" class="vdc-fermer" aria-label="Fermer" data-fermer><X size={18} stroke-width={2} /></button>
+        <span class="vdc-d-ico" aria-hidden="true"><Wrench size={22} stroke-width={1.8} /></span>
+        <p id="vdc-maint">En maintenance</p>
+      </div>
     </div>
   </dialog>
 </div>
 
 <script>
   const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const DUREE = 460;
+  const DUREE = 520;
   const COURBE = 'cubic-bezier(.32,.72,0,1)';
+  const RAYON = 24;
+
+  type Etat = 'ferme' | 'ouvre' | 'ouvert' | 'fermant';
 
   function init() {
     const zone = document.querySelector<HTMLElement>('[data-connexion]');
@@ -30,51 +41,79 @@ import { LogIn, X, Wrench } from '@lucide/astro';
     zone.dataset.pret = '1';
     const bouton = zone.querySelector<HTMLButtonElement>('[data-connecter]')!;
     const dlg = zone.querySelector<HTMLDialogElement>('[data-dialogue]')!;
+    const boite = zone.querySelector<HTMLElement>('[data-boite]')!;
+    const fantome = zone.querySelector<HTMLElement>('[data-fantome]')!;
     const corps = zone.querySelector<HTMLElement>('[data-corps]')!;
-    let enCours = false;
+    let etat: Etat = 'ferme';
+    let anims: Animation[] = [];
+    let jeton = 0;
 
-    // Position et forme du bouton, puis de la fenêtre (px), pour passer de l'un à l'autre
-    const forme = (r: DOMRect, rayon: number, fond: string) => ({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, borderRadius: `${rayon}px`, translate: '0 0', backgroundColor: fond });
-    const couleurs = () => ({ bouton: getComputedStyle(bouton).backgroundColor, fenetre: getComputedStyle(dlg).backgroundColor });
+    /** Animations d'ouverture (du bouton à la fenêtre) ; la fermeture les joue à l'envers. */
+    function creer(): Animation[] {
+      const a = bouton.getBoundingClientRect();
+      const b = boite.getBoundingClientRect();
+      const dx = a.left + a.width / 2 - (b.left + b.width / 2);
+      const dy = a.top + a.height / 2 - (b.top + b.height / 2);
+      const iy = Math.max(0, (b.height - a.height) / 2);
+      const ix = Math.max(0, (b.width - a.width) / 2);
+      const t = { duration: DUREE, easing: COURBE, fill: 'both' as FillMode };
+      const lin = { duration: DUREE, easing: 'linear', fill: 'both' as FillMode };
+      const fond = { bouton: getComputedStyle(bouton).backgroundColor, fenetre: getComputedStyle(boite).backgroundColor };
+      return [
+        boite.animate([
+          { transform: `translate(${dx}px, ${dy}px)`, clipPath: `inset(${iy}px ${ix}px round ${a.height / 2}px)`, backgroundColor: fond.bouton },
+          { transform: 'translate(0px, 0px)', clipPath: `inset(0px 0px round ${RAYON}px)`, backgroundColor: fond.fenetre },
+        ], t),
+        fantome.animate([{ opacity: 1 }, { opacity: 0, offset: 0.28 }, { opacity: 0 }], lin),
+        corps.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 0, transform: 'scale(.96)', offset: 0.3 }, { opacity: 1, transform: 'scale(1)' }], { ...t, easing: 'ease-out' }),
+        // Voile derrière la fenêtre (seulement si le navigateur sait animer ::backdrop)
+        ...('pseudoElement' in KeyframeEffect.prototype ? [dlg.animate([{ opacity: 0 }, { opacity: 1 }], { ...lin, pseudoElement: '::backdrop' })] : []),
+      ];
+    }
+
+    const toutArreter = () => { anims.forEach((x) => x.cancel()); anims = []; };
+
+    /** Quand le mouvement en cours se termine (dans un sens ou dans l'autre) */
+    function surFin() {
+      const j = ++jeton;
+      Promise.all(anims.map((x) => x.finished)).then(() => {
+        if (j !== jeton) return;
+        if (etat === 'ouvre') { etat = 'ouvert'; toutArreter(); }
+        else if (etat === 'fermant') { etat = 'ferme'; toutArreter(); dlg.close(); bouton.style.opacity = ''; }
+      }, () => {});
+    }
 
     function ouvrir() {
-      if (enCours || dlg.open) return;
+      if (etat === 'ouvre' || etat === 'ouvert') return;
+      if (etat === 'fermant') { anims.forEach((x) => x.reverse()); etat = 'ouvre'; surFin(); return; }
       dlg.showModal();
-      if (calme()) return;
-      enCours = true;
-      const a = bouton.getBoundingClientRect(), b = dlg.getBoundingClientRect();
-      const c = couleurs();
-      bouton.style.visibility = 'hidden';
-      dlg.classList.add('anime');
-      dlg.animate([forme(a, a.height / 2, c.bouton), forme(b, 24, c.fenetre)], { duration: DUREE, easing: COURBE }).onfinish = () => { dlg.classList.remove('anime'); enCours = false; };
-      corps.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 260, delay: DUREE * 0.45, easing: 'ease-out', fill: 'backwards' });
+      if (calme()) { etat = 'ouvert'; return; }
+      anims = creer();
+      bouton.style.opacity = '0';
+      etat = 'ouvre';
+      surFin();
     }
 
     function fermer() {
-      if (enCours || !dlg.open) return;
-      const fin = () => { dlg.close(); bouton.style.visibility = ''; dlg.classList.remove('anime', 'ferme'); enCours = false; };
-      if (calme()) return fin();
-      enCours = true;
-      bouton.style.visibility = '';
-      const a = bouton.getBoundingClientRect(), b = dlg.getBoundingClientRect();
-      const c = couleurs();
-      bouton.style.visibility = 'hidden';
-      dlg.classList.add('anime', 'ferme');
-      corps.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' }).onfinish = () => {
-        dlg.animate([forme(b, 24, c.fenetre), forme(a, a.height / 2, c.bouton)], { duration: DUREE * 0.8, easing: COURBE, fill: 'forwards' }).onfinish = () => {
-          dlg.getAnimations().forEach((x) => x.cancel());
-          corps.getAnimations().forEach((x) => x.cancel());
-          fin();
-        };
-      };
+      if (etat === 'ferme' || etat === 'fermant') return;
+      if (calme()) { etat = 'ferme'; dlg.close(); bouton.style.opacity = ''; return; }
+      if (etat === 'ouvert') {
+        // La page a pu bouger depuis l'ouverture : on remesure, puis on part de la fenêtre ouverte
+        anims = creer();
+        anims.forEach((x) => x.finish());
+      }
+      anims.forEach((x) => x.reverse());
+      etat = 'fermant';
+      surFin();
     }
 
     bouton.addEventListener('click', ouvrir);
     zone.querySelector('[data-fermer]')!.addEventListener('click', fermer);
     // Échap : on referme avec l'animation (et non la fermeture brute du navigateur)
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); fermer(); });
-    // Clic sur le fond (en dehors de la fenêtre)
-    // (le contenu remplit toute la fenêtre : un clic qui vise la fenêtre elle-même vient du fond)
+    // Fermée par le navigateur malgré tout (ex. Échap répété) : on remet tout en place
+    dlg.addEventListener('close', () => { if (etat !== 'ferme') { jeton++; toutArreter(); etat = 'ferme'; bouton.style.opacity = ''; } });
+    // Clic sur le fond : la fenêtre (transparente) ne reçoit le clic que hors de sa boîte
     dlg.addEventListener('click', (e) => { if (e.target === dlg) fermer(); });
     document.addEventListener('astro:before-swap', () => { if (dlg.open) dlg.close(); }, { once: true });
   }

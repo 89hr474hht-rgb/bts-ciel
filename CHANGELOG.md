@@ -2,6 +2,16 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 11 décembre 2026 — Bouton « Se connecter » plus fluide
+
+Motif : signalé par la classe (animation saccadée, bugs à la fermeture).
+
+- La fenêtre ne change plus de taille pendant le mouvement : elle part de la forme du bouton et s'agrandit d'un seul geste ; le texte du bouton s'efface pendant que « En maintenance » apparaît.
+- Fermeture : le voile derrière la fenêtre disparaît en douceur (il disparaissait d'un coup).
+- Un clic pendant le mouvement le fait repartir dans l'autre sens, sans saut.
+
+Vérification : ouverture et fermeture suivies image par image (×, Échap, clic à côté, clic en plein mouvement), aucune erreur dans la console.
+
 ## 10 décembre 2026 (nuit) — Mon espace refait
 
 Motif : demande de la classe (page plus simple, plus lisible, plus fluide ; fond animé en haut ; bouton « Se connecter » qui s'ouvre).
