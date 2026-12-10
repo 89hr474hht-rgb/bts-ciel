@@ -15,6 +15,7 @@ import Ecart from '../../components/cours/Ecart.astro';
 import Exemple from '../../components/cours/Exemple.astro';
 import Indice from '../../components/cours/Indice.astro';
 import Corrige from '../../components/cours/Corrige.astro';
+import Cpp from '../../components/cours/Cpp.astro';
 import { SECTIONS, SECTION_KEYS, type SectionKey } from '../../site.config';
 import {
   entrees, revisionsActives, lienEntree, matiere, styleMatiere, styleCouleur, prof, fmt, url, discipline,
@@ -119,7 +120,7 @@ const dossierTp = section === 'tp'
         aDuTexte ? (
           <article class="tile prose reveal" style="--i:3">
             {estTp && <p class="eyebrow prose-lib"><Lightbulb size={13} stroke-width={2} /> Aide pédagogique du site</p>}
-            {Content && <Content components={{ Terminal, Script, Retenir, Verifie, Ecart, Exemple, Indice, Corrige }} />}
+            {Content && <Content components={{ Terminal, Script, Retenir, Verifie, Ecart, Exemple, Indice, Corrige, Cpp }} />}
           </article>
         ) : (
           <div class="tile empty reveal" style="--i:3">Tout est dans les fichiers joints.</div>

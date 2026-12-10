@@ -5,9 +5,9 @@
  *
  * Géré : int short float double char bool string const, #include #define, using namespace std,
  * cout cin endl getline getchar, échec de lecture de cin (fail, good, eof, clear, ignore), if switch while do for break continue, fonctions (valeur et &), transtypages,
- * tableaux à une dimension (taille constante, liste { }, t[i], cin >> t[i], sizeof, paramètre float t[] par adresse,
+ * tableaux à une dimension (taille constante, liste { }, t[i], cin >> t[i], sizeof, paramètre float t[] ou float *t par adresse,
  * indice hors du tableau = arrêt avec explication).
- * Non géré (message clair) : tableaux à deux dimensions, pointeurs, struct, class, fichiers.
+ * Non géré (message clair) : tableaux à deux dimensions, pointeurs (sauf le paramètre float *t, lu comme float t[]), struct, class, fichiers.
  */
 export type Type = 'int' | 'short' | 'char' | 'bool' | 'float' | 'double' | 'string' | 'void' | 'cstr' | 'ostream' | 'istream' | 'manip' | 'tab';
 export type Msg = { g: 'erreur' | 'avertissement' | 'liens' | 'execution'; ligne: number; texte: string; gpp?: string };
@@ -157,7 +157,8 @@ class Analyse {
     if (j.v === 'string') return d >= 2 || this.usingStd || this.importes.has('string') || this.js[this.i + d + 1].k === 'id';
     return TYPES.includes(j.v) || d > 0 && this.js[this.i + d + 1]?.k === 'id' && this.est('const');
   }
-  type(): { t: Type; c: boolean } {
+  /** `pointeur` : paramètre de fonction, où `float *t` est accepté (même sens que `float t[]`) */
+  type(pointeur = false): { t: Type; c: boolean } {
     let c = this.mange('const');
     const j0 = this.j;
     const std = this.est('std') && this.est('::', 1);
@@ -172,7 +173,7 @@ class Analyse {
     if (std && j.v !== 'string') throw new Erreur(j.l, `std::${j.v} n’existe pas : écris ${j.v}`, `'${j.v}' is not a member of 'std'`);
     this.i++;
     if (this.mange('const')) c = true;
-    if (this.est('*')) throw new Erreur(this.j.l, 'les pointeurs ne sont pas gérés par ce simulateur');
+    if (this.est('*') && !pointeur) throw new Erreur(this.j.l, 'les pointeurs ne sont pas gérés par ce simulateur');
     return { t: j.v as Type, c };
   }
   nom(quoi = 'un nom'): string {
@@ -208,10 +209,15 @@ class Analyse {
         if (!this.est(')')) do {
           const jp = this.j;
           if (!this.typeIci()) throw new Erreur(jp.l, `un paramètre s’écrit « type nom », par exemple int ${jp.k === 'id' ? jp.v : 'x'}`, `'${jp.v}' has not been declared`);
-          const ty = this.type();
+          const ty = this.type(true);
+          // float *t : en paramètre, même sens que float t[] (l'adresse de la première case) ; seul t[i] est géré, pas *t
+          const ptr = this.mange('*');
+          if (ptr && this.est('*')) throw new Erreur(this.j.l, 'les pointeurs de pointeurs ne sont pas gérés par ce simulateur');
           const ref = this.mange('&');
+          if (ptr && ref) throw new Erreur(jp.l, 'un paramètre tableau s’écrit float *t ou float t[], sans &');
           const np = this.j.k === 'id' ? this.nom() : '';
-          let tab = false;
+          let tab = ptr;
+          if (ptr && this.est('[')) throw new Erreur(jp.l, 'choisis une écriture : float *t ou float t[], pas les deux');
           if (this.mange('[')) {
             // float t[] ou float t[12] : la taille est ignorée, le tableau est passé par adresse
             if (!this.est(']')) this.expr();
@@ -426,6 +432,7 @@ class Analyse {
   }
   unaire(): N {
     const j = this.j;
+    if (j.k === 'op' && j.v === '*') throw new Erreur(j.l, 'l’écriture *t (pointeur) n’est pas gérée par ce simulateur : écris t[0], ou t[i] pour la case i', `'*' : pointeurs non gérés`);
     if (j.k === 'op' && ['-', '+', '!', '~'].includes(j.v)) { this.i++; const e = this.unaire(); return this.n('un', j, { op: j.v, e }); }
     if (j.k === 'op' && (j.v === '++' || j.v === '--')) { this.i++; const e = this.unaire(); return this.n('inc', j, { op: j.v, pre: true, e }); }
     if (this.est('(')) {

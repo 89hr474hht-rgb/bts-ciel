@@ -2,6 +2,16 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 10 décembre 2026 — TP7 de C++ (A. Salamat) : statistiques de températures
+
+Motif : nouveau sujet distribué par le prof.
+
+- **Page du TP7** : sujet du prof (PDF, sans modification) et zip ; les six questions en clair, les formules de la moyenne, de la variance et de l'écart-type expliquées avec un exemple calculé à la main, le passage d'un tableau à une fonction (`float *t`), un point de départ à compléter et un autre exemple à lancer, les pièges. Le TP est évalué : aucun corrigé n'est publié.
+- **Écart signalé** : le sujet demande de passer `tab_tc[NOMBRE_RELEVE]` à la fonction ; à l'appel, on écrit seulement `tab_tc`. Le nom du dossier diffère entre la table des matières (08) et les questions (07).
+- **Éditeur C++ du site** : il accepte désormais un paramètre écrit `float *t` (même sens que `float t[]`), comme dans les sujets ; les autres usages des pointeurs restent signalés comme non gérés. L'éditeur est aussi disponible sur les pages de TP.
+
+Vérification : les deux programmes de la page donnent la même sortie dans l'éditeur du site et compilés avec clang++ ; l'appel avec crochets est refusé par les deux ; l'exemple à la main (5, 4, 2) est recalculé par programme ; tous les programmes C++ déjà publiés (cours et exercices) donnent exactement les mêmes résultats qu'avant la modification de l'éditeur ; `npm test` réussi ; pas de débordement à 375 px.
+
 ## 9 décembre 2026 (après-midi) — Révision temporaire du contrôle de C++ (B. Neou)
 
 Motif : contrôle de C++ du jeudi 10 décembre, annoncé sans plus de précision ; demande de la classe.
