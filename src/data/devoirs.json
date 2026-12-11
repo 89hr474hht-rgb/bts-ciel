@@ -1,17 +1,8 @@
 {
-  "majLe": "2026-12-10T21:22:09.028Z",
+  "majLe": "2026-12-11T21:02:27.850Z",
   "devoirs": [
     {
-      "id": "147#fYDSbVg5xWmeksyc_CaJlOGy5n1xmFXCXBch6qZBBaE",
-      "matiere": "PHYSIQUE-CHIMIE",
-      "profs": "M. SALAMAT A.",
-      "pour": "2026-12-07T23:00:00.000Z",
-      "description": "Rédaction Finir le diagramme de Bode",
-      "pronote": "https://0770922j.index-education.net/pronote",
-      "couleur": "#7CB927"
-    },
-    {
-      "id": "147#t3GrzbBYoVkJoXrFA46g41jthO6DVNf6lM3I7gqOGFc",
+      "id": "147#oahpJQvnHjWiIy32Jpw_92lPJYg-oyumGfH5qcHfwZo",
       "matiere": "ENS.SPEC. EN ANGLAIS",
       "profs": "LEROY J., KYTE R.",
       "pour": "2026-12-14T23:00:00.000Z",
@@ -20,7 +11,7 @@
       "couleur": "#FFED00"
     },
     {
-      "id": "147#M54RSj1bA1zVzlQMqrUJkPR-ZuqgMWITgYDp1JN6rTY",
+      "id": "147#-Zp_3sXNzon3ubS3J16nW1E-XRPo-1qaa9pM1moo36Y",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-14T23:00:00.000Z",
@@ -29,7 +20,7 @@
       "couleur": "#7CB927"
     },
     {
-      "id": "147#ct43oDt2E-8bx_suXzQVtCps1pX7RrEty5AQW3slE3A",
+      "id": "147#JDTi_4d8y0SJ7DdtgSLPhxYV6R3jht8bFClNrqhb5tw",
       "matiere": "CULTURE GENE.ET EXPR",
       "profs": "Mme INOCENCIO A.",
       "pour": "2027-01-04T23:00:00.000Z",
