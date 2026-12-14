@@ -1,8 +1,8 @@
 {
-  "majLe": "2026-12-12T21:02:50.660Z",
+  "majLe": "2026-12-14T21:09:20.545Z",
   "devoirs": [
     {
-      "id": "147#MiLjWrRJepA9x61YvosBxpuVDUmxixl0evrGpGuD-FI",
+      "id": "147#YZ2z6kLY3BwFnMhXqcNQqut2mCUlwZMVH3SqhHZGqJQ",
       "matiere": "ENS.SPEC. EN ANGLAIS",
       "profs": "LEROY J., KYTE R.",
       "pour": "2026-12-14T23:00:00.000Z",
@@ -11,7 +11,7 @@
       "couleur": "#FFED00"
     },
     {
-      "id": "147#M31ujSSsZ0agft7kEB8J3q4kIRP4FNBz_UHAQXtA-KQ",
+      "id": "147#VJ0W8lq2vVA8-ttebT6lHkYUu3Bq2IgHijWb1uhaUOs",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-14T23:00:00.000Z",
@@ -20,7 +20,16 @@
       "couleur": "#7CB927"
     },
     {
-      "id": "147#1SbMCBeDnmdoR8CnYhh3IWokBnaT3UozXLxRk-shimQ",
+      "id": "147#2qjn_XLWIJh3Y3Y5heonrHvIr2WfVYIuHYGRB4N3dCs",
+      "matiere": "MATHEMATIQUES",
+      "profs": "M. EL HANDOUZ M.",
+      "pour": "2026-12-16T23:00:00.000Z",
+      "description": "finir l&#039;exercice donné en classe sur la résolution des équations trinômes dans C",
+      "pronote": "https://0770922j.index-education.net/pronote",
+      "couleur": "#F2ED82"
+    },
+    {
+      "id": "147#q2Xb2ypKNg0yKyysxe7UkjkUCK7A7ivPstblR8pTYXg",
       "matiere": "CULTURE GENE.ET EXPR",
       "profs": "Mme INOCENCIO A.",
       "pour": "2027-01-04T23:00:00.000Z",
