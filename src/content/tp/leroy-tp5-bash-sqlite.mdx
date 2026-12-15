@@ -1,0 +1,527 @@
+---
+titre: "TP5 (suite) — Bash et SQLite : un outil de gestion de comptes"
+matiere: Informatique
+prof: leroy
+date: 2026-12-08
+numero: 5
+version: original
+resume: "Découvrir SQLite et le langage SQL avec DB Browser (TP5a), puis écrire un script bash à menus qui crée et remplit une base de comptes et de groupes à partir de fichiers CSV (TP5b)."
+tags: [linux, bash, script, sqlite, sql, base de données]
+preparation:
+  - "La VM Debian 13 du TP1, une console sous ton compte et le dossier ~/TP (le TP5b le fait recréer s'il n'existe plus)."
+  - "Les paquets sqlite3 (l'outil en ligne de commande) et sqlitebrowser (« DB Browser for SQLite ») : en root, apt install sqlite3 sqlitebrowser."
+  - "Les fiches du TP5 « Les fonctions » et « Les tableaux », et la fiche « Syntaxe SQL » ci-dessous."
+  - "Pour le TP5b : groupes.csv et comptes.csv dans le même dossier que le script."
+  - "Le TP5b demande que le TP5a soit fait, et le cours bash (bases, décisions, boucles) : chapitres 8 et 9 du site."
+securite:
+  - "Le TP5b travaille sur une copie de /etc/passwd (file.txt) : ne modifie jamais le vrai fichier."
+  - "SQLite n'a ni comptes ni mots de passe : la base est protégée seulement par les droits sur son fichier (.db)."
+  - "L'option 3 du menu « base de données » supprime l'ancienne base : réponds n si tu veux la garder."
+  - "Une requête UPDATE ou DELETE sans WHERE touche toutes les lignes de la table."
+sources: "Page rédigée par le site à partir des sujets TP5a et TP5b et de la fiche « Syntaxe SQL » du prof. Les scripts du corrigé et comptes.csv (noms inventés) ne sont pas des documents du prof. Non relu par le prof."
+verification: "Toutes les requêtes SQL rejouées avec sqlite3 3.54 (résultats recopiés tels quels). read_passwd.sh, parse_passwd.sh, parse_passwd2.sh et manage_db.sh lancés sur un file.txt au format Debian et sur les CSV, avec bash 3.2 (macOS) : declare -A y est remplacé par declare -a pour le test, ce qui revient au même ici car toutes les clés sont des nombres. Base obtenue : 3 groupes, 21 comptes, 21 liaisons. Pas de test sur Debian ni dans DB Browser."
+aVerifier:
+  - "Scripts testés avec bash 3.2 et pas avec le bash 5 de Debian : sous Debian, l'ordre d'affichage des tableaux associatifs (Q3, Q4) peut être différent."
+  - "Noms des tables : le tableau 5 du sujet dit users, groups, user_group, le code du sujet groupes, comptes, comptes_groupes. Le site suit le code : demander au prof lequel il attend."
+fichiers:
+  - nom: "Sujet TP5a : découverte des bases de données et de SQLite (PDF)"
+    chemin: tp/leroy/TP5/sqlite/TP5a_Bash-SQLite_Decouverte.pdf
+    origine: prof
+    nature: sujet
+  - nom: "Sujet TP5b : script de gestion d'une base de données (PDF)"
+    chemin: tp/leroy/TP5/sqlite/TP5b_Bash-SQLite_Script-gestion-BDD.pdf
+    origine: prof
+    nature: sujet
+  - nom: "Fiche : rappel des syntaxes SQL (PDF)"
+    chemin: tp/leroy/TP5/sqlite/Fiche_Syntaxe-SQL.pdf
+    origine: prof
+    nature: fiche
+  - nom: "Fichier fourni : groupes.csv"
+    chemin: tp/leroy/TP5/sqlite/groupes.csv
+    origine: prof
+    nature: depart
+  - nom: "Fichier fourni : comptes.csv (noms inventés)"
+    chemin: tp/leroy/TP5/sqlite/comptes.csv
+    origine: copie
+    nature: depart
+    note: "Le fichier du prof contient les noms de vrais élèves : ils sont remplacés par des noms inventés. Même format (nom prénom:groupe:login), même nombre de lignes (21), même groupe sn1, un login avec un chiffre pour deux homonymes."
+  - nom: "Corrigé : manage_db.sh (Q5 à Q16)"
+    chemin: tp/leroy/TP5/sqlite/corrige/manage_db.sh
+    origine: refait
+    nature: corrige
+    note: "Script complet proposé par le site, non officiel. À lancer dans le dossier des CSV."
+  - nom: "Corrigé : read_passwd.sh (Q1, Q2)"
+    chemin: tp/leroy/TP5/sqlite/corrige/read_passwd.sh
+    origine: refait
+    nature: corrige
+  - nom: "Corrigé : parse_passwd.sh (Q3)"
+    chemin: tp/leroy/TP5/sqlite/corrige/parse_passwd.sh
+    origine: refait
+    nature: corrige
+  - nom: "Corrigé : parse_passwd2.sh (Q4)"
+    chemin: tp/leroy/TP5/sqlite/corrige/parse_passwd2.sh
+    origine: refait
+    nature: corrige
+---
+
+Deux sujets du prof, nommés **TP5a** et **TP5b** : ils suivent [la première partie du TP5](../leroy-tp5-scripts-bash/) (les quatre feuilles sur les scripts) et s'en servent.
+
+| Sujet | Au programme |
+|---|---|
+| **TP5a — Découverte de SQLite** | une base = un fichier, tables et champs, clé primaire, types, `INSERT`, `SELECT`, `UPDATE`, `DELETE`, `DROP`, clé étrangère et jointure, avec DB Browser for SQLite |
+| **TP5b — Script de gestion d'une base** | lire un fichier ligne par ligne ou mot par mot, `IFS`, `cut`, tableaux associatifs, menus avec `case`, `sqlite3` dans un script, CSV vers base de données |
+
+<Retenir>
+**sqlite3 dans un script, deux façons** (le sujet les donne) :
+
+- sans résultat attendu (créer, insérer) : `sqlite3 base.db << EOF` … `EOF`, les requêtes entre les deux ;
+- avec un résultat à récupérer : `resultat=$(sqlite3 base.db "SELECT …;")`. L'option `-line` affiche une ligne par champ (`champ = valeur`).
+
+Les méta-commandes de sqlite3 commencent par un point (`.tables`, `.schema`, `.quit`) : ce ne sont pas des requêtes SQL.
+</Retenir>
+
+## Les erreurs du sujet
+
+<Ecart document="Sujets TP5a (page 3) et TP5b (page 8)" dit="!#/usr/bin/bash">
+Le shebang s'écrit `#!` : dièse **puis** point d'exclamation, `#!/usr/bin/bash` (ou `#!/bin/bash`, c'est le même bash sous Debian 13).
+</Ecart>
+
+<Ecart document="Sujet TP5a, page 8" dit="UPDATE scores SET valeur=l0 WHERE id=3;">
+C'est le nombre **10**, pas la lettre l suivie d'un zéro. Tel quel, sqlite3 répond `no such column: l0`.
+</Ecart>
+
+<Ecart document="Sujet TP5b, tableaux 1, 2 et 4" dit="for world in $(cat file.txt); do … # code qui utilise ${word}">
+La variable doit porter le même nom dans le `for` et dans la boucle : avec `world` d'un côté et `word` de l'autre, `echo ${word}` affiche des lignes vides. Le site écrit `word` partout.
+</Ecart>
+
+<Ecart document="Sujet TP5b, fonction add_users_csv(), page 12" dit="line=${REPLY// /#}">
+Avec cette ligne, `Dupont Emma:sn1:dupont_e` devient `Dupont#Emma:sn1:dupont_e` : `cut -d':'` trouve alors 3 champs et pas 4 (le nom et le prénom restent collés, le login est vide), et `create_user` reçoit 3 paramètres au lieu de 4. Il faut remplacer le **premier** espace par `:` : `line=${REPLY/ /:}` (une seule barre `/` = première occurrence). Le test de commentaire (`#` en tête de ligne) marche toujours.
+</Ecart>
+
+<Ecart document="Sujet TP5b, tableau 5 et code de create_db()" dit="Trois tables sont nécessaires : users, groups et user_group.">
+Le code donné plus loin crée la table `groupes` et le menu parle de « groupes + comptes + comptes_groupes ». Le corrigé suit le code : tables **groupes**, **comptes** et **comptes_groupes**, avec les colonnes du tableau 5 (`group_id`, `nom` ; `user_id`, `nom`, `prenom`, `login` ; `uid`, `gid`). Les noms de fonctions du tableau 6 (`create_base`, `list_table`…) ne sont pas non plus ceux du code (`create_db`, `show_values_table`…) : garde ceux du code.
+</Ecart>
+
+## TP5a : SQLite avec DB Browser
+
+### La table scores (Q1 à Q3)
+
+Le code généré par DB Browser à la création de la table :
+
+```sql
+CREATE TABLE "scores" (
+   "id"     INTEGER UNIQUE,
+   "pseudo" TEXT,
+   "valeur" INTEGER,
+   PRIMARY KEY("id" AUTOINCREMENT)
+);
+```
+
+<Corrige titre="Q1 : le parallèle entre les cases cochées et le SQL">
+
+- une ligne par champ : son **nom**, puis son **type** (`INTEGER`, `TEXT`) ;
+- la case **U** (unique) donne `UNIQUE` ; les cases **CP** (clé primaire) et **IA** (auto-incrément) donnent la dernière ligne, `PRIMARY KEY("id" AUTOINCREMENT)` ;
+- la case **NN** donnerait `NOT NULL` ; une clé primaire ne peut de toute façon pas être vide.
+
+La même table en ligne de commande :
+
+```bash
+sqlite3 test.db 'CREATE TABLE scores(id INTEGER UNIQUE, pseudo TEXT, valeur INTEGER, PRIMARY KEY(id AUTOINCREMENT));'
+```
+
+</Corrige>
+
+<Corrige titre="Q2 et Q3 : créer et modifier des enregistrements">
+
+**A)** Créer un enregistrement : `INSERT INTO`. On ne donne pas l'`id`, il est attribué tout seul :
+
+```sql
+INSERT INTO scores(pseudo, valeur) VALUES('toto', 1000);
+```
+
+**B)** Modifier un enregistrement : `UPDATE … SET … WHERE`. Plusieurs champs d'un coup, séparés par des virgules :
+
+```sql
+UPDATE scores SET pseudo='toto', valeur=1000 WHERE id=1;
+```
+
+**Q3**, la table complète :
+
+```sql
+INSERT INTO scores(pseudo, valeur) VALUES('toto', 1000);
+INSERT INTO scores(pseudo, valeur) VALUES('tata', 750);
+INSERT INTO scores(pseudo, valeur) VALUES('titi', 500);
+INSERT INTO scores(pseudo, valeur) VALUES('toto', 250);
+INSERT INTO scores(pseudo, valeur) VALUES('tata', 150);
+INSERT INTO scores(pseudo, valeur) VALUES('tete', 0);
+```
+
+</Corrige>
+
+### Requêtes (Q4 à Q6)
+
+<Corrige titre="Q4 : les résultats des SELECT (sur la table de Q3)">
+
+| Requête | Résultat |
+|---|---|
+| `SELECT valeur FROM scores WHERE pseudo = 'titi'` | `500` |
+| `SELECT pseudo FROM scores WHERE valeur > 400` | `toto`, `tata`, `titi` |
+| `SELECT pseudo, valeur FROM scores WHERE valeur > 400` | `toto 1000`, `tata 750`, `titi 500` |
+| `SELECT * FROM scores WHERE pseudo = 'titi'` | `3 titi 500` |
+| `SELECT * FROM scores` | les 6 lignes |
+
+Le sujet écrit les textes entre guillemets doubles (`"titi"`) : SQLite l'accepte, mais en SQL standard les guillemets doubles désignent un **nom de colonne**. Prends l'habitude des apostrophes : `'titi'`.
+
+</Corrige>
+
+<Corrige titre="Q5 : modifier toutes les lignes de titi">
+
+Elle met `valeur` à 10 sur **toutes** les lignes dont le pseudo est titi. Dans la table de Q3, il n'y a qu'un titi (id 3) : le résultat est le même qu'avec `WHERE id=3`. S'il y en avait plusieurs, tous seraient modifiés : c'est pour cela que le sujet choisit la ligne par son `id`, qui est unique.
+
+Retour à la situation de Q3 :
+
+```sql
+UPDATE scores SET valeur=500 WHERE id=3;
+```
+
+À savoir aussi : après `DELETE FROM scores WHERE id=3;`, la ligne suivante créée prend l'id **7**, pas 3 (`AUTOINCREMENT` ne réutilise jamais un numéro).
+
+</Corrige>
+
+<Corrige titre="Q6 : supprimer la table">
+
+```sql
+DROP TABLE scores;
+```
+
+La table et toutes ses lignes disparaissent. `.tables` (dans sqlite3) n'affiche plus rien.
+
+</Corrige>
+
+### Clé étrangère et jointure (partie II)
+
+<Corrige titre="Les tables joueurs et scores, et la requête du meilleur score">
+
+```sql
+PRAGMA foreign_keys = ON;
+CREATE TABLE "joueurs" (
+   "id_joueur" INTEGER NOT NULL UNIQUE,
+   "pseudo"    TEXT NOT NULL UNIQUE,
+   "mdp"       TEXT,
+   PRIMARY KEY("id_joueur" AUTOINCREMENT)
+);
+CREATE TABLE "scores" (
+   "id_score"  INTEGER NOT NULL UNIQUE,
+   "fk_joueur" INTEGER,
+   "valeur"    INTEGER,
+   PRIMARY KEY("id_score" AUTOINCREMENT),
+   FOREIGN KEY("fk_joueur") REFERENCES "joueurs"("id_joueur")
+);
+INSERT INTO joueurs(pseudo, mdp) VALUES('toto', '123'), ('tata', 'azerty'), ('titi', 'qwerty');
+INSERT INTO scores(fk_joueur, valeur) VALUES(1, 1000), (2, 750), (3, 500);
+```
+
+La requête du sujet renvoie `toto|1000`. Sans `LIMIT 1`, elle renvoie les trois lignes triées : `toto|1000`, `tata|750`, `titi|500`.
+
+Avec `PRAGMA foreign_keys = ON`, `INSERT INTO scores(fk_joueur, valeur) VALUES(9, 1);` est refusé (`FOREIGN KEY constraint failed`) : il n'y a pas de joueur 9. **Attention :** ce réglage ne vaut que pour la connexion en cours. Chaque nouvel appel à `sqlite3` dans un script repart sans lui, et la même ligne est alors acceptée. Dans DB Browser, la case « Foreign Keys » de l'onglet « Éditer les Pragmas » le garde activé.
+
+</Corrige>
+
+## TP5b : lire un fichier en bash (Q1 à Q4)
+
+Le sujet fait travailler sur une **copie** de `/etc/passwd` : 7 champs séparés par `:`, le nom du compte en champ 1, l'UID en champ 3.
+
+```bash
+cd
+[[ -d TP ]] || mkdir TP
+cd TP
+cp /etc/passwd file.txt
+```
+
+<Corrige titre="Q1 et Q2 : read_passwd.sh">
+
+```bash
+#!/bin/bash
+# Q1 et Q2 : lire file.txt ligne par ligne, puis mot par mot.
+
+echo "=== Ligne par ligne (while read)"
+while read line; do
+   echo "${line}"
+done < file.txt
+
+echo "=== Mot par mot (for), IFS par défaut"
+for word in $(cat file.txt); do
+   echo "${word}"
+done
+
+echo "=== Mot par mot (for), IFS=\$':\\n' (Q2)"
+oldIFS=${IFS}
+IFS=$':\n'
+for word in $(cat file.txt); do
+   echo "${word}"
+done
+IFS=${oldIFS}
+```
+
+**Q1 A)** Les deux premières boucles affichent (presque) la même chose : le `for` coupe sur les espaces, les tabulations et les retours à la ligne (`IFS` par défaut), et les lignes de `/etc/passwd` n'ont en général pas d'espace. Chaque « mot » est donc une ligne entière : le `:` n'est pas un séparateur pour bash. Seules les lignes dont le champ 5 (le nom complet) contient un espace sont coupées en plusieurs morceaux par le `for`. Sur un fichier de test de 9 lignes, dont 2 avec un nom complet à espaces : 9 lignes avec `while read`, 13 avec le `for`.
+
+**Q2** Avec `IFS=$':\n'`, chaque champ s'affiche sur sa ligne : 9 lignes × 7 champs = 63 mots. Un champ vide (`::`) compte quand même pour un mot, parce que `:` n'est pas un blanc : c'est ce qui permet de compter les champs avec un modulo 7 en Q3. On remet `IFS` à sa valeur d'origine à la fin, sinon la suite du script coupe tout sur `:`.
+
+</Corrige>
+
+<Corrige titre="Q3 : les blancs de parse_passwd.sh">
+
+| Blanc | Réponse | Pourquoi |
+|---|---|---|
+| `_______ users` | `declare -A users` | un tableau **associatif** (fiche « Les tableaux ») |
+| `_______ users_system` | `declare -A users_system` | idem |
+| `elif (( j == ____ ))` | `2` | j compte à partir de 0 : champ 1 → j = 0, champ 3 (l'UID) → j = 2 |
+| `if (( uid < ____ ))` | `1000` | sous Debian, les comptes système ont un UID inférieur à 1000 |
+
+Résultat sur un fichier au format Debian : comptes système `root`, `daemon`, `bin`, `sys`, `www-data`, `lightdm`… ; comptes utilisateur `eleve` **et `nobody`**. `nobody` a l'UID 65534, plus grand que 1000, mais c'est un compte système : pour l'en sortir, `if (( uid < 1000 || uid == 65534 ))`.
+
+L'ordre d'affichage d'un tableau associatif n'est pas garanti : il peut changer d'une exécution à l'autre ou d'une version de bash à l'autre.
+
+</Corrige>
+
+<Corrige titre="Q4 : parse_passwd2.sh avec cut">
+
+On lit ligne par ligne (`while read`) et on découpe chaque ligne avec `cut`, sans toucher à `IFS` ni compter les champs :
+
+```bash
+while read line; do
+   user=$(echo "${line}" | cut -d':' -f1) # champ 1 : le nom du compte
+   uid=$(echo "${line}" | cut -d':' -f3)  # champ 3 : l'UID
+   if (( uid < 1000 )); then
+      users_system["${uid}"]="${user}"
+   else
+      users["${uid}"]="${user}"
+   fi
+done < file.txt
+```
+
+Le reste du script (variables, `declare -A`, affichage) ne change pas. Les deux versions trouvent exactement les mêmes comptes.
+
+</Corrige>
+
+## TP5b : l'outil manage_db.sh (Q5 à Q16)
+
+Trois tables : les **groupes**, les **comptes** et la table de liaison **comptes_groupes**. Un compte peut être dans plusieurs groupes et un groupe contient plusieurs comptes : c'est une relation « plusieurs à plusieurs ». La table de liaison contient seulement des couples (uid, gid), et le couple sert de clé primaire.
+
+<Retenir type="attention">
+Les fonctions doivent être **définies avant d'être appelées**. Le script suit l'ordre du sujet : variables, puis toutes les fonctions, et l'appel `menu_principal` tout en bas. Le script complet se télécharge en haut de la page (`manage_db.sh`). Il est à lancer depuis le dossier qui contient `groupes.csv` et `comptes.csv`.
+</Retenir>
+
+<Corrige titre="Q5 : le menu principal">
+
+La ligne à ajouter tout en bas du script : `menu_principal`.
+
+- **A)** Seul 0) marche parce que les fonctions `menu_groupes`, `menu_comptes` et `menu_db` n'existent pas encore : bash affiche « commande introuvable », puis `OK=0` ramène au menu, et le `clear` efface aussitôt le message.
+- **B)** `echoc v` : la fonction `echoc` met le code couleur `\e[92m` (vert) devant le texte et `\e[39m` (couleur normale) derrière. Pour une option en jaune : `echoc j "1) Gérer les groupes"`.
+- **C)** Il y a deux boucles imbriquées : le `while (( OK != 0 ))` de la saisie, dans le `while true` de l'affichage. `break` seul ne sortirait que de la boucle de saisie : le `while true` réafficherait le menu et on ne pourrait jamais quitter. `break 2` sort des deux.
+- **D)** Le cas `*)` du `case` attrape tout le reste : message rouge « Saisie incorrecte », `OK` reste à 1, donc la question est reposée, sans réafficher le menu.
+- **E)** `OK=0` termine la boucle de saisie : on revient dans le `while true`, qui efface l'écran et réaffiche le menu.
+
+</Corrige>
+
+<Corrige titre="Q6 : intégrer menu_db()">
+
+On colle la fonction `menu_db()` dans la partie FONCTIONS, au-dessus de l'appel `menu_principal`.
+
+**A)** Après l'appel de la fonction, `read` attend la touche Entrée : sans lui, la boucle referait tout de suite `clear` et le résultat (la liste des tables, par exemple) disparaîtrait avant d'être lu.
+
+</Corrige>
+
+<Corrige titre="Q7 et Q8 : create_db()">
+
+```bash
+create_db()
+{
+   local answer OK
+
+   echo
+   echoc j "ATTENTION: La base de données précédente sera supprimée si elle existe!"
+   OK=1
+   while (( OK != 0 )); do
+      read -p "Voulez-vous continuer [N/o]? " answer
+      case ${answer} in
+         ''|N|n) return 1;;
+         O|o) rm -f ${work_dir}/${db_name}; OK=0;;
+         *) echoc r "Saisie incorrecte. Recommencez SVP."; echo;;
+      esac
+   done
+   sqlite3 ${work_dir}/${db_name} << EOF
+CREATE TABLE "groupes" (
+   "group_id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT UNIQUE,
+   "nom"      TEXT NOT NULL UNIQUE
+);
+CREATE TABLE "comptes" (
+   "user_id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT UNIQUE,
+   "nom"     TEXT NOT NULL,
+   "prenom"  TEXT NOT NULL,
+   "login"   TEXT NOT NULL UNIQUE
+);
+CREATE TABLE "comptes_groupes" (
+   "uid" INTEGER NOT NULL REFERENCES "comptes"("user_id"),
+   "gid" INTEGER NOT NULL REFERENCES "groupes"("group_id"),
+   PRIMARY KEY("uid", "gid")
+);
+EOF
+   (( $? == 0 )) && echoc v "Create DB: OK" || echoc r "Create DB: KO"
+}
+```
+
+- `UNIQUE` sur le nom du groupe et sur le login : un doublon est refusé par sqlite3 lui-même (`UNIQUE constraint failed`), le script n'a rien à vérifier. Le nom et le prénom ne sont pas uniques (deux homonymes ont deux logins).
+- `rm -f` au lieu de `rm` : pas de message d'erreur la première fois, quand la base n'existe pas encore.
+- `return 1` quand on répond non : `fill_db` peut alors s'arrêter (`create_db || return 0`) au lieu de continuer sur l'ancienne base.
+
+Pour vérifier (Q8) : ouvre `comptes.db` dans DB Browser, ou `sqlite3 comptes.db .schema`.
+
+</Corrige>
+
+<Corrige titre="Q9 et Q10 : lire le code de fill_db() et add_users_csv()">
+
+**Q9**
+
+- **A)** `add_groups_csv` construit les groupes.
+- **B)** Oui, un paramètre : `${file}`, le nom du fichier CSV choisi dans la liste (`tab[$i]`).
+- **C)** `add_users_csv`, avec le nom du fichier CSV des comptes.
+- **D)** Dans le **dossier courant**, celui d'où on lance le script (`ls *.csv` cherche là). Le plus simple : le script et les deux CSV dans le même dossier, et lancer le script depuis ce dossier.
+
+**Q10**
+
+- **A)** `create_group`.
+- **B)** Oui : `${group}`, le nom du groupe principal lu dans la ligne.
+- **C)** `create_user`, avec 4 paramètres dans cet ordre : nom, prénom, groupe, login.
+- **D)** `variable=$(echo ${variable})` retire les espaces au début et à la fin (et réduit les espaces multiples à un seul) : `echo` sans guillemets reçoit les mots séparément et les réaffiche séparés par un seul espace.
+
+</Corrige>
+
+<Corrige titre="Q11 et Q15 : create_user()">
+
+```bash
+create_user()
+#usage: create_user <nom> <prénom> <groupe> <login>
+{
+   local last_name first_name group logon uid gid
+
+   case $# in
+      4) last_name=$1; first_name=$2; group=$3; logon=$4;;
+      *) echoc r "Erreur d'utilisation de la fonction 'create_user()'"
+         return 1;;
+   esac
+
+   sqlite3 ${work_dir}/${db_name} << EOF
+INSERT INTO comptes(nom, prenom, login) VALUES('${last_name}', '${first_name}', '${logon}');
+EOF
+   if (( $? != 0 )); then echoc r "Create user ${logon}: KO"; return 1; fi
+
+   # Q15 : clés primaires du compte et de son groupe, puis liaison
+   uid=$(sqlite3 ${work_dir}/${db_name} "SELECT user_id FROM comptes WHERE login='${logon}';")
+   gid=$(sqlite3 ${work_dir}/${db_name} "SELECT group_id FROM groupes WHERE nom='${group}';")
+   if [[ -z ${gid} ]]; then
+      echoc j "Create user ${logon}: OK, mais le groupe ${group} n'existe pas"
+      return 1
+   fi
+   sqlite3 ${work_dir}/${db_name} "INSERT INTO comptes_groupes(uid, gid) VALUES(${uid}, ${gid});"
+   (( $? == 0 )) && echoc v "Create user ${logon}: OK" || echoc r "Create user ${logon}: KO (groupe)"
+}
+```
+
+Pour Q11 seule, la fonction s'arrête après l'`INSERT INTO comptes`, avec un commentaire à la place de la liaison. Q15 ajoute la fin : on relit les deux clés primaires avec un `SELECT`, puis on insère le couple dans `comptes_groupes`.
+
+</Corrige>
+
+<Corrige titre="Q12 : add_groups_csv() et create_group()">
+
+```bash
+create_group()
+#usage: create_group <nom du groupe>
+{
+   local group
+
+   case $# in
+      1) group=$1;;
+      *) echoc r "Erreur d'utilisation de la fonction 'create_group()'"
+         return 1;;
+   esac
+
+   sqlite3 ${work_dir}/${db_name} "INSERT INTO groupes(nom) VALUES('${group}');"
+   (( $? == 0 )) && echoc v "Create group ${group}: OK" || echoc r "Create group ${group}: KO"
+}
+
+add_groups_csv()
+#usage: add_groups_csv <file.csv>
+{
+   local groups_file line
+
+   case $# in
+      1) groups_file=$1;;
+      *) echoc r "Erreur d'utilisation de la fonction 'add_groups_csv()'"
+         return 1;;
+   esac
+
+   while read; do
+      line=$(echo ${REPLY})                          # retire les espaces autour
+      [[ -z ${line} ]] && continue                   # ligne vide : on passe
+      [[ "${line:0:1}" == "#" ]] && continue         # commentaire : on passe
+      create_group ${line}
+   done < ${groups_file}
+
+   echoc v "Add groups from csv: OK"
+}
+```
+
+Un groupe déjà présent est refusé par sqlite3 (`UNIQUE`) : on voit « KO » pour lui, et la lecture continue.
+
+</Corrige>
+
+<Corrige titre="Q13 : le test complet">
+
+Menu 3 (base de données), option 4, `o` pour confirmer, puis le numéro de `groupes.csv`, puis celui de `comptes.csv` (`ls` les range par ordre alphabétique : `1) comptes.csv`, `2) groupes.csv`). Avec les fichiers fournis (et la correction de `add_users_csv` vue plus haut) :
+
+- 3 groupes : `prof_sn`, `sn1`, `sn2` ;
+- 21 comptes, tous dans le groupe `sn1` : 21 lignes dans `comptes_groupes`.
+
+Vérification : option 2 du même menu (« Inspecter les valeurs d'une table »), ou `sqlite3 comptes.db "SELECT count(*) FROM comptes;"`.
+
+</Corrige>
+
+<Corrige titre="Q14 et Q16 : list_user()">
+
+```bash
+list_user()
+{
+   local logon fiche
+
+   echo
+   read -p "Login de l'utilisateur (Entrée = tous)? " logon
+   if [[ -z ${logon} ]]; then
+      sqlite3 -header -column ${work_dir}/${db_name} "SELECT * FROM comptes;"
+      (( $? == 0 )) && echoc v "List user: OK" || echoc r "List user: KO"
+      return
+   fi
+
+   fiche=$(sqlite3 -line ${work_dir}/${db_name} "SELECT * FROM comptes WHERE login='${logon}';")
+   if [[ -z ${fiche} ]]; then echoc r "List user ${logon}: KO (login inconnu)"; return 1; fi
+   echo "${fiche}"
+
+   # Q16 : les groupes du compte, par la table de liaison
+   echoc j "Groupes de ${logon} :"
+   sqlite3 ${work_dir}/${db_name} << EOF
+SELECT groupes.nom
+   FROM comptes JOIN comptes_groupes ON comptes.user_id = comptes_groupes.uid
+                JOIN groupes ON groupes.group_id = comptes_groupes.gid
+   WHERE comptes.login = '${logon}';
+EOF
+   (( $? == 0 )) && echoc v "List user: OK" || echoc r "List user: KO"
+}
+```
+
+On cherche le compte par son **login**, parce qu'il est unique (deux élèves peuvent avoir le même nom). Q14 s'arrête après l'affichage de la fiche ; Q16 ajoute la requête des groupes, qui passe par la table de liaison avec deux `JOIN`. Pour l'appeler, le menu « Gérer les utilisateurs » (`menu_comptes`) se copie sur le modèle de `menu_db` : il est dans le script complet.
+
+</Corrige>
+
+<Retenir type="attention" titre="Une limite du script">
+Les valeurs sont collées telles quelles dans les requêtes (`'${logon}'`). Un nom avec une apostrophe (`D'Amico`) casse la requête, et un texte bien choisi pourrait même en modifier le sens : c'est une **injection SQL**. Pour un vrai outil, il faut doubler les apostrophes (`${nom//\'/\'\'}`) ou passer par un langage qui sépare la requête des valeurs.
+</Retenir>

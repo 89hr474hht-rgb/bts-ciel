@@ -2,6 +2,18 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 15 décembre 2026 — TP : TP5 de J.-M. Leroy, suite « Bash et SQLite »
+
+Motif : sujets TP5a et TP5b du prof transmis par la classe, absents du site.
+
+- **Nouvelle page TP** « TP5 (suite) — Bash et SQLite » : découverte de SQLite et du SQL (TP5a), puis l'outil bash `manage_db.sh` qui crée et remplit une base de comptes et de groupes depuis des fichiers CSV (TP5b). Corrigé proposé pour chaque question, non officiel.
+- Fichiers : les deux sujets et la fiche « Syntaxe SQL » du prof, `groupes.csv`, et les scripts du corrigé.
+- `comptes.csv` : le fichier du prof contient les noms de vrais élèves ; le site publie une copie au même format avec des noms inventés.
+- Cinq erreurs du sujet signalées (encadrés « Écart ») : shebang `!#`, `valeur=l0`, variable `world`/`word`, découpage des lignes dans `add_users_csv`, noms des tables.
+- La page du TP5 (scripts bash) renvoie vers cette suite.
+
+Vérification : toutes les requêtes SQL rejouées avec sqlite3 ; les quatre scripts lancés sur un fichier au format `/etc/passwd` de Debian et sur les CSV (3 groupes, 21 comptes, 21 liaisons). Tests faits avec le bash 3.2 de macOS, pas sur Debian.
+
 ## 15 décembre 2026 — Contrôles : évaluation de physique de A. Salamat corrigée
 
 Motif : évaluation « Électricité générale + Bode » passée ce matin par les deux groupes ; sujet transmis par la classe.
