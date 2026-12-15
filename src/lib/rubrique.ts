@@ -67,7 +67,7 @@ export function initFiltres() {
   chips.forEach((b) => b.addEventListener('click', () => choisir(b.dataset.g!)));
 
   // Lien direct : /tp/#web (matière) ou ancien lien par prof /tp/#leroy
-  const ancre = decodeURIComponent(location.hash.slice(1));
+  const ancre = (() => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } })();
   if (ancre) {
     const cle = chips.some((c) => c.dataset.g === ancre)
       ? ancre

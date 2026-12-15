@@ -382,7 +382,7 @@ const fichierTp = (t: any, ext: string) => t.data.fichiers.filter((f: any) => f.
 
     // Lien vers une partie du cours (sommaire, conseils du quiz) → afficher le cours complet
     function suivreAncre(anime = true) {
-      const id = decodeURIComponent(location.hash.slice(1));
+      const id = (() => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } })();
       if (id && !document.getElementById(id)) {
         // Ancre dans un contenu pas encore chargé (ex. #exo-F14)
         const tpl = [...cours.querySelectorAll<HTMLTemplateElement>('template[data-tpl]')].find((t) => t.content.getElementById(id));

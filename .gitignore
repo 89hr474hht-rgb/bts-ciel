@@ -13,3 +13,6 @@ public/fichiers/tp/*/*.zip
 
 # Compilation de test locale
 dist-test/
+
+# Captures et journaux des essais dans le navigateur (local)
+.playwright-mcp/

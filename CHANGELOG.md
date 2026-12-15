@@ -2,6 +2,16 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 15 décembre 2026 — Audit de sécurité
+
+Motif : audit complet demandé par la classe.
+
+- **TP4 (De Cecco)** : le `login.html` publié chargeait son script par un chemin de clé USB contenant un nom de compte ; le chemin est remplacé par `static/js/login.js` (copie signalée sur la page du TP, original conservé hors du site). Le même chemin est masqué dans le chapitre 04.
+- **Synchro Pronote** : le droit d'écrire dans le dépôt n'est plus disponible pendant la récupération des données, seulement au moment d'enregistrer.
+- Apostrophes des devoirs Pronote (`&#039;`) affichées correctement à la prochaine synchro ; un lien avec une ancre mal formée ne casse plus la page.
+
+Vérification : deux relectures indépendantes (fichiers publiés, métadonnées de 148 PDF et des images, historique Git, site en ligne, code) ; aucune faille critique, aucune donnée personnelle trouvée. Détail et limites dans `docs/SECURITE.md`.
+
 ## 15 décembre 2026 — À venir : semaine avant les vacances et rentrée
 
 Motif : informations données en cours, transmises par la classe.

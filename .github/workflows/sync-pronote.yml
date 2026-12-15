@@ -25,6 +25,10 @@ jobs:
       changed: ${{ steps.commit.outputs.changed }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          # Le jeton d'écriture ne reste pas sur le disque pendant que pawnote tourne :
+          # il n'est donné qu'à l'étape « Committer les changements ».
+          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with:
           node-version: 24
@@ -49,6 +53,8 @@ jobs:
 
       - name: Committer les changements
         id: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git add -A src/data/edt.json src/data/devoirs.json public/fichiers/pronote
           if git diff --cached --quiet; then
@@ -57,7 +63,7 @@ jobs:
             git config user.name "synchro-pronote[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git commit -m "Synchro Pronote : EDT et devoirs"
-            git push
+            git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 

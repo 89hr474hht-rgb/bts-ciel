@@ -65,7 +65,7 @@ Ce garde-fou reste utile :
 
 La vraie vérification sera refaite en PHP au TP6.
 
-Le `login.html` du TP en donne une preuve involontaire : la balise `<script>` pointe vers un chemin de clé USB (`/media/C1E28/USB/...`). Sur un autre ordinateur, `login.js` est introuvable, `valider()` n'existe pas, et le formulaire part sans aucun contrôle. Un chemin relatif règle le problème, mais retiens qu'un contrôle côté client peut toujours disparaître.
+Le `login.html` distribué au TP en donne une preuve involontaire : sa balise `<script>` pointe vers un chemin de clé USB (`/media/<login>/USB/...`). Sur un autre ordinateur, `login.js` est introuvable, `valider()` n'existe pas, et le formulaire part sans aucun contrôle. Un chemin relatif règle le problème (c'est ce qui a été fait dans la copie publiée sur le site), mais retiens qu'un contrôle côté client peut toujours disparaître.
 
 ```html
 <form action="meteo.html" method="POST" onsubmit="return valider()">

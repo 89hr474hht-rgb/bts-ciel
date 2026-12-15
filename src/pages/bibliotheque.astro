@@ -298,7 +298,7 @@ const libelleProf = (r: (typeof rayons)[number]) => {
   }
   // Lien direct vers un prof (#leroy) ou une fiche (#leroy-tp4-entrees-sorties) : on l'ouvre et on la montre
   function ouvrirCible() {
-    const cible = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    const cible = location.hash && document.getElementById((() => { try { return decodeURIComponent(location.hash.slice(1)); } catch { return ""; } })());
     if (!(cible instanceof HTMLDetailsElement) || !cible.closest('[data-rayon]')) return;
     cible.open = true;
     requestAnimationFrame(() => cible.scrollIntoView({ block: 'start' }));

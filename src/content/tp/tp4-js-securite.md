@@ -14,7 +14,7 @@ preparation:
 sources: "Résumé rédigé par le site à partir du sujet du TP4 (PDF du prof, 1 p.) et du cours du prof sur les regexp (5 p.). Non relu par le prof."
 verification: "Les cinq regex du TP (écrites dans le chapitre 04) ont été testées avec Node sur des exemples acceptés et refusés, dont 99/99/2026 pour la date."
 aVerifier:
-  - "Les fichiers du dossier www publiés ne sont pas les fichiers de départ distribués : login.js contient déjà une regex de mot de passe, et login.html charge le script par un chemin absolu d'une clé USB, qui ne marche pas tel quel."
+  - "Les fichiers du dossier www publiés ne sont pas les fichiers de départ distribués : login.js contient déjà une regex de mot de passe, et le login.html distribué chargeait le script par un chemin absolu de clé USB : dans la copie publiée, ce chemin est remplacé par static/js/login.js."
 fichiers:
   - nom: Sujet du TP4 (PDF)
     chemin: tp/TP4/TP4-sujet-JS-et-securite.pdf
@@ -28,7 +28,7 @@ fichiers:
     chemin: tp/TP4.zip
     origine: copie
     nature: depart
-    note: "login.js contient déjà une regex de mot de passe : ce n'est pas le dossier de départ distribué"
+    note: "login.js contient déjà une regex de mot de passe : ce n'est pas le dossier de départ distribué. Dans login.html, le chemin de clé USB du script est remplacé par static/js/login.js (l'original contenait un nom de compte)"
 ---
 
 Le bouton d'envoi ne se déverrouille que si la saisie est valide :

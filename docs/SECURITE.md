@@ -44,6 +44,24 @@ Vérifications faites : aucun secret dans le dépôt ni dans le JavaScript livr�
 - Scripts lancés en root dans les TP Linux (`tp3_vm.sh`, `setup-lycee.sh`) : vérifications avant suppression, refus de s'exécuter hors du contexte prévu (voir les pages des TP).
 - Adresse IP interne du lycée retirée des fichiers publiés (remplacée par `192.0.2.10`, adresse réservée à la documentation) ; login local remplacé par `eleve`.
 
-## 5. Ce qui reste dans l'historique Git
+## 5. Audit du 15 décembre 2026
+
+Deux relectures complètes, en lecture seule : fuites d'informations (dépôt, historique Git, 148 PDF, images, zip, site en ligne) et code (XSS, bacs à sable, CSP, workflows, synchro). **Aucune faille critique** : aucun jeton, nom d'élève, note, absence ni chemin local publié ; textes Pronote affichés échappés ; `<Apercu>` isolé (`sandbox` sans `allow-same-origin`) ; `.pronote/` jamais suivi ni servi.
+
+Corrigé le jour même :
+- nom de compte (`/media/<login>/…`) dans le `login.html` du TP4 et dans le chapitre 04 de De Cecco (original rangé hors du site) ;
+- synchro : `persist-credentials: false`, le jeton d'écriture n'est donné qu'à l'étape du commit (avant, du code tiers, pawnote et ses dépendances, tournait avec ce jeton sur le disque) ;
+- `.playwright-mcp/` (captures locales) ajouté au `.gitignore` ;
+- `&#039;` décodé dans les textes Pronote ; ancre d'URL mal formée (`#%E0`) qui cassait les scripts d'une page.
+
+Limites connues, non corrigeables ici :
+- **robots.txt** : servi sous `/bts-ciel/robots.txt`, donc ignoré par les robots (seul celui de la racine du domaine compte). Les pages HTML restent protégées par `noindex` ; les PDF, zip et `inventaire.csv`, non (GitHub Pages n'envoie pas d'en-tête `X-Robots-Tag`).
+- **CSP** : `'unsafe-inline'` et `'unsafe-eval'` restent nécessaires tant que l'aperçu `<Apercu>` hérite de la politique de la page. Piste : page d'aperçu à part alimentée par `postMessage`.
+- **Origine partagée** : tous les sites Pages du compte partagent `89hr474hht-rgb.github.io` (stockage du navigateur). Ne publier aucun autre site Pages sur ce compte.
+- **Dépendances** : 5 alertes moyennes (`css-what` via `svgo`), utilisées seulement à la compilation. Attendre la mise à jour d'Astro, ne pas lancer `npm audit fix --force`.
+
+À faire par le titulaire du compte GitHub (réglages, non modifiés par le site) : activer les alertes Dependabot, protéger `main` (pas de force-push), désactiver le wiki s'il ne sert pas, utiliser l'adresse `…@users.noreply.github.com` pour les commits, vérifier `SECRETS_PAT` (§3).
+
+## 6. Ce qui reste dans l'historique Git
 
 L'adresse IP interne et d'anciennes métadonnées de documents sont encore présentes dans **l'historique** du dépôt public (pas dans les fichiers actuels). Les retirer demande de réécrire l'historique (`git filter-repo`) et de forcer la publication : c'est irréversible pour les copies existantes et doit être décidé explicitement. Rien n'a été fait.
