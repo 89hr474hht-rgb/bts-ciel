@@ -2,6 +2,18 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 15 décembre 2026 — À venir : semaine avant les vacances et rentrée
+
+Motif : informations données en cours, transmises par la classe.
+
+- **Web (E. De Cecco)** : contrôle possible sur HTML, CSS, JavaScript et PHP, annoncé pour le jeudi 17 décembre (date à confirmer : pas de cours de ce prof ce jour-là sur Pronote) ; TP8 (PHP et MySQL) à finir et à rendre avant les vacances.
+- **Exposé en anglais (J. Leroy, R. Kyte)** : passage du mardi 15 décembre reporté au mardi 5 janvier.
+- **Culture générale (A. Inocencio)** : l'évaluation du 5 janvier (Pronote) porte sur tout depuis le début de l'année ; une rédaction est possible.
+- **CCF d'informatique (J. Leroy)** : dans la première semaine de la rentrée, date à confirmer ; savoir refaire les TP.
+- **C++ (A. Salamat, B. Neou)** : gros contrôle au premier cours d'informatique de la rentrée, peut-être le jeudi 7 janvier ; contenu pas encore connu.
+
+Vérification : dates comparées avec Pronote (devoirs et emploi du temps) pour ne rien mettre en double ; site compilé.
+
 ## 11 décembre 2026 — Bouton « Se connecter » plus fluide
 
 Motif : signalé par la classe (animation saccadée, bugs à la fermeture).
