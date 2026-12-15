@@ -2,6 +2,17 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 15 décembre 2026 — Contrôles : évaluation de physique de A. Salamat corrigée
+
+Motif : évaluation « Électricité générale + Bode » passée ce matin par les deux groupes ; sujet transmis par la classe.
+
+- **Nouvelle page dans Contrôles** : le sujet refait au propre (parties A à D et le bonus), avec toutes les figures redessinées (deux oscillogrammes, schéma de la partie B, quatre diagrammes de Bode, signal CPL, montages de la partie D), puis une correction simple sous chaque question. Ni photo ni copie d'élève.
+- PDF du sujet (questions seules) et du corrigé.
+- Sur le sujet, « R4 » est écrit deux fois : le site retient R5 = 2,2 kΩ (encadré « Écart »).
+- Pages des contrôles : les formules `$…$` s'affichent aussi dans les contrôles de maths et de physique ; la barre de score ne dépasse plus 100 % avec un bonus.
+
+Vérification : chaque calcul refait (la loi des mailles redonne 24 V) ; lectures des oscillogrammes recoupées par le filtre RC (rapport des amplitudes = cosinus du déphasage) ; site compilé, page et PDF relus.
+
 ## 15 décembre 2026 — Audit de sécurité
 
 Motif : audit complet demandé par la classe.

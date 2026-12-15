@@ -1,0 +1,320 @@
+---
+titre: "Évaluation — Électricité générale et Bode"
+matiere: Physique-chimie
+prof: salamat
+numero: 1
+date: 2026-12-15
+passe: 2026-12-15
+duree: "2 heures"
+bareme: 20
+resume: "Lecture d'oscillogrammes, lois des nœuds et des mailles, diagrammes de Bode et choix d'un filtre : le sujet refait au propre avec ses figures, puis une correction simple question par question."
+tags: [oscilloscope, période, amplitude, déphasage, loi des nœuds, loi des mailles, résistances en parallèle, bode, passe-bas, passe-haut, passe-bande, coupe-bande, filtre RC, fonction de transfert]
+cours: [salamat-01-oscilloscope, salamat-02-filtres-rc]
+tp: [1, 2]
+sources: "Questions retranscrites à partir du sujet du prof (« Évaluation : Électricité générale + Bode », BTS CIEL 1, 5 pages), passé le 15 décembre 2026 par les deux groupes. Le document original n'est pas publié : le site n'en a que des photos d'une copie, qui portent le nom d'un élève. Toutes les figures sont redessinées par le site (oscillogrammes, schémas, diagrammes de Bode, signal CPL). Correction rédigée par le site, pas par le prof."
+verification: "Chaque calcul a été refait (Python) : résistances équivalentes, courant et tensions de la partie B (la loi des mailles redonne bien 24 V), pulsations et résistances de la partie C, couples R et C de la partie D. Les lectures des oscillogrammes sont recoupées par le filtre RC : le rapport des amplitudes est égal au cosinus du déphasage (0,29 et cos 73° ; 0,71 et cos 45°). Les diagrammes de Bode sont recalculés à partir des fréquences imprimées sur le sujet."
+aVerifier:
+  - "Oscillogrammes : redessinés d'après une photo du sujet. Les amplitudes et les périodes sont lues à ±0,2 division près ; les courbes du site sont tracées avec ces valeurs (3,5 V et 1 V à 250 Hz ; 3,1 V et 2,2 V à 75 Hz). Les valeurs des curseurs (t1, t2, Δt) sont celles du sujet."
+  - "Partie B : le sujet écrit deux fois « R4 » (« R4 = 12 kΩ, R4 = 2,2 kΩ ») ; le site retient R5 = 2,2 kΩ."
+  - "Partie C : les diagrammes sont recalculés à partir des fréquences imprimées (filtres du 1er ordre pour C-1, du 2e ordre pour C-3) ; leur allure est la même que sur le sujet."
+  - "Barème : 5 + 5 + 5 + 5 = 20 points, plus 3 points bonus (D-5). La répartition des points à l'intérieur d'une question est une proposition du site."
+  - "Numéro 1 : numérotation du site (premier contrôle de physique de M. Salamat publié ici)."
+fichiers:
+  - nom: "Sujet refait, questions seules (PDF)"
+    chemin: controles/salamat/01-electricite-bode-sujet.pdf
+    origine: refait
+    nature: sujet
+    note: "Retranscrit par le site à partir du sujet du prof, figures redessinées : aucune réponse d'élève"
+  - nom: "Corrigé détaillé (PDF)"
+    chemin: controles/salamat/01-electricite-bode-corrige.pdf
+    origine: refait
+    nature: corrige
+    note: "Correction du site, pas celle du prof"
+---
+
+## A. Lecture d'oscillogramme (5 points)
+
+<img class="tp-fig" src="../../fichiers/controles/salamat/01-electricite-bode/A1-oscillogramme.svg" alt="Oscillogramme 1 : CH1 (1 V/div) et CH2 (500 mV/div), base de temps 1 ms/div, curseurs t1 = −2,99 ms et t2 = −2,18 ms" width="640" height="570" loading="lazy" />
+
+<Question n="A-1" points={1}>
+Indiquer la base de temps. Déterminer la période des signaux.
+
+<Correction>
+**Base de temps : 1 ms/div. Période : T = 4 ms** (soit f = 1/T = 250 Hz).
+
+Un motif complet (d'un sommet de CH1 au sommet suivant) occupe **4 divisions** : `$T = 4 \times 1 = 4$` ms. Les deux signaux ont la même période.
+
+<Retenir type="attention" titre="Piège">
+« 1/Δt = 1,23 kHz » n'est **pas** la fréquence des signaux : c'est l'inverse de l'écart entre les deux curseurs, qui ne sont pas placés sur une période.
+</Retenir>
+</Correction>
+</Question>
+
+<Question n="A-2" points={1}>
+Déterminer l'amplitude du signal en volt sur CH1. En déduire la tension VPP (peak to peak). Déterminer l'amplitude du signal en volt sur CH2.
+
+<Correction>
+- **CH1 : amplitude ≈ 3,5 V**. Le sommet est à 3,5 divisions au-dessus de 0, et CH1 est à 1 V/div : `$3{,}5 \times 1 = 3{,}5$` V.
+- **VPP = 2 × 3,5 = 7 V** (du creux au sommet).
+- **CH2 : amplitude ≈ 1 V**. Le sommet est à 2 divisions, mais CH2 est à **500 mV/div** : `$2 \times 0{,}5 = 1$` V.
+
+<Retenir type="attention" titre="Piège">
+Les deux voies n'ont pas le même calibre : regarde le V/div de **chaque** voie avant de compter les carreaux.
+</Retenir>
+</Correction>
+</Question>
+
+<Question n="A-3" points={1}>
+Déterminer le déphasage entre les 2 tensions en précisant les calculs effectués ainsi que son **signe**.
+
+<Correction>
+**φ ≈ −73°** (environ −1,27 rad) : **CH2 est en retard** sur CH1.
+
+1. Décalage entre les deux sommets, lu avec les curseurs : `$\Delta t = t_2 - t_1 = -2{,}18 - (-2{,}99) = 0{,}81$` ms (le sujet affiche 810 µs).
+2. Une période entière vaut 360° : `$|\varphi| = 360 \times \dfrac{\Delta t}{T} = 360 \times \dfrac{0{,}81}{4} \approx 73°$`.
+3. Signe : CH2 atteint son sommet **après** CH1, donc il est **en retard** : φ est **négatif**.
+
+Vérification : c'est ce que donne un filtre RC passe-bas, où le rapport des amplitudes vaut le cosinus du déphasage : 1 / 3,5 ≈ 0,29 et cos 73° ≈ 0,29.
+</Correction>
+</Question>
+
+<img class="tp-fig" src="../../fichiers/controles/salamat/01-electricite-bode/A4-oscillogramme.svg" alt="Oscillogramme 2 : CH1 et CH2 à 1 V/div, base de temps 2 ms/div, curseurs t1 = 1,62 ms et t2 = 3,3 ms" width="640" height="570" loading="lazy" />
+
+<Question n="A-4" points={2}>
+Refaire les questions A-1 à A-3 pour le relevé suivant.
+
+<Correction>
+- **Base de temps : 2 ms/div.**
+- **Période** : un motif complet occupe environ 6,7 divisions, donc `$T \approx 6{,}7 \times 2 \approx 13{,}3$` ms (f ≈ 75 Hz).
+- **Amplitudes** (les deux voies à 1 V/div) : **CH1 ≈ 3,1 V**, donc **VPP ≈ 6,2 V** ; **CH2 ≈ 2,2 V**.
+- **Déphasage** : `$\Delta t = 3{,}3 - 1{,}62 = 1{,}68$` ms, puis `$|\varphi| = 360 \times \dfrac{1{,}68}{13{,}3} \approx 45°$`.
+- **Signe** : le curseur 1 est sur le sommet de CH2, le curseur 2 sur celui de CH1. CH2 arrive **avant** : il est **en avance**, donc **φ ≈ +45°**.
+
+Vérification : 2,2 / 3,1 ≈ 0,71 = cos 45°. C'est un filtre passe-haut mesuré pile à sa fréquence de coupure.
+
+Sur la photo du sujet, on lit à ±0,2 division près : une période entre 12,5 et 13,5 ms et un déphasage entre +45° et +48° sont justes.
+</Correction>
+</Question>
+
+## B. Application des lois au schéma électrique (5 points)
+
+<img class="tp-fig" src="../../fichiers/controles/salamat/01-electricite-bode/B-schema.svg" alt="Schéma : générateur E entre A et M ; R1 et R2 en parallèle entre A et B ; R3 entre B et C ; R4 entre C et D, R5 entre C et M ; D et M reliés" width="660" height="440" loading="lazy" />
+
+<Encadre>
+On donne E = 24 V, R1 = 10 kΩ, R2 = 100 kΩ, R3 = 4,7 kΩ, R4 = 12 kΩ, R5 = 2,2 kΩ.
+</Encadre>
+
+<Ecart document="Sujet du prof, partie B" dit="R4 = 12 kΩ, R4 = 2,2 kΩ">
+La deuxième valeur est celle de **R5 = 2,2 kΩ** (R5 n'a pas de valeur sinon).
+</Ecart>
+
+<Question n="B-1" points={0.5}>
+Placer les courants I<sub>R1</sub>, I<sub>R2</sub>, I<sub>R3</sub>, I<sub>R4</sub>, I<sub>R5</sub> et les tensions E (générateur), U<sub>R1</sub>, U<sub>R2</sub>, U<sub>R3</sub>, U<sub>R4</sub>, U<sub>R5</sub> sur le schéma. La convention récepteur sera adoptée.
+
+<Correction>
+<img class="tp-fig" src="../../fichiers/controles/salamat/01-electricite-bode/B-schema-corrige.svg" alt="Schéma corrigé : courants en rouge, de A vers B dans R1 et R2, vers le bas dans R3, R4 et R5 ; tensions en bleu, flèches dans le sens opposé au courant ; E vers la borne +" width="660" height="440" loading="lazy" />
+
+- **Courants (en rouge)** : ils sortent par la borne **+** du générateur (en haut, au point A). **R1 et R2 sont en parallèle entre A et B** : leurs deux courants vont **de A vers B**. Ensuite le courant descend dans R3, puis se partage entre R4 et R5.
+- **Tensions des résistances (en bleu)** : en convention **récepteur**, la flèche de tension est **opposée** à la flèche de courant.
+- **E** : le générateur est en convention **générateur**, avec la flèche vers la borne + (même sens que le courant qui en sort).
+</Correction>
+</Question>
+
+<Question n="B-2" points={1}>
+Écrire la loi des nœuds aux points B, C et M. Parmi ces 5 courants, quel est le nom du courant circulant dans le générateur ?
+
+<Correction>
+Ce qui entre dans un nœud = ce qui en sort :
+
+- **Nœud B** : `$I_{R1} + I_{R2} = I_{R3}$` (les deux courants arrivent de R1 et R2 et repartent ensemble dans R3).
+- **Nœud C** : `$I_{R3} = I_{R4} + I_{R5}$`.
+- **Nœud M** : `$I_{R4} + I_{R5} = I$`, le courant qui retourne au générateur.
+- **Courant du générateur : I<sub>R3</sub>**. R3 est le seul passage entre la partie gauche et la partie droite : tout le courant du générateur traverse R3.
+
+<Retenir type="attention" titre="Piège">
+Écrire `$I_{R1} = I_{R2} + I_{R3}$` au nœud B : ce serait dire que le courant de R2 repart vers A. Or R1 et R2 sont en parallèle, alimentées toutes les deux par A : leurs deux courants **arrivent** en B.
+</Retenir>
+</Correction>
+</Question>
+
+<Question n="B-3" points={1}>
+Calculer R1//R2 puis R5//R4.
+
+<Correction>
+Deux résistances en parallèle : `$R_{eq} = \dfrac{R_a \times R_b}{R_a + R_b}$` (« produit sur somme »).
+
+- `$R_1 /\!/ R_2 = \dfrac{10 \times 100}{10 + 100} \approx$` **9,09 kΩ**
+- `$R_5 /\!/ R_4 = \dfrac{2{,}2 \times 12}{2{,}2 + 12} \approx$` **1,86 kΩ**
+
+Vérification : le résultat est toujours **plus petit que la plus petite** des deux résistances (9,09 kΩ est inférieur à 10 kΩ, 1,86 kΩ à 2,2 kΩ).
+</Correction>
+</Question>
+
+<Question n="B-4" points={0.5}>
+Écrire la loi des mailles dans la maille ABCDM.
+
+<Correction>
+**`$E - U_{R1} - U_{R3} - U_{R4} = 0$`**, soit **`$E = U_{R1} + U_{R3} + U_{R4}$`**.
+
+On fait le tour A → B → C → D → M → A. Une flèche dans le sens du tour compte **+**, une flèche contraire compte **−**. La tension du générateur **E fait partie de la maille** : il ne faut pas l'oublier.
+</Correction>
+</Question>
+
+<Question n="B-5" points={2}>
+Déterminer les valeurs de I<sub>R3</sub> et U<sub>R4</sub>.
+
+<Correction>
+**I<sub>R3</sub> ≈ 1,53 mA et U<sub>R4</sub> ≈ 2,85 V.**
+
+1. Tout le circuit vu par le générateur : (R1//R2), puis R3, puis (R4//R5), **en série** : `$R_{eq} = 9{,}09 + 4{,}7 + 1{,}86 = 15{,}65$` kΩ.
+2. Loi d'Ohm sur tout le circuit : `$I_{R3} = \dfrac{E}{R_{eq}} = \dfrac{24}{15\,650} \approx 1{,}53 \times 10^{-3}$` A = **1,53 mA**.
+3. R4 est en parallèle avec R5 : U<sub>R4</sub> est la tension aux bornes de (R4//R5) : `$U_{R4} = 1\,859 \times 1{,}534 \times 10^{-3} \approx$` **2,85 V**.
+
+Vérification avec la loi des mailles de B-4 : U<sub>R1</sub> ≈ 9 091 × 1,534 mA ≈ 13,94 V et U<sub>R3</sub> ≈ 4 700 × 1,534 mA ≈ 7,21 V. 13,94 + 7,21 + 2,85 = **24 V** = E.
+</Correction>
+</Question>
+
+## C. Diagrammes de Bode (5 points)
+
+On donne les diagrammes de Bode suivants :
+
+<img class="tp-fig" src="../../fichiers/controles/salamat/01-electricite-bode/C1-diagramme-1.svg" alt="Diagramme 1 : gain à 0 dB puis qui descend après fc = 723 Hz ; phase de 0 à −90°" width="760" height="507" loading="lazy" />
+
+<img class="tp-fig" src="../../fichiers/controles/salamat/01-electricite-bode/C1-diagramme-2.svg" alt="Diagramme 2 : gain qui monte jusqu'à fc = 1,33 kHz puis reste à 0 dB ; phase de +90° à 0" width="760" height="507" loading="lazy" />
+
+<Question n="C-1" points={2}>
+Indiquer la fonction de ces types de montage ainsi que la pulsation de coupure ω<sub>c</sub>.
+
+<Correction>
+**Diagramme 1 : filtre passe-bas, `$\omega_c = 2\pi \times 723 \approx 4\,540$` rad/s.**
+Gain à 0 dB pour les basses fréquences, puis il descend de 20 dB par décade après f<sub>c</sub>. La phase va de 0 à −90° et vaut −45° à f<sub>c</sub>.
+
+**Diagramme 2 : filtre passe-haut, `$\omega_c = 2\pi \times 1\,330 \approx 8\,360$` rad/s.**
+Le gain monte de 20 dB par décade jusqu'à f<sub>c</sub>, puis reste à 0 dB. La phase va de +90° à 0 et vaut +45° à f<sub>c</sub>.
+
+<Retenir type="attention" titre="Piège">
+Le sujet demande la **pulsation** ω<sub>c</sub> (en rad/s) et les diagrammes donnent la **fréquence** f<sub>c</sub> (en Hz) : il faut multiplier par 2π.
+</Retenir>
+</Correction>
+</Question>
+
+<Question n="C-2" points={1}>
+Calculer la valeur de la résistance du montage sachant que la valeur de la capacité est de 100 nF.
+
+<Correction>
+Pour un filtre RC : `$f_c = \dfrac{1}{2\pi RC}$`, donc `$R = \dfrac{1}{2\pi f_c C}$`.
+
+- **Diagramme 1** : `$R = \dfrac{1}{2\pi \times 723 \times 100 \times 10^{-9}} \approx 2\,200$` Ω = **2,2 kΩ**
+- **Diagramme 2** : `$R = \dfrac{1}{2\pi \times 1\,330 \times 100 \times 10^{-9}} \approx 1\,200$` Ω = **1,2 kΩ**
+
+100 nF s'écrit `$100 \times 10^{-9}$` F (n = nano = 10<sup>−9</sup>). Les deux résultats tombent sur des valeurs normalisées.
+</Correction>
+</Question>
+
+<img class="tp-fig" src="../../fichiers/controles/salamat/01-electricite-bode/C3-diagramme-1.svg" alt="Diagramme 1 de C-3 : gain maximal à f0 = 1,59 kHz, coupures à 984 Hz et 2,58 kHz ; phase de +90° à −90°" width="760" height="553" loading="lazy" />
+
+<img class="tp-fig" src="../../fichiers/controles/salamat/01-electricite-bode/C3-diagramme-2.svg" alt="Diagramme 2 de C-3 : gain à 0 dB sauf un creux très profond entre 544 Hz et 1,47 kHz ; phase qui saute de −90° à +90° au creux" width="760" height="530" loading="lazy" />
+
+<Question n="C-3" points={2}>
+Si vous avez compris à quoi sert un diagramme de Bode, quelle est la fonction de ces montages associés à ces diagrammes ?
+
+<Correction>
+Un diagramme de Bode montre, pour **chaque fréquence**, ce que le montage fait du signal (gain en dB, déphasage). On y lit **quelles fréquences passent** (gain proche de 0 dB) et lesquelles sont bloquées.
+
+- **Diagramme 1 : filtre passe-bande.** Il laisse passer **entre f<sub>c1</sub> = 984 Hz et f<sub>c2</sub> = 2,58 kHz**, avec un maximum à f<sub>0</sub> = 1,59 kHz (là où la phase vaut 0). Il atténue tout le reste.
+- **Diagramme 2 : filtre coupe-bande** (ou réjecteur). Il laisse tout passer **sauf** une bande étroite entre f<sub>c1</sub> = 544 Hz et f<sub>c2</sub> = 1,47 kHz, avec un creux très profond vers 900 Hz.
+</Correction>
+</Question>
+
+## D. Application des filtres (5 points + 3 points bonus)
+
+<Encadre>
+On donne les informations suivantes sur les courants porteurs CPL :
+
+- **Réseau internet domestique (CPL haut débit)** : généralement entre 1,6 MHz et 30 MHz (normes comme HomePlug / IEEE 1901), pour transporter des données informatiques sur les prises du logement.
+- **Courant électrique du secteur (support)** : 50 Hz en Europe, sur lequel le signal CPL haute fréquence vient se greffer.
+</Encadre>
+
+<img class="tp-fig" src="../../fichiers/controles/salamat/01-electricite-bode/D-cpl.svg" alt="Le signal CPL haute fréquence s'ajoute à la sinusoïde 50 Hz du secteur" width="700" height="196" loading="lazy" />
+
+<Question n="D-1" points={1}>
+Quel filtre utiliseriez-vous pour récupérer le signal informationnel ? Indiquer les fréquences caractéristiques à choisir pour ce filtre.
+
+<Correction>
+**Un filtre passe-bande, de f<sub>c1</sub> = 1,6 MHz à f<sub>c2</sub> = 30 MHz.**
+
+Les données sont entre 1,6 et 30 MHz : on garde cette bande. Le 50 Hz du secteur est beaucoup plus bas que 1,6 MHz, donc il est bloqué.
+</Correction>
+</Question>
+
+On désire mettre en œuvre ce filtre avec 2 filtres RC en cascade.
+
+<Question n="D-2" points={1}>
+Réaliser le schéma de câblage.
+
+<Correction>
+<img class="tp-fig" src="../../fichiers/controles/salamat/01-electricite-bode/D2-cascade.svg" alt="Passe-bande : C1 en série et R1 vers la masse (passe-haut), puis R2 en série et C2 vers la masse (passe-bas) ; Ve à l'entrée, Vs aux bornes de C2" width="680" height="340" loading="lazy" />
+
+- **1er étage, passe-haut** : C1 en série, puis R1 entre le fil et la masse. Il enlève ce qui est sous 1,6 MHz, donc le 50 Hz.
+- **2e étage, passe-bas** : R2 en série, puis C2 entre le fil et la masse. Il enlève ce qui est au-dessus de 30 MHz.
+- **V<sub>s</sub>** se prend aux bornes de C2.
+
+Moyen de s'en souvenir : le condensateur **en série** bloque les basses fréquences (passe-haut) ; le condensateur **vers la masse** court-circuite les hautes fréquences (passe-bas).
+</Correction>
+</Question>
+
+<Question n="D-3" points={2}>
+Calculer les éléments R1 C1 et C2 R2 afin de réaliser ce filtrage.
+
+<Correction>
+On **choisit** la capacité, puis on calcule la résistance avec `$R = \dfrac{1}{2\pi f_c C}$`.
+
+- **Passe-haut (f<sub>c1</sub> = 1,6 MHz)** : avec C1 = 1 nF, `$R_1 = \dfrac{1}{2\pi \times 1{,}6 \times 10^{6} \times 10^{-9}} \approx 99{,}5$` Ω, soit **R1 ≈ 100 Ω**.
+- **Passe-bas (f<sub>c2</sub> = 30 MHz)** : avec C2 = 10 pF, `$R_2 = \dfrac{1}{2\pi \times 30 \times 10^{6} \times 10 \times 10^{-12}} \approx 530$` Ω, soit **R2 ≈ 510 ou 560 Ω** (valeurs normalisées).
+
+D'autres choix sont justes s'ils donnent le même produit : R1 × C1 ≈ 99,5 ns et R2 × C2 ≈ 5,3 ns. Il vaut mieux que R2 soit nettement plus grande que R1 : le 2e étage perturbe alors peu le 1er.
+</Correction>
+</Question>
+
+En traitement audio, on désire éliminer le bruit du vent et les vibrations mécaniques. Un filtre aide à empêcher le bruit indésirable d'entrer dans les haut-parleurs, améliorant ainsi la clarté du son.
+
+<Question n="D-4" points={1}>
+Proposer un type de filtre pour répondre à cette exigence.
+
+<Correction>
+**Un filtre passe-haut** (appelé aussi « coupe-bas »), avec une coupure vers 80 à 100 Hz.
+
+Le vent et les vibrations sont des **basses fréquences** (des grondements). Le passe-haut les supprime et laisse passer la voix et la musique, plus aiguës.
+</Correction>
+</Question>
+
+<img class="tp-fig" src="../../fichiers/controles/salamat/01-electricite-bode/D5-montage.svg" alt="Montage de D-5 : générateur Ve(t), condensateur C en série (tension Uc, courant i), résistance R aux bornes de laquelle on mesure Vs(t)" width="540" height="290" loading="lazy" />
+
+<Question n="D-5 (bonus)" points={3}>
+Fonction de transfert. On donne le montage ci-dessus. On rappelle la formule `$i_C = C\,\dfrac{dU_C}{dt}$`. La dérivée d'une grandeur correspond à la multiplier par jω.
+
+Exprimer la tension U<sub>C</sub> en fonction de V<sub>s</sub>, R, C et jω. Établir la loi des mailles dans le circuit. Calculer la fonction de transfert `$T(j\omega) = \dfrac{V_s}{V_e}$`. On posera τ = R·C.
+
+<Correction>
+1. **U<sub>C</sub>** : dériver revient à multiplier par jω, donc `$i = jC\omega\,U_C$`. Le même courant traverse R, donc `$i = \dfrac{V_s}{R}$`. On égale : **`$U_C = \dfrac{V_s}{jRC\omega}$`**.
+2. **Loi des mailles** : **`$V_e = U_C + V_s$`**.
+3. **Fonction de transfert** : on remplace U<sub>C</sub>, `$V_e = V_s\left(1 + \dfrac{1}{jRC\omega}\right)$`, donc :
+
+`$$T(j\omega) = \dfrac{V_s}{V_e} = \dfrac{1}{1 + \dfrac{1}{j\omega\tau}} = \dfrac{j\omega\tau}{1 + j\omega\tau}$$`
+
+C'est un **passe-haut du 1er ordre**, de pulsation de coupure `$\omega_c = \dfrac{1}{\tau}$`. Vérification : pour ω très petit, T tend vers 0 (rien ne passe) ; pour ω très grand, T tend vers 1 (tout passe).
+</Correction>
+</Question>
+
+<div class="ctrl-bilan">
+
+## Ce qu'il faut retenir
+
+- **Oscilloscope** : valeur = nombre de divisions × calibre, avec le calibre **de la bonne voie**. Déphasage : `$|\varphi| = 360° \times \dfrac{\Delta t}{T}$`. Il est négatif si la courbe arrive **après** (en retard), positif si elle arrive **avant**.
+- **Lois** : nœud = ce qui entre égale ce qui sort ; maille = on fait le tour, sans oublier E. Deux résistances en parallèle : produit sur somme.
+- **Bode** : passe-bas, passe-haut, passe-bande, coupe-bande se reconnaissent à **là où le gain est à 0 dB**. `$\omega_c = 2\pi f_c$` et `$f_c = \dfrac{1}{2\pi RC}$`.
+- **Choisir un filtre** : repérer la fréquence à garder et celle à enlever. Un passe-bande = un passe-haut + un passe-bas en cascade.
+
+À revoir : [Mesurer un déphasage](../../cours/salamat-01-oscilloscope/#mesurer-un-déphasage), [Le diagramme de Bode](../../cours/salamat-02-filtres-rc/#le-diagramme-de-bode), [Passe-bas ou passe-haut](../../cours/salamat-02-filtres-rc/#passe-bas-ou-passe-haut), [La fonction de transfert](../../cours/salamat-02-filtres-rc/#la-fonction-de-transfert).
+
+</div>

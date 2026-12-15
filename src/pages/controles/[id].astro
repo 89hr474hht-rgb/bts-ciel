@@ -13,6 +13,8 @@ import Encadre from '../../components/controle/Encadre.astro';
 import Terminal from '../../components/cours/Terminal.astro';
 import Retenir from '../../components/cours/Retenir.astro';
 import Verifie from '../../components/cours/Verifie.astro';
+import Ecart from '../../components/cours/Ecart.astro';
+import Maths from '../../components/cours/Maths.astro';
 import { NATURES } from '../../lib/documents';
 import { discipline, fichierUrl, fmt, matiere, prof, styleCouleur, tailleFichier, extension, url } from '../../lib/utils';
 
@@ -27,6 +29,9 @@ const p = prof(d.prof);
 const m = matiere(d.matiere);
 const disc = discipline(d.prof);
 const { Content } = await render(entree);
+// Maths et physique : `$…$` écrit en code devient une formule (comme dans les cours)
+const composants: Record<string, any> = { Question, Correction, Encadre, Terminal, Retenir, Verifie, Ecart };
+if (['maths', 'physique'].includes(m.cle)) composants.code = Maths;
 const cours = (await getCollection('cours', (c: any) => !c.data.brouillon && d.cours.includes(c.id))).sort((a: any, b: any) => a.data.chapitre - b.data.chapitre);
 const tps = d.tp.length ? (await getCollection('tp', (t: any) => !t.data.brouillon && !t.data.absent && t.data.prof === d.prof && d.tp.includes(t.data.numero))) : [];
 const minutes = parseInt(d.duree ?? '', 10) || 0;
@@ -98,7 +103,7 @@ const num = String(d.numero).padStart(2, '0');
       </section>
 
       <article class="tile prose ctrl reveal" style="--i:3">
-        <Content components={{ Question, Correction, Encadre, Terminal, Retenir, Verifie }} />
+        <Content components={composants} />
       </article>
       <p class="muted ctrl-pied">Tes réponses et ta note restent sur cet appareil : rien n'est envoyé.</p>
     </div>
@@ -124,7 +129,7 @@ const num = String(d.numero).padStart(2, '0');
               </li>
             ))}
           </ul>
-          <p class="muted ctrl-original">Le sujet original du prof n'est pas publié : le site n'en a qu'une photo de copie corrigée, qui contient les réponses et la note d'un élève.</p>
+          <p class="muted ctrl-original">Le sujet original du prof n'est pas publié : le site n'en a que des photos d'une copie d'élève (nom, réponses), qui ne se publient pas. Les questions sont retranscrites.</p>
         </section>
       )}
       {(cours.length > 0 || tps.length > 0) && (
@@ -221,7 +226,7 @@ const num = String(d.numero).padStart(2, '0');
       }, 0);
       const vus = notees.reduce((s, q) => s + Number(q.dataset.points), 0);
       zone.querySelector('[data-score-valeur]')!.textContent = notees.length ? nombre(pts) : '–';
-      zone.querySelector<HTMLElement>('[data-score-barre]')!.style.width = `${(pts / bareme) * 100}%`;
+      zone.querySelector<HTMLElement>('[data-score-barre]')!.style.width = `${Math.min(100, (pts / bareme) * 100)}%`;
       const info = zone.querySelector<HTMLElement>('[data-score-info]')!;
       if (!notees.length) info.textContent = 'Réponds, ouvre la correction, puis note ta réponse.';
       else if (notees.length < questions.length) info.textContent = `${notees.length} question${notees.length > 1 ? 's' : ''} notée${notees.length > 1 ? 's' : ''} sur ${questions.length} (${nombre(vus)} points sur ${bareme}).`;
