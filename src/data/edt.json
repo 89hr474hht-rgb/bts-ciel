@@ -1,5 +1,5 @@
 {
-  "majLe": "2026-12-14T21:09:20.149Z",
+  "majLe": "2026-12-16T00:31:39.885Z",
   "cours": [
     {
       "debut": "2026-12-07T07:15:00.000Z",
@@ -181,6 +181,7 @@
       "groupe": "[CIEL1 GR2]",
       "profs": "SALAMAT A.",
       "statut": "Remplacement",
+      "controle": true,
       "couleur": "#7CB927"
     },
     {

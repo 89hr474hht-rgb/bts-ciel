@@ -1,17 +1,17 @@
 {
-  "majLe": "2026-12-14T23:27:27.889Z",
+  "majLe": "2026-12-16T00:31:40.201Z",
   "devoirs": [
     {
-      "id": "147#yhYoLl1auJ9YzbeclInkzSBGfjHYEt1008ka6PK4hjw",
+      "id": "147#s8zOT_ODEHz_FqBCPN8rHX2r0f-Lo_nf8spIG76LVGk",
       "matiere": "ENS.SPEC. EN ANGLAIS",
       "profs": "LEROY J., KYTE R.",
       "pour": "2026-12-14T23:00:00.000Z",
-      "description": "Power Point en binôme (au maximum) sur une technologie de paratage en fichier déployable rapidement en salle de cours par exemple.\n\n- Décrire la technologie (points clefs)\n\n- Ce que la personne qui dépose doit faire (quel logiciel, etc).\n\n- Ce qu&#039;un utiilsateur doit faire (etc).\n\n- Aborder le point de vue de la sécurité (gestion des accès -> qui y a accès et des droits -> qu&#039;est ce que la personne peut faire).\n\n- Un exemple d&#039;outils (nom, configuration, comment on gère les points demandés).\n\n-- Avantages et inconvénients de cette solution.\n\nEn anglais, bien sûr !",
+      "description": "Power Point en binôme (au maximum) sur une technologie de paratage en fichier déployable rapidement en salle de cours par exemple.\n\n- Décrire la technologie (points clefs)\n\n- Ce que la personne qui dépose doit faire (quel logiciel, etc).\n\n- Ce qu'un utiilsateur doit faire (etc).\n\n- Aborder le point de vue de la sécurité (gestion des accès -> qui y a accès et des droits -> qu'est ce que la personne peut faire).\n\n- Un exemple d'outils (nom, configuration, comment on gère les points demandés).\n\n-- Avantages et inconvénients de cette solution.\n\nEn anglais, bien sûr !",
       "pronote": "https://0770922j.index-education.net/pronote",
       "couleur": "#FFED00"
     },
     {
-      "id": "147#HoU3jMLzDqfPOTUQK1bub0HQuOrf5fGFtRHJXBr2S5g",
+      "id": "147#qohgLrex-ePgq5WmExtrWY-_3-hUdfVBpE2Dp4MM45U",
       "matiere": "PHYSIQUE-CHIMIE",
       "profs": "M. SALAMAT A.",
       "pour": "2026-12-14T23:00:00.000Z",
@@ -20,16 +20,16 @@
       "couleur": "#7CB927"
     },
     {
-      "id": "147#gk5ZzrwmEWPz65GIdlVolchFEXLss2KsnPDCdaARyus",
+      "id": "147#k4QmPvP4GzsnHefx0mHxOmtDiBXdh1rtXHJJYDl-J6k",
       "matiere": "MATHEMATIQUES",
       "profs": "M. EL HANDOUZ M.",
       "pour": "2026-12-16T23:00:00.000Z",
-      "description": "finir l&#039;exercice donné en classe sur la résolution des équations trinômes dans C",
+      "description": "finir l'exercice donné en classe sur la résolution des équations trinômes dans C",
       "pronote": "https://0770922j.index-education.net/pronote",
       "couleur": "#F2ED82"
     },
     {
-      "id": "147#1djrncBiZbJsq0ArSbpW-YeZkRqk2g9whIe9en0nCDc",
+      "id": "147#IvXDo3ZOxzwMoEiuBbiQF0NdYyf9fBFL12BH2BgbPEQ",
       "matiere": "CULTURE GENE.ET EXPR",
       "profs": "Mme INOCENCIO A.",
       "pour": "2027-01-04T23:00:00.000Z",
