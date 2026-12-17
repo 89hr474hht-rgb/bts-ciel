@@ -2,6 +2,14 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 17 décembre 2026 — À venir : contrôle de C++ de la rentrée précisé
+
+Motif : information donnée en cours, transmise par la classe.
+
+- **C++ (A. Salamat et B. Neou)** : le contrôle est confirmé le jeudi 7 janvier, jour de la rentrée ; programme : tout le C++ vu en cours et en TP, sauf les pointeurs. L'étiquette « À préciser » est retirée et la carte renvoie aussi aux chapitres de M. Salamat.
+
+Vérification : date recoupée avec l'emploi du temps Pronote (cours d'informatique le jeudi 7 janvier de 15 h 25 à 17 h 18) ; site compilé.
+
 ## 15 décembre 2026 — TP : TP5 de J.-M. Leroy, suite « Bash et SQLite »
 
 Motif : sujets TP5a et TP5b du prof transmis par la classe, absents du site.

@@ -183,7 +183,13 @@
   matiere: Informatique
   prof: salamat-info, neou
   titre: "Gros contrôle de C++"
-  details: "Aucune information pour l'instant sur le déroulement et le contenu. Prévu au premier cours d'informatique avec M. Salamat et M. Neou après les vacances, peut-être le jeudi 7 janvier : à confirmer."
-  apreciser: true
+  details: "Le jeudi de la rentrée, 7 janvier, avec M. Salamat et M. Neou (Pronote : cours d'informatique de 15 h 25 à 17 h 18 avec M. Salamat). Tout le C++ vu en cours et en TP, sauf les pointeurs."
+  points:
+    - "Compiler et lancer un programme, variables et types, cin et cout"
+    - "Opérateurs, if / else, switch"
+    - "Boucles, menus et fonctions"
+    - "Tableaux"
+    - "Pas les pointeurs"
   voir:
-    - { nom: "Les chapitres de C++", lien: "cours/#neou", type: cours }
+    - { nom: "Les chapitres de C++ (M. Neou)", lien: "cours/#neou", type: cours }
+    - { nom: "Les chapitres de C++ (M. Salamat)", lien: "cours/#salamat-info", type: cours }
