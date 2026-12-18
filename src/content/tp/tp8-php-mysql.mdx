@@ -16,12 +16,13 @@ securite:
   - "En root dans MySQL, DROP DATABASE efface tout sans demander : relis la commande avant de valider."
   - "N'écris jamais le login tapé dans le formulaire directement dans le texte de la requête SQL : utilise les ? de la requête préparée, comme l'INSERT de creation_compte.php (voir « Ce que ce code ne protège pas »)."
 sources: "Résumé et corrigé rédigés par le site à partir du sujet du prof « Côté serveur : initiation SQL » (PDF, 5 p.) et des fichiers fournis. TP non noté : corrigé publié. Ce n'est pas un corrigé du prof, non relu par lui."
-verification: "Fichiers de départ copiés à l'identique depuis le dossier distribué. Corrigé exécuté avec PHP 8.6 et MariaDB 13.1 (macOS) sur le site du TP : scripts SQL (lancés deux fois de suite), connexion de Jean, Jacques et Paul, mauvais mot de passe, login inconnu, création de compte puis connexion, login déjà pris, longueur incorrecte, injection SQL refusée. Écarts du sujet et failles de la page testés aussi (SELEC, -U, sudo -p, DROP DATABASE, virgules manquantes, meteo.php sans connexion, dossier SQL téléchargeable, injection avec une requête concaténée). load_db.py relancé : il redonne exactement releves.sql."
+verification: "Fichiers de départ copiés à l'identique depuis le dossier distribué. Corrigé exécuté avec PHP 8.6 et MariaDB 13.1 (macOS) sur le site du TP : scripts SQL (lancés deux fois de suite), connexion de Jean, Jacques et Paul, mauvais mot de passe, login inconnu, création de compte puis connexion, login déjà pris, longueur incorrecte, injection SQL refusée. Écarts du sujet et failles de la page testés aussi (SELEC, -U, sudo -p, DROP DATABASE, virgules manquantes, meteo.php sans connexion, dossier SQL téléchargeable, injection avec une requête concaténée). load_db.py relancé : il redonne exactement releves.sql. Le 18 décembre, dossier à rendre testé de la même façon (scripts SQL, puis le site avec PHP et MariaDB : connexion, erreurs, injections, création de compte) ; il ne diffère du dossier fourni que par les 4 fichiers complétés."
 aVerifier:
   - "Numéro du TP : 8 d'après le nom du dossier distribué (le sujet porte « T1 »). Le site n'a pas de TP7 de ce prof."
   - "Date de la séance à préciser (le site a reçu le TP le 4 décembre)."
   - "Aucun script fourni ne crée la table releves : releves.sql échoue tant qu'elle n'existe pas. Suite prévue dans un prochain TP ? (Le corrigé la crée.)"
   - "Testé avec MariaDB, pas avec MySQL : le serveur des postes du lycée n'est pas connu du site."
+  - "Le sujet ne dit pas comment rendre le TP (ENT, mail, clé USB…) ni où ranger les fichiers : suivre la consigne du prof s'il en donne une."
 fichiers:
   - nom: "Sujet : côté serveur, initiation SQL (PDF)"
     chemin: tp/TP8/TP8-sujet-initiation-SQL.pdf
@@ -46,6 +47,18 @@ fichiers:
     chemin: tp/TP8/corrige/creation_compte.php
     origine: refait
     nature: corrige
+  - nom: "À rendre : dossier complet (site www + compte rendu, zip)"
+    chemin: tp/TP8/TP8-rendu.zip
+    origine: copie
+    note: "Le dossier www distribué par le prof, avec les 4 fichiers à compléter remplis et commentés (login.php, creation_compte.php, SQL/creation_db.sql, SQL/insertion_users.sql) ; les autres fichiers sont identiques. Plus le compte rendu en PDF et en Word."
+  - nom: "Compte rendu du TP8 (PDF)"
+    chemin: tp/TP8/rendu/Compte-rendu-TP8.pdf
+    origine: refait
+    nature: corrige
+  - nom: "Compte rendu du TP8 (Word, pour ajouter son nom)"
+    chemin: tp/TP8/rendu/Compte-rendu-TP8.docx
+    origine: refait
+    nature: corrige
 ---
 
 **Programmation web — côté serveur, suite du TP6.** Les comptes ne sont plus dans un fichier texte mais dans une base de données MySQL nommée `meteo`.
@@ -53,6 +66,8 @@ fichiers:
 - **Base de données** : compléter `creation_db.sql` (base `meteo`, utilisateur `eleve`, droits, table `logs`) et `insertion_users.sql` (Jean, Jacques et Paul).
 - **Connexion** : commenter `login.php`, puis écrire la requête et la condition qui vérifient le login et le mot de passe. Si tout est bon, `meteo.php` s'affiche.
 - **Création de compte** : commenter `creation_compte.php`, puis compléter les deux requêtes (le login existe-t-il déjà ? sinon on l'ajoute). Le nouveau compte doit permettre de se connecter.
+
+**À rendre avant les vacances :** le compte rendu et tout le code source du site. Tout est prêt dans [Rendre le TP](#rendre-le-tp).
 
 **Fichiers de départ :** le dossier `www/` publié ici est celui distribué, avec les pointillés à compléter (`login.php`, `creation_compte.php`, `SQL/creation_db.sql`, `SQL/insertion_users.sql`). Le sujet le dit : ne reprends pas ton code du TP6, tout est fourni.
 
@@ -196,3 +211,26 @@ $sql = "INSERT INTO logs (login, mot_passe) VALUES (?,?);";
 - Test : crée un compte, connecte-toi avec, puis essaie de le recréer : la page « CE LOGIN EXISTE DEJA » doit s'afficher.
 </Corrige>
 
+## Rendre le TP
+
+Le TP est à rendre à M. De Cecco avant les vacances. Le sujet ne dit **ni comment l'envoyer ni où ranger les fichiers** : le dossier à rendre garde donc la structure du dossier distribué, avec les scripts SQL dans `www/SQL/`, là où le prof les a mis. S'il donne une consigne (ENT, mail, clé USB, nom du dossier), c'est elle qui compte.
+
+**[Télécharger le zip « À rendre »](../../fichiers/tp/TP8/TP8-rendu.zip)** (ou le compte rendu seul : [PDF](../../fichiers/tp/TP8/rendu/Compte-rendu-TP8.pdf), [Word](../../fichiers/tp/TP8/rendu/Compte-rendu-TP8.docx)). Il contient :
+
+- `Compte-rendu-TP8.pdf` et `Compte-rendu-TP8.docx` : le compte rendu (3 pages : objectif, base de données et symbole `%`, `acces_base.php`, `login.php`, `creation_compte.php`, tests, difficultés, fichiers rendus). Le Word sert à écrire ton nom et la date en haut ;
+- `www/` : **tout le code source** du site. Il est identique au dossier distribué, sauf les 4 fichiers complétés et commentés : `SQL/creation_db.sql`, `SQL/insertion_users.sql`, `login.php` et `creation_compte.php`. `acces_base.php` n'a pas besoin d'être modifié : ses paramètres (`localhost`, 3306, `meteo`, `eleve` / `eleve`) sont ceux de la base créée.
+
+**Où sont les commentaires** (le sujet demande d'expliquer `login.php` et `creation_compte.php` en les commentant) :
+
+| Fichier | Commentaires ajoutés |
+|---|---|
+| `login.php` | en tête (rôle du fichier), `try`, `require`, connexion PDO, mode exceptions, récupération du formulaire, requête avec `?`, `prepare` / `execute`, `fetchAll`, la condition (login inconnu ou mauvais mot de passe), la session et `redir.php`, la redirection, le `catch` |
+| `creation_compte.php` | en tête, contrôle des 4 à 8 caractères, `try`, connexion PDO, mode exceptions, récupération du formulaire, la requête « ce login existe-t-il ? », le tableau des résultats, l'`INSERT` et l'`id` automatique, les deux `?`, les redirections, le `catch` |
+| `SQL/creation_db.sql` | en tête, `IF EXISTS`, utilisateur anonyme, création de la base, table `logs`, table `releves` (en plus du sujet), le `%`, `meteo.*`, `FLUSH PRIVILEGES` |
+| `SQL/insertion_users.sql` | en tête, commande de lancement, virgules et point-virgule, `id` automatique, apostrophes |
+
+**Avant d'envoyer :**
+
+1. Écris ton nom et la date en haut du compte rendu (fichier Word), puis enregistre-le en PDF si le prof le veut en PDF.
+2. Refais les tests sur ton poste : `sudo mysql < creation_db.sql`, puis `mysql -u eleve -p < insertion_users.sql`, puis le site (connexion de Jean / 123, mauvais mot de passe, création d'un compte, puis connexion avec). Le tableau du compte rendu donne les résultats attendus.
+3. Renomme le dossier si le prof demande un nom précis (par exemple avec ton nom).

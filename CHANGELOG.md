@@ -2,6 +2,15 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 18 décembre 2026 — TP8 de E. De Cecco : compte rendu et fichiers à rendre
+
+Motif : demande de la classe (le TP8, non noté, est à rendre avant les vacances).
+
+- **Nouvelle partie « Rendre le TP »** sur la page du TP8 : ce qu'il faut envoyer, où sont rangés les fichiers (le sujet ne donne aucune consigne : la structure du dossier distribué est gardée, scripts SQL dans `www/SQL/`), où sont les commentaires demandés dans le code, et quoi vérifier avant d'envoyer.
+- **Zip « À rendre »** (`TP8-rendu.zip`, généré à la compilation) : le compte rendu (PDF et Word, 3 pages, nom à compléter) et le dossier `www` complet. Celui-ci est identique au dossier distribué, sauf les 4 fichiers complétés et commentés (`login.php`, `creation_compte.php`, `SQL/creation_db.sql`, `SQL/insertion_users.sql`). Le script `zip-tp.mjs` fabrique désormais `TPn-rendu.zip` pour tout dossier `TPn/rendu`.
+
+Vérification : dossier à rendre exécuté avec PHP 8.6 et MariaDB 13.1 (scripts SQL lancés deux fois, 3 comptes et 9 relevés chargés, `eleve` sans accès aux autres bases ; site : connexion des 3 comptes, mauvais mot de passe, login inconnu, deux injections SQL refusées, création de compte puis connexion, login déjà pris, longueurs 2 et 9 refusées) ; syntaxe PHP vérifiée ; comparaison avec le dossier distribué (4 fichiers différents) ; métadonnées du PDF et du Word sans nom ; site compilé.
+
 ## 17 décembre 2026 — À venir : contrôle de C++ de la rentrée précisé
 
 Motif : information donnée en cours, transmise par la classe.

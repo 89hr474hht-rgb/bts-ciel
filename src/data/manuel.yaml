@@ -123,6 +123,7 @@
   apreciser: true
   voir:
     - { nom: "TP8 : PHP et MySQL", lien: "tp/tp8-php-mysql/", type: tp }
+    - { nom: "Compte rendu et fichiers à rendre", lien: "tp/tp8-php-mysql/#rendre-le-tp", type: tp }
 
 # --- Plus tard ----------------------------------------------------------------
 

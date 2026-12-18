@@ -1,0 +1,9 @@
+INSERT INTO releves (temp, hygro, pression, qual_air) VALUES (25,60,1013,87);
+INSERT INTO releves (temp, hygro, pression, qual_air) VALUES (24,61,1010,50);
+INSERT INTO releves (temp, hygro, pression, qual_air) VALUES (23,65,1012,72);
+INSERT INTO releves (temp, hygro, pression, qual_air) VALUES (22,64,1008,65);
+INSERT INTO releves (temp, hygro, pression, qual_air) VALUES (21,70,1005,98);
+INSERT INTO releves (temp, hygro, pression, qual_air) VALUES (20,67,1009,57);
+INSERT INTO releves (temp, hygro, pression, qual_air) VALUES (13,65,1017,80);
+INSERT INTO releves (temp, hygro, pression, qual_air) VALUES (5,64,1000,50);
+INSERT INTO releves (temp, hygro, pression, qual_air) VALUES (30,70,1023,40);
