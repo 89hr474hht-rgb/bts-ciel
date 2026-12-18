@@ -1,5 +1,5 @@
 ---
-import { BookOpen, FlaskConical, FileText, NotebookPen, ArrowUpRight, ChevronRight, Target, Clock } from '@lucide/astro';
+import { BookOpen, FlaskConical, FileText, NotebookPen, ArrowUpRight, ChevronRight, Target, Clock, Rocket } from '@lucide/astro';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Entete from '../components/Entete.astro';
@@ -25,6 +25,9 @@ const sousTitres = {
 const nbQuiz = (await getCollection('quiz')).filter((q: any) => parSection.cours.some((c: any) => c.id === q.data.cours)).length;
 // Révisions de contrôle temporaires (champ jusqua) : une tuile en haut, jusqu'à l'heure dite
 const revisions = await revisionsActives();
+// Mini-projet web de De Cecco : une tuile en haut de l'accueil jusqu'à la fin du projet (masquée ensuite par expirer())
+const PROJET_FIN = '2027-03-31T23:59:00+02:00';
+const projetActif = Date.now() < Date.parse(PROJET_FIN);
 // Tuiles : les rubriques qui ont du contenu + S'entraîner
 const tuiles = [
   ...SECTION_KEYS.filter((s) => parSection[s].length).map((s) => ({ href: url(s + '/'), I: icones[s], titre: SECTIONS[s].titre, sous: sousTitres[s](parSection[s].length), n: parSection[s].length })),
@@ -57,6 +60,16 @@ const lienProf = (cle: string) => {
         <ArrowUpRight size={16} stroke-width={2} />
       </a>
     ))}
+    {projetActif && (
+      <a class="tile acc-lien acc-projet reveal" href={url('tp/projet-web/')} data-jusqua={PROJET_FIN} style={styleCouleur(prof('de-cecco')?.couleur ?? 'grass')}>
+        <span class="acc-ico"><Rocket size={18} stroke-width={1.8} /></span>
+        <span class="acc-lien-txt">
+          <b>Mini-projet web : il commence à la rentrée</b>
+          <span>M. De Cecco · un site complet en groupe (PHP, MySQL, comptes) · 7 semaines · le mode d'emploi complet</span>
+        </span>
+        <ArrowUpRight size={16} stroke-width={2} />
+      </a>
+    )}
     <AFaire />
     <Edt />
 

@@ -127,6 +127,21 @@
 
 # --- Plus tard ----------------------------------------------------------------
 
+- id: 2027-01-06-projet-web-de-cecco
+  type: info
+  date: 2027-01-06
+  matiere: Informatique
+  prof: de-cecco
+  titre: "Début du mini-projet web"
+  details: "Le projet commence à la rentrée, au premier cours de web : par groupes, un site complet (PHP, MySQL, comptes et sessions), environ 7 semaines. Lire le mode d'emploi et repérer 2 ou 3 sujets qui te plaisent : chaque projet ne peut être pris que par un groupe."
+  points:
+    - "Semaine 1 : concevoir la base de données et écrire le script SQL, en groupe"
+    - "Puis chaque élève code ses pages ; intégration et soutenance à la fin"
+    - "À rendre : un .zip du site (script SQL compris) et un compte rendu en PDF"
+  apreciser: true
+  voir:
+    - { nom: "Mini-projet web : le mode d'emploi", lien: "tp/projet-web/", type: tp }
+
 - id: 2026-12-14-controle-physique-de-cecco
   type: controle
   date: 2026-12-14

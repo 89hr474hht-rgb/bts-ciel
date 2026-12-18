@@ -1,0 +1,249 @@
+---
+titre: "Mini-projet web : créer un site complet en groupe (PHP, MySQL, sessions)"
+matiere: Informatique
+prof: de-cecco
+date: 2026-12-18
+version: original
+resume: "Le projet de la rentrée : par groupes de 3, un site semi-professionnel avec comptes, connexion sécurisée et base MySQL, sur Apache. Mode d'emploi complet : exigences, les 10 sujets, le planning, le rendu et la méthode."
+tags: [projet, php, mysql, sessions, apache, sécurité, base de données, gantt]
+preparation:
+  - "Une machine virtuelle avec Apache, PHP et MariaDB (ou MySQL) : le serveur web et la base sont sur la même machine (accès « en local »)."
+  - "Les TP qui servent : HTML, CSS et JavaScript (TP1 à TP3), regex (TP4), formulaires PHP (TP6), connexion PHP + MySQL et sessions (TP8), conception d'une base (TP9)."
+  - "Un outil pour partager le code du groupe (dossier commun, clé, dépôt Git) : à décider dès la première séance."
+securite:
+  - "Le sujet l'exige : le site doit être codé « conformément aux règles de cybersécurité ». La liste de contrôle est plus bas (« Sécurité : la liste à cocher »)."
+  - "Ne mets jamais un vrai mot de passe (le tien, celui de ton ENT) dans le script SQL ou dans le code : seulement des mots de passe de test."
+sources: "Mode d'emploi rédigé par le site à partir du sujet du prof « Mini-projets » (PDF, 7 p.) et de son planning (fichier .ods, une feuille par projet). Ce n'est pas un document du prof, non relu par lui ; en cas de doute, le sujet et le prof font foi."
+verification: "Sujet et planning copiés à l'identique. Le planning a été lu cellule par cellule (couleur de chaque case = élève de la légende E1 à E4, colonne = semaine) ; deux lignes décalées (projet immobilier) ont été recalées d'après les feuilles identiques, et les tâches sans intitulé sont signalées comme telles. Les exigences viennent du diagramme de la partie II du sujet (image), recopié à la main."
+aVerifier:
+  - "Dates réelles des semaines S1 à S7, date de remise et de soutenance : le planning ne donne que des numéros de semaine."
+  - "Groupes : le sujet parle de 8 groupes de 3 et d'un groupe de 2, et de 9 projets ; il en décrit 10, et le planning a des versions à 4 élèves (E4)."
+  - "Fichiers cités par le sujet mais non fournis : gantt_tous_projets.ods (c'est sans doute GanTT_projets_maj.ods), eleves_CIEL1_2024.txt, prof_2024.txt, le fichier Excel du projet immobilier."
+  - "Bibliothèques autorisées pour les PDF, les QR codes et l'envoi de mails : à demander au prof."
+fichiers:
+  - nom: "Sujet : mini-projets web (PDF)"
+    chemin: tp/projet-web/mini-projet-web-sujet.pdf
+    origine: prof
+    nature: sujet
+  - nom: "Planning (Gantt) de tous les projets (tableur .ods)"
+    chemin: tp/projet-web/planning-gantt-projets.ods
+    origine: prof
+    nature: complement
+---
+
+**Le projet de la rentrée avec M. De Cecco.** Par groupes, vous créez un **site web de qualité semi-professionnelle** : HTML, CSS, JavaScript, PHP et MySQL, sur un serveur **Apache**, avec des **comptes** et des **sessions** pour la sécurité. Le travail commence **à la rentrée** (premier cours de web : mercredi 6 janvier) et dure environ **7 semaines**.
+
+Cette page est un **mode d'emploi** : ce qui est demandé à tout le monde, les 10 sujets au choix, le planning, ce qu'il faut rendre et comment s'y prendre. Le sujet et le planning du prof sont dans les fichiers ci-dessus : ils font foi.
+
+## En bref
+
+| Point | Ce qu'il faut savoir |
+|---|---|
+| **Quoi** | Un site complet, avec comptes utilisateur et administrateur, et une base de données |
+| **Langages** | HTML, CSS, JavaScript, PHP, SQL (MySQL ou MariaDB) |
+| **Serveur** | Apache, avec la base sur la même machine, dans une **machine virtuelle** |
+| **Groupes** | 8 groupes de 3 et 1 groupe de 2 ; chaque projet ne peut être pris que par un groupe ; les groupes doivent être validés par le prof |
+| **Durée** | Planning en 7 semaines (S1 à S7) : base de données en S1, pages de S2 à S7, intégration en S6-S7 |
+| **À rendre** | Un **.zip** (la structure du site et vos fichiers, script SQL compris) et un **compte rendu en PDF** |
+| **Fin** | Une **soutenance finale** (présentation), en S7 d'après le planning |
+
+## Ce qui est demandé à tous les projets
+
+Ces exigences viennent du diagramme de la partie II du sujet. Elles valent **pour chaque projet**, en plus de son cahier des charges.
+
+**La connexion au site** doit être « sécurisée et souple » :
+
+- **Sécurité** : l'accès se fait par **login et mot de passe**. Le mot de passe doit être **modifiable** une fois connecté.
+- **Ouverture de compte** : le site permet de **créer un compte**. Le **login doit être unique**. Le compte est **validé par mail**, et ce mail permet aussi de **récupérer le mot de passe**.
+- **Modifications** : le compte peut être **supprimé** (avec login et mot de passe).
+- **Compte admin** : accès par login et mot de passe, mot de passe modifiable une fois connecté.
+
+**Le site dans son ensemble** :
+
+- **Cybersécurité** : le code respecte les règles de cybersécurité (voir la liste plus bas).
+- **Esthétique** : le site est **ergonomique et intuitif**.
+- **Évolutivité** : il est **facilement évolutif et maintenable** (code rangé, commenté, sans copier-coller).
+
+**La base de données** (sujet, IV.2) :
+
+- Elle est créée par un **script SQL à rendre**, qui contient la **structure** et les **données déjà nécessaires** (par exemple le login et le mot de passe du compte administrateur).
+- Trois rôles à **bien distinguer** :
+  - le **compte administrateur du site** : celui qui gère le site, avec son interface web ;
+  - l'**administrateur du serveur** : celui qui gère Apache et MySQL (sur la machine virtuelle) ;
+  - le **gestionnaire** : il gère certaines **autorisations des utilisateurs standards**, mais n'a **aucun droit** sur le site ni sur MySQL.
+- Le serveur web (Apache) accède à la base **en local** ; les deux sont sur une **machine virtuelle**.
+
+## Les 10 projets
+
+Le sujet en décrit 10 (il annonce 9). Pour chacun : ce que fait le site, puis la répartition du planning du prof entre les élèves (E1, E2, E3, et E4 quand le planning en prévoit un quatrième). La conception de la base (S1), l'intégration (S6-S7) et le suivi de projet sont faits **par tout le groupe**.
+
+### 1. Ressource documentaire du BTS CIEL
+
+Des documents PDF à télécharger, rangés par discipline (maths, physique, informatique) puis par **catégories** choisies par chaque prof. On peut **voir un document avant de le télécharger**. Le téléchargement est **réservé aux inscrits**, et l'élève voit quels documents il a déjà téléchargés. Trois comptes : **prof** (dépose les documents de **sa** discipline ; login créé par l'admin, mot de passe modifiable), **administrateur** (crée les comptes à partir des listes d'élèves et de profs), **élève** (télécharge).
+
+Planning : la feuille de ce projet reprend les tâches du projet « carte d'identité » (badge, QR code) : à faire préciser par le prof.
+
+### 2. Gestion de climatisations par QR code
+
+L'entreprise « M. CLIM » (5 techniciens) installe et répare des climatiseurs. Chaque appareil a un **QR code unique**, généré automatiquement, qui donne accès à sa fiche : fabricant, date et adresse d'installation, client, période de révision (en mois), **pannes** (255 caractères au plus) avec la date et le prénom de l'intervenant. Le technicien peut télécharger le QR code en PDF. Le **client** consulte son historique et dépose une **demande de rendez-vous** (du lundi au vendredi, 9 h-12 h et 14 h-17 h, créneaux d'1 h). L'**administrateur** voit les demandes et crée les comptes des techniciens.
+
+| Élève | S2-S3 | S4-S5 | S6-S7 |
+|---|---|---|---|
+| E1 | Connexion administrateur | Création des comptes des techniciens | Consultation des demandes de rendez-vous |
+| E2 | Connexion technicien | Consultation des données (pannes d'un client) | Saisie des pannes observées |
+| E3 | Connexion client et création de compte (confirmation par mail) | Changement du mot de passe | Demande de rendez-vous et description de la panne |
+| E4 | Générer un QR code et enregistrer une clim (S2-S4) | Lire un QR code et afficher sa fiche (S5-S7) | |
+
+### 3. Portfolio
+
+L'utilisateur crée son compte et fabrique des **pages PDF** : un titre (taille, couleur et police au choix), des logos, une image de fond prise dans une liste, un pied de page. Tous ces réglages sont **enregistrés dans la base** pour être modifiés plus tard. Les pages sont **privées**, mais peuvent être **partagées** (affichage et/ou téléchargement). Une liste de logos et d'images est fournie, et chacun peut **ajouter les siens**, visibles de lui seul.
+
+| Élève | S2-S3 | S4-S5 | S6-S7 |
+|---|---|---|---|
+| E1 | Import des images et logos dans la base (S2-S4) | Génération du PDF (S5-S7) | |
+| E2 | Saisie des éléments et affichage (S2-S4) | Sauvegarde des éléments dans la base (S5-S7) | |
+| E3 | L'objet qui contient les données | Connexion et création de compte | Changement du mot de passe |
+
+### 4. Site d'e-commerce
+
+On ne peut choisir des produits **qu'une fois connecté**. Les produits vont dans un **panier**, qui se vide à la demande ou après le **paiement** (fictif : on lit un QR code). La commande reste attachée au compte, avec sa date. L'**administrateur** gère les produits : 5 catégories de 5 à 10 produits, avec prix, nom, description courte et description détaillée. Le planning existe en version à 3 et à 4 élèves.
+
+| Élève (version à 4) | S2-S3 | S4-S5 | S6-S7 |
+|---|---|---|---|
+| E1 | Connexion administrateur | Changement du mot de passe admin | Ajout et modification des produits |
+| E2 | Affichage du panier et modifications | Enregistrement du panier dans la base | (tâche sans intitulé dans le planning) |
+| E3 | Connexion et création de compte | Changement du mot de passe | Choix des produits |
+| E4 | Paiement à distance (banque) | Vidage du panier après paiement | Enregistrement de la commande |
+
+Version à 3 : mêmes tâches pour E1 à E3, sans E4 ; le panier est vidé par E2.
+
+### 5. Génération et passage de QCM
+
+L'utilisateur choisit un **QCM** dans une liste rangée par catégories (maths, sciences…), obtient un **score** et peut l'enregistrer (nom du QCM, score, date et heure, durée). Les QCM sont au format **XML**. L'**administrateur** les ajoute, les supprime, leur donne un niveau de difficulté et gère les catégories : 5 catégories de 5 à 10 QCM pour commencer. Avec un quatrième élève : l'utilisateur peut **créer son propre QCM**.
+
+| Élève | S2-S3 | S4-S5 | S6-S7 |
+|---|---|---|---|
+| E1 | Import et sauvegarde des QCM (admin) | Bannissement | Création d'un QCM avec ses réponses |
+| E2 | Page pour répondre au QCM, avec le score | Sauvegarde du résultat (QCM, score, date, durée) | (tâche sans intitulé dans le planning) |
+| E3 | Page admin | Changement du mot de passe admin | Ajout, modification, suppression des QCM |
+| E4 | Création d'un QCM par l'utilisateur (S2-S4) | Enregistrement du nouveau QCM (S5-S7) | |
+
+### 6. Site immobilier
+
+Des biens à vendre, avec une **recherche par critères** : prix, distance à un point GPS donné par l'utilisateur, nombre de pièces, type (appartement ou maison). L'utilisateur peut imprimer un **PDF** de sa sélection. L'**administrateur** ajoute, modifie et retire des biens. Les données sont dans un fichier Excel cité par le sujet, mais pas fourni.
+
+| Élève | S2-S3 | S4-S5 | S6-S7 |
+|---|---|---|---|
+| E1 | Page admin | Changement du mot de passe admin | Modification des données dans la base |
+| E2 | Sélection selon les critères | Génération du PDF de la sélection | Suppression du compte |
+| E3 | Création de compte | Connexion | Changement du mot de passe |
+
+### 7. Site de recettes
+
+Des recettes déposées par les utilisateurs et consultables par les autres utilisateurs **connectés** : titre, ingrédients avec leurs quantités, étapes, **1 à 3 photos** du plat. Il faut être connecté pour générer le **PDF** d'une recette. L'**administrateur** supprime ce qui n'est pas convenable et **bannit** les personnes qui posent problème (par leur adresse mail).
+
+| Élève | S2-S3 | S4-S5 | S6-S7 |
+|---|---|---|---|
+| E1 | Page admin | Changement du mot de passe admin | Modification des données et bannissement |
+| E2 | Consultation et affichage des recettes | Génération du PDF | (tâche sans intitulé dans le planning) |
+| E3 | Connexion et création de compte | Changement du mot de passe | Ajout d'une nouvelle recette |
+
+### 8. Critiques de films
+
+Des fiches de films (année, titre, réalisateurs, producteurs, principaux acteurs, **affiche**) et des **avis** donnés uniquement par les utilisateurs connectés. L'**administrateur** enrichit la base, modifie les avis qui contiennent des mots vulgaires, et lui seul peut ajouter une affiche. (Le TP9 est un bon point de départ pour la base.)
+
+| Élève | S2-S3 | S4-S5 | S6-S7 |
+|---|---|---|---|
+| E1 | Page admin | Changement du mot de passe admin | Modification des données, bannissement, ajout des affiches |
+| E2 | Sélection des films selon des critères | Génération d'un PDF de la sélection | Suppression du compte |
+| E3 | Création de compte | Connexion | Changement du mot de passe |
+
+### 9. Création de CV
+
+L'utilisateur crée un **CV en PDF** : titre (taille, couleur, police), logos, couleur de fond, une zone rectangulaire (taille, position, couleur), des zones de texte placées où il veut. Tout est **enregistré dans la base** pour être modifié. Une liste de logos est fournie, chacun peut ajouter les siens (visibles de lui seul).
+
+Planning : la feuille « CV » reprend mot pour mot celle du projet « films » (sélection des films, affiches) : à faire préciser par le prof.
+
+### 10. Carte d'identité
+
+L'utilisateur dépose nom, prénom, date de naissance, adresse postale, mail et une **photo** (webcam ou fichier). Il peut ensuite générer un **PDF** avec ces informations et un **QR code** contenant un **numéro unique de 20 chiffres** ; scanner ce QR code affiche ses données dans un navigateur. Le PDF ne peut être téléchargé qu'**après validation par l'administrateur**.
+
+| Élève | S2-S3 | S4-S5 | S6-S7 |
+|---|---|---|---|
+| E1 | Connexion administrateur | Autorisation du téléchargement | (tâche sans intitulé dans le planning) |
+| E2 | Prise de photo | Sauvegarde de la photo choisie | Génération du QR code |
+| E3 | Connexion et création de compte | Saisie des données | Téléchargement du badge |
+
+## Le planning, semaine par semaine
+
+Le planning du prof (fichier .ods, une feuille par projet) est le même pour presque tous les groupes :
+
+| Semaine | Tout le groupe | Chaque élève |
+|---|---|---|
+| **S1** | **Concevoir la base de données et écrire le script SQL** | |
+| **S2-S3** | Suivi de projet, documentation, planification (de S1 à S5) | 1re page ou fonction |
+| **S4-S5** | | 2e page ou fonction |
+| **S6-S7** | **Intégration** du projet | 3e page ou fonction |
+| **Fin** | **Présentation** et **soutenance finale** (S7) ; rapport | |
+
+- Les dates réelles ne sont pas dans le planning : seulement les numéros de semaine, à partir de la rentrée.
+- Des **revues de projet** sont prévues en cours de route (une vers S2, une vers S5 dans la feuille e-commerce à 3) : le prof regarde où en est chaque groupe.
+- **La base de données est faite en premier, par tout le groupe** : toutes les pages en dépendent. Une erreur de conception en S1 se paie pendant 6 semaines (c'est le même conseil que dans le TP9).
+
+## Ce qu'il faut rendre
+
+1. **Un fichier .zip** avec **la structure du site et vos fichiers** : tout le dossier du site (le `www`), et le **script SQL** qui crée la base avec ses données de départ (compte administrateur compris).
+2. **Un compte rendu en PDF**, avec :
+   - le **travail de conception**, en **justifiant les solutions retenues** (le MCD et les tables, l'organisation des pages, les choix de sécurité…) ;
+   - les **principaux problèmes rencontrés** et **comment vous les avez résolus** ;
+   - les **perspectives d'amélioration** (ce que vous ajouteriez avec plus de temps).
+3. **La soutenance** : une présentation du projet devant le prof.
+
+## Mode d'emploi : comment s'y prendre
+
+**Avant la rentrée (facultatif mais utile).** Lis les 10 sujets et garde 2 ou 3 projets qui te plaisent : un projet ne peut être pris que par un groupe. Pense à ton groupe : il doit être validé par le prof. Revois les TP qui servent (liens dans « Préparation » plus haut), surtout le TP8 (connexion, sessions, PDO) et le TP9 (concevoir une base).
+
+**Semaine 1 : la base et l'organisation.**
+
+1. Lisez **ensemble** le cahier des charges du projet, et listez les **acteurs** (visiteur, utilisateur, admin, gestionnaire, prof, technicien…) et **ce que chacun peut faire**.
+2. Concevez la base comme au TP9 : **entités, associations, cardinalités** (MCD), puis les **tables** (clés primaires, clés étrangères, tables de jointure). Faites-la vérifier.
+3. Écrivez le **script SQL** : `DROP … IF EXISTS`, tables, **données de départ** (compte admin, catégories, produits…), puis l'**utilisateur MySQL du site** avec seulement les droits nécessaires (pas `root`, pas `ALL PRIVILEGES ON *.*`).
+4. Installez la **machine virtuelle** (Apache, PHP, MariaDB) et une **structure de dossier commune** : un `acces_base.php` (connexion PDO), un en-tête et un pied de page communs, un fichier qui vérifie la session, un dossier pour le CSS, le JS et les images.
+5. Répartissez les pages comme dans le planning, et décidez **comment vous partagez le code** (dossier commun, Git) : chacun dans **ses fichiers**, pour ne pas s'écraser.
+
+**Semaines 2 à 7 : les pages.** Chacun code ses pages en réutilisant le socle commun. Testez au fur et à mesure (comptes de test, cas d'erreur : mauvais mot de passe, login déjà pris, champ vide…). Notez **dès maintenant** les problèmes rencontrés et leur solution : c'est une partie du compte rendu.
+
+**Semaines 6-7 : l'intégration.** Rassemblez tout sur une seule machine virtuelle, vérifiez que les pages s'enchaînent, que chaque page protégée refuse un visiteur non connecté, et que le script SQL recrée la base **depuis zéro**. Puis compte rendu, zip et présentation.
+
+## Sécurité : la liste à cocher
+
+Le sujet demande un code « conforme aux règles de cybersécurité ». Ce que vous avez vu en TP, et ce qu'il faut en plus :
+
+- **Requêtes préparées** partout où une valeur tapée par l'utilisateur entre dans une requête (`prepare`, puis `execute(array(...))`) : pas d'injection SQL (TP8).
+- **Mots de passe hachés** : `password_hash()` à l'enregistrement, `password_verify()` à la connexion. Jamais en clair dans la base.
+- **Sessions** : `session_start()` en haut de chaque page ; `session_regenerate_id(true)` juste après une connexion réussie ; une déconnexion qui détruit la session.
+- **Chaque page protégée vérifie la session ET le rôle** (une page admin vérifie que c'est bien l'admin), puis `exit;` juste après la redirection `header('Location: …')` (piège vu au TP8).
+- **Affichage** : `htmlspecialchars()` sur tout texte venant d'un utilisateur (avis, recette, nom…), sinon on peut injecter du HTML ou du JavaScript (XSS).
+- **Utilisateur MySQL du site** avec les droits strictement nécessaires (TP9) ; le compte `root` n'est jamais utilisé par le site.
+- **Scripts SQL et fichiers sensibles hors du dossier servi** par Apache (au TP8, le dossier `SQL` dans `www` était téléchargeable).
+- **Fichiers envoyés** (photos, logos, PDF) : vérifier le type et la taille, les **renommer**, les ranger dans un dossier où rien ne s'exécute.
+- **Validation de compte et mot de passe oublié par mail** : un **jeton aléatoire** (`bin2hex(random_bytes(32))`) à usage unique et à durée limitée, envoyé dans un lien. Jamais le mot de passe lui-même dans un mail.
+- **Contrôle des saisies** côté serveur (PHP), même s'il y a un contrôle JavaScript : le JavaScript se contourne (TP4).
+
+<Retenir titre="Pour réussir le projet">
+**La base d'abord** (S1, tout le groupe, faite vérifier), puis **un socle commun** (connexion PDO, session, en-tête) avant les pages. Chacun ses pages, testées au fur et à mesure. **Les problèmes et leurs solutions se notent dès qu'ils arrivent** : ils font la moitié du compte rendu. Et la sécurité se pense dès la première page, pas à la fin.
+</Retenir>
+
+## Écarts dans les documents
+
+<Ecart document="Sujet, IV.1 « Organisation »" dit="Il y a 9 projets proposés">
+Le sujet décrit **10 projets** (IV.3 à IV.12). Le planning, lui, a 11 feuilles (l'e-commerce existe en version à 3 et à 4 élèves), et plusieurs feuilles prévoient un quatrième élève (E4), alors que le sujet annonce 8 groupes de 3 et un groupe de 2.
+</Ecart>
+
+<Ecart document="Sujet, III et IV" dit="Voir fichier gantt_tous_projets.ods ; voir fichier eleves_CIEL1_2024.txt et prof_2024.txt ; voir le fichier excel pour les données">
+Le planning distribué s'appelle `GanTT_projets_maj.ods`. Les listes d'élèves et de profs (projet « ressource documentaire ») et le fichier Excel des biens (projet « immobilier ») n'ont pas été transmis au site.
+</Ecart>
+
+<Ecart document="Planning, feuilles « CV » et « ressource_doc »" dit="Coder la page web pour la sélection des films selon critère ; Coder la page web utilisateur pour télécharger son badge">
+La feuille « CV » est une copie de la feuille « films » (sélection de films, affiches) et la feuille « ressource_doc » reprend les tâches de la carte d'identité (badge, QR code). Toutes les feuilles portent aussi un ancien titre, « Plateforme logistique pharmaceutique ». La répartition de ces deux projets est à demander au prof.
+</Ecart>

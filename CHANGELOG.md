@@ -2,6 +2,16 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 18 décembre 2026 — Mini-projet web de E. De Cecco : mode d'emploi complet
+
+Motif : sujet du mini-projet distribué par E. De Cecco, transmis par la classe ; le projet commence à la rentrée.
+
+- **Nouvelle page « Mini-projet web »** (rubrique TP) : le projet en bref, les exigences communes à tous les projets (connexion, comptes, validation par mail, comptes admin et gestionnaire, cybersécurité, ergonomie, évolutivité, script SQL), les 10 sujets avec la répartition des tâches du planning du prof (élèves E1 à E4, semaines S1 à S7), le planning semaine par semaine, ce qu'il faut rendre (zip et compte rendu PDF), une méthode pas à pas et une liste de sécurité à cocher. Le sujet et le planning du prof sont joints, à l'identique.
+- **Accueil** : une tuile « Mini-projet web » tout en haut, jusqu'à la fin du projet ; et dans « À venir », le début du projet au mercredi 6 janvier.
+- **Écarts signalés** : 10 projets décrits pour 9 annoncés, groupes de 4 dans le planning, fichiers cités mais non fournis, feuilles « CV » et « ressource_doc » du planning recopiées d'autres projets.
+
+Vérification : planning lu cellule par cellule (couleur = élève, colonne = semaine), deux lignes décalées recalées ; date du premier cours de web recoupée avec l'emploi du temps Pronote ; site compilé et vérifié à 375 et 1180 px.
+
 ## 18 décembre 2026 — Nouveau TP9 de E. De Cecco : concevoir une base de données
 
 Motif : sujet du TP9 distribué par E. De Cecco, transmis par la classe.
