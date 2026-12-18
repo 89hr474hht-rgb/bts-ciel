@@ -1,26 +1,8 @@
 {
-  "majLe": "2026-12-17T20:47:57.382Z",
+  "majLe": "2026-12-18T10:38:53.732Z",
   "devoirs": [
     {
-      "id": "147#Tl9HNfW6uQb9Qe06TEkfEljSVJIqlZnOYRiJHL6ouGo",
-      "matiere": "ENS.SPEC. EN ANGLAIS",
-      "profs": "LEROY J., KYTE R.",
-      "pour": "2026-12-14T23:00:00.000Z",
-      "description": "Power Point en binôme (au maximum) sur une technologie de paratage en fichier déployable rapidement en salle de cours par exemple.\n\n- Décrire la technologie (points clefs)\n\n- Ce que la personne qui dépose doit faire (quel logiciel, etc).\n\n- Ce qu'un utiilsateur doit faire (etc).\n\n- Aborder le point de vue de la sécurité (gestion des accès -> qui y a accès et des droits -> qu'est ce que la personne peut faire).\n\n- Un exemple d'outils (nom, configuration, comment on gère les points demandés).\n\n-- Avantages et inconvénients de cette solution.\n\nEn anglais, bien sûr !",
-      "pronote": "https://0770922j.index-education.net/pronote",
-      "couleur": "#FFED00"
-    },
-    {
-      "id": "147#g4ybkUdclkj0CXl5pIvXf5xqjBN8bvZqRMVMEUva49A",
-      "matiere": "PHYSIQUE-CHIMIE",
-      "profs": "M. SALAMAT A.",
-      "pour": "2026-12-14T23:00:00.000Z",
-      "description": "Révision Evaluation programme évaluation précédente + Bode",
-      "pronote": "https://0770922j.index-education.net/pronote",
-      "couleur": "#7CB927"
-    },
-    {
-      "id": "147#F7PRQ_jnR-q3BRilgOcHiatfMPDjp5Og1gqdunqffng",
+      "id": "147#bQao4tIMEnSFUgpMXXY4DW5_ybd38xzSb43gF3IT9HM",
       "matiere": "MATHEMATIQUES",
       "profs": "M. EL HANDOUZ M.",
       "pour": "2026-12-16T23:00:00.000Z",
@@ -29,7 +11,7 @@
       "couleur": "#F2ED82"
     },
     {
-      "id": "147#AbUijhmbzffxLajDMBGt5E91AtVmTzo14JmA7QqBi48",
+      "id": "147#u21brmuYKj2Au3UNVcRcBBwQoJLh23hrKxvGWYUMbFc",
       "matiere": "CULTURE GENE.ET EXPR",
       "profs": "Mme INOCENCIO A.",
       "pour": "2027-01-04T23:00:00.000Z",
