@@ -2,6 +2,17 @@
 
 Ce qui change sur le site, du plus récent au plus ancien. Pour chaque modification : la ressource, la nature de la correction, son motif et la vérification faite. Une erreur à signaler ? Page « Signaler une erreur ».
 
+## 18 décembre 2026 — Nouveau TP9 de E. De Cecco : concevoir une base de données
+
+Motif : sujet du TP9 distribué par E. De Cecco, transmis par la classe.
+
+- **Nouveau TP9 « Concevoir une base de données (films et cinémas) »** : sujet, cours « Conception des BdD » et fichier `insertion_donnees.sql` du prof, copiés à l'identique (sauvegarde des originaux sur le disque du site).
+- **Mode d'emploi en 8 étapes** : repérer les entités et les associations, poser les cardinalités, passer aux tables, écrire le script, l'implanter, écrire et tester les requêtes.
+- **Écarts signalés** (les originaux ne sont pas modifiés) : dates du fichier fourni au format JJ-MM-AAAA, refusées par une colonne `DATE` ; questions sur les cinémas sans aucune donnée de cinéma ; questions 10 et 13 coupées par la numérotation, question 12 identique à la 9 ; dans le cours, clé étrangère de la table `Compte` qui ne marche pas, plage de `TINYINT`, type `DATESTAMP` (c'est `TIMESTAMP`), format de `TIME`.
+- **Corrigé** (TP non noté à notre connaissance) : MCD dessiné, tables, script SQL avec deux utilisateurs aux droits limités, copie du fichier du prof avec les dates corrigées, cinémas et séances d'exemple (inventés, signalés comme tels), et les 14 requêtes avec leurs résultats.
+
+Vérification : tout exécuté avec MariaDB 13.1 (script lancé deux fois, données chargées, 14 requêtes lancées avec l'utilisateur en lecture seule, résultats recopiés) ; droits, clés primaires et étrangères, `ENUM` et pièges des requêtes testés ; exemples SQL du cours testés ; site compilé.
+
 ## 18 décembre 2026 — TP8 de E. De Cecco : compte rendu et fichiers à rendre
 
 Motif : demande de la classe (le TP8, non noté, est à rendre avant les vacances).

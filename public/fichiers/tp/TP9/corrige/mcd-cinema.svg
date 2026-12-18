@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 430" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>MCD de la base cinema (corrigé proposé par le site)</title>
+  <rect x="0" y="0" width="560" height="430" rx="14" fill="#fbfaf7" stroke="#d6d3cc"/>
+  <g stroke="#3b3a36" stroke-width="1.6" fill="none">
+    <!-- liens -->
+    <line x1="170" y1="95" x2="205" y2="95"/>
+    <line x1="315" y1="95" x2="350" y2="95"/>
+    <line x1="430" y1="165" x2="430" y2="205"/>
+    <line x1="430" y1="275" x2="430" y2="310"/>
+  </g>
+  <!-- PERSONNE -->
+  <rect x="20" y="25" width="150" height="140" rx="6" fill="#ffffff" stroke="#3b3a36" stroke-width="1.6"/>
+  <rect x="20" y="25" width="150" height="30" rx="6" fill="#e9e6df" stroke="#3b3a36" stroke-width="1.6"/>
+  <text x="95" y="45" text-anchor="middle" font-weight="700" fill="#1d1d1b">PERSONNE</text>
+  <text x="32" y="78" fill="#1d1d1b" text-decoration="underline">id</text>
+  <text x="32" y="100" fill="#1d1d1b">nom</text>
+  <text x="32" y="122" fill="#1d1d1b">prenom</text>
+  <text x="32" y="144" fill="#1d1d1b">date_naissance</text>
+  <!-- PARTICIPER -->
+  <ellipse cx="260" cy="95" rx="55" ry="38" fill="#ffffff" stroke="#3b3a36" stroke-width="1.6"/>
+  <text x="260" y="90" text-anchor="middle" font-weight="700" fill="#1d1d1b">participer</text>
+  <text x="260" y="110" text-anchor="middle" fill="#55534d" font-size="13">rôle</text>
+  <!-- FILM -->
+  <rect x="350" y="25" width="160" height="140" rx="6" fill="#ffffff" stroke="#3b3a36" stroke-width="1.6"/>
+  <rect x="350" y="25" width="160" height="30" rx="6" fill="#e9e6df" stroke="#3b3a36" stroke-width="1.6"/>
+  <text x="430" y="45" text-anchor="middle" font-weight="700" fill="#1d1d1b">FILM</text>
+  <text x="362" y="78" fill="#1d1d1b" text-decoration="underline">id</text>
+  <text x="362" y="100" fill="#1d1d1b">titre</text>
+  <text x="362" y="122" fill="#1d1d1b">genre</text>
+  <text x="362" y="144" fill="#1d1d1b">annee_sortie</text>
+  <!-- PROJETER -->
+  <ellipse cx="430" cy="240" rx="58" ry="35" fill="#ffffff" stroke="#3b3a36" stroke-width="1.6"/>
+  <text x="430" y="236" text-anchor="middle" font-weight="700" fill="#1d1d1b">projeter</text>
+  <text x="430" y="255" text-anchor="middle" fill="#55534d" font-size="13">date</text>
+  <!-- CINEMA -->
+  <rect x="360" y="310" width="140" height="80" rx="6" fill="#ffffff" stroke="#3b3a36" stroke-width="1.6"/>
+  <rect x="360" y="310" width="140" height="30" rx="6" fill="#e9e6df" stroke="#3b3a36" stroke-width="1.6"/>
+  <text x="430" y="330" text-anchor="middle" font-weight="700" fill="#1d1d1b">CINÉMA</text>
+  <text x="372" y="362" fill="#1d1d1b" text-decoration="underline">id</text>
+  <text x="372" y="382" fill="#1d1d1b">nom</text>
+  <!-- cardinalités -->
+  <g font-weight="700" fill="#b4261f" font-size="13">
+    <text x="174" y="86">0,N</text>
+    <text x="320" y="86">1,N</text>
+    <text x="438" y="192">0,N</text>
+    <text x="438" y="300">0,N</text>
+  </g>
+  <!-- légende -->
+  <g fill="#55534d" font-size="12">
+    <text x="20" y="215">Une personne participe à 0 ou plusieurs films</text>
+    <text x="20" y="232">(Grace Jones : aucun) ; un film a au moins</text>
+    <text x="20" y="249">une participation. Un cinéma projette 0 ou</text>
+    <text x="20" y="266">plusieurs films ; un film peut ne jamais être</text>
+    <text x="20" y="283">projeté. Identifiant souligné.</text>
+  </g>
+</svg>

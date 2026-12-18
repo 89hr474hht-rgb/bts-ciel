@@ -1,0 +1,386 @@
+---
+titre: "TP9 — Concevoir une base de données (films et cinémas)"
+matiere: Informatique
+prof: de-cecco
+date: 2026-12-09
+numero: 9
+version: original
+resume: "Concevoir la base d'un ensemble de films et de personnes (MCD, puis tables), écrire le script SQL avec ses utilisateurs et leurs droits, l'implanter dans MariaDB, puis répondre à 14 questions par des requêtes."
+tags: [sql, mysql, mariadb, mcd, base de données, jointure, côté serveur]
+preparation:
+  - "Un serveur MariaDB (ou MySQL) sur le poste du TP, avec un accès root : sudo mysql."
+  - "Le cours du prof « Conception des BdD » (PDF ci-dessous) : la méthode MCD, les cardinalités et les règles de passage aux tables."
+  - "Fichier fourni : insertion_donnees.sql (les personnes, les films et qui a fait quoi)."
+securite:
+  - "Le script commence par DROP DATABASE : relancé, il efface toute la base cinema sans demander. Vérifie le nom de la base avant de valider."
+  - "Donne à chaque utilisateur seulement les droits dont il a besoin (le cours, IV.2) : jamais ALL PRIVILEGES ON *.*."
+  - "Les mots de passe des utilisateurs du corrigé sont publiés ici : change-les sur un vrai serveur."
+sources: "Mode d'emploi et corrigé rédigés par le site à partir du sujet du prof « TD/TP Conception d'une BdD » (PDF, 2 p.), de son cours « Conception des BdD » (PDF, 6 p.) et du fichier insertion_donnees.sql. Ce n'est pas un corrigé du prof, non relu par lui."
+verification: "Corrigé exécuté avec MariaDB 13.1 (macOS) : script de création lancé deux fois de suite, données chargées (23 personnes, 12 films, 27 participations, 3 cinémas, 22 séances), les 14 requêtes exécutées avec l'utilisateur cinema_web, résultats recopiés tels quels. Testés aussi : le fichier du prof tel quel (refusé à cause des dates), les droits (cinema_web ne peut pas écrire, cinema_admin ne peut pas supprimer une table ni lire une autre base), la clé primaire (doublon refusé), les clés étrangères (film inconnu refusé), le rôle (valeur hors liste refusée), les pièges des requêtes 6 et 9, et les exemples SQL du cours (table Compte, TINYINT, DATESTAMP, TIME)."
+aVerifier:
+  - "Date de la séance à préciser (fichiers du prof datés du 9 décembre ; reçus par le site le 18 décembre)."
+  - "Les données des cinémas et des séances sont inventées par le site : le sujet n'en donne aucune. Le prof en fournira peut-être (suite du TP ?)."
+  - "Le corrigé garde les noms de tables du fichier du prof (personnes, films, participations). Le prof attend peut-être une conception différente pour la réalisation (voir le bloc « Conception »)."
+fichiers:
+  - nom: "Sujet : TD/TP conception d'une BdD (PDF)"
+    chemin: tp/TP9/TP9-sujet-conception-BdD.pdf
+    origine: prof
+    nature: sujet
+  - nom: "Cours : conception des bases de données (PDF)"
+    chemin: tp/TP9/cours-conception-BdD.pdf
+    origine: prof
+    nature: cours
+  - nom: "Données fournies : insertion_donnees.sql"
+    chemin: tp/TP9/insertion_donnees.sql
+    origine: prof
+    nature: depart
+  - nom: TP9 complet — sujet, cours, données et corrigé (zip)
+    chemin: tp/TP9.zip
+    origine: prof
+  - nom: "Corrigé : MCD (schéma)"
+    chemin: tp/TP9/corrige/mcd-cinema.svg
+    origine: refait
+    nature: corrige
+  - nom: "Corrigé : creation_cinema.sql (base, tables, utilisateurs)"
+    chemin: tp/TP9/corrige/creation_cinema.sql
+    origine: refait
+    nature: corrige
+  - nom: "Corrigé : insertion_donnees_corrigee.sql (dates corrigées)"
+    chemin: tp/TP9/corrige/insertion_donnees_corrigee.sql
+    origine: copie
+    nature: corrige
+    note: "Copie du fichier insertion_donnees.sql du prof : seules les 23 dates de naissance sont réécrites au format AAAA-MM-JJ, sans quoi MariaDB refuse le fichier. Le reste est identique."
+  - nom: "Données d'exemple : insertion_cinemas.sql (cinémas et séances inventés)"
+    chemin: tp/TP9/corrige/insertion_cinemas.sql
+    origine: refait
+    nature: complement
+  - nom: "Corrigé : requetes.sql (les 14 requêtes)"
+    chemin: tp/TP9/corrige/requetes.sql
+    origine: refait
+    nature: corrige
+---
+
+**Web et bases de données — concevoir une base.** On part d'une liste de personnes (acteurs, réalisateurs) et de films. Il faut **concevoir** la base avec la méthode du cours (MCD, puis tables), **écrire le script SQL** qui la crée avec ses **utilisateurs et leurs droits**, l'**implanter** dans MariaDB, puis répondre à 14 questions par des **requêtes**.
+
+Le sujet le répète : **fais vérifier par le prof** à chaque étape (conception, script, utilisateurs). Si la conception est fausse, tout le reste le sera.
+
+Le cours du prof « Conception des BdD » est dans les fichiers ci-dessus : il donne la méthode, les types SQL et les droits. Le mode d'emploi ci-dessous l'applique au TP.
+
+## Mode d'emploi : comment faire
+
+**1. Repérer les objets (les entités).** Dans les données, on parle de **personnes** (nom, prénom, date de naissance), de **films** (titre, genre, année) et, dans les questions, de **cinémas**. Chacun devient une entité, avec un identifiant `id`.
+
+**2. Repérer les liens (les associations).** Une personne *participe* à un film (comme actrice ou comme réalisatrice : c'est un attribut du lien, le **rôle**). Un cinéma *projette* un film (à une **date** : attribut du lien, nécessaire pour les questions « en 2018 » et « depuis 2019 »).
+
+**3. Poser les cardinalités.** Pour chaque côté, se demander « au minimum ? au maximum ? ». Une personne participe à 0 ou plusieurs films (Grace Jones n'a aucun film dans les données) : **(0,N)**. Un film a au moins une participation : **(1,N)**. Un cinéma projette 0 ou plusieurs films, un film peut être projeté dans 0 ou plusieurs cinémas : **(0,N)** des deux côtés. Dessine le **MCD** et fais-le vérifier.
+
+**4. Passer aux tables (règles du cours, II.3).** Chaque entité devient une table, son identifiant devient la **clé primaire**. Les deux associations sont **N:N** (N des deux côtés) : chacune devient une **table de jointure**, dont la clé primaire est composée des clés des deux tables, plus ses attributs (le rôle, la date).
+
+**5. Écrire le script SQL**, dans cet ordre : `DROP … IF EXISTS` (pour pouvoir le relancer), `CREATE DATABASE`, les tables **sans** clé étrangère d'abord (personnes, films, cinémas), puis les tables de jointure (elles font référence aux autres), puis les **utilisateurs** et leurs droits (`CREATE USER`, `GRANT`, `FLUSH PRIVILEGES`). Choisis les types avec le tableau du cours : `INT` pour les `id`, `VARCHAR` pour les textes, `DATE` pour une date, `YEAR` pour une année.
+
+**6. L'implanter dans MariaDB** :
+
+```bash
+sudo mysql < creation_cinema.sql                          # en root : crée la base et les utilisateurs
+mysql -u cinema_admin -p < insertion_donnees_corrigee.sql # les données du prof
+mysql -u cinema_admin -p < insertion_cinemas.sql          # cinémas et séances (inventés)
+mysql -u cinema_web -p cinema                             # puis on tape les requêtes
+```
+
+Dans le client : `SHOW TABLES;`, `DESCRIBE films;`, `SELECT * FROM films;` pour vérifier.
+
+**7. Écrire chaque requête** en se posant trois questions : quelles **colonnes** afficher (`SELECT`) ? dans quelles **tables** sont les informations (`FROM` et `JOIN … ON`, en suivant les clés étrangères) ? quelles **conditions** (`WHERE`) ? Ajoute `DISTINCT` si une même ligne peut sortir plusieurs fois. Pour « tous les… », compte avec `GROUP BY` et `HAVING COUNT(DISTINCT …)`.
+
+**8. Tester** chaque requête et vérifier le résultat à la main dans les données : c'est demandé par le sujet (« les tester »).
+
+## Écarts dans le sujet et le cours
+
+<Ecart document="Fichier insertion_donnees.sql" dit="(1, 'Kidman', 'Nicole', '20-06-1967')">
+Une colonne `DATE` attend le format **AAAA-MM-JJ** : `'1967-06-20'`. Avec `'20-06-1967'`, MariaDB refuse la première ligne (`Incorrect date value`) et aucune personne n'est ajoutée (testé). Le corrigé fournit une copie avec les dates réécrites (`insertion_donnees_corrigee.sql`). Garder `date_naissance` en `VARCHAR` ferait passer le fichier, mais on ne pourrait plus calculer un âge ni trier par date.
+</Ecart>
+
+<Ecart document="Sujet, II.2 « Requêtes »" dit="Quels sont les films projetés au cinéma « Gaumont Wilson » ?">
+Les questions 2, 6, 10, 13, 15 et 16 parlent de **cinémas** et de **séances** (« projetés en 2018 », « depuis 2019 »), mais ni le sujet ni `insertion_donnees.sql` ne donnent de cinéma. Il faut donc les ajouter à la conception (entité CINÉMA, association « projeter » avec une date), et inventer des données pour tester. Le corrigé en propose (`insertion_cinemas.sql`).
+</Ecart>
+
+<Ecart document="Sujet, II.2, numérotation" dit="10. … projetés au / 11. cinéma « Cap Ciné » ? — 13. … depuis / 14. 2019 ?">
+Les questions 10 et 13 sont coupées en deux par la numérotation automatique : il n'y a pas de questions 11 et 14. Et la question **12 répète la 9** (« acteurs qui n'ont pas joué dans des films dramatiques »). Il y a donc **14 questions** : 1 à 10, 12 (= 9), 13, 15 et 16.
+</Ecart>
+
+<Ecart document="Cours, III.2, table Compte" dit="CONSTRAINT client_id FOREIGN KEY (Compte) REFERENCES Client(Id_client)">
+`FOREIGN KEY (…)` attend une **colonne de la table**, pas le nom de la table, et la colonne `client_id` n'est jamais créée. MariaDB refuse : `Key column 'Compte' doesn't exist in table` (testé). Version qui marche : ajouter la colonne `client_id INT NOT NULL UNIQUE,` puis `CONSTRAINT fk_compte_client FOREIGN KEY (client_id) REFERENCES Client(id_client) ON DELETE CASCADE`. (`UNIQUE` : un client a au plus un compte.)
+</Ecart>
+
+<Ecart document="Cours, III.1, tableau des types" dit="TINYINT — 1 octet — -127 à +128 ; DATESTAMP ; TIME HH:MM">
+`TINYINT` va de **-128 à +127** (128 est refusé, testé). `DATESTAMP` n'existe pas : c'est **`TIMESTAMP`** (MariaDB répond `Unknown data type`). `TIME` garde aussi les secondes : `HH:MM:SS`.
+</Ecart>
+
+## Corrigé
+
+Corrigé proposé par le site, pas un corrigé du prof. Les fichiers sont dans le dossier `corrige/` du TP (liste en haut de la page). Fais d'abord la conception seul et fais-la vérifier : ouvre un bloc seulement pour comparer.
+
+<Corrige titre="II.1.1 — La conception (MCD, puis tables)">
+<img src="../../fichiers/tp/TP9/corrige/mcd-cinema.svg" alt="MCD : PERSONNE (id, nom, prenom, date_naissance) participe (rôle) à FILM (id, titre, genre, annee_sortie), cardinalités 0,N côté personne et 1,N côté film ; CINÉMA (id, nom) projette (date) FILM, cardinalités 0,N des deux côtés." width="560" loading="lazy" style="max-width:100%;height:auto" />
+
+**Pourquoi ces choix :**
+
+- **Une seule entité PERSONNE** pour les acteurs et les réalisateurs : John Wayne joue dans *Rio Bravo* et réalise *Alamo*. Deux tables « acteurs » et « réalisateurs » le stockeraient deux fois.
+- **« participer » porte le rôle** (`acteur` ou `realisateur`) : c'est la conception du fichier fourni par le prof (table `participations`). Une autre conception possible : un film a un seul réalisateur, donc une clé étrangère `realisateur_id` dans `films` (règle a du cours). Elle ne colle pas avec le fichier du prof.
+- **CINÉMA et « projeter »** sont ajoutés pour les questions sur les cinémas. La **date** est sur l'association : un même film passe dans plusieurs cinémas, à des dates différentes.
+
+**Les tables (MLD)** — clé primaire soulignée dans le schéma, clé étrangère précédée de `#` :
+
+- `personnes (id, nom, prenom, date_naissance)`
+- `films (id, titre, genre, annee_sortie)`
+- `cinemas (id, nom)`
+- `participations (#film_id, #personne_id, role)` — clé primaire : les trois colonnes
+- `projections (#cinema_id, #film_id, date_projection)` — clé primaire : les trois colonnes
+
+Le rôle fait partie de la clé, pour qu'une personne puisse jouer **et** réaliser le même film (Tarantino pourrait jouer dans *Pulp Fiction*). La date fait partie de la clé, pour qu'un cinéma puisse repasser un film.
+</Corrige>
+
+<Corrige titre="II.1.2 et II.1.3 — Le script SQL, avec les utilisateurs et leurs droits">
+Fichier complet : `corrige/creation_cinema.sql` (commenté). L'essentiel :
+
+```sql
+DROP DATABASE IF EXISTS cinema;
+DROP USER IF EXISTS 'cinema_admin'@'localhost';
+DROP USER IF EXISTS 'cinema_web'@'localhost';
+CREATE DATABASE cinema CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE cinema;
+
+CREATE TABLE personnes (
+    id INT PRIMARY KEY AUTO_INCREMENT NOT NULL,
+    nom VARCHAR(30) NOT NULL,
+    prenom VARCHAR(30) NOT NULL,
+    date_naissance DATE
+);
+CREATE TABLE films (
+    id INT PRIMARY KEY AUTO_INCREMENT NOT NULL,
+    titre VARCHAR(60) NOT NULL,
+    genre VARCHAR(20),
+    annee_sortie YEAR
+);
+CREATE TABLE cinemas (
+    id INT PRIMARY KEY AUTO_INCREMENT NOT NULL,
+    nom VARCHAR(40) NOT NULL
+);
+CREATE TABLE participations (
+    film_id INT NOT NULL,
+    personne_id INT NOT NULL,
+    role ENUM('acteur', 'realisateur') NOT NULL,
+    PRIMARY KEY (film_id, personne_id, role),
+    CONSTRAINT fk_participations_film FOREIGN KEY (film_id) REFERENCES films(id) ON DELETE CASCADE,
+    CONSTRAINT fk_participations_personne FOREIGN KEY (personne_id) REFERENCES personnes(id) ON DELETE CASCADE
+);
+CREATE TABLE projections (
+    cinema_id INT NOT NULL,
+    film_id INT NOT NULL,
+    date_projection DATE NOT NULL,
+    PRIMARY KEY (cinema_id, film_id, date_projection),
+    CONSTRAINT fk_projections_cinema FOREIGN KEY (cinema_id) REFERENCES cinemas(id) ON DELETE CASCADE,
+    CONSTRAINT fk_projections_film FOREIGN KEY (film_id) REFERENCES films(id) ON DELETE CASCADE
+);
+
+CREATE USER 'cinema_admin'@'localhost' IDENTIFIED BY 'Adm1n-Cine-TP9';
+GRANT SELECT, INSERT, UPDATE, DELETE ON cinema.* TO 'cinema_admin'@'localhost';
+CREATE USER 'cinema_web'@'localhost' IDENTIFIED BY 'W3b-Cine-TP9';
+GRANT SELECT ON cinema.* TO 'cinema_web'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+- **Ordre des tables** : `participations` et `projections` font référence aux autres, elles sont créées après. Sinon : erreur de clé étrangère.
+- **`ON DELETE CASCADE`** : si on supprime un film, ses participations et ses séances partent avec (comme dans le cours).
+- **`genre` et `annee_sortie` acceptent `NULL`** : *Rio Bravo* n'a ni genre ni année dans les données.
+- **`ENUM`** limite le rôle à deux valeurs : `'producteur'` est refusé (testé).
+- **`utf8mb4`** : pour « vôtre » et « cœur ».
+- **Deux utilisateurs, droits au plus juste** (cours, IV.2) : `cinema_admin` gère le contenu (lire, ajouter, modifier, supprimer des lignes) mais ne peut **pas** supprimer une table ni toucher aux autres bases ; `cinema_web`, celui qu'utiliserait le site, ne peut que **lire**. Testé : `INSERT` refusé à `cinema_web`, `DROP TABLE` refusé à `cinema_admin`.
+- **`'localhost'`** : le serveur web et MariaDB sont sur la même machine. (Avec `'%'`, l'utilisateur pourrait se connecter de n'importe où, voir le TP8.)
+</Corrige>
+
+<Corrige titre="II.1.4 — Implanter la base dans MariaDB et vérifier">
+```bash
+sudo mysql < creation_cinema.sql
+mysql -u cinema_admin -p < insertion_donnees_corrigee.sql
+mysql -u cinema_admin -p < insertion_cinemas.sql
+```
+
+Vérification dans le client (`mysql -u cinema_web -p cinema`) :
+
+```sql
+SHOW TABLES;                              -- cinemas, films, participations, personnes, projections
+SELECT COUNT(*) FROM personnes;           -- 23
+SELECT COUNT(*) FROM films;               -- 12
+SELECT COUNT(*) FROM participations;      -- 27
+SELECT COUNT(*) FROM projections;         -- 22
+```
+
+Le script se relance sans erreur (grâce aux `IF EXISTS`), mais il **efface les données** : il faut relancer les deux fichiers d'insertion après.
+
+Les contraintes jouent leur rôle (testé) : ajouter deux fois la même participation → `Duplicate entry … for key 'PRIMARY'` ; une participation pour un film qui n'existe pas → `a foreign key constraint fails`.
+</Corrige>
+
+<Corrige titre="II.2 — Questions 1 à 4 : une table, puis une jointure">
+**1. Films dont le genre est « Drame »**
+
+```sql
+SELECT titre FROM films WHERE genre = 'Drame';
+```
+
+Résultat : *Crash*, *Dogville*, *Breaking the waves*, *Chasseur blanc, cœur noir*, *American Beauty*.
+
+**2. Films projetés au « Gaumont Wilson »** : le nom du cinéma est dans `cinemas`, le titre dans `films`, le lien dans `projections`.
+
+```sql
+SELECT DISTINCT f.titre
+FROM films f
+JOIN projections p ON p.film_id = f.id
+JOIN cinemas c ON c.id = p.cinema_id
+WHERE c.nom = 'Gaumont Wilson';
+```
+
+Résultat (avec les données d'exemple) : Crash, Pulp Fiction, American Beauty, Kill Bill, Django Unchained.
+
+**3. Noms et prénoms des réalisateurs**
+
+```sql
+SELECT DISTINCT pe.nom, pe.prenom
+FROM personnes pe
+JOIN participations pa ON pa.personne_id = pe.id
+WHERE pa.role = 'realisateur';
+```
+
+Résultat : 7 personnes (Wayne, Von Trier, Tarantino, Cronenberg, Glen, Eastwood, Mendes). Sans `DISTINCT` : 11 lignes, car Tarantino (3 films), Von Trier et Cronenberg (2 films) sortent plusieurs fois.
+
+**4. Noms et prénoms des acteurs** : même requête avec `pa.role = 'acteur'`. Résultat : 15 personnes (Kidman, Bettany, Watson, Skarsgard, Travolta, L.Jackson, Willis, Irons, Spader, Hunter, Arquette, Wayne, Mazursky, Spacey, Turman).
+</Corrige>
+
+<Corrige titre="II.2 — Questions 5 à 9 (et 12) : plusieurs conditions">
+**5. Acteurs qui sont aussi réalisateurs** : il faut deux lignes différentes de `participations` pour la même personne, donc deux sous-requêtes.
+
+```sql
+SELECT nom, prenom
+FROM personnes
+WHERE id IN (SELECT personne_id FROM participations WHERE role = 'acteur')
+  AND id IN (SELECT personne_id FROM participations WHERE role = 'realisateur');
+```
+
+Résultat : John Wayne. (`WHERE role = 'acteur' AND role = 'realisateur'` sur une seule ligne ne renverrait rien : une ligne n'a qu'un rôle.)
+
+**6. Films projetés en 2018**
+
+```sql
+SELECT DISTINCT f.titre
+FROM films f
+JOIN projections p ON p.film_id = f.id
+WHERE YEAR(p.date_projection) = 2018;
+```
+
+Résultat : Pulp Fiction, Breaking the waves, Kill Bill. Sans `DISTINCT`, Pulp Fiction sort deux fois (Gaumont Wilson et Le Méliès en 2018).
+
+**7. Films réalisés par Lars von Trier**
+
+```sql
+SELECT f.titre
+FROM films f
+JOIN participations pa ON pa.film_id = f.id
+JOIN personnes pe ON pe.id = pa.personne_id
+WHERE pa.role = 'realisateur' AND pe.nom = 'Von Trier' AND pe.prenom = 'Lars';
+```
+
+Résultat : Dogville, Breaking the waves.
+
+**8. Réalisateurs de films d'épouvante ET de films dramatiques** : même idée que la question 5.
+
+```sql
+SELECT nom, prenom
+FROM personnes
+WHERE id IN (SELECT pa.personne_id FROM participations pa JOIN films f ON f.id = pa.film_id
+             WHERE pa.role = 'realisateur' AND f.genre = 'Epouvante')
+  AND id IN (SELECT pa.personne_id FROM participations pa JOIN films f ON f.id = pa.film_id
+             WHERE pa.role = 'realisateur' AND f.genre = 'Drame');
+```
+
+Résultat : David Cronenberg (*Faux-Semblants* et *Crash*).
+
+**9 (= 12). Acteurs qui n'ont pas joué dans des films dramatiques** : on prend les acteurs, et on **retire** ceux qui ont joué dans au moins un drame.
+
+```sql
+SELECT DISTINCT pe.nom, pe.prenom
+FROM personnes pe
+JOIN participations pa ON pa.personne_id = pe.id
+WHERE pa.role = 'acteur'
+  AND pe.id NOT IN (SELECT pa2.personne_id FROM participations pa2 JOIN films f ON f.id = pa2.film_id
+                    WHERE pa2.role = 'acteur' AND f.genre = 'Drame');
+```
+
+Résultat : Travolta, L.Jackson, Willis, Irons, Wayne, Mazursky, Turman.
+
+Piège : écrire `WHERE f.genre <> 'Drame'` fait **disparaître John Wayne** (testé). Son film, *Rio Bravo*, a un genre `NULL`, et `NULL <> 'Drame'` n'est pas vrai. Cette version garderait aussi un acteur qui a joué dans un drame **et** dans un autre film.
+</Corrige>
+
+<Corrige titre="II.2 — Questions 10 et 13 : jointures sur 4 ou 5 tables">
+**10. Films où Nicole Kidman a joué et qui ont été projetés au « Cap Ciné »**
+
+```sql
+SELECT DISTINCT f.titre
+FROM films f
+JOIN participations pa ON pa.film_id = f.id
+JOIN personnes pe ON pe.id = pa.personne_id
+JOIN projections p ON p.film_id = f.id
+JOIN cinemas c ON c.id = p.cinema_id
+WHERE pe.nom = 'Kidman' AND pe.prenom = 'Nicole' AND pa.role = 'acteur' AND c.nom = 'Cap Ciné';
+```
+
+Résultat : Breaking the waves.
+
+**13. Acteurs des films projetés au « Cap Ciné » depuis 2019**
+
+```sql
+SELECT DISTINCT pe.nom, pe.prenom
+FROM personnes pe
+JOIN participations pa ON pa.personne_id = pe.id
+JOIN projections p ON p.film_id = pa.film_id
+JOIN cinemas c ON c.id = p.cinema_id
+WHERE pa.role = 'acteur' AND c.nom = 'Cap Ciné' AND p.date_projection >= '2019-01-01';
+```
+
+Résultat : Irons, Travolta, L.Jackson, Willis, Turman, Watson, Skarsgard. Nicole Kidman n'y est pas : *Breaking the waves* est passé au Cap Ciné en 2018.
+</Corrige>
+
+<Corrige titre="II.2 — Questions 15 et 16 : « tous les… »">
+« Tous » se traduit par un **comptage** : un cinéma a projeté tous les films si le nombre de films **différents** qu'il a projetés est égal au nombre total de films.
+
+**15. Cinémas qui ont projeté tous les films**
+
+```sql
+SELECT c.nom
+FROM cinemas c
+JOIN projections p ON p.cinema_id = c.id
+GROUP BY c.id, c.nom
+HAVING COUNT(DISTINCT p.film_id) = (SELECT COUNT(*) FROM films);
+```
+
+Résultat : Le Méliès (12 films sur 12).
+
+**16. Acteurs qu'on a pu voir dans tous les cinémas** : pour chaque acteur, dans combien de cinémas différents un de ses films est passé ?
+
+```sql
+SELECT pe.nom, pe.prenom
+FROM personnes pe
+JOIN participations pa ON pa.personne_id = pe.id AND pa.role = 'acteur'
+JOIN projections p ON p.film_id = pa.film_id
+GROUP BY pe.id, pe.nom, pe.prenom
+HAVING COUNT(DISTINCT p.cinema_id) = (SELECT COUNT(*) FROM cinemas);
+```
+
+Résultat : Travolta, L.Jackson, Willis, Turman (*Pulp Fiction* est passé dans les 3 cinémas).
+
+- `GROUP BY` fait un groupe par cinéma (ou par acteur), `HAVING` filtre les **groupes** (alors que `WHERE` filtre les lignes).
+- `COUNT(DISTINCT …)` : un film projeté deux fois dans le même cinéma ne compte qu'une fois.
+- Autre écriture classique : la « double négation » avec `NOT EXISTS` (il n'existe aucun film que ce cinéma n'a pas projeté). Plus difficile à lire, même résultat.
+</Corrige>
+
+<Retenir titre="L'essentiel du TP">
+On conçoit d'abord (**entités, associations, cardinalités** : le MCD), puis on applique les règles : entité → table, identifiant → **clé primaire**, association N:N → **table de jointure** avec des **clés étrangères**. Le script crée les tables dans le bon ordre et des **utilisateurs aux droits limités**. Pour les requêtes : `JOIN … ON` suit les clés étrangères, `DISTINCT` supprime les doublons, `NOT IN` pour « n'a jamais… », `GROUP BY` + `HAVING COUNT(DISTINCT …)` pour « tous les… ».
+</Retenir>
