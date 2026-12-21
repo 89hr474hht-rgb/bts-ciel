@@ -1,23 +1,23 @@
 {
-  "majLe": "2026-12-19T19:57:50.667Z",
+  "majLe": "2026-12-21T11:59:04.700Z",
   "devoirs": [
     {
-      "id": "147#HUDl-HVsd2ZaSOCF2pwTDxldChzXQy1IED4gOuIAgpg",
-      "matiere": "MATHEMATIQUES",
-      "profs": "M. EL HANDOUZ M.",
-      "pour": "2026-12-16T23:00:00.000Z",
-      "description": "finir l'exercice donné en classe sur la résolution des équations trinômes dans C",
-      "pronote": "https://0770922j.index-education.net/pronote",
-      "couleur": "#F2ED82"
-    },
-    {
-      "id": "147#wHRWC1mwMmzuPjbyCTm_tnJFUAA0BTbcJMzHxphM6wQ",
+      "id": "147#dvHf2ma43mkDRxfzJQ7KIKg5q5CijfodI2awvoIzFHs",
       "matiere": "CULTURE GENE.ET EXPR",
       "profs": "Mme INOCENCIO A.",
       "pour": "2027-01-04T23:00:00.000Z",
       "description": "Evaluation des connaissances",
       "pronote": "https://0770922j.index-education.net/pronote",
       "couleur": "#D7C4FD"
+    },
+    {
+      "id": "147#U-x6oPsz81shTna1wGAXrHFjyJt-765x4Ild1qnjVzU",
+      "matiere": "INFORMATIQUE&RESEAUX",
+      "profs": "M. SALAMAT A.",
+      "pour": "2027-01-06T23:00:00.000Z",
+      "description": "Évaluation bases conditions boucles.",
+      "pronote": "https://0770922j.index-education.net/pronote",
+      "couleur": "#D50130"
     }
   ]
 }

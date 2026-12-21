@@ -1,144 +1,6 @@
 {
-  "majLe": "2026-12-16T00:31:39.885Z",
+  "majLe": "2026-12-21T11:59:04.327Z",
   "cours": [
-    {
-      "debut": "2026-12-07T07:15:00.000Z",
-      "fin": "2026-12-07T09:08:00.000Z",
-      "matiere": "PHYSIQUE-CHIMIE",
-      "salle": "C007",
-      "profs": "DE CECCO E.",
-      "statut": "Remplacement",
-      "couleur": "#7CB927"
-    },
-    {
-      "debut": "2026-12-07T09:23:00.000Z",
-      "fin": "2026-12-07T11:16:00.000Z",
-      "matiere": "MATHEMATIQUES",
-      "salle": "C015",
-      "profs": "EL HANDOUZ M.",
-      "couleur": "#F2ED82"
-    },
-    {
-      "debut": "2026-12-07T11:19:00.000Z",
-      "fin": "2026-12-07T12:14:00.000Z",
-      "matiere": "ANGLAIS LV1",
-      "salle": "D210",
-      "profs": "KYTE R.",
-      "couleur": "#FFED00"
-    },
-    {
-      "debut": "2026-12-08T07:15:00.000Z",
-      "fin": "2026-12-08T09:08:00.000Z",
-      "matiere": "INFORMATIQUE&RESEAUX",
-      "salle": "C022",
-      "groupe": "[CIEL1 GR2]",
-      "profs": "LEROY J.",
-      "couleur": "#D50130"
-    },
-    {
-      "debut": "2026-12-08T09:23:00.000Z",
-      "fin": "2026-12-08T11:16:00.000Z",
-      "matiere": "PHYSIQUE-CHIMIE",
-      "salle": "C007",
-      "groupe": "[CIEL1 GR2]",
-      "profs": "SALAMAT A.",
-      "statut": "Remplacement",
-      "couleur": "#7CB927"
-    },
-    {
-      "debut": "2026-12-08T11:19:00.000Z",
-      "fin": "2026-12-08T12:14:00.000Z",
-      "matiere": "ENS.SPEC. EN ANGLAIS",
-      "salle": "C022",
-      "profs": "LEROY J., KYTE R.",
-      "couleur": "#FFED00"
-    },
-    {
-      "debut": "2026-12-08T13:15:00.000Z",
-      "fin": "2026-12-08T15:20:00.000Z",
-      "matiere": "CULTURE GENE.ET EXPR",
-      "salle": "B212",
-      "profs": "INOCENCIO A.",
-      "couleur": "#D7C4FD"
-    },
-    {
-      "debut": "2026-12-09T07:15:00.000Z",
-      "fin": "2026-12-09T08:10:00.000Z",
-      "matiere": "INFORMATIQUE&RESEAUX",
-      "salle": "C031",
-      "profs": "DE CECCO E.",
-      "couleur": "#D50130"
-    },
-    {
-      "debut": "2026-12-09T08:13:00.000Z",
-      "fin": "2026-12-09T11:16:00.000Z",
-      "matiere": "INFORMATIQUE&RESEAUX",
-      "salle": "C022",
-      "groupe": "[CIEL1 GR2]",
-      "profs": "LEROY J.",
-      "couleur": "#D50130"
-    },
-    {
-      "debut": "2026-12-10T07:15:00.000Z",
-      "fin": "2026-12-10T09:08:00.000Z",
-      "matiere": "PHYSIQUE-CHIMIE",
-      "salle": "C030",
-      "profs": "NEOU B.",
-      "controle": true,
-      "couleur": "#7CB927"
-    },
-    {
-      "debut": "2026-12-10T10:21:00.000Z",
-      "fin": "2026-12-10T11:16:00.000Z",
-      "matiere": "MATHEMATIQUES",
-      "salle": "C015",
-      "profs": "EL HANDOUZ M., NEOU B.",
-      "couleur": "#F2ED82"
-    },
-    {
-      "debut": "2026-12-10T11:19:00.000Z",
-      "fin": "2026-12-10T12:14:00.000Z",
-      "matiere": "CULTURE GENE.ET EXPR",
-      "salle": "B212",
-      "profs": "INOCENCIO A.",
-      "couleur": "#D7C4FD"
-    },
-    {
-      "debut": "2026-12-10T13:15:00.000Z",
-      "fin": "2026-12-10T14:10:00.000Z",
-      "matiere": "ANGLAIS LV1",
-      "salle": "D210",
-      "profs": "KYTE R.",
-      "annule": true,
-      "statut": "Prof. absent",
-      "couleur": "#FFED00"
-    },
-    {
-      "debut": "2026-12-10T14:25:00.000Z",
-      "fin": "2026-12-10T16:18:00.000Z",
-      "matiere": "INFORMATIQUE&RESEAUX",
-      "salle": "C045",
-      "groupe": "[CIEL1 GR2]",
-      "profs": "SALAMAT A.",
-      "couleur": "#D50130"
-    },
-    {
-      "debut": "2026-12-11T07:15:00.000Z",
-      "fin": "2026-12-11T08:10:00.000Z",
-      "matiere": "INFORMATIQUE&RESEAUX",
-      "salle": "C022",
-      "profs": "LEROY J.",
-      "couleur": "#D50130"
-    },
-    {
-      "debut": "2026-12-11T08:13:00.000Z",
-      "fin": "2026-12-11T11:16:00.000Z",
-      "matiere": "INFORMATIQUE&RESEAUX",
-      "salle": "C031",
-      "groupe": "[CIEL1 GR2]",
-      "profs": "DE CECCO E.",
-      "couleur": "#D50130"
-    },
     {
       "debut": "2026-12-14T07:15:00.000Z",
       "fin": "2026-12-14T09:08:00.000Z",
@@ -404,6 +266,139 @@
     {
       "debut": "2027-01-08T08:13:00.000Z",
       "fin": "2027-01-08T11:16:00.000Z",
+      "matiere": "INFORMATIQUE&RESEAUX",
+      "salle": "C031",
+      "groupe": "[CIEL1 GR2]",
+      "profs": "DE CECCO E.",
+      "couleur": "#D50130"
+    },
+    {
+      "debut": "2027-01-11T07:15:00.000Z",
+      "fin": "2027-01-11T09:08:00.000Z",
+      "matiere": "PHYSIQUE-CHIMIE",
+      "salle": "C007",
+      "profs": "ENNAJI A.",
+      "couleur": "#7CB927"
+    },
+    {
+      "debut": "2027-01-11T09:23:00.000Z",
+      "fin": "2027-01-11T11:16:00.000Z",
+      "matiere": "MATHEMATIQUES",
+      "salle": "C015",
+      "profs": "EL HANDOUZ M.",
+      "couleur": "#F2ED82"
+    },
+    {
+      "debut": "2027-01-11T11:19:00.000Z",
+      "fin": "2027-01-11T12:14:00.000Z",
+      "matiere": "ANGLAIS LV1",
+      "salle": "D210",
+      "profs": "KYTE R.",
+      "couleur": "#FFED00"
+    },
+    {
+      "debut": "2027-01-12T07:15:00.000Z",
+      "fin": "2027-01-12T09:08:00.000Z",
+      "matiere": "INFORMATIQUE&RESEAUX",
+      "salle": "C022",
+      "groupe": "[CIEL1 GR2]",
+      "profs": "LEROY J.",
+      "couleur": "#D50130"
+    },
+    {
+      "debut": "2027-01-12T09:23:00.000Z",
+      "fin": "2027-01-12T11:16:00.000Z",
+      "matiere": "PHYSIQUE-CHIMIE",
+      "salle": "C007",
+      "groupe": "[CIEL1 GR2]",
+      "profs": "ENNAJI A.",
+      "couleur": "#7CB927"
+    },
+    {
+      "debut": "2027-01-12T11:19:00.000Z",
+      "fin": "2027-01-12T12:14:00.000Z",
+      "matiere": "ENS.SPEC. EN ANGLAIS",
+      "salle": "C022",
+      "profs": "LEROY J., KYTE R.",
+      "couleur": "#FFED00"
+    },
+    {
+      "debut": "2027-01-12T13:15:00.000Z",
+      "fin": "2027-01-12T15:20:00.000Z",
+      "matiere": "CULTURE GENE.ET EXPR",
+      "salle": "B212",
+      "profs": "INOCENCIO A.",
+      "couleur": "#D7C4FD"
+    },
+    {
+      "debut": "2027-01-13T07:15:00.000Z",
+      "fin": "2027-01-13T08:10:00.000Z",
+      "matiere": "INFORMATIQUE&RESEAUX",
+      "salle": "C031",
+      "profs": "DE CECCO E.",
+      "couleur": "#D50130"
+    },
+    {
+      "debut": "2027-01-13T08:13:00.000Z",
+      "fin": "2027-01-13T11:16:00.000Z",
+      "matiere": "INFORMATIQUE&RESEAUX",
+      "salle": "C022",
+      "groupe": "[CIEL1 GR2]",
+      "profs": "LEROY J.",
+      "couleur": "#D50130"
+    },
+    {
+      "debut": "2027-01-14T07:15:00.000Z",
+      "fin": "2027-01-14T09:08:00.000Z",
+      "matiere": "PHYSIQUE-CHIMIE",
+      "salle": "C030",
+      "profs": "ENNAJI A., NEOU B.",
+      "couleur": "#7CB927"
+    },
+    {
+      "debut": "2027-01-14T10:21:00.000Z",
+      "fin": "2027-01-14T11:16:00.000Z",
+      "matiere": "MATHEMATIQUES",
+      "salle": "C015",
+      "profs": "EL HANDOUZ M., NEOU B.",
+      "couleur": "#F2ED82"
+    },
+    {
+      "debut": "2027-01-14T11:19:00.000Z",
+      "fin": "2027-01-14T12:14:00.000Z",
+      "matiere": "CULTURE GENE.ET EXPR",
+      "salle": "B212",
+      "profs": "INOCENCIO A.",
+      "couleur": "#D7C4FD"
+    },
+    {
+      "debut": "2027-01-14T13:15:00.000Z",
+      "fin": "2027-01-14T14:10:00.000Z",
+      "matiere": "ANGLAIS LV1",
+      "salle": "D210",
+      "profs": "KYTE R.",
+      "couleur": "#FFED00"
+    },
+    {
+      "debut": "2027-01-14T14:25:00.000Z",
+      "fin": "2027-01-14T16:18:00.000Z",
+      "matiere": "INFORMATIQUE&RESEAUX",
+      "salle": "C030",
+      "groupe": "[CIEL1 GR2]",
+      "profs": "NEOU B.",
+      "couleur": "#D50130"
+    },
+    {
+      "debut": "2027-01-15T07:15:00.000Z",
+      "fin": "2027-01-15T08:10:00.000Z",
+      "matiere": "INFORMATIQUE&RESEAUX",
+      "salle": "C022",
+      "profs": "LEROY J.",
+      "couleur": "#D50130"
+    },
+    {
+      "debut": "2027-01-15T08:13:00.000Z",
+      "fin": "2027-01-15T11:16:00.000Z",
       "matiere": "INFORMATIQUE&RESEAUX",
       "salle": "C031",
       "groupe": "[CIEL1 GR2]",
